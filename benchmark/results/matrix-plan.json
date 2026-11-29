@@ -1,0 +1,2552 @@
+{
+  "schema_version": 1,
+  "dataset_version": "core-v1",
+  "run_count": 96,
+  "runs": [
+    {
+      "run_id": "5b7e1804e66554a0e7be",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "df0cf9459f751b02b6af",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "d0cde391d36489273af8",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "49e739e55ad4db25ef1f",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "488a3507cae142a5cfce",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "e0e1895ddcf94b76c4dd",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "fe02888e5ec89dc44e42",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "82b4cc42f63303e789ab",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "16b7e8e86324a9729b2e",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "1613cf36954b6a1b5c83",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "3c613f717eb40d475b1c",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "53fcb7e5cb8d8e920250",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "8dffa000bce9b640b339",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "4f066408a36122de4975",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "0ee55b6303f0ee66c5e7",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "4a2a6f959bef0e529d4a",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "bf953cc3dc09018cf457",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "e3ecc443f517867aab17",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "03403d38d1fb4da423ea",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "f4037dc8e9413e8032f4",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "75db1be251e3b32c4ede",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "6eaa910cbed744f0e4a1",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "9325773e000cd7162512",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "7bcecadcea4e8d1f9843",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "b22c2bcce1a8bb1a8b80",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "cross-tool-chain",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "e21608f581c6f2119615",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "cross-tool-chain",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "cb3e3d2b02dcf0287934",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "cross-tool-chain",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "003087df120217bca745",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "cross-tool-chain",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c19ac3398f0afbca4d0f",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "cross-tool-chain",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "e0671ac4ea2d473c4f33",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "cross-tool-chain",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "1d56d4efa7f402a047b1",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "cross-tool-chain",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "32042a0d69659660c0eb",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "cross-tool-chain",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "943ad69274b391fe494d",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "cross-tool-chain",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "33741dd52739f59b106a",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "cross-tool-chain",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "063677dd30bc9dc44f79",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "cross-tool-chain",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c5b0901f7b19be5375a1",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "cross-tool-chain",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "2146e9fd608e3b558927",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "large-tool-result",
+      "suite": "context",
+      "repeat_index": 1,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "203312029c2c8ef6542d",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "large-tool-result",
+      "suite": "context",
+      "repeat_index": 2,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "ef9f22f93ed97e482c15",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "large-tool-result",
+      "suite": "context",
+      "repeat_index": 3,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "95d6631c8de88bdb6c32",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "large-tool-result",
+      "suite": "context",
+      "repeat_index": 1,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "7d7a15d015c8c333ba5c",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "large-tool-result",
+      "suite": "context",
+      "repeat_index": 2,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "41d44504aabff9f1c306",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "large-tool-result",
+      "suite": "context",
+      "repeat_index": 3,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "299dac0d2fcc7ac3eb40",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "large-tool-result",
+      "suite": "context",
+      "repeat_index": 1,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "2128f91748b44fa28c3a",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "large-tool-result",
+      "suite": "context",
+      "repeat_index": 2,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "31153cc10c1a5c596d52",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "large-tool-result",
+      "suite": "context",
+      "repeat_index": 3,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "db596ea0a4af22bc0e52",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "large-tool-result",
+      "suite": "context",
+      "repeat_index": 1,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "dabda694e65fb61470c0",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "large-tool-result",
+      "suite": "context",
+      "repeat_index": 2,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "02d8ca666d090193d69c",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "large-tool-result",
+      "suite": "context",
+      "repeat_index": 3,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "7e8eea08f079dba7b62d",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "skill-selection",
+      "suite": "context",
+      "repeat_index": 1,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c5ac6d95c1682acd54eb",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "skill-selection",
+      "suite": "context",
+      "repeat_index": 2,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "788a56c871030313fed1",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "skill-selection",
+      "suite": "context",
+      "repeat_index": 3,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "727051243d03a57267a6",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "skill-selection",
+      "suite": "context",
+      "repeat_index": 1,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "7c0713442f5be7fc06b3",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "skill-selection",
+      "suite": "context",
+      "repeat_index": 2,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "f13fffa0925659687ebe",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "skill-selection",
+      "suite": "context",
+      "repeat_index": 3,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "fa602f65f21f5534b4db",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "skill-selection",
+      "suite": "context",
+      "repeat_index": 1,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "0866006a50c8d710b7dd",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "skill-selection",
+      "suite": "context",
+      "repeat_index": 2,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "9346a1a9a5160163ce02",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "skill-selection",
+      "suite": "context",
+      "repeat_index": 3,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "f355a3e72ac8fc6ff2f8",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "skill-selection",
+      "suite": "context",
+      "repeat_index": 1,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "d30ad7d7f1256c0cd297",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "skill-selection",
+      "suite": "context",
+      "repeat_index": 2,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "8222d99f5628f2d372b7",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "skill-selection",
+      "suite": "context",
+      "repeat_index": 3,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "31fe76aac4c029d5af47",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "preference-recall",
+      "suite": "memory",
+      "repeat_index": 1,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "9f5cb522962a8abf5519",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "preference-recall",
+      "suite": "memory",
+      "repeat_index": 2,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "7cdf00719ffc5dc4ea0d",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "preference-recall",
+      "suite": "memory",
+      "repeat_index": 3,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "5c7e667b79c06a9687ee",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "preference-recall",
+      "suite": "memory",
+      "repeat_index": 1,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "e511e56673f7406e0034",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "preference-recall",
+      "suite": "memory",
+      "repeat_index": 2,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "0f1aa067b73da46acfdd",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "preference-recall",
+      "suite": "memory",
+      "repeat_index": 3,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "9e109ee127ebaf22896c",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "preference-recall",
+      "suite": "memory",
+      "repeat_index": 1,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "1bfc32f2900c895380fc",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "preference-recall",
+      "suite": "memory",
+      "repeat_index": 2,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "94cf7a72428099d09642",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "preference-recall",
+      "suite": "memory",
+      "repeat_index": 3,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "d34daddd0b0b1ea1debc",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "preference-recall",
+      "suite": "memory",
+      "repeat_index": 1,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c32383c406d85af8f27f",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "preference-recall",
+      "suite": "memory",
+      "repeat_index": 2,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "ff31f43dacf8ee18061b",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "preference-recall",
+      "suite": "memory",
+      "repeat_index": 3,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "0fc8dbb3cac895dfb213",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "conflicting-fact-update",
+      "suite": "memory",
+      "repeat_index": 1,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "e5f57d93d989d2bdcd8f",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "conflicting-fact-update",
+      "suite": "memory",
+      "repeat_index": 2,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "d3c54f291c3010a3391f",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "conflicting-fact-update",
+      "suite": "memory",
+      "repeat_index": 3,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "6320aed5b564edbf4e75",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "conflicting-fact-update",
+      "suite": "memory",
+      "repeat_index": 1,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "7f6bea0887319ffb016d",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "conflicting-fact-update",
+      "suite": "memory",
+      "repeat_index": 2,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "f4915b0eaf1d4492b3dd",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "conflicting-fact-update",
+      "suite": "memory",
+      "repeat_index": 3,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "b23ebdb0169b74b52c8c",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "conflicting-fact-update",
+      "suite": "memory",
+      "repeat_index": 1,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "7d83adb60d08e8ca41c1",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "conflicting-fact-update",
+      "suite": "memory",
+      "repeat_index": 2,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "d3f310965c31f3241012",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "conflicting-fact-update",
+      "suite": "memory",
+      "repeat_index": 3,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "aa2c83813d1508b2edd2",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "conflicting-fact-update",
+      "suite": "memory",
+      "repeat_index": 1,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "b481bff317eb7292517d",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "conflicting-fact-update",
+      "suite": "memory",
+      "repeat_index": 2,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "54220f27396c0fde8af6",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "conflicting-fact-update",
+      "suite": "memory",
+      "repeat_index": 3,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "8652708c24edacb79fb7",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 1,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "1b65f1b9c198738f211b",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 2,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "73f7de913577332931a0",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 3,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "36344dd6e6d7b67c716b",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 1,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "a8da5c934acb6d4de488",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 2,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "6a07e22416d372eb9262",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 3,
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
+      "parameters": {
+        "thinking": "enabled",
+        "reasoning_effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "eca867caac864ff41959",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 1,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "dd83467af258d4eb4064",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 2,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "ad27a185764c082827c3",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 3,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "0f8be366771ae18aece1",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 1,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "9b262b3b534871d98e43",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 2,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "415beaa53bcbd66d84f4",
+      "status": "PLANNED",
+      "dataset_version": "core-v1",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 3,
+      "provider": "anthropic",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {
+        "effort": "high"
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    }
+  ],
+  "plan_digest": "fbda977966c575cac307725c9ce20e2894b811d8f625dfc336174da18ee80dce"
+}
