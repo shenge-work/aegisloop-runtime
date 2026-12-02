@@ -22,6 +22,7 @@
 | D2-001 | 2026-12-03 | D2 | 通过（租约、fencing、取消传播） |
 | D3-001 | 2026-12-03 | D3 | 通过（Reducer、重放、Checkpoint、Artifact） |
 | D4-001 | 2026-12-03 | D4 | 通过（工具幂等、崩溃接续、对账、Outbox） |
+| D5-001 | 2026-12-03 | D5 | 通过（MCP 注册表、工具鉴权、Skill 按需加载） |
 
 ## BASE-001 · Python 3.12 基线验证
 
@@ -178,3 +179,15 @@
 - 迁移 `0004_tool_outcomes` 在真实 PostgreSQL 上执行，新增列已核对；全量测试 98 项通过。
 
 结论：D4 成立。外部副作用有稳定幂等键与不可确认时的对账出口，Outbox 保证事件与通知同生共死。
+
+## D5-001 · MCP Registry、工具鉴权与 Skill 按需加载
+
+日期：2026-12-03｜证据：`docs/evidence/D5-001.md`
+
+- 本地 MCP Server 完成 `tools/list` 与 `tools/call`；注册时对工具列表做 sha256 固定，注册后改动工具列表再解析即抛冲突。
+- 只持有 `docs:read` 的调用方看不到 `write`，直接调用同样抛 `Forbidden`；空 scope 工具默认拒绝。
+- 缺字段、空串与未声明字段均被 JSON Schema 拦截；非法 schema 在注册时即被拒绝。
+- 规划只拿摘要，选中后才取正文并核对 checksum；正文被替换抛 `SkillIntegrityError`；发布新版本不改变运行中任务的旧版本内容。
+- 全量测试 115 项通过。
+
+结论：D5 成立。工具可见性、可调用性与 Skill 内容完整性都有独立且可复现的检查点；Trace 接线留待 D7。

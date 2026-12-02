@@ -27,6 +27,7 @@ dependencies = [
   "alembic>=1.14,<2",
   "opentelemetry-sdk>=1.29,<2",
   "opentelemetry-exporter-otlp-proto-http>=1.29,<2",
+  "jsonschema>=4.23,<5",
 ]
 
 [project.optional-dependencies]
