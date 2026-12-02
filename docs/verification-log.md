@@ -16,6 +16,7 @@
 | ENV-004 | 2026-12-03 | E0 | 通过（自检脚本） |
 | ENV-005 | 2026-12-03 | E0 | 通过（CI） |
 | D1-001 | 2026-12-03 | D1 | 通过（PostgreSQL 持久化与事务） |
+| ENV-006 | 2026-12-03 | E0 | 通过（D1 提交的 CI） |
 
 ## BASE-001 · Python 3.12 基线验证
 
@@ -104,3 +105,12 @@
 - 跨进程持久化：以 `PERSISTENCE_BACKEND=postgres` 创建任务后重启服务，任务与 `event_seq=1` 的事件仍可读取。
 
 结论：D1 的存储与事务契约成立；内存适配器仅作开发便利，不再承担持久化承诺。
+
+## ENV-006 · D1 提交的持续集成
+
+日期：2026-12-03｜提交：`8eb4043`｜证据：GitHub Actions 运行 `CI / test`
+
+- ubuntu-latest + Python 3.12，`pip install -e ".[dev]"`，Ruff 与 pytest 通过。
+- 无 `AEGISLOOP_TEST_DATABASE_URL` 时 PostgreSQL 契约与集成用例自动跳过，内存契约仍完整执行。
+
+结论：新增持久化代码未破坏无数据库环境下的 CI，PostgreSQL 用例只在显式提供连接串时运行。
