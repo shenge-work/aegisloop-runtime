@@ -2,6 +2,8 @@ from collections.abc import AsyncIterator
 from datetime import datetime
 from typing import Any, Protocol
 
+from aegisloop.domain.approval import Approval
+from aegisloop.domain.audit import AuditEntry
 from aegisloop.domain.enums import EventType
 from aegisloop.domain.models import (
     ArtifactRef,
@@ -138,6 +140,22 @@ class OutboxStore(Protocol):
     async def record_attempt(self, message_id: str, *, now: datetime) -> int: ...
 
     async def confirm(self, message_id: str, *, now: datetime) -> None: ...
+
+
+class ApprovalStore(Protocol):
+    async def add(self, approval: Approval) -> None: ...
+
+    async def get(self, approval_id: str) -> Approval | None: ...
+
+    async def save(self, approval: Approval) -> None: ...
+
+
+class AuditStore(Protocol):
+    async def append(self, entry: AuditEntry) -> None: ...
+
+    async def list_for(
+        self, tenant_id: str, user_id: str, *, limit: int = 50
+    ) -> list[AuditEntry]: ...
 
 
 class MemoryStore(Protocol):

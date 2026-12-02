@@ -5,7 +5,9 @@ import hashlib
 from pathlib import Path
 
 from aegisloop.application.ports import ArtifactStore
+from aegisloop.domain.errors import ResourceNotFound
 from aegisloop.domain.models import ArtifactRef
+from aegisloop.security.identity import IdentityContext
 
 _SCHEME = "local://"
 
@@ -62,3 +64,30 @@ class LocalArtifactStore(ArtifactStore):
             return
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
+
+
+class ScopedArtifactStore:
+    """Artifacts are content addressed, so ownership rides alongside the uri.
+
+    Storage alone cannot answer "may this caller read it"; this wrapper is the only
+    place that can. Ownership is kept in process for the demo; a durable grant table
+    belongs in the same migration as the object store.
+    """
+
+    def __init__(self, inner: ArtifactStore) -> None:
+        self._inner = inner
+        self._owners: dict[str, tuple[str, str]] = {}
+
+    async def put(self, identity: IdentityContext, data: bytes, media_type: str) -> ArtifactRef:
+        ref = await self._inner.put(data, media_type)
+        self._owners[ref.uri] = (identity.tenant_id, identity.user_id)
+        return ref
+
+    async def get(self, identity: IdentityContext, uri: str) -> bytes:
+        owner = self._owners.get(uri)
+        if owner is None or not identity.owns(*owner):
+            raise ResourceNotFound("artifact")
+        return await self._inner.get(uri)
+
+
+__all__ = ["InMemoryArtifactStore", "LocalArtifactStore", "ScopedArtifactStore"]

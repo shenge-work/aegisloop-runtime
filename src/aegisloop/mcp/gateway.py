@@ -8,7 +8,9 @@ layer from D4.
 import jsonschema
 from jsonschema import ValidationError
 
+from aegisloop.application.ports import AuditStore
 from aegisloop.application.tool_executor import ToolExecutor
+from aegisloop.domain.audit import AuditEntry
 from aegisloop.domain.errors import DomainError, Forbidden
 from aegisloop.mcp.protocol import JsonRpcRequest
 from aegisloop.mcp.registry import McpRegistry
@@ -26,10 +28,12 @@ class McpGateway:
         registry: McpRegistry,
         access: ToolAccessController,
         executor: ToolExecutor,
+        audit: AuditStore | None = None,
     ) -> None:
         self._registry = registry
         self._access = access
         self._executor = executor
+        self._audit = audit
 
     def visible_tools(self, identity: IdentityContext, server_name: str) -> list[dict]:
         server = self._registry.resolve(server_name)
@@ -49,7 +53,11 @@ class McpGateway:
     ) -> dict:
         server = self._registry.resolve(server_name, version)
         tool = server.descriptor(tool_name)
-        self._access.authorize(identity, tool)
+        try:
+            self._access.authorize(identity, tool)
+        except Forbidden as exc:
+            await self._record_denial(identity, tool_name, idempotency_key, str(exc))
+            raise
         try:
             jsonschema.validate(arguments, tool.input_schema)
         except ValidationError as exc:
@@ -74,6 +82,26 @@ class McpGateway:
             "arguments": arguments,
         }
         return await self._executor.execute(idempotency_key, request, call)
+
+    async def _record_denial(
+        self, identity: IdentityContext, tool_name: str, trace_id: str, reason: str
+    ) -> None:
+        if self._audit is None:
+            return
+        await self._audit.append(
+            AuditEntry(
+                tenant_id=identity.tenant_id,
+                user_id=identity.user_id,
+                actor_subject=identity.subject,
+                action=f"tool:{tool_name}",
+                resource_type="tool",
+                resource_id=tool_name,
+                decision="deny",
+                reason=reason,
+                policy_version=identity.policy_version,
+                trace_id=trace_id,
+            )
+        )
 
 
 __all__ = ["Forbidden", "McpGateway", "ToolInvocationError"]

@@ -4,6 +4,7 @@ import pytest
 
 from aegisloop.application.tool_executor import ToolExecutor
 from aegisloop.domain.errors import Conflict, Forbidden, ResourceNotFound
+from aegisloop.infrastructure.persistence.governance import InMemoryAuditStore
 from aegisloop.infrastructure.persistence.tool_calls import InMemoryToolInvocationStore
 from aegisloop.mcp.gateway import McpGateway, ToolInvocationError
 from aegisloop.mcp.protocol import ToolDescriptor
@@ -46,13 +47,14 @@ def _identity(*scopes: str) -> IdentityContext:
     return IdentityContext("user-a", "tenant-a", "user-a", frozenset(scopes), None, "v1")
 
 
-def _gateway(server: LocalMcpServer) -> McpGateway:
+def _gateway(server: LocalMcpServer, audit: InMemoryAuditStore | None = None) -> McpGateway:
     registry = McpRegistry()
     registry.register(server)
     return McpGateway(
         registry,
         ToolAccessController(DefaultPolicyEngine()),
         ToolExecutor(InMemoryToolInvocationStore()),
+        audit,
     )
 
 
@@ -126,3 +128,18 @@ async def test_hidden_tool_is_refused_at_invoke_time() -> None:
     key = build_idempotency_key("tenant-a", "task-1", 4, "write")
     with pytest.raises(Forbidden):
         await gateway.invoke(_identity("docs:read"), "docs", "write", {"text": "a"}, key)
+
+
+async def test_denied_tool_call_is_audited_with_policy_version() -> None:
+    audit = InMemoryAuditStore()
+    gateway = _gateway(_server(), audit)
+    key = build_idempotency_key("tenant-a", "task-1", 5, "write")
+
+    with pytest.raises(Forbidden):
+        await gateway.invoke(_identity("docs:read"), "docs", "write", {"text": "a"}, key)
+
+    entries = await audit.list_for("tenant-a", "user-a")
+    assert len(entries) == 1
+    assert entries[0].decision == "deny"
+    assert entries[0].policy_version == "v1"
+    assert entries[0].trace_id == key

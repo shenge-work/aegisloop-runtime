@@ -4,7 +4,8 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from aegisloop import __version__
-from aegisloop.api.routes import benchmarks, health, tasks
+from aegisloop.api.routes import approvals, benchmarks, health, tasks
+from aegisloop.application.approvals import ApprovalService
 from aegisloop.application.tasks import TaskService
 from aegisloop.core.config import get_settings
 from aegisloop.domain.errors import (
@@ -13,6 +14,12 @@ from aegisloop.domain.errors import (
     Forbidden,
     InvalidTransition,
     ResourceNotFound,
+)
+from aegisloop.infrastructure.persistence.governance import (
+    InMemoryApprovalStore,
+    InMemoryAuditStore,
+    PostgresApprovalStore,
+    PostgresAuditStore,
 )
 from aegisloop.infrastructure.persistence.in_memory import (
     InMemoryEventStore,
@@ -30,9 +37,14 @@ def create_app() -> FastAPI:
     if settings.persistence_backend == "postgres":
         database = PostgresDatabase(settings.database_url)
         task_service = TaskService(unit_of_work=database.unit_of_work)
+        approval_service = ApprovalService(
+            PostgresApprovalStore(database.sessionmaker),
+            PostgresAuditStore(database.sessionmaker),
+        )
         persistence_name = "postgres"
     else:
         task_service = TaskService(InMemoryTaskRepository(), InMemoryEventStore())
+        approval_service = ApprovalService(InMemoryApprovalStore(), InMemoryAuditStore())
         persistence_name = "in-memory"
 
     @asynccontextmanager
@@ -50,6 +62,7 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
     app.state.task_service = task_service
+    app.state.approval_service = approval_service
     app.state.database = database
     app.state.persistence_name = persistence_name
 
@@ -74,6 +87,7 @@ def create_app() -> FastAPI:
 
     app.include_router(health.router)
     app.include_router(tasks.router)
+    app.include_router(approvals.router)
     app.include_router(benchmarks.router)
     return app
 

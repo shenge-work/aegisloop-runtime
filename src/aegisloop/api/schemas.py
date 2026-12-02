@@ -76,3 +76,36 @@ class EventResponse(BaseModel):
             fencing_token=event.fencing_token,
             created_at=event.created_at,
         )
+
+
+class ApprovalRequest(BaseModel):
+    action: str
+    required_scope: str
+    trace_id: str = ""
+
+
+class ApprovalDecisionRequest(BaseModel):
+    approve: bool
+    trace_id: str = ""
+
+
+class ApprovalResponse(BaseModel):
+    id: str
+    task_id: str
+    status: str
+    action: str
+    required_scope: str
+    expires_at: datetime
+    trace_id: str = Field(default="")
+
+    @classmethod
+    def from_domain(cls, approval) -> "ApprovalResponse":
+        return cls(
+            id=approval.id,
+            task_id=approval.task_id,
+            status=approval.status.value,
+            action=approval.action,
+            required_scope=approval.required_scope,
+            expires_at=approval.expires_at,
+            trace_id=approval.trace_id,
+        )

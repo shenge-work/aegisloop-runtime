@@ -17,6 +17,13 @@ class Settings(BaseSettings):
     otel_service_name: str = "aegisloop-runtime"
     otel_exporter_otlp_endpoint: str | None = None
 
+    jwt_secret: str | None = None
+    jwt_issuer: str = "https://issuer.aegisloop.local"
+    jwt_audience: str = "aegisloop-runtime"
+    # "claim-a:tenant-a,claim-b:tenant-b"
+    jwt_tenant_map: str = ""
+    allow_local_token: bool = True
+
     local_dev_token: str = "local-dev-token"
     local_tenant_id: str = "demo-tenant"
     local_user_id: str = "demo-user"
