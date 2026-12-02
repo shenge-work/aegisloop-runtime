@@ -218,3 +218,15 @@
 - 迁移 `0006_governance` 建 `approvals` 与 `audit_log`；全量 151 项通过、1 项跳过。
 
 结论：D7 成立。身份、审批、审计三件事都落在真实的持久化记录上，四层入口的负向行为一致。
+
+## D8-001 · Benchmark 执行、评分与溯源
+
+日期：2026-12-03｜证据：`docs/evidence/D8-001.md`
+
+- `benchmark/runners/execute.py` 用真实 `AgentLoop` 驱动确定性模型执行计划；每条结果带 `run_id`、commit、请求模型与解析版本、Harness、原始响应、已提交 payload、`state_hash` 与书面评分理由。
+- 评分器按里程碑覆盖率判分；JSON Schema 用例要求最终答案可解析，Artifact 用例要求提交的 payload 含 `artifact_uri`；缺项写明缺失。
+- 实测 32 组全部完成，报告 `completed=32`、`failed=0`、`planned_unexecuted=64`、`mean_score=0.875`（一个用例被评分器按规则判 0）。
+- 上传失败只把同步状态记为 `failed`，磁盘原始结果逐字节不变；`PLANNED` 不进入完成数或成功率。
+- 全量 155 项通过、1 项跳过。
+
+结论：D8 校准路径成立。管道、溯源、评分与报告都可复跑；真实模型质量结论因缺少凭据暂不宣称。

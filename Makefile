@@ -1,4 +1,4 @@
-.PHONY: setup test lint run matrix env db-up db-url migrate
+.PHONY: setup test lint run matrix benchmark env db-up db-url migrate
 
 PY := .venv/bin/python
 
@@ -21,6 +21,10 @@ run:
 
 matrix:
 	PYTHONPATH=src:. $(PY) -m benchmark.runners.matrix
+
+# Deterministic calibration run: proves the pipeline, not model quality.
+benchmark:
+	PYTHONPATH=src:. $(PY) -m benchmark.runners.execute --repetitions 1
 
 # Embedded PostgreSQL + pgvector; no Docker or Homebrew required.
 db-up:

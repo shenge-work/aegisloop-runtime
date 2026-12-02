@@ -10,9 +10,9 @@
 | D3 | Agent、Reducer、Checkpoint、Artifact | VERIFIED | 重放一致性已验证；进入 D4 工具幂等 |
 | D4 | 工具幂等、副作用恢复、Outbox | VERIFIED | 幂等与对账已验证；进入 D5 MCP 与 Skills |
 | D5 | MCP、Skills、权限前过滤 | VERIFIED | 注册表与按需加载已验证；进入 D6 记忆 |
-| D6 | 长期记忆与遗忘 | NOT_STARTED | 等待 D5 |
-| D7 | OIDC、ABAC、审批与审计 | NOT_STARTED | 等待 D6 |
-| D8 | Provider、Harness、Braintrust、报告 | NOT_STARTED | 等待 D7；真实模型另需凭据 |
+| D6 | 长期记忆与遗忘 | VERIFIED | pgvector 预过滤与遗忘墓碑已验证；进入 D7 |
+| D7 | OIDC、ABAC、审批与审计 | VERIFIED | 生产身份、四眼审批、审计已验证；进入 D8 |
+| D8 | Provider、Harness、报告与溯源 | VERIFIED（校准路径） | 32 组确定性执行完成；真实模型另需凭据 |
 | D9 | 通用端到端演示 | NOT_STARTED | 等待 D8 |
 | D10 | 30min+ 长稳与发布门禁 | NOT_STARTED | 等待 D9 |
 

@@ -22,10 +22,10 @@
 | D2 | 队列、Worker、租约与 fencing | VERIFIED | D2-001 |
 | D3 | Agent 循环、Reducer、Checkpoint | VERIFIED | D3-001 |
 | D4 | 工具幂等、恢复与 Outbox | VERIFIED | D4-001 |
-| D5 | MCP 与 Skills 治理 | NOT_STARTED | D5-* |
-| D6 | 长期记忆生命周期 | NOT_STARTED | D6-* |
-| D7 | 权限、审批与安全审计 | NOT_STARTED | D7-* |
-| D8 | Benchmark 与 OpenTelemetry | NOT_STARTED | D8-* |
+| D5 | MCP 与 Skills 治理 | VERIFIED | D5-001 |
+| D6 | 长期记忆生命周期 | VERIFIED | D6-001 |
+| D7 | 权限、审批与安全审计 | VERIFIED | D7-001 |
+| D8 | Benchmark 与可观测 | VERIFIED | D8-001 |
 | D9 | 通用端到端演示 | NOT_STARTED | D9-* |
 | D10 | 30min+ 长稳与公开发布门禁 | NOT_STARTED | D10-* |
 
@@ -224,6 +224,8 @@ pytest tests/unit/test_benchmark_matrix.py tests/integration/test_benchmark_runn
 ```
 
 **必须证明**：run_id 可追踪到代码 commit、模型解析版本、Harness、原始结果和评分理由；平台不可用时原始结果仍完整；报告不把 PLANNED 当成功。
+
+**已实现（D8-001）**：`benchmark/runners/execute.py` 用真实 `AgentLoop` 加确定性模型执行计划，逐 run 记录 commit、解析版本、Harness、raw、`state_hash` 与评分理由；评分器按里程碑、JSON Schema 与 artifact 引用判分；报告只以已执行 run 为分母并单列 `planned_unexecuted`；上传失败只降级为 `failed` 状态。32 组校准全部完成，真实模型待凭据。
 
 ## D9 · 通用端到端演示
 
