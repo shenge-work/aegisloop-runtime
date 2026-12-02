@@ -17,6 +17,7 @@
 | ENV-005 | 2026-12-03 | E0 | 通过（CI） |
 | D1-001 | 2026-12-03 | D1 | 通过（PostgreSQL 持久化与事务） |
 | ENV-006 | 2026-12-03 | E0 | 通过（D1 提交的 CI） |
+| ENV-007 | 2026-12-03 | E0 | 通过（迁址 /Users/Shared 后重建） |
 
 ## BASE-001 · Python 3.12 基线验证
 
@@ -114,3 +115,14 @@
 - 无 `AEGISLOOP_TEST_DATABASE_URL` 时 PostgreSQL 契约与集成用例自动跳过，内存契约仍完整执行。
 
 结论：新增持久化代码未破坏无数据库环境下的 CI，PostgreSQL 用例只在显式提供连接串时运行。
+
+## ENV-007 · 迁址到公共目录后重建
+
+日期：2026-12-03｜位置：`/Users/Shared/aegisloop-runtime`
+
+- 迁移前停止嵌入式 PostgreSQL，整目录移动到 `/Users/Shared/aegisloop-runtime`，Git 历史与远端一致。
+- 因 `.venv` 与 `.dev/pgdata` 内含绝对路径，删除后重建：`uv venv --python 3.12` + `uv pip install -e ".[dev,local-db]"`。
+- `scripts/dev_db.py` 重新初始化 PostgreSQL 16.2 + pgvector 0.6.2，`alembic upgrade head` 从空库执行 `0001_initial` 与 `0002_client_request_id`。
+- `scripts/check-env.sh` → `Result: READY`；`ruff` 通过；含 PostgreSQL 的 42 项测试全部通过。
+
+结论：项目位置变更不影响代码与迁移，环境可按 `environment.md` 从零重建。
