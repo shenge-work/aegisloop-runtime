@@ -13,8 +13,8 @@ test:
 	$(PY) -m pytest
 
 lint:
-	.venv/bin/ruff check src benchmark tests scripts
-	.venv/bin/ruff format --check src benchmark tests scripts
+	.venv/bin/ruff check src benchmark demo tests scripts
+	.venv/bin/ruff format --check src benchmark demo tests scripts
 
 run:
 	$(PY) -m uvicorn aegisloop.api.app:create_app --factory --reload
