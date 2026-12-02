@@ -23,7 +23,7 @@ PATTERNS = {
 
 
 # Local development placeholders and OS-wide directories are not secrets.
-ALLOWED_SAMPLES = ("aegisloop:aegisloop@", "/Users/Shared/")
+ALLOWED_SAMPLES = ("aegisloop:aegisloop@", "/Users/Shared/", "@users.noreply.github.com")
 
 
 def scan_texts(texts, source: str) -> list[dict]:
