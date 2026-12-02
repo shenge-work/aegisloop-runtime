@@ -24,16 +24,17 @@ Long-running agents need more than a prompt loop. A worker can crash after a too
 
 ## Current capabilities
 
-| Area | Available in this scaffold | Not implemented yet |
+| Area | Implemented (tests and evidence) | Not implemented yet / known limits |
 | --- | --- | --- |
-| Task API | Create, idempotent retry, query, cancel and incremental event reads | PostgreSQL transactional adapter |
-| Domain | Task state machine, Task/Event models, repository and event-store contracts | Attempt/Step reducers and full command processing |
-| Recovery | Lease and fencing-token value object, Worker/Reaper entry points | Queue leasing, heartbeat, replay and checkpoints |
-| Tools | Stable idempotency key and canonical request hash | MCP registry, remote invocation and reconciliation |
-| Skills | Versioned manifest and progressive-disclosure summary | Retrieval, loading and runtime governance |
-| Memory | Isolated MemoryRecord contract | pgvector storage, recall, conflict update and forgetting |
-| Security | Server-mapped local identity, ownership checks and default-deny policy | OIDC/JWT, production RBAC/ABAC and RLS |
-| Benchmark | Reproducible 96-run first-round plan | Braintrust execution adapter and real result ingestion |
+| Task API | Create, idempotent retry, query, cancel, incremental event reads; PostgreSQL transactional adapter | None |
+| Domain | Task state machine, reducer, checkpoint, replay consistency | Step-level state machines still expressed through the event sequence |
+| Recovery | Lease, heartbeat, fencing token, reaper, resume after a crash | Cross-region scheduling and priority queues |
+| Tools | Stable idempotency key, request hash, UNKNOWN reconciliation, at-least-once outbox | Remote MCP transport (currently in-process MCP semantics) |
+| Skills | Versioned manifest, checksum validation, on-demand loading | None |
+| Memory | pgvector pre-filtered recall, conflict update, forgetting tombstones | None |
+| Security | JWT (HS256), tenant mapping, four-eyes approval, append-only audit, artifact ownership | OIDC/RS256 and a production RBAC policy engine |
+| Benchmark | 96-case plan, deterministic runner, scorer, provenance report | Real-model execution, Braintrust sync |
+| Demo and soak | Five reproducible shots, external SIGKILL recovery, 30-minute soak (3050 tasks, 0 failures) | No multi-host, cross-region or real-model load |
 
 ## Architecture
 
@@ -215,9 +216,22 @@ aegisloop-runtime/
 make test          # pytest
 make lint          # Ruff lint and format checks
 make matrix        # Generate a deterministic benchmark plan
+make benchmark     # Deterministic calibration: 32 runs with provenance
+make demo          # Five real-worker shots: normal, recovery, cross-tenant, duplicate, approval
+make kill-demo     # SIGKILL a worker from outside, then reap and resume it
+make soak          # 30 minutes with periodic crashes, races and duplicate deliveries
+make scan          # Credentials, local paths and private identifiers (tree + history)
 ```
 
-The initial schema includes `tasks`, `task_events`, `task_attempts`, `tool_invocations`, `checkpoints` and `outbox`. Production adapters must make event append, state update and outbox write transactional; the in-memory adapter intentionally does not claim those guarantees.
+Demos need a migrated PostgreSQL:
+
+```bash
+make db-up         # terminal 1, keep it running
+make migrate       # terminal 2
+make demo
+```
+
+The schema includes `tasks`, `task_events`, `task_attempts`, `tool_invocations`, `checkpoints`, `outbox`, `memories`, `approvals`, `audit_log`. Production adapters must make event append, state update and outbox write transactional; the in-memory adapter intentionally does not claim those guarantees.
 
 ## Design documents
 

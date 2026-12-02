@@ -55,3 +55,10 @@ pytest tests/integration/test_end_to_end_demo.py -q
 
 The suite runs all five shots against the real database and takes about ten seconds, mostly
 waiting for the crashed lease to expire.
+
+## External SIGKILL
+
+`make kill-demo` starts a worker that pauses after committing two events, kills it with `SIGKILL`
+from outside, waits for the lease to expire, lets the reaper reclaim the attempt, restarts the
+worker and asserts six gap-free events with the same normalized hash as an uninterrupted reference.
+The killed process returns `-9`; evidence is in `docs/evidence/D10-002.md`.
