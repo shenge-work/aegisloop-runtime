@@ -10,7 +10,7 @@
 
 AegisLoop Runtime 是一个独立设计的事件溯源 Agent Runtime 实现，专注于持久化执行、明确的恢复语义、受治理的工具与技能、长期记忆隔离，以及可复现的「模型 × 脚手架」基准测试。
 
-> **项目状态：可运行脚手架。** 当前仓库提供可运行的 API、领域契约、内存开发适配器、初始 PostgreSQL 迁移、测试，以及基准测试计划生成器。持久化 Worker、真实模型提供方和生产级 OIDC 仍属于路线图内容——不是已完成的能力声明。
+> **项目状态：可运行实现，校准路径已验证。** D1–D9 的事件存储、租约与 fencing、幂等工具、MCP 与 Skill 治理、pgvector 记忆、JWT 身份与审批审计、基准执行器、真实 Worker 演示均有测试与证据。**真实模型质量、成本与延迟尚未评估**：仓库不含任何模型凭据，96 组矩阵仍只是计划。
 
 ## 为什么选择 AegisLoop？
 
@@ -24,16 +24,17 @@ AegisLoop Runtime 是一个独立设计的事件溯源 Agent Runtime 实现，�
 
 ## 当前能力
 
-| 领域 | 当前脚手架已具备 | 尚未实现 |
+| 领域 | 已实现（有测试与证据） | 尚未实现 / 已知限制 |
 | --- | --- | --- |
-| Task API | 创建、幂等重试、查询、取消与增量事件读取 | PostgreSQL 事务适配器 |
-| 领域模型 | 任务状态机、Task/Event 模型、仓储与事件存储契约 | Attempt/Step Reducer 与完整命令处理 |
-| 恢复 | 租约与 fencing token 值对象、Worker/Reaper 入口 | 队列租约、心跳、重放与 Checkpoint |
-| 工具 | 稳定幂等键与规范化请求哈希 | MCP 注册表、远程调用与对账 |
-| 技能 | 版本化清单与渐进式披露摘要 | 检索、加载与运行时治理 |
-| 记忆 | 隔离的 MemoryRecord 契约 | pgvector 存储、召回、冲突更新与遗忘 |
-| 安全 | 服务端映射本地身份、所有权检查与默认拒绝策略 | OIDC/JWT、生产级 RBAC/ABAC 与 RLS |
-| 基准测试 | 可复现的 96 次首轮计划 | Braintrust 执行适配器与真实结果接入 |
+| Task API | 创建、幂等重试、查询、取消、增量事件读取；PostgreSQL 事务适配器 | 无 |
+| 领域模型 | 任务状态机、Reducer、Checkpoint、重放一致性 | Step 级独立状态机仍由事件序列表达 |
+| 恢复 | 租约、心跳、fencing token、reaper、崩溃后续跑 | 跨区域调度与优先级队列 |
+| 工具 | 稳定幂等键、请求哈希、UNKNOWN 对账、Outbox at-least-once | 远程 MCP 传输（当前为进程内 MCP 语义） |
+| 技能 | 版本化清单、checksum 校验、按需加载 | 无 |
+| 记忆 | pgvector 预过滤召回、冲突更新、遗忘墓碑 | 无 |
+| 安全 | JWT（HS256）、tenant 映射、四眼审批、只追加审计、Artifact 归属 | OIDC/RS256 与生产 RBAC 策略引擎 |
+| 基准测试 | 96 组计划、确定性执行器、评分器、溯源报告 | 真实模型执行、Braintrust 同步 |
+| 演示与长稳 | 五个可复跑镜头、真实 Worker 子进程、故障注入脚本 | 30 分钟长稳为本地单机结果 |
 
 ## 架构
 
@@ -215,7 +216,21 @@ aegisloop-runtime/
 make test          # pytest
 make lint          # Ruff 静态检查与格式检查
 make matrix        # 生成确定性的基准测试计划
+make benchmark     # 用确定性模型跑 32 组校准，写出溯源结果
+make demo          # 五个真实 Worker 镜头：正常、恢复、越权、重复副作用、审批门禁
+make soak          # 30 分钟长稳，周期注入崩溃、竞争与重复投递
+make scan          # 扫描当前树与 Git 历史中的凭据、路径与私有标识
 ```
+
+演示需要本地 PostgreSQL 已启动并完成迁移：
+
+```bash
+make db-up         # 终端 1，保持运行
+make migrate       # 终端 2
+make demo
+```
+
+全新 clone 的完整步骤与实测结果见 [`docs/soak.md`](docs/soak.md)。
 
 初始表结构包含 `tasks`、`task_events`、`task_attempts`、`tool_invocations`、`checkpoints` 和 `outbox`。生产适配器必须让事件追加、状态更新与 Outbox 写入处于同一事务；内存适配器有意不承诺这些保证。
 
@@ -227,6 +242,7 @@ make matrix        # 生成确定性的基准测试计划
 - [环境基线与启动说明](docs/environment.md)
 - [路线图与阶段状态](docs/roadmap.md)
 - [实际验证结果](docs/verification-log.md)
+- [演示与长稳执行记录](docs/soak.md)
 - [架构与执行语义](docs/architecture.md)
 - [ADR 0001：事件溯源运行时](docs/adr/0001-event-sourced-runtime.md)
 - [ADR 0002：评估平台](docs/adr/0002-evaluation-platform.md)

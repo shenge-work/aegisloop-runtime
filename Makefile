@@ -1,4 +1,4 @@
-.PHONY: setup test lint run matrix benchmark demo env db-up db-url migrate
+.PHONY: setup test lint run matrix benchmark demo soak scan env db-up db-url migrate
 
 PY := .venv/bin/python
 
@@ -29,6 +29,14 @@ benchmark:
 # Real worker processes against the local PostgreSQL: five shots, no clicks.
 demo:
 	PYTHONPATH=src:. AEGISLOOP_DATABASE_URL="$$($(PY) scripts/dev_db.py --url-only)" $(PY) -m demo.run_demo
+
+# 30 minutes of real tasks with periodic crashes, races and duplicate deliveries.
+soak:
+	PYTHONPATH=src:. AEGISLOOP_DATABASE_URL="$$($(PY) scripts/dev_db.py --url-only)" $(PY) scripts/soak.py --minutes 30
+
+# Secrets, local paths and private identifiers, current tree and history.
+scan:
+	$(PY) scripts/scan_public.py --history
 
 # Embedded PostgreSQL + pgvector; no Docker or Homebrew required.
 db-up:

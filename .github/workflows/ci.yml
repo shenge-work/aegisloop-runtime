@@ -19,8 +19,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
       - name: Ruff lint
-        run: ruff check src benchmark tests
+        run: ruff check src benchmark demo scripts tests
       - name: Ruff format
-        run: ruff format --check src benchmark tests
+        run: ruff format --check src benchmark demo scripts tests
       - name: Tests
         run: pytest
