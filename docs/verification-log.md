@@ -14,6 +14,7 @@
 | ENV-002 | 2026-12-03 | E0 | 通过（嵌入式 PostgreSQL + pgvector） |
 | ENV-003 | 2026-12-03 | D1 前置 | 通过（真实迁移，修复配置缺陷） |
 | ENV-004 | 2026-12-03 | E0 | 通过（自检脚本） |
+| ENV-005 | 2026-12-03 | E0 | 通过（CI） |
 
 ## BASE-001 · Python 3.12 基线验证
 
@@ -83,3 +84,11 @@
 - 输出 `Result: READY (3 optional item(s) missing)`，退出码 0。
 
 结论：阻断项为零，环境达到可开发状态。
+
+## ENV-005 · 持续集成
+
+日期：2026-12-03｜提交：`da46c49`｜证据：GitHub Actions 运行 `CI / test`
+
+- 平台：ubuntu-latest，Python 3.12，`pip install -e ".[dev]"`（不含 `local-db`，不引入嵌入式数据库）。
+- 步骤：Ruff lint、Ruff format、pytest 全部通过。
+- 结论：`dev` 与 `local-db` 分组隔离有效，本地专属依赖不会阻断 CI。
