@@ -7,6 +7,7 @@ creation event.
 
 from collections.abc import AsyncIterator
 from dataclasses import replace
+from datetime import datetime, timedelta
 from typing import Any
 
 import sqlalchemy as sa
@@ -14,10 +15,10 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from aegisloop.application.ports import UnitOfWork
-from aegisloop.domain.enums import EventType, TaskStatus
-from aegisloop.domain.errors import Conflict
-from aegisloop.domain.models import Task, TaskEvent
-from aegisloop.infrastructure.persistence.tables import task_events, tasks
+from aegisloop.domain.enums import AttemptStatus, EventType, TaskStatus
+from aegisloop.domain.errors import Conflict, StaleFencingToken
+from aegisloop.domain.models import Attempt, Task, TaskEvent, utc_now
+from aegisloop.infrastructure.persistence.tables import task_attempts, task_events, tasks
 
 
 class PostgresTaskRepository:
@@ -176,6 +177,10 @@ class PostgresDatabase:
         self._engine = create_async_engine(url, pool_pre_ping=True)
         self._sessionmaker = async_sessionmaker(self._engine, expire_on_commit=False)
 
+    @property
+    def attempt_queue(self) -> "PostgresAttemptQueue":
+        return PostgresAttemptQueue(self._sessionmaker)
+
     def unit_of_work(self) -> PostgresUnitOfWork:
         return PostgresUnitOfWork(self._sessionmaker())
 
@@ -212,5 +217,208 @@ def _event_from_row(row: Any) -> TaskEvent:
         payload=dict(row["payload"]),
         schema_version=row["schema_version"],
         fencing_token=row["fencing_token"],
+        created_at=row["created_at"],
+    )
+
+
+_CLAIM_SQL = sa.text(
+    """
+    WITH candidate AS (
+        SELECT id, task_id
+        FROM task_attempts
+        WHERE status IN ('QUEUED', 'RETRY_SCHEDULED')
+          AND available_at <= :now
+          AND (lease_expires_at IS NULL OR lease_expires_at <= :now)
+          AND NOT EXISTS (
+              SELECT 1 FROM tasks
+              WHERE tasks.id = task_attempts.task_id
+                AND tasks.status IN ('CANCELED', 'CANCELING')
+          )
+        ORDER BY available_at, created_at
+        FOR UPDATE SKIP LOCKED
+        LIMIT 1
+    )
+    UPDATE task_attempts AS target
+    SET status = 'LEASED',
+        lease_owner = :worker_id,
+        lease_expires_at = :expires_at,
+        fencing_token = (
+            SELECT COALESCE(MAX(peer.fencing_token), 0) + 1
+            FROM task_attempts AS peer
+            WHERE peer.task_id = candidate.task_id
+        )
+    FROM candidate
+    WHERE target.id = candidate.id
+    RETURNING target.id, target.task_id, target.status, target.available_at,
+              target.lease_owner, target.lease_expires_at, target.fencing_token,
+              target.retry_count, target.created_at
+    """
+)
+
+_REAP_SQL = sa.text(
+    """
+    UPDATE task_attempts
+    SET status = 'RETRY_SCHEDULED',
+        lease_owner = NULL,
+        lease_expires_at = NULL,
+        available_at = :now,
+        retry_count = retry_count + 1
+    WHERE status IN ('LEASED', 'RUNNING')
+      AND lease_expires_at IS NOT NULL
+      AND lease_expires_at < :now
+    """
+)
+
+
+class PostgresAttemptQueue:
+    """Lease queue backed by PostgreSQL row locks and a per-task fencing counter."""
+
+    def __init__(self, sessionmaker: async_sessionmaker[AsyncSession]) -> None:
+        self._sessionmaker = sessionmaker
+
+    async def enqueue(self, task_id: str, available_at: datetime | None = None) -> Attempt:
+        attempt = Attempt(task_id=task_id, available_at=available_at or utc_now())
+        async with self._sessionmaker() as session, session.begin():
+            await session.execute(
+                sa.insert(task_attempts).values(
+                    id=attempt.id,
+                    task_id=task_id,
+                    status=attempt.status.value,
+                    available_at=attempt.available_at,
+                    lease_owner=None,
+                    lease_expires_at=None,
+                    fencing_token=0,
+                    retry_count=0,
+                    created_at=attempt.created_at,
+                )
+            )
+        return attempt
+
+    async def claim(self, worker_id: str, *, now: datetime, lease_seconds: int) -> Attempt | None:
+        expires_at = now + timedelta(seconds=lease_seconds)
+        async with self._sessionmaker() as session, session.begin():
+            row = (
+                (
+                    await session.execute(
+                        _CLAIM_SQL,
+                        {"now": now, "worker_id": worker_id, "expires_at": expires_at},
+                    )
+                )
+                .mappings()
+                .first()
+            )
+        return _attempt_from_row(row) if row is not None else None
+
+    async def heartbeat(
+        self,
+        attempt_id: str,
+        worker_id: str,
+        fencing_token: int,
+        *,
+        now: datetime,
+        lease_seconds: int,
+    ) -> bool:
+        statement = (
+            sa.update(task_attempts)
+            .where(
+                task_attempts.c.id == attempt_id,
+                task_attempts.c.lease_owner == worker_id,
+                task_attempts.c.fencing_token == fencing_token,
+                task_attempts.c.status.in_(
+                    [AttemptStatus.LEASED.value, AttemptStatus.RUNNING.value]
+                ),
+                task_attempts.c.lease_expires_at > now,
+            )
+            .values(lease_expires_at=now + timedelta(seconds=lease_seconds))
+        )
+        async with self._sessionmaker() as session, session.begin():
+            result = await session.execute(statement)
+        return result.rowcount == 1
+
+    async def complete(self, attempt_id: str, worker_id: str, fencing_token: int) -> bool:
+        statement = (
+            sa.update(task_attempts)
+            .where(
+                task_attempts.c.id == attempt_id,
+                task_attempts.c.lease_owner == worker_id,
+                task_attempts.c.fencing_token == fencing_token,
+                task_attempts.c.status.in_(
+                    [AttemptStatus.LEASED.value, AttemptStatus.RUNNING.value]
+                ),
+            )
+            .values(status=AttemptStatus.COMPLETED.value)
+        )
+        async with self._sessionmaker() as session, session.begin():
+            result = await session.execute(statement)
+        return result.rowcount == 1
+
+    async def reap(self, *, now: datetime) -> int:
+        async with self._sessionmaker() as session, session.begin():
+            result = await session.execute(_REAP_SQL, {"now": now})
+        return result.rowcount or 0
+
+    async def cancel_for_task(self, task_id: str) -> int:
+        statement = (
+            sa.update(task_attempts)
+            .where(
+                task_attempts.c.task_id == task_id,
+                task_attempts.c.status.in_(
+                    [
+                        AttemptStatus.QUEUED.value,
+                        AttemptStatus.RETRY_SCHEDULED.value,
+                        AttemptStatus.LEASED.value,
+                        AttemptStatus.RUNNING.value,
+                    ]
+                ),
+            )
+            .values(
+                status=AttemptStatus.CANCELED.value,
+                lease_owner=None,
+                lease_expires_at=None,
+            )
+        )
+        async with self._sessionmaker() as session, session.begin():
+            result = await session.execute(statement)
+        return result.rowcount or 0
+
+    async def verify(
+        self, attempt_id: str, worker_id: str, fencing_token: int, *, now: datetime
+    ) -> None:
+        async with self._sessionmaker() as session:
+            row = (
+                (
+                    await session.execute(
+                        sa.select(
+                            task_attempts.c.status,
+                            task_attempts.c.lease_owner,
+                            task_attempts.c.fencing_token,
+                            task_attempts.c.lease_expires_at,
+                        ).where(task_attempts.c.id == attempt_id)
+                    )
+                )
+                .mappings()
+                .first()
+            )
+        if (
+            row is None
+            or row["status"] not in {AttemptStatus.LEASED.value, AttemptStatus.RUNNING.value}
+            or row["lease_owner"] != worker_id
+            or row["fencing_token"] != fencing_token
+            or row["lease_expires_at"] is None
+            or now >= row["lease_expires_at"]
+        ):
+            raise StaleFencingToken("Lease owner, fencing token or expiry check failed")
+
+
+def _attempt_from_row(row: Any) -> Attempt:
+    return Attempt(
+        id=row["id"],
+        task_id=row["task_id"],
+        status=AttemptStatus(row["status"]),
+        available_at=row["available_at"],
+        lease_owner=row["lease_owner"],
+        lease_expires_at=row["lease_expires_at"],
+        fencing_token=row["fencing_token"],
+        retry_count=row["retry_count"],
         created_at=row["created_at"],
     )

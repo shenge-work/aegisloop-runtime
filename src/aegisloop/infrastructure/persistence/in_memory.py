@@ -2,11 +2,12 @@ import asyncio
 from collections import defaultdict
 from collections.abc import AsyncIterator
 from copy import deepcopy
+from datetime import datetime, timedelta
 from typing import Any
 
-from aegisloop.domain.enums import EventType
-from aegisloop.domain.errors import Conflict
-from aegisloop.domain.models import Task, TaskEvent
+from aegisloop.domain.enums import AttemptStatus, EventType
+from aegisloop.domain.errors import Conflict, StaleFencingToken
+from aegisloop.domain.models import Attempt, Task, TaskEvent, utc_now
 
 
 class InMemoryTaskRepository:
@@ -81,3 +82,130 @@ class InMemoryEventStore:
 
     async def latest_seq(self, task_id: str) -> int:
         return len(self._events[task_id])
+
+
+class InMemoryAttemptQueue:
+    """Development adapter mirroring the PostgreSQL lease semantics."""
+
+    _CLAIMABLE = {AttemptStatus.QUEUED, AttemptStatus.RETRY_SCHEDULED}
+
+    def __init__(self) -> None:
+        self._attempts: dict[str, Attempt] = {}
+        self._lock = asyncio.Lock()
+
+    async def enqueue(self, task_id: str, available_at: datetime | None = None) -> Attempt:
+        async with self._lock:
+            attempt = Attempt(task_id=task_id, available_at=available_at or utc_now())
+            self._attempts[attempt.id] = attempt
+            return deepcopy(attempt)
+
+    async def claim(self, worker_id: str, *, now: datetime, lease_seconds: int) -> Attempt | None:
+        async with self._lock:
+            candidates = [
+                attempt
+                for attempt in self._attempts.values()
+                if attempt.status in self._CLAIMABLE
+                and attempt.available_at <= now
+                and (attempt.lease_expires_at is None or attempt.lease_expires_at <= now)
+            ]
+            if not candidates:
+                return None
+            attempt = min(candidates, key=lambda item: (item.available_at, item.created_at))
+            attempt.fencing_token = (
+                max(
+                    (
+                        other.fencing_token
+                        for other in self._attempts.values()
+                        if other.task_id == attempt.task_id
+                    ),
+                    default=0,
+                )
+                + 1
+            )
+            attempt.status = AttemptStatus.LEASED
+            attempt.lease_owner = worker_id
+            attempt.lease_expires_at = now + timedelta(seconds=lease_seconds)
+            return deepcopy(attempt)
+
+    async def heartbeat(
+        self,
+        attempt_id: str,
+        worker_id: str,
+        fencing_token: int,
+        *,
+        now: datetime,
+        lease_seconds: int,
+    ) -> bool:
+        async with self._lock:
+            attempt = self._attempts.get(attempt_id)
+            if not _holds_lease(attempt, worker_id, fencing_token, now):
+                return False
+            assert attempt is not None and attempt.lease_expires_at is not None
+            attempt.lease_expires_at = now + timedelta(seconds=lease_seconds)
+            return True
+
+    async def complete(self, attempt_id: str, worker_id: str, fencing_token: int) -> bool:
+        async with self._lock:
+            attempt = self._attempts.get(attempt_id)
+            if (
+                attempt is None
+                or attempt.lease_owner != worker_id
+                or attempt.fencing_token != fencing_token
+                or attempt.status not in {AttemptStatus.LEASED, AttemptStatus.RUNNING}
+            ):
+                return False
+            attempt.status = AttemptStatus.COMPLETED
+            return True
+
+    async def reap(self, *, now: datetime) -> int:
+        async with self._lock:
+            reclaimed = 0
+            for attempt in self._attempts.values():
+                if (
+                    attempt.status in {AttemptStatus.LEASED, AttemptStatus.RUNNING}
+                    and attempt.lease_expires_at is not None
+                    and attempt.lease_expires_at < now
+                ):
+                    attempt.status = AttemptStatus.RETRY_SCHEDULED
+                    attempt.lease_owner = None
+                    attempt.lease_expires_at = None
+                    attempt.available_at = now
+                    attempt.retry_count += 1
+                    reclaimed += 1
+            return reclaimed
+
+    async def cancel_for_task(self, task_id: str) -> int:
+        async with self._lock:
+            canceled = 0
+            for attempt in self._attempts.values():
+                if attempt.task_id == task_id and attempt.status in {
+                    AttemptStatus.QUEUED,
+                    AttemptStatus.RETRY_SCHEDULED,
+                    AttemptStatus.LEASED,
+                    AttemptStatus.RUNNING,
+                }:
+                    attempt.status = AttemptStatus.CANCELED
+                    attempt.lease_owner = None
+                    attempt.lease_expires_at = None
+                    canceled += 1
+            return canceled
+
+    async def verify(
+        self, attempt_id: str, worker_id: str, fencing_token: int, *, now: datetime
+    ) -> None:
+        attempt = self._attempts.get(attempt_id)
+        if not _holds_lease(attempt, worker_id, fencing_token, now):
+            raise StaleFencingToken("Lease owner, fencing token or expiry check failed")
+
+
+def _holds_lease(
+    attempt: Attempt | None, worker_id: str, fencing_token: int, now: datetime
+) -> bool:
+    return (
+        attempt is not None
+        and attempt.status in {AttemptStatus.LEASED, AttemptStatus.RUNNING}
+        and attempt.lease_owner == worker_id
+        and attempt.fencing_token == fencing_token
+        and attempt.lease_expires_at is not None
+        and now < attempt.lease_expires_at
+    )

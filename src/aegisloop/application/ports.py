@@ -1,8 +1,9 @@
 from collections.abc import AsyncIterator
+from datetime import datetime
 from typing import Any, Protocol
 
 from aegisloop.domain.enums import EventType
-from aegisloop.domain.models import Task, TaskEvent
+from aegisloop.domain.models import Attempt, Task, TaskEvent
 from aegisloop.security.identity import IdentityContext
 
 
@@ -42,6 +43,36 @@ class UnitOfWork(Protocol):
     async def __aenter__(self) -> "UnitOfWork": ...
 
     async def __aexit__(self, exc_type: object, exc: object, tb: object) -> bool: ...
+
+
+class AttemptStore(Protocol):
+    """Lease queue. Claiming, renewing, reclaiming and verifying attempt ownership."""
+
+    async def enqueue(self, task_id: str, available_at: datetime | None = None) -> Attempt: ...
+
+    async def claim(
+        self, worker_id: str, *, now: datetime, lease_seconds: int
+    ) -> Attempt | None: ...
+
+    async def heartbeat(
+        self,
+        attempt_id: str,
+        worker_id: str,
+        fencing_token: int,
+        *,
+        now: datetime,
+        lease_seconds: int,
+    ) -> bool: ...
+
+    async def complete(self, attempt_id: str, worker_id: str, fencing_token: int) -> bool: ...
+
+    async def reap(self, *, now: datetime) -> int: ...
+
+    async def cancel_for_task(self, task_id: str) -> int: ...
+
+    async def verify(
+        self, attempt_id: str, worker_id: str, fencing_token: int, *, now: datetime
+    ) -> None: ...
 
 
 class ModelProvider(Protocol):

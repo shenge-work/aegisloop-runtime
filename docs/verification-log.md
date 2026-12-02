@@ -19,6 +19,7 @@
 | ENV-006 | 2026-12-03 | E0 | 通过（D1 提交的 CI） |
 | ENV-007 | 2026-12-03 | E0 | 通过（迁址 /Users/Shared 后重建，已被 ENV-008 取代） |
 | ENV-008 | 2026-12-03 | E0 | 通过（迁址 文稿目录后重建） |
+| D2-001 | 2026-12-03 | D2 | 通过（租约、fencing、取消传播） |
 
 ## BASE-001 · Python 3.12 基线验证
 
@@ -138,3 +139,15 @@
 - `ruff` 通过，42 项测试（含 PostgreSQL 契约与集成用例）全部通过。
 
 结论：项目稳定落在文稿目录，环境可按 `environment.md` 从零重建；此前的 `/Users/Shared` 位置已空。
+
+## D2-001 · 租约、fencing 与取消传播
+
+日期：2026-12-03｜证据：`docs/evidence/D2-001.md`
+
+- 迁移 `0003_attempt_lease` 在真实 PostgreSQL 上执行成功，新增 `task_attempts.created_at` 与 `(task_id, fencing_token)` 唯一约束。
+- 租约契约在内存与 PostgreSQL 两个后端各执行一遍：领取、拒绝重复领取、心跳续租、过期回收、token 递增、旧 token 校验失败、取消后不可领取。
+- 100 个并发领取在 `FOR UPDATE SKIP LOCKED` 下只有 1 个获得租约。
+- `scripts/lease_race.py` 用两个真实操作系统进程竞争同一 attempt，结果 `[('worker-1', None), ('worker-0', 1)]`。
+- 持租约者可提交事件；任务取消后迟到提交被拒且事件数不变；租约过期接管后旧 Worker 提交失败、新 Worker 提交成功。
+
+结论：D2 成立。租约持有与提交资格以数据库状态为准，进程内缓存无法越权写入。

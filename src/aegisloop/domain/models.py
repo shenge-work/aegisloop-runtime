@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
-from aegisloop.domain.enums import EventType, TaskStatus
+from aegisloop.domain.enums import AttemptStatus, EventType, TaskStatus
 
 
 def utc_now() -> datetime:
@@ -34,4 +34,19 @@ class TaskEvent:
     schema_version: int = 1
     fencing_token: int = 0
     event_id: str = field(default_factory=lambda: str(uuid4()))
+    created_at: datetime = field(default_factory=utc_now)
+
+
+@dataclass(slots=True)
+class Attempt:
+    """One execution attempt of a task; leases and fencing isolate worker failures."""
+
+    task_id: str
+    id: str = field(default_factory=lambda: str(uuid4()))
+    status: AttemptStatus = AttemptStatus.QUEUED
+    available_at: datetime = field(default_factory=utc_now)
+    lease_owner: str | None = None
+    lease_expires_at: datetime | None = None
+    fencing_token: int = 0
+    retry_count: int = 0
     created_at: datetime = field(default_factory=utc_now)

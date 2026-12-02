@@ -18,6 +18,7 @@ class AttemptStatus(StrEnum):
     RETRY_SCHEDULED = "RETRY_SCHEDULED"
     COMPLETED = "COMPLETED"
     FAILED = "FAILED"
+    CANCELED = "CANCELED"
 
 
 class StepStatus(StrEnum):

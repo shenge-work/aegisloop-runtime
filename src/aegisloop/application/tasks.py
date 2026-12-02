@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 
-from aegisloop.application.ports import EventStore, TaskRepository, UnitOfWork
+from aegisloop.application.ports import AttemptStore, EventStore, TaskRepository, UnitOfWork
 from aegisloop.domain.enums import EventType, TaskStatus
 from aegisloop.domain.errors import InvalidTransition, ResourceNotFound
 from aegisloop.domain.models import Task, TaskEvent, utc_now
@@ -30,12 +30,14 @@ class TaskService:
         tasks: TaskRepository | None = None,
         events: EventStore | None = None,
         unit_of_work: Callable[[], UnitOfWork] | None = None,
+        attempts: AttemptStore | None = None,
     ) -> None:
         if unit_of_work is None:
             if tasks is None or events is None:
                 raise ValueError("Provide either tasks and events, or a unit_of_work factory")
             unit_of_work = lambda: NullUnitOfWork(tasks, events)  # noqa: E731
         self._uow = unit_of_work
+        self._attempts = attempts
 
     async def create_task(
         self,
@@ -126,4 +128,9 @@ class TaskService:
                 ),
                 payload={"previous_status": previous.value, "status": target.value},
             )
-            return saved
+
+        # Cancel propagation runs after the task transaction commits. A worker that
+        # still holds a lease fails its fenced commit because the attempt is CANCELED.
+        if self._attempts is not None:
+            await self._attempts.cancel_for_task(task.id)
+        return saved

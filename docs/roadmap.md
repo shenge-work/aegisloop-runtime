@@ -6,8 +6,8 @@
 | --- | --- | --- | --- |
 | E0 | Python、PostgreSQL、干净基线 | IN_PROGRESS | 环境 READY，真实迁移与自检通过；Docker/MinIO 与模型密钥未配置，属可选 |
 | D1 | 领域模型、PostgreSQL Repository/EventStore、迁移 | VERIFIED | 契约测试双后端通过；进入 D2 队列与租约 |
-| D2 | 队列、Worker、租约、fencing、取消 | NOT_STARTED | 等待 D1 |
-| D3 | Agent、Reducer、Checkpoint、Artifact | NOT_STARTED | 等待 D2 |
+| D2 | 队列、Worker、租约、fencing、取消 | VERIFIED | 两进程竞争与迟交被拒已验证；进入 D3 |
+| D3 | Agent、Reducer、Checkpoint、Artifact | NOT_STARTED | D2 已完成，可开始 |
 | D4 | 工具幂等、副作用恢复、Outbox | NOT_STARTED | 等待 D3 |
 | D5 | MCP、Skills、权限前过滤 | NOT_STARTED | 等待 D4 |
 | D6 | 长期记忆与遗忘 | NOT_STARTED | 等待 D5 |

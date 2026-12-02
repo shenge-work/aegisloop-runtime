@@ -19,7 +19,7 @@
 | --- | --- | --- | --- |
 | E0 | 可重复的开发环境与干净基线 | IN_PROGRESS | ENV-001、ENV-002、ENV-003、ENV-004、DOC-001、BASE-001 |
 | D1 | PostgreSQL 领域存储与事务 | VERIFIED | D1-001 |
-| D2 | 队列、Worker、租约与 fencing | NOT_STARTED | D2-* |
+| D2 | 队列、Worker、租约与 fencing | VERIFIED | D2-001 |
 | D3 | Agent 循环、Reducer、Checkpoint | NOT_STARTED | D3-* |
 | D4 | 工具幂等、恢复与 Outbox | NOT_STARTED | D4-* |
 | D5 | MCP 与 Skills 治理 | NOT_STARTED | D5-* |
@@ -96,8 +96,10 @@ pytest tests/unit/test_state_machine.py tests/unit/test_task_service.py -q
 **验证**
 
 ```bash
-pytest tests/recovery/test_lease.py tests/recovery/test_lease_race.py -q
-pytest tests/recovery/test_reaper.py tests/recovery/test_stale_worker.py -q
+pytest tests/recovery/test_lease.py -q
+AEGISLOOP_TEST_DATABASE_URL="$(make db-url)" pytest tests/recovery/test_attempt_queue.py -q
+AEGISLOOP_TEST_DATABASE_URL="$(make db-url)" pytest tests/recovery/test_fenced_commit.py -q
+PYTHONPATH=src .venv/bin/python scripts/lease_race.py --url "$(make db-url)" --workers 2
 ```
 
 **必须证明**：100 次竞争只有一个有效租约；过期后新 Worker 获得更大 token；旧 Worker 提交全部失败；取消不会被迟到的成功结果覆盖。
