@@ -88,6 +88,20 @@ make db-url       # print DATABASE_URL only, for scripts and CI
 
 The embedded server is a local development convenience, not a production deployment. If you already run PostgreSQL or Docker Compose, set `DATABASE_URL` yourself and skip `make db-up`.
 
+**Switch persistence to PostgreSQL.** Default is `PERSISTENCE_BACKEND=memory`, which loses tasks on restart. With the database running:
+
+```bash
+export PERSISTENCE_BACKEND=postgres
+export DATABASE_URL="$(make db-url)"
+make run          # /health/ready now reports "persistence": "postgres"
+```
+
+Tests run the same persistence contract against both backends. The PostgreSQL arm is skipped unless you point it at a database:
+
+```bash
+AEGISLOOP_TEST_DATABASE_URL="$(make db-url)" make test
+```
+
 ```bash
 # Health
 curl http://localhost:8000/health/ready

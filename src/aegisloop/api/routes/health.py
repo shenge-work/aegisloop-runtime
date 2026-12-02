@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 router = APIRouter(prefix="/health", tags=["health"])
 
@@ -9,5 +9,5 @@ async def live() -> dict[str, str]:
 
 
 @router.get("/ready")
-async def ready() -> dict[str, str]:
-    return {"status": "ready", "persistence": "in-memory"}
+async def ready(request: Request) -> dict[str, str]:
+    return {"status": "ready", "persistence": request.app.state.persistence_name}

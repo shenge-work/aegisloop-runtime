@@ -18,7 +18,7 @@
 | 阶段 | 目标 | 当前状态 | 验证记录 |
 | --- | --- | --- | --- |
 | E0 | 可重复的开发环境与干净基线 | IN_PROGRESS | ENV-001、ENV-002、ENV-003、ENV-004、DOC-001、BASE-001 |
-| D1 | PostgreSQL 领域存储与事务 | NOT_STARTED | D1-* |
+| D1 | PostgreSQL 领域存储与事务 | VERIFIED | D1-001 |
 | D2 | 队列、Worker、租约与 fencing | NOT_STARTED | D2-* |
 | D3 | Agent 循环、Reducer、Checkpoint | NOT_STARTED | D3-* |
 | D4 | 工具幂等、恢复与 Outbox | NOT_STARTED | D4-* |

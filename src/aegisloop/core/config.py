@@ -8,6 +8,7 @@ class Settings(BaseSettings):
 
     app_env: str = "local"
     app_name: str = "AegisLoop Runtime"
+    persistence_backend: str = "memory"
     api_host: str = "0.0.0.0"
     api_port: int = 8000
     database_url: str = "postgresql+asyncpg://aegisloop:aegisloop@localhost:5432/aegisloop"

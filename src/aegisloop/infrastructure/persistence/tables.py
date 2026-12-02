@@ -1,0 +1,38 @@
+"""SQLAlchemy Core table definitions mirroring the Alembic migrations.
+
+Definitions here are for queries only; schema changes belong in migrations/versions.
+"""
+
+import sqlalchemy as sa
+
+metadata = sa.MetaData()
+
+tasks = sa.Table(
+    "tasks",
+    metadata,
+    sa.Column("id", sa.String(36), primary_key=True),
+    sa.Column("tenant_id", sa.String(100), nullable=False),
+    sa.Column("user_id", sa.String(100), nullable=False),
+    sa.Column("goal", sa.Text(), nullable=False),
+    sa.Column("status", sa.String(30), nullable=False),
+    sa.Column("harness_version", sa.String(100), nullable=False),
+    sa.Column("model_config", sa.JSON(), nullable=False),
+    sa.Column("budget", sa.JSON(), nullable=False),
+    sa.Column("version", sa.Integer(), nullable=False),
+    sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("client_request_id", sa.String(200), nullable=True),
+)
+
+task_events = sa.Table(
+    "task_events",
+    metadata,
+    sa.Column("task_id", sa.String(36), primary_key=True),
+    sa.Column("event_seq", sa.BigInteger(), primary_key=True),
+    sa.Column("event_id", sa.String(36), nullable=False),
+    sa.Column("event_type", sa.String(50), nullable=False),
+    sa.Column("payload", sa.JSON(), nullable=False),
+    sa.Column("schema_version", sa.Integer(), nullable=False),
+    sa.Column("fencing_token", sa.BigInteger(), nullable=False),
+    sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+)

@@ -5,7 +5,7 @@
 | 阶段 | 交付 | 状态 | 下一步 / 阻塞 |
 | --- | --- | --- | --- |
 | E0 | Python、PostgreSQL、干净基线 | IN_PROGRESS | 环境 READY，真实迁移与自检通过；Docker/MinIO 与模型密钥未配置，属可选 |
-| D1 | 领域模型、PostgreSQL Repository/EventStore、迁移 | NOT_STARTED | E0 完成后先写存储契约测试 |
+| D1 | 领域模型、PostgreSQL Repository/EventStore、迁移 | VERIFIED | 契约测试双后端通过；进入 D2 队列与租约 |
 | D2 | 队列、Worker、租约、fencing、取消 | NOT_STARTED | 等待 D1 |
 | D3 | Agent、Reducer、Checkpoint、Artifact | NOT_STARTED | 等待 D2 |
 | D4 | 工具幂等、副作用恢复、Outbox | NOT_STARTED | 等待 D3 |

@@ -15,6 +15,7 @@
 | ENV-003 | 2026-12-03 | D1 前置 | 通过（真实迁移，修复配置缺陷） |
 | ENV-004 | 2026-12-03 | E0 | 通过（自检脚本） |
 | ENV-005 | 2026-12-03 | E0 | 通过（CI） |
+| D1-001 | 2026-12-03 | D1 | 通过（PostgreSQL 持久化与事务） |
 
 ## BASE-001 · Python 3.12 基线验证
 
@@ -92,3 +93,14 @@
 - 平台：ubuntu-latest，Python 3.12，`pip install -e ".[dev]"`（不含 `local-db`，不引入嵌入式数据库）。
 - 步骤：Ruff lint、Ruff format、pytest 全部通过。
 - 结论：`dev` 与 `local-db` 分组隔离有效，本地专属依赖不会阻断 CI。
+
+## D1-001 · PostgreSQL 持久化与事务边界
+
+日期：2026-12-03｜证据：`docs/evidence/D1-001.md`
+
+- 迁移 `0002_client_request_id` 在真实 PostgreSQL 上执行成功，新增 `tasks.client_request_id` 与唯一约束 `(tenant_id, user_id, client_request_id)`。
+- 同一组契约测试在内存与 PostgreSQL 两个后端各跑一遍，共 42 项通过：创建幂等、换目标拒绝、事件序号严格递增、增量读取、非所有者不可见、乐观版本冲突、过期序号拒绝。
+- 事务回滚：任务已插入、事件序列化失败时整笔回滚，表中无半提交行。
+- 跨进程持久化：以 `PERSISTENCE_BACKEND=postgres` 创建任务后重启服务，任务与 `event_seq=1` 的事件仍可读取。
+
+结论：D1 的存储与事务契约成立；内存适配器仅作开发便利，不再承担持久化承诺。

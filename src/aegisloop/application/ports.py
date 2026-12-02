@@ -33,6 +33,17 @@ class EventStore(Protocol):
     async def latest_seq(self, task_id: str) -> int: ...
 
 
+class UnitOfWork(Protocol):
+    """One transactional boundary. Task state, events and Outbox commit together."""
+
+    tasks: "TaskRepository"
+    events: "EventStore"
+
+    async def __aenter__(self) -> "UnitOfWork": ...
+
+    async def __aexit__(self, exc_type: object, exc: object, tb: object) -> bool: ...
+
+
 class ModelProvider(Protocol):
     async def invoke(self, request: dict[str, Any]) -> dict[str, Any]: ...
 

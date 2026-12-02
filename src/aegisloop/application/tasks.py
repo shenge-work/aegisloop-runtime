@@ -1,4 +1,8 @@
-from aegisloop.application.ports import EventStore, TaskRepository
+"""TaskService: control-plane commands over a transactional unit of work."""
+
+from collections.abc import Callable
+
+from aegisloop.application.ports import EventStore, TaskRepository, UnitOfWork
 from aegisloop.domain.enums import EventType, TaskStatus
 from aegisloop.domain.errors import InvalidTransition, ResourceNotFound
 from aegisloop.domain.models import Task, TaskEvent, utc_now
@@ -6,10 +10,32 @@ from aegisloop.domain.state_machine import ensure_task_transition
 from aegisloop.security.identity import IdentityContext
 
 
-class TaskService:
+class NullUnitOfWork:
+    """Development boundary: no database transaction, keeps adapters pluggable."""
+
     def __init__(self, tasks: TaskRepository, events: EventStore) -> None:
-        self._tasks = tasks
-        self._events = events
+        self.tasks = tasks
+        self.events = events
+
+    async def __aenter__(self) -> UnitOfWork:
+        return self
+
+    async def __aexit__(self, exc_type: object, exc: object, tb: object) -> bool:
+        return False
+
+
+class TaskService:
+    def __init__(
+        self,
+        tasks: TaskRepository | None = None,
+        events: EventStore | None = None,
+        unit_of_work: Callable[[], UnitOfWork] | None = None,
+    ) -> None:
+        if unit_of_work is None:
+            if tasks is None or events is None:
+                raise ValueError("Provide either tasks and events, or a unit_of_work factory")
+            unit_of_work = lambda: NullUnitOfWork(tasks, events)  # noqa: E731
+        self._uow = unit_of_work
 
     async def create_task(
         self,
@@ -21,40 +47,44 @@ class TaskService:
         model_config: dict,
         budget: dict[str, int],
     ) -> Task:
-        existing = await self._tasks.get_by_client_request_id(
-            identity.tenant_id, identity.user_id, client_request_id
-        )
-        if existing is not None:
-            if existing.goal != goal:
-                raise InvalidTransition("client_request_id is already bound to a different goal")
-            return existing
+        async with self._uow() as uow:
+            existing = await uow.tasks.get_by_client_request_id(
+                identity.tenant_id, identity.user_id, client_request_id
+            )
+            if existing is not None:
+                if existing.goal != goal:
+                    raise InvalidTransition(
+                        "client_request_id is already bound to a different goal"
+                    )
+                return existing
 
-        task = Task(
-            tenant_id=identity.tenant_id,
-            user_id=identity.user_id,
-            goal=goal,
-            harness_version=harness_version,
-            model_config=model_config,
-            budget=budget,
-        )
-        await self._tasks.add(task, client_request_id)
-        await self._events.append(
-            task.id,
-            expected_seq=0,
-            event_type=EventType.TASK_CREATED,
-            payload={
-                "tenant_id": task.tenant_id,
-                "user_id": task.user_id,
-                "goal": task.goal,
-                "harness_version": task.harness_version,
-                "model_config": task.model_config,
-                "budget": task.budget,
-            },
-        )
-        return task
+            task = Task(
+                tenant_id=identity.tenant_id,
+                user_id=identity.user_id,
+                goal=goal,
+                harness_version=harness_version,
+                model_config=model_config,
+                budget=budget,
+            )
+            await uow.tasks.add(task, client_request_id)
+            await uow.events.append(
+                task.id,
+                expected_seq=0,
+                event_type=EventType.TASK_CREATED,
+                payload={
+                    "tenant_id": task.tenant_id,
+                    "user_id": task.user_id,
+                    "goal": task.goal,
+                    "harness_version": task.harness_version,
+                    "model_config": task.model_config,
+                    "budget": task.budget,
+                },
+            )
+            return task
 
     async def get_task(self, identity: IdentityContext, task_id: str) -> Task:
-        task = await self._tasks.get(task_id)
+        async with self._uow() as uow:
+            task = await uow.tasks.get(task_id)
         if task is None or not identity.owns(task.tenant_id, task.user_id):
             raise ResourceNotFound("Task not found")
         return task
@@ -63,30 +93,37 @@ class TaskService:
         self, identity: IdentityContext, task_id: str, after: int = 0
     ) -> list[TaskEvent]:
         await self.get_task(identity, task_id)
-        return [event async for event in self._events.stream_after(task_id, after)]
+        async with self._uow() as uow:
+            return [event async for event in uow.events.stream_after(task_id, after)]
 
     async def cancel_task(self, identity: IdentityContext, task_id: str) -> Task:
-        task = await self.get_task(identity, task_id)
-        if task.status in {TaskStatus.CANCELING, TaskStatus.CANCELED}:
-            return task
-        if task.status in {TaskStatus.SUCCEEDED, TaskStatus.FAILED}:
-            raise InvalidTransition(f"Cannot cancel a task in {task.status}")
+        async with self._uow() as uow:
+            task = await uow.tasks.get(task_id)
+            if task is None or not identity.owns(task.tenant_id, task.user_id):
+                raise ResourceNotFound("Task not found")
+            if task.status in {TaskStatus.CANCELING, TaskStatus.CANCELED}:
+                return task
+            if task.status in {TaskStatus.SUCCEEDED, TaskStatus.FAILED}:
+                raise InvalidTransition(f"Cannot cancel a task in {task.status}")
 
-        target = TaskStatus.CANCELED if task.status == TaskStatus.PENDING else TaskStatus.CANCELING
-        ensure_task_transition(task.status, target)
-        previous = task.status
-        latest_seq = await self._events.latest_seq(task.id)
-        task.status = target
-        task.updated_at = utc_now()
-        saved = await self._tasks.save(task, expected_version=task.version)
-        await self._events.append(
-            task.id,
-            expected_seq=latest_seq,
-            event_type=(
-                EventType.TASK_CANCELED
-                if target == TaskStatus.CANCELED
-                else EventType.TASK_CANCEL_REQUESTED
-            ),
-            payload={"previous_status": previous, "status": target},
-        )
-        return saved
+            target = (
+                TaskStatus.CANCELED if task.status == TaskStatus.PENDING else TaskStatus.CANCELING
+            )
+            ensure_task_transition(task.status, target)
+            previous = task.status
+            latest_seq = await uow.events.latest_seq(task.id)
+
+            task.status = target
+            task.updated_at = utc_now()
+            saved = await uow.tasks.save(task, expected_version=task.version)
+            await uow.events.append(
+                task.id,
+                expected_seq=latest_seq,
+                event_type=(
+                    EventType.TASK_CANCELED
+                    if target == TaskStatus.CANCELED
+                    else EventType.TASK_CANCEL_REQUESTED
+                ),
+                payload={"previous_status": previous.value, "status": target.value},
+            )
+            return saved

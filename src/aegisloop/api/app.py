@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
@@ -16,18 +18,40 @@ from aegisloop.infrastructure.persistence.in_memory import (
     InMemoryEventStore,
     InMemoryTaskRepository,
 )
+from aegisloop.infrastructure.persistence.postgres import PostgresDatabase
 from aegisloop.observability.tracing import configure_observability
 
 
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_observability(settings)
+
+    database: PostgresDatabase | None = None
+    if settings.persistence_backend == "postgres":
+        database = PostgresDatabase(settings.database_url)
+        task_service = TaskService(unit_of_work=database.unit_of_work)
+        persistence_name = "postgres"
+    else:
+        task_service = TaskService(InMemoryTaskRepository(), InMemoryEventStore())
+        persistence_name = "in-memory"
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        if database is not None:
+            await database.ping()
+        yield
+        if database is not None:
+            await database.dispose()
+
     app = FastAPI(
         title=settings.app_name,
         version=__version__,
         description="Durable, auditable runtime for long-running agent tasks.",
+        lifespan=lifespan,
     )
-    app.state.task_service = TaskService(InMemoryTaskRepository(), InMemoryEventStore())
+    app.state.task_service = task_service
+    app.state.database = database
+    app.state.persistence_name = persistence_name
 
     status_by_error = {
         ResourceNotFound: 404,
