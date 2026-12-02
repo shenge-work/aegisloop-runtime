@@ -12,6 +12,7 @@ from aegisloop.domain.models import (
     TaskEvent,
 )
 from aegisloop.domain.tool import ToolInvocation
+from aegisloop.memory.store import MemoryQuery, MemoryRecord
 from aegisloop.security.identity import IdentityContext
 
 
@@ -140,11 +141,15 @@ class OutboxStore(Protocol):
 
 
 class MemoryStore(Protocol):
-    async def write(self, record: dict[str, Any], identity: IdentityContext) -> dict[str, Any]: ...
+    async def write(self, record: MemoryRecord, identity: IdentityContext) -> MemoryRecord: ...
 
-    async def recall(
-        self, query: dict[str, Any], identity: IdentityContext
-    ) -> list[dict[str, Any]]: ...
+    async def recall(self, query: MemoryQuery, identity: IdentityContext) -> list[MemoryRecord]: ...
+
+    async def get(self, memory_id: str, identity: IdentityContext) -> MemoryRecord | None: ...
+
+    async def forget(
+        self, memory_id: str, identity: IdentityContext, *, now: datetime | None = None
+    ) -> None: ...
 
 
 class PolicyEngine(Protocol):

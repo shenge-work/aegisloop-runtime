@@ -77,6 +77,25 @@ tool_invocations = sa.Table(
     sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
 )
 
+memory_records = sa.Table(
+    "memory_records",
+    metadata,
+    sa.Column("id", sa.String(36), primary_key=True),
+    sa.Column("tenant_id", sa.String(100), nullable=False),
+    sa.Column("user_id", sa.String(100), nullable=False),
+    sa.Column("kind", sa.String(50), nullable=False),
+    sa.Column("content", sa.Text(), nullable=False),
+    sa.Column("visibility", sa.String(20), nullable=False),
+    sa.Column("memory_scope", sa.String(50), nullable=False),
+    sa.Column("source_task_id", sa.String(36), nullable=False),
+    sa.Column("source_event_seq", sa.BigInteger(), nullable=False),
+    sa.Column("confidence", sa.Float(), nullable=False),
+    sa.Column("supersedes", sa.String(36), nullable=True),
+    sa.Column("superseded_by", sa.String(36), nullable=True),
+    sa.Column("deleted_at", sa.DateTime(timezone=True), nullable=True),
+    sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+)
+
 outbox = sa.Table(
     "outbox",
     metadata,

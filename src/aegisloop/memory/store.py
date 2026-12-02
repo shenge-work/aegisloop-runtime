@@ -1,5 +1,27 @@
+"""Long-term memory: gated writes, pre-filtered recall, and tombstones that keep no text."""
+
+import math
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any
+
+from aegisloop.domain.errors import DomainError, Forbidden
+from aegisloop.security.identity import IdentityContext
+
+EMBEDDING_DIM = 8
+MIN_CONFIDENCE = 0.5
+MAX_CONTENT = 2000
+
+
+class MemoryRejected(DomainError):
+    pass
+
+
+class Visibility(StrEnum):
+    PRIVATE = "private"
+    TENANT = "tenant"
+    PUBLIC = "public"
 
 
 @dataclass(frozen=True, slots=True)
@@ -16,3 +38,102 @@ class MemoryRecord:
     confidence: float
     created_at: datetime
     supersedes: str | None = None
+    embedding: tuple[float, ...] = ()
+    superseded_by: str | None = None
+    deleted_at: datetime | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class MemoryQuery:
+    embedding: tuple[float, ...]
+    kind: str | None = None
+    memory_scope: str | None = None
+    limit: int = 5
+
+
+def default_now() -> datetime:
+    return datetime.now(UTC)
+
+
+class MemoryWriteGate:
+    """Everything that has to be true before a memory is allowed to exist."""
+
+    def check(self, record: MemoryRecord, identity: IdentityContext) -> None:
+        if not identity.owns(record.tenant_id, record.user_id):
+            raise Forbidden("a memory belongs to its author")
+        if record.visibility not in {item.value for item in Visibility}:
+            raise MemoryRejected(f"unknown visibility {record.visibility}")
+        if record.visibility == Visibility.PUBLIC and record.kind == "secret":
+            raise MemoryRejected("secrets cannot be public")
+        if not record.content.strip() or len(record.content) > MAX_CONTENT:
+            raise MemoryRejected("memory content is empty or too long")
+        if record.confidence < MIN_CONFIDENCE:
+            raise MemoryRejected("confidence below the write threshold")
+        if not record.source_task_id or record.source_event_seq < 1:
+            raise MemoryRejected("a memory must point at the event that produced it")
+        if len(record.embedding) != EMBEDDING_DIM:
+            raise MemoryRejected(f"embedding must have {EMBEDDING_DIM} dimensions")
+
+
+def _distance(left: tuple[float, ...], right: tuple[float, ...]) -> float:
+    return math.sqrt(sum((a - b) ** 2 for a, b in zip(left, right, strict=True)))
+
+
+def _visible(record: MemoryRecord, identity: IdentityContext, query: MemoryQuery) -> bool:
+    if record.deleted_at is not None or record.superseded_by is not None:
+        return False
+    if not identity.owns(record.tenant_id, record.user_id):
+        return False
+    if query.kind is not None and record.kind != query.kind:
+        return False
+    return not (query.memory_scope is not None and record.memory_scope != query.memory_scope)
+
+
+class InMemoryMemoryStore:
+    """Same semantics as PostgreSQL, small enough to reason about in tests."""
+
+    def __init__(self) -> None:
+        self._records: dict[str, MemoryRecord] = {}
+
+    async def write(self, record: MemoryRecord, identity: IdentityContext) -> MemoryRecord:
+        if record.supersedes:
+            previous = self._records.get(record.supersedes)
+            if previous is None or not identity.owns(previous.tenant_id, previous.user_id):
+                raise Forbidden("cannot supersede a memory you do not own")
+            self._records[record.supersedes] = _replace(previous, superseded_by=record.id)
+        self._records[record.id] = record
+        return record
+
+    async def recall(self, query: MemoryQuery, identity: IdentityContext) -> list[MemoryRecord]:
+        rows = [record for record in self._records.values() if _visible(record, identity, query)]
+        ranked = sorted(rows, key=lambda record: _distance(query.embedding, record.embedding))
+        return ranked[: query.limit]
+
+    async def get(self, memory_id: str, identity: IdentityContext) -> MemoryRecord | None:
+        record = self._records.get(memory_id)
+        if record is None or record.deleted_at is not None:
+            return None
+        if not identity.owns(record.tenant_id, record.user_id):
+            return None
+        return record
+
+    async def forget(
+        self, memory_id: str, identity: IdentityContext, *, now: datetime | None = None
+    ) -> None:
+        record = self._records.get(memory_id)
+        if record is None:
+            return
+        if not identity.owns(record.tenant_id, record.user_id):
+            raise Forbidden("cannot forget another user's memory")
+        self._records[memory_id] = _replace(
+            record,
+            content="",
+            embedding=tuple(0.0 for _ in record.embedding),
+            deleted_at=now or default_now(),
+        )
+
+
+def _replace(record: MemoryRecord, **changes: Any) -> MemoryRecord:
+    values = {field: getattr(record, field) for field in record.__slots__}
+    values.update(changes)
+    return MemoryRecord(**values)
