@@ -1,0 +1,64 @@
+"""Artifact storage. Large model/tool output lives here, not in the event log."""
+
+import asyncio
+import hashlib
+from pathlib import Path
+
+from aegisloop.application.ports import ArtifactStore
+from aegisloop.domain.models import ArtifactRef
+
+_SCHEME = "local://"
+
+_SUFFIXES = {
+    "application/json": ".json",
+    "text/plain": ".txt",
+    "text/markdown": ".md",
+}
+
+
+class InMemoryArtifactStore(ArtifactStore):
+    def __init__(self) -> None:
+        self._blobs: dict[str, bytes] = {}
+
+    async def put(self, data: bytes, media_type: str) -> ArtifactRef:
+        sha = hashlib.sha256(data).hexdigest()
+        uri = f"mem://{sha}"
+        self._blobs[uri] = data
+        return ArtifactRef(uri=uri, sha256=sha, size=len(data), media_type=media_type)
+
+    async def get(self, uri: str) -> bytes:
+        return self._blobs[uri]
+
+
+class LocalArtifactStore(ArtifactStore):
+    """Content-addressed files on disk; a development stand-in for object storage."""
+
+    def __init__(self, root: Path) -> None:
+        self._root = root
+        self._root.mkdir(parents=True, exist_ok=True)
+
+    async def put(self, data: bytes, media_type: str) -> ArtifactRef:
+        sha = hashlib.sha256(data).hexdigest()
+        suffix = _SUFFIXES.get(media_type, ".bin")
+        path = self._root / sha[:2] / f"{sha}{suffix}"
+        await asyncio.to_thread(self._write_once, path, data)
+        return ArtifactRef(
+            uri=f"{_SCHEME}{sha}{suffix}",
+            sha256=sha,
+            size=len(data),
+            media_type=media_type,
+        )
+
+    async def get(self, uri: str) -> bytes:
+        if not uri.startswith(_SCHEME):
+            raise ValueError(f"Unsupported artifact uri {uri}")
+        relative = uri[len(_SCHEME) :]
+        path = self._root / relative[:2] / relative
+        return await asyncio.to_thread(path.read_bytes)
+
+    @staticmethod
+    def _write_once(path: Path, data: bytes) -> None:
+        if path.exists():
+            return
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)

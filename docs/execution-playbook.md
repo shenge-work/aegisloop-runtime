@@ -20,7 +20,7 @@
 | E0 | 可重复的开发环境与干净基线 | IN_PROGRESS | ENV-001、ENV-002、ENV-003、ENV-004、DOC-001、BASE-001 |
 | D1 | PostgreSQL 领域存储与事务 | VERIFIED | D1-001 |
 | D2 | 队列、Worker、租约与 fencing | VERIFIED | D2-001 |
-| D3 | Agent 循环、Reducer、Checkpoint | NOT_STARTED | D3-* |
+| D3 | Agent 循环、Reducer、Checkpoint | VERIFIED | D3-001 |
 | D4 | 工具幂等、恢复与 Outbox | NOT_STARTED | D4-* |
 | D5 | MCP 与 Skills 治理 | NOT_STARTED | D5-* |
 | D6 | 长期记忆生命周期 | NOT_STARTED | D6-* |

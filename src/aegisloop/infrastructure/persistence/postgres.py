@@ -178,6 +178,10 @@ class PostgresDatabase:
         self._sessionmaker = async_sessionmaker(self._engine, expire_on_commit=False)
 
     @property
+    def sessionmaker(self) -> async_sessionmaker[AsyncSession]:
+        return self._sessionmaker
+
+    @property
     def attempt_queue(self) -> "PostgresAttemptQueue":
         return PostgresAttemptQueue(self._sessionmaker)
 

@@ -3,7 +3,13 @@ from datetime import datetime
 from typing import Any, Protocol
 
 from aegisloop.domain.enums import EventType
-from aegisloop.domain.models import Attempt, Task, TaskEvent
+from aegisloop.domain.models import (
+    ArtifactRef,
+    Attempt,
+    CheckpointRecord,
+    Task,
+    TaskEvent,
+)
 from aegisloop.security.identity import IdentityContext
 
 
@@ -73,6 +79,18 @@ class AttemptStore(Protocol):
     async def verify(
         self, attempt_id: str, worker_id: str, fencing_token: int, *, now: datetime
     ) -> None: ...
+
+
+class CheckpointStore(Protocol):
+    async def load(self, task_id: str) -> CheckpointRecord | None: ...
+
+    async def save(self, record: CheckpointRecord) -> None: ...
+
+
+class ArtifactStore(Protocol):
+    async def put(self, data: bytes, media_type: str) -> ArtifactRef: ...
+
+    async def get(self, uri: str) -> bytes: ...
 
 
 class ModelProvider(Protocol):

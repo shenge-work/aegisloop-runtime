@@ -20,6 +20,7 @@
 | ENV-007 | 2026-12-03 | E0 | 通过（迁址 /Users/Shared 后重建，已被 ENV-008 取代） |
 | ENV-008 | 2026-12-03 | E0 | 通过（迁址 文稿目录后重建） |
 | D2-001 | 2026-12-03 | D2 | 通过（租约、fencing、取消传播） |
+| D3-001 | 2026-12-03 | D3 | 通过（Reducer、重放、Checkpoint、Artifact） |
 
 ## BASE-001 · Python 3.12 基线验证
 
@@ -151,3 +152,16 @@
 - 持租约者可提交事件；任务取消后迟到提交被拒且事件数不变；租约过期接管后旧 Worker 提交失败、新 Worker 提交成功。
 
 结论：D2 成立。租约持有与提交资格以数据库状态为准，进程内缓存无法越权写入。
+
+## D3-001 · Reducer、重放、Checkpoint 与 Artifact
+
+日期：2026-12-03｜证据：`docs/evidence/D3-001.md`
+
+- 新增纯函数 Reducer：同一事件序列两次归约得到相同 `state_hash`；序号断档、跨任务事件、未知事件类型均拒绝。
+- Checkpoint 在内存与 PostgreSQL 两个后端各实现一份；20 事件全量重放后保存，追加 10 事件，增量重放与强制全量重放的哈希一致。
+- 篡改 Checkpoint 的 `state_json` 后，重放识别哈希不匹配并标记丢弃，回退到事件 0，结果与干净重放一致；跨 harness 版本的 Checkpoint 同样被忽略。
+- 1 MB 模型输出写入 Artifact，事件 payload 序列化小于 1 KB，只保留 URI、哈希、大小与摘要；按 URI 可取回等长内容。
+- `AgentLoop` 按步保存 Checkpoint，第 2 次模型调用后记录的 `last_event_seq=3`，哈希与该步状态一致。
+- 全量测试 74 项通过（含 PostgreSQL 分支）。
+
+结论：D3 成立。状态可由事件完全重建，Checkpoint 只是可丢弃的加速缓存。

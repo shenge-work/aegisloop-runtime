@@ -50,3 +50,21 @@ class Attempt:
     fencing_token: int = 0
     retry_count: int = 0
     created_at: datetime = field(default_factory=utc_now)
+
+
+@dataclass(slots=True, frozen=True)
+class ArtifactRef:
+    uri: str
+    sha256: str
+    size: int
+    media_type: str
+
+
+@dataclass(slots=True, frozen=True)
+class CheckpointRecord:
+    task_id: str
+    last_event_seq: int
+    state_json: dict[str, Any]
+    state_hash: str
+    harness_version: str
+    created_at: datetime = field(default_factory=utc_now)

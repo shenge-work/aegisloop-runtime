@@ -50,3 +50,14 @@ task_attempts = sa.Table(
     sa.Column("retry_count", sa.Integer(), nullable=False),
     sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
 )
+
+checkpoints = sa.Table(
+    "checkpoints",
+    metadata,
+    sa.Column("task_id", sa.String(36), primary_key=True),
+    sa.Column("last_event_seq", sa.BigInteger(), nullable=False),
+    sa.Column("state_json", sa.JSON(), nullable=False),
+    sa.Column("state_hash", sa.String(64), nullable=False),
+    sa.Column("harness_version", sa.String(100), nullable=False),
+    sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+)
