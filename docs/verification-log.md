@@ -97,7 +97,7 @@
 
 ## ENV-005 · 持续集成
 
-日期：2026-12-03｜提交：`da46c49`｜证据：GitHub Actions 运行 `CI / test`
+日期：2026-12-03｜提交：`6e73cff`｜证据：GitHub Actions 运行 `CI / test`
 
 - 平台：ubuntu-latest，Python 3.12，`pip install -e ".[dev]"`（不含 `local-db`，不引入嵌入式数据库）。
 - 步骤：Ruff lint、Ruff format、pytest 全部通过。
@@ -116,7 +116,7 @@
 
 ## ENV-006 · D1 提交的持续集成
 
-日期：2026-12-03｜提交：`8eb4043`｜证据：GitHub Actions 运行 `CI / test`
+日期：2026-12-03｜提交：`d3d7549`｜证据：GitHub Actions 运行 `CI / test`
 
 - ubuntu-latest + Python 3.12，`pip install -e ".[dev]"`，Ruff 与 pytest 通过。
 - 无 `AEGISLOOP_TEST_DATABASE_URL` 时 PostgreSQL 契约与集成用例自动跳过，内存契约仍完整执行。
@@ -138,7 +138,7 @@
 
 日期：2026-12-03｜位置：`~/Documents/aegisloop-runtime`
 
-- 按要求从 `/Users/Shared` 移动到 `~/Documents`（Finder 中的“文稿”），Git 历史与远端 `ce111bf` 一致。
+- 按要求从 `/Users/Shared` 移动到 `~/Documents`（Finder 中的“文稿”），Git 历史与远端 `ba09781` 一致。
 - 同样因 `.venv` 与 `.dev/pgdata` 内含旧绝对路径，删除重建：Python 3.12.14、`.[dev,local-db]`、PostgreSQL 16.2 + pgvector 0.6.2。
 - `alembic upgrade head` 从空库执行 `0001_initial` 与 `0002_client_request_id`；`check-env.sh` 输出 READY。
 - `ruff` 通过，42 项测试（含 PostgreSQL 契约与集成用例）全部通过。
