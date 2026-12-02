@@ -13,7 +13,7 @@ jobs:
         image: pgvector/pgvector:pg16
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: aegisloop
         ports:
           - 5432:5432
@@ -23,8 +23,8 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/aegisloop
-      AEGISLOOP_TEST_DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/aegisloop
+      DATABASE_URL: postgresql+asyncpg://postgres@localhost:5432/aegisloop
+      AEGISLOOP_TEST_DATABASE_URL: postgresql+asyncpg://postgres@localhost:5432/aegisloop
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,4 +42,14 @@ jobs:
       - name: Migrate
         run: alembic upgrade head
       - name: Tests
-        run: pytest
+        run: pytest -q --junitxml=/tmp/junit.xml
+      - name: Assert the database suite actually ran
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          tree = ET.parse("/tmp/junit.xml")
+          cases = list(tree.iter("testcase"))
+          skipped = sum(1 for case in cases if case.find("skipped") is not None)
+          print(f"{len(cases)} tests, {skipped} skipped")
+          assert skipped <= 1, f"expected at most 1 skip, got {skipped}"
+          PY

@@ -27,6 +27,8 @@ ALLOWED_SAMPLES = (
     "aegisloop" + ":" + "aegisloop@",
     "/Users" + "/Shared/",
     "@users.noreply" + ".github.com",
+    # Fixed throwaway password of the CI service container, not a real credential.
+    "postgres" + ":" + "postgres@",
 )
 
 

@@ -79,6 +79,7 @@ async def run(
     *,
     artifact_root: Path,
     crash_after: int = 0,
+    pause_after: int = 0,
     lease_seconds: int = 30,
 ) -> int:
     db = _db(dsn)
@@ -111,6 +112,8 @@ async def run(
         committed += 1
         if crash_after and committed >= crash_after:
             os._exit(137)
+        if pause_after and committed == pause_after:
+            await asyncio.sleep(600)
 
         if response["type"] == "tool_call":
             tool_name = response["tool"]
@@ -136,6 +139,8 @@ async def run(
             committed += 1
             if crash_after and committed >= crash_after:
                 os._exit(137)
+            if pause_after and committed == pause_after:
+                await asyncio.sleep(600)
 
     await queue.complete(attempt.id, worker_id, attempt.fencing_token)
     return 0
@@ -147,6 +152,7 @@ def main() -> None:
     parser.add_argument("--dsn", default=os.environ.get("AEGISLOOP_DATABASE_URL", ""))
     parser.add_argument("--artifacts", type=Path, default=Path(".dev/demo-artifacts"))
     parser.add_argument("--crash-after", type=int, default=0)
+    parser.add_argument("--pause-after", type=int, default=0)
     parser.add_argument("--lease-seconds", type=int, default=30)
     args = parser.parse_args()
     if not args.dsn:
@@ -157,6 +163,7 @@ def main() -> None:
             args.task_id,
             artifact_root=args.artifacts,
             crash_after=args.crash_after,
+            pause_after=args.pause_after,
             lease_seconds=args.lease_seconds,
         )
     )

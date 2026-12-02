@@ -30,6 +30,10 @@ benchmark:
 demo:
 	PYTHONPATH=src:. AEGISLOOP_DATABASE_URL="$$($(PY) scripts/dev_db.py --url-only)" $(PY) -m demo.run_demo
 
+# One worker killed with SIGKILL from outside: lease expires, reaper resumes it.
+kill-demo:
+	PYTHONPATH=src:. AEGISLOOP_DATABASE_URL="$$($(PY) scripts/dev_db.py --url-only)" $(PY) -m demo.external_kill
+
 # 30 minutes of real tasks with periodic crashes, races and duplicate deliveries.
 soak:
 	PYTHONPATH=src:. AEGISLOOP_DATABASE_URL="$$($(PY) scripts/dev_db.py --url-only)" $(PY) scripts/soak.py --minutes 30

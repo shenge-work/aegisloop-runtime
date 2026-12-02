@@ -218,6 +218,7 @@ make lint          # Ruff 静态检查与格式检查
 make matrix        # 生成确定性的基准测试计划
 make benchmark     # 用确定性模型跑 32 组校准，写出溯源结果
 make demo          # 五个真实 Worker 镜头：正常、恢复、越权、重复副作用、审批门禁
+make kill-demo     # 从外部 SIGKILL 一个 Worker，验证租约回收与续跑
 make soak          # 30 分钟长稳，周期注入崩溃、竞争与重复投递
 make scan          # 扫描当前树与 Git 历史中的凭据、路径与私有标识
 ```
