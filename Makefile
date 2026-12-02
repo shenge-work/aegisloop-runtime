@@ -1,19 +1,33 @@
-.PHONY: setup test lint run matrix
+.PHONY: setup test lint run matrix env db-up db-url migrate
+
+PY := .venv/bin/python
 
 setup:
-	python3 -m venv .venv
-	.venv/bin/python -m pip install --upgrade pip
-	.venv/bin/pip install -e ".[dev]"
+	uv venv .venv --python 3.12
+	uv pip install --python $(PY) -e ".[dev,local-db]"
+
+env:
+	scripts/check-env.sh
 
 test:
-	.venv/bin/pytest
+	$(PY) -m pytest
 
 lint:
-	.venv/bin/ruff check src benchmark tests
-	.venv/bin/ruff format --check src benchmark tests
+	.venv/bin/ruff check src benchmark tests scripts
+	.venv/bin/ruff format --check src benchmark tests scripts
 
 run:
-	.venv/bin/uvicorn aegisloop.api.app:create_app --factory --reload
+	$(PY) -m uvicorn aegisloop.api.app:create_app --factory --reload
 
 matrix:
-	PYTHONPATH=src:. .venv/bin/python -m benchmark.runners.matrix
+	PYTHONPATH=src:. $(PY) -m benchmark.runners.matrix
+
+# Embedded PostgreSQL + pgvector; no Docker or Homebrew required.
+db-up:
+	$(PY) scripts/dev_db.py
+
+db-url:
+	@$(PY) scripts/dev_db.py --url-only
+
+migrate:
+	DATABASE_URL="$$($(PY) scripts/dev_db.py --url-only)" .venv/bin/alembic upgrade head

@@ -1,0 +1,85 @@
+# 验证记录
+
+真实执行结果只写这里。没有本文件的记录，任何阶段不得标记为 `VERIFIED`。
+
+> 2026-12-03 说明：本文件在补充环境验证时被整体重写，上一版本未提交到 Git，原 `ENV-001` 正文已不可恢复。`BASE-001` 已依据 `docs/evidence/BASE-001.md` 重建；其余条目为本轮实测新增。后续只追加，不覆盖。
+
+## 索引
+
+| 编号 | 日期 | 阶段 | 结论 |
+|---|---|---|---|
+| BASE-001 | 2026-12-02 | E0 | 通过（代码基线） |
+| ENV-001 | 2026-12-03 | E0 | 通过（环境清单） |
+| DOC-001 | 2026-12-03 | E0 | 通过（作业文档整理） |
+| ENV-002 | 2026-12-03 | E0 | 通过（嵌入式 PostgreSQL + pgvector） |
+| ENV-003 | 2026-12-03 | D1 前置 | 通过（真实迁移，修复配置缺陷） |
+| ENV-004 | 2026-12-03 | E0 | 通过（自检脚本） |
+
+## BASE-001 · Python 3.12 基线验证
+
+日期：2026-12-02｜证据：`docs/evidence/BASE-001.md`
+
+- `python --version`：3.12.14。
+- `make lint`：Ruff 检查通过，54 个文件格式一致。
+- `make test`：25 passed。
+- `make matrix`：96 组 PLANNED，`plan_digest=fbda977966c575cac307725c9ce20e2894b811d8f625dfc336174da18ee80dce`。
+
+结论：静态检查、既有测试与矩阵生成通过。矩阵全部为 PLANNED，不代表模型质量或可靠性；不证明 PostgreSQL、Worker 恢复、MCP、长期记忆或 30min+ 能力。
+
+## ENV-001 · 环境清单
+
+日期：2026-12-03｜证据：`scripts/check-env.sh` 输出
+
+| 项 | 实测值 |
+|---|---|
+| 操作系统 | macOS 26.2，arm64 |
+| Python | 3.12.14 |
+| PostgreSQL | 16.2（嵌入式） |
+| pgvector | 0.6.2 |
+| Docker 守护进程 | 不可用，CLI 存在 |
+| Homebrew / Lima | 未安装 |
+| 模型密钥 | 未配置 |
+
+结论：本机可完成开发与测试，但不具备容器路线与真实模型跑批条件。详见 `environment.md`。
+
+## DOC-001 · 作业文档整理
+
+日期：2026-12-03｜命令：`lark-cli drive files list`、`drive +create-folder`、`drive +move`
+
+- 某历史项目目录原有两个候选：根目录《架构设计与开源改造方案》，`外部参考项目/` 下《自主架构与核心实现设计》。
+- 保留自主设计文档，旧改造方案移入新建的 `归档 · 旧方案` 文件夹，不删除、可恢复。
+- 复核目录：`归档 · 旧方案`、`外部参考项目`、`某内部目录`。
+
+结论：保留主线唯一。旧方案仅作历史材料，不参与实现指导。
+
+## ENV-002 · 嵌入式 PostgreSQL 与 pgvector
+
+日期：2026-12-03｜命令：`python scripts/dev_db.py`
+
+- 首次尝试 `pgserver` 于 Python 3.14 失败：无 `cp314` wheel。
+- 改用项目 3.12 环境后成功：PostgreSQL 16.2，pgvector 0.6.2，数据目录 `.dev/pgdata`。
+- 以 `cleanup_mode=None` 启动后，脚本退出数据库仍可用。
+
+结论：在无 Docker、无 Homebrew 的机器上获得真实 PostgreSQL，可用于迁移与事务验证；不改变生产使用独立 PostgreSQL 的选型。
+
+## ENV-003 · 初始迁移
+
+日期：2026-12-03｜命令：`alembic upgrade head`
+
+- 首次执行失败：`configparser.MissingSectionHeaderError`，`alembic.ini` 缺少 `[alembic]` 段头。
+- 补充段头后成功，数据库得到表：`alembic_version`、`checkpoints`、`outbox`、`task_attempts`、`task_events`、`tasks`、`tool_invocations`。
+- 扩展：`plpgsql 1.0`、`vector 0.6.2`；`task_events` 共 8 列。
+- 重复执行 `make migrate` 无新增 upgrade，退出码 0。
+
+结论：迁移在真实数据库上可执行且幂等。此前迁移从未连接真实数据库，属骨架遗留缺陷，已修复并记录。
+
+## ENV-004 · 环境自检
+
+日期：2026-12-03｜命令：`scripts/check-env.sh`
+
+- 解释器 3.12，依赖 fastapi、pydantic、pydantic_settings、sqlalchemy、asyncpg、alembic 全部可导入。
+- `DATABASE_URL` 指向嵌入式 PostgreSQL 时可建立真实连接。
+- Docker 与两个模型密钥标记为 optional。
+- 输出 `Result: READY (3 optional item(s) missing)`，退出码 0。
+
+结论：阻断项为零，环境达到可开发状态。

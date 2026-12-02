@@ -32,3 +32,4 @@ benchmark/results/*
 !benchmark/results/matrix-plan.json
 benchmark/reports/*
 !benchmark/reports/.gitkeep
+.dev/

@@ -38,6 +38,12 @@ dev = [
   "mypy>=1.13,<2",
 ]
 
+local-db = [
+  # Embedded PostgreSQL 16 + pgvector for machines without Docker or Homebrew.
+  # Wheel availability is limited to CPython 3.9-3.12, hence the marker.
+  "pgserver==0.1.4; python_version < '3.13'",
+]
+
 [project.urls]
 Homepage = "https://github.com/shenge-work/aegisloop-runtime"
 Repository = "https://github.com/shenge-work/aegisloop-runtime"

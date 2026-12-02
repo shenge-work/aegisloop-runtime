@@ -62,7 +62,8 @@ The model may propose a command, but only the control plane can validate and com
 ### Requirements
 
 - Python 3.12–3.14
-- Docker with Compose only if you want PostgreSQL and MinIO
+- PostgreSQL 16 + pgvector when you need durable execution
+- Docker with Compose, or the embedded PostgreSQL fallback below if you have neither Docker nor Homebrew
 
 ### Run locally without Docker
 
@@ -76,6 +77,16 @@ make run
 ```
 
 The API listens on `http://localhost:8000`. Interactive OpenAPI documentation is at `/docs`.
+
+**Durable backend without Docker or Homebrew.** `pgserver` ships a real PostgreSQL 16 binary plus pgvector, so migrations and transactions behave the same as production:
+
+```bash
+make db-up        # starts PostgreSQL, keeps it running, prints the URL
+make migrate      # applies the initial event-sourced schema
+make db-url       # print DATABASE_URL only, for scripts and CI
+```
+
+The embedded server is a local development convenience, not a production deployment. If you already run PostgreSQL or Docker Compose, set `DATABASE_URL` yourself and skip `make db-up`.
 
 ```bash
 # Health
@@ -194,6 +205,12 @@ The initial schema includes `tasks`, `task_events`, `task_attempts`, `tool_invoc
 
 ## Design documents
 
+- [Documentation index and reading order](docs/README.md)
+- [Authoritative technical plan](docs/technical-plan.md)
+- [Execution and verification playbook](docs/execution-playbook.md)
+- [Environment baseline and startup](docs/environment.md)
+- [Roadmap and stage status](docs/roadmap.md)
+- [Actual verification results](docs/verification-log.md)
 - [Architecture and execution semantics](docs/architecture.md)
 - [ADR 0001: Event-sourced runtime](docs/adr/0001-event-sourced-runtime.md)
 - [ADR 0002: Evaluation platform](docs/adr/0002-evaluation-platform.md)
