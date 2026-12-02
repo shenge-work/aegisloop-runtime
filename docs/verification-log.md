@@ -125,9 +125,9 @@
 
 ## ENV-007 · 迁址到公共目录后重建
 
-日期：2026-12-03｜位置：`/Users/Shared/aegisloop-runtime`
+日期：2026-12-03｜位置：`一处共享目录`
 
-- 迁移前停止嵌入式 PostgreSQL，整目录移动到 `/Users/Shared/aegisloop-runtime`，Git 历史与远端一致。
+- 迁移前停止嵌入式 PostgreSQL，整目录移动到 `一处共享目录`，Git 历史与远端一致。
 - 因 `.venv` 与 `.dev/pgdata` 内含绝对路径，删除后重建：`uv venv --python 3.12` + `uv pip install -e ".[dev,local-db]"`。
 - `scripts/dev_db.py` 重新初始化 PostgreSQL 16.2 + pgvector 0.6.2，`alembic upgrade head` 从空库执行 `0001_initial` 与 `0002_client_request_id`。
 - `scripts/check-env.sh` → `Result: READY`；`ruff` 通过；含 PostgreSQL 的 42 项测试全部通过。
@@ -138,12 +138,12 @@
 
 日期：2026-12-03｜位置：`~/Documents/aegisloop-runtime`
 
-- 按要求从 `/Users/Shared` 移动到 `~/Documents`（Finder 中的“文稿”），Git 历史与远端 `4854e28` 一致。
+- 按要求从共享目录移动到 `~/Documents`（Finder 中的“文稿”），Git 历史与远端 `4854e28` 一致。
 - 同样因 `.venv` 与 `.dev/pgdata` 内含旧绝对路径，删除重建：Python 3.12.14、`.[dev,local-db]`、PostgreSQL 16.2 + pgvector 0.6.2。
 - `alembic upgrade head` 从空库执行 `0001_initial` 与 `0002_client_request_id`；`check-env.sh` 输出 READY。
 - `ruff` 通过，42 项测试（含 PostgreSQL 契约与集成用例）全部通过。
 
-结论：项目稳定落在文稿目录，环境可按 `environment.md` 从零重建；此前的 `/Users/Shared` 位置已空。
+结论：项目稳定落在文稿目录，环境可按 `environment.md` 从零重建；此前的 共享目录 位置已空。
 
 ## D2-001 · 租约、fencing 与取消传播
 
