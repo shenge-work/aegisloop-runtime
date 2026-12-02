@@ -44,10 +44,10 @@ API / Web Console
 Task Service ───────────── Control Plane
   ├─ Task state machine / budget / cancellation
   ├─ Event Store (source of truth)
-  ├─ Queue + Lease + Fencing Token       [roadmap]
-  └─ Outbox / Reaper                     [roadmap]
+  ├─ Queue + Lease + Fencing Token
+  └─ Outbox / Reaper
   ▼
-Agent Worker ───────────── Data Plane    [roadmap]
+Agent Worker ───────────── Data Plane
   ├─ Planner / Model Provider / Context Builder
   ├─ Tool Gateway → MCP Registry
   ├─ Skill Registry / Loader

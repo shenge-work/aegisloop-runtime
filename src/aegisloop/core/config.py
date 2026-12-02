@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,7 +12,10 @@ class Settings(BaseSettings):
     persistence_backend: str = "memory"
     api_host: str = "0.0.0.0"
     api_port: int = 8000
-    database_url: str = "postgresql+asyncpg://postgres@localhost:5432/aegisloop"
+    database_url: str = Field(
+        default="postgresql+asyncpg://postgres@localhost:5432/aegisloop",
+        validation_alias=AliasChoices("DATABASE_URL", "AEGISLOOP_DATABASE_URL"),
+    )
     artifact_endpoint: str = "http://localhost:9000"
     artifact_bucket: str = "aegisloop-artifacts"
     otel_service_name: str = "aegisloop-runtime"

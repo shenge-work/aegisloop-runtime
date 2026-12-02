@@ -34,7 +34,7 @@ AegisLoop Runtime 是一个独立设计的事件溯源 Agent Runtime 实现，�
 | 记忆 | pgvector 预过滤召回、冲突更新、遗忘墓碑 | 无 |
 | 安全 | JWT（HS256）、tenant 映射、四眼审批、只追加审计、Artifact 归属 | OIDC/RS256 与生产 RBAC 策略引擎 |
 | 基准测试 | 96 组计划、确定性执行器、评分器、溯源报告 | 真实模型执行、Braintrust 同步 |
-| 演示与长稳 | 五个可复跑镜头、真实 Worker 子进程、故障注入脚本 | 30 分钟长稳为本地单机结果 |
+| 演示与长稳 | 五个可复跑镜头、真实 Worker 子进程、30 分钟长稳（3050 任务 0 失败） | 未覆盖多机、跨区域与真实模型负载 |
 
 ## 架构
 
@@ -45,10 +45,10 @@ API / Web 控制台
 Task Service ───────────── 控制面
   ├─ 任务状态机 / 预算 / 取消
   ├─ Event Store（唯一事实来源）
-  ├─ 队列 + 租约 + Fencing Token       [路线图]
-  └─ Outbox / Reaper                   [路线图]
+  ├─ 队列 + 租约 + Fencing Token
+  └─ Outbox / Reaper
   ▼
-Agent Worker ───────────── 数据面      [路线图]
+Agent Worker ───────────── 数据面
   ├─ Planner / Model Provider / Context Builder
   ├─ Tool Gateway → MCP Registry
   ├─ Skill Registry / Loader

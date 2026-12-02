@@ -16,4 +16,6 @@
 | D9 | 通用端到端演示 | VERIFIED | 五镜头可复跑，恢复哈希一致；进入 D10 |
 | D10 | 30min+ 长稳与发布门禁 | VERIFIED | 30 分钟长稳 0 失败；公开扫描 0 命中；clone 复跑通过；发布 v0.1.0 |
 
-当前基线：Python 3.12.14，嵌入式 PostgreSQL 16.2 + pgvector 0.6.2，初始迁移 7 张表已建立；Ruff 通过，25 tests passed，96 组矩阵为 PLANNED。骨架可执行，但不能据此宣称完整 Runtime 能力已实现。
+| D11–D12 | 缓冲区：只修可靠性、安全与可复现性缺陷 | NOT_STARTED | P0 缺陷清零后冻结版本，不新增外围功能 |
+
+当前基线：Python 3.12.14，嵌入式 PostgreSQL 16.2 + pgvector 0.6.2，迁移链 `0001`–`0006`；Ruff 通过；真实 PostgreSQL 上 `161 passed, 1 skipped`（跳过项是无数据库时的契约用例）；CI 使用 pgvector 服务跑同一套集成测试；96 组矩阵中 32 组确定性执行，其余依赖真实模型凭据。
