@@ -10,7 +10,7 @@
 
 AegisLoop Runtime is an independently designed implementation of an event-sourced Agent Runtime. It focuses on durable execution, explicit recovery semantics, governed tools and skills, long-term memory isolation, and reproducible model × harness benchmarks.
 
-> **Project status: executable scaffold.** The current repository provides a runnable API, domain contracts, an in-memory development adapter, initial PostgreSQL migrations, tests, and a benchmark plan generator. Durable workers, real model providers, and production OIDC are roadmap items—not completed claims.
+> **Project status: runnable implementation, calibration path verified.** D1–D10 cover event storage, leases and fencing, idempotent tools, MCP and skill governance, pgvector memory, JWT identity with approvals and audit, benchmark execution, a real-worker demo, a 30-minute soak, and a public-content scan, each with tests and evidence. **Real model quality, cost and latency have not been evaluated**: the repository ships no model credentials and the 96-case matrix is still a plan.
 
 ## Why AegisLoop?
 

@@ -7,7 +7,9 @@
 3. [environment.md](environment.md)：环境版本、安装步骤、启动和自检命令。
 4. [verification-log.md](verification-log.md)：真实执行结果；没有证据不得把阶段标为 VERIFIED。
 5. [architecture.md](architecture.md)：核心不变量速查，不替代完整技术方案。
-6. [roadmap.md](roadmap.md)：阶段状态和下一次动作摘要。
+6. [demo.md](demo.md)：五个端到端镜头与复跑命令。
+7. [soak.md](soak.md)：长稳注入、公开扫描与全新环境复跑。
+8. [roadmap.md](roadmap.md)：阶段状态和下一次动作摘要。
 
 ## 架构决策
 

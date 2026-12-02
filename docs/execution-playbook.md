@@ -27,7 +27,7 @@
 | D7 | 权限、审批与安全审计 | VERIFIED | D7-001 |
 | D8 | Benchmark 与可观测 | VERIFIED | D8-001 |
 | D9 | 通用端到端演示 | VERIFIED | D9-001 |
-| D10 | 30min+ 长稳与公开发布门禁 | NOT_STARTED | D10-* |
+| D10 | 30min+ 长稳与公开发布门禁 | VERIFIED | D10-001 |
 
 ## E0 · 环境与基线
 
@@ -267,6 +267,8 @@ make test
 git diff --check
 # 执行环境检查、长稳脚本和公开内容扫描，并保存输出。
 ```
+
+**已实现（D10-001）**：`scripts/soak.py` 按轮次注入崩溃、租约竞争与重复投递，墙钟只控制时长；首轮 3050 个任务出现 10 次失败，根因是 Worker 从全局队列领取任意 attempt 并 `complete` 别人的任务，修复为定向领取 `claim_task(task_id, ...)`；`scripts/scan_public.py` 扫当前树与全部历史 0 命中；全新 clone 通过 `make setup/db-up/migrate/test/demo` 复跑；`make soak/scan/demo` 已进 Makefile。
 
 **退出条件**：技术方案验收矩阵逐项有证据；全新环境可复跑；CI 成功；公开内容无已知敏感信息；未实现能力仍在 README 明确列出。
 

@@ -61,13 +61,15 @@ async def approved(db: PostgresDatabase, task_id: str, action: str) -> bool:
 
 
 async def claim_for(queue, task_id: str, worker_id: str, lease_seconds: int):
-    for _ in range(5):
-        attempt = await queue.claim(worker_id, now=utc_now(), lease_seconds=lease_seconds)
-        if attempt is None:
-            return None
-        if attempt.task_id == task_id:
+    """Only this task's attempt may be claimed; other tasks are left untouched."""
+    for attempt_no in range(4):
+        attempt = await queue.claim_task(
+            task_id, worker_id, now=utc_now(), lease_seconds=lease_seconds
+        )
+        if attempt is not None:
             return attempt
-        await queue.complete(attempt.id, worker_id, attempt.fencing_token)
+        if attempt_no < 3:
+            await asyncio.sleep(0.5)
     return None
 
 

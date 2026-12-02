@@ -25,6 +25,9 @@
 | D5-001 | 2026-12-03 | D5 | 通过（MCP 注册表、工具鉴权、Skill 按需加载） |
 | D6-001 | 2026-12-03 | D6 | 通过（记忆召回、隔离、冲突更新、遗忘） |
 | D7-001 | 2026-12-03 | D7 | 通过（JWT 身份、审批、四层负向、审计） |
+| D8-001 | 2026-12-03 | D8 | 通过（Benchmark 执行、评分、溯源） |
+| D9-001 | 2026-12-03 | D9 | 通过（五镜头端到端演示） |
+| D10-001 | 2026-12-03 | D10 | 通过（30 分钟长稳、公开扫描、clone 复跑） |
 
 ## BASE-001 · Python 3.12 基线验证
 
@@ -243,3 +246,18 @@
 - 全量 160 项通过、1 项跳过。
 
 结论：D9 成立。统一命令可复现五个镜头，事件无缺口，恢复状态一致，越权与重复副作用均可观察。
+
+## D10-001 · 长稳与发布门禁
+
+日期：2026-12-03｜证据：`docs/evidence/D10-001.md`
+
+- `scripts/soak.py` 每轮创建任务并启动真实 Worker 子进程，断言事件序号连续；按轮次注入崩溃（退出码 137 + 租约过期 + reaper + 重启）、双 Worker 抢同一任务、同幂等键重复投递，墙钟只控制时长。
+- 首轮 30 分钟 `tasks=3050`、`failures=10`（0.33%）：空 stderr 的非零退出、事件少一个、`ReducerError: Expected event_seq 3, got 1`。根因是 Worker 从全局队列领取任意 attempt 并 `complete` 别的任务；修复为定向领取 `claim_task(task_id, ...)`，并加回归测试 `tests/integration/test_claim_targeting.py`。
+- 修复后 5 分钟 `tasks=540`、`failures=0`。
+- 定向领取后第二轮 30 分钟仍有 2 次失败（`tasks=3196`、0.06%），是 `available_at` 与领取时刻的微秒级错位；领取比较改用 `now + 1 秒` 的显式容差参数，Worker 领取失败以 0.5 秒间隔重试至多 4 次。
+- 第三轮 30 分钟：`tasks=3050`、`completed=3050`、`failures=0`、`recoveries=101`、`races=51`、`duplicate_checks=203`、`event_gaps=0`、`duration_seconds=1800.1`。
+- `scripts/scan_public.py` 扫当前树与 `git log -p --all`：0 命中（`scan_exit=0`）。
+- 全新 clone（`/tmp` 下，不复用任何本地缓存）：`make setup/db-up/migrate` 后 `160 passed, 1 skipped`；`make demo` 五镜头全部通过。
+- `make lint`、`git diff --check` 干净；CI ruff 范围覆盖 `src benchmark demo scripts tests`。
+
+结论：D10 成立。0.33% 的失败已定位为跨任务领取污染并修复，长稳、扫描与全新环境复跑均有可复跑证据；真实模型路径因缺少凭据未执行，不对模型质量作结论。

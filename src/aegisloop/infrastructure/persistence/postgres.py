@@ -239,13 +239,43 @@ _CLAIM_SQL = sa.text(
         SELECT id, task_id
         FROM task_attempts
         WHERE status IN ('QUEUED', 'RETRY_SCHEDULED')
-          AND available_at <= :now
+          AND available_at <= :now_tolerance
           AND (lease_expires_at IS NULL OR lease_expires_at <= :now)
           AND NOT EXISTS (
               SELECT 1 FROM tasks
               WHERE tasks.id = task_attempts.task_id
                 AND tasks.status IN ('CANCELED', 'CANCELING')
           )
+        ORDER BY available_at, created_at
+        FOR UPDATE SKIP LOCKED
+        LIMIT 1
+    )
+    UPDATE task_attempts AS target
+    SET status = 'LEASED',
+        lease_owner = :worker_id,
+        lease_expires_at = :expires_at,
+        fencing_token = (
+            SELECT COALESCE(MAX(peer.fencing_token), 0) + 1
+            FROM task_attempts AS peer
+            WHERE peer.task_id = candidate.task_id
+        )
+    FROM candidate
+    WHERE target.id = candidate.id
+    RETURNING target.id, target.task_id, target.status, target.available_at,
+              target.lease_owner, target.lease_expires_at, target.fencing_token,
+              target.retry_count, target.created_at
+    """
+)
+
+_CLAIM_TASK_SQL = sa.text(
+    """
+    WITH candidate AS (
+        SELECT id, task_id
+        FROM task_attempts
+        WHERE task_id = :task_id
+          AND status IN ('QUEUED', 'RETRY_SCHEDULED')
+          AND available_at <= :now_tolerance
+          AND (lease_expires_at IS NULL OR lease_expires_at <= :now)
         ORDER BY available_at, created_at
         FOR UPDATE SKIP LOCKED
         LIMIT 1
@@ -313,7 +343,36 @@ class PostgresAttemptQueue:
                 (
                     await session.execute(
                         _CLAIM_SQL,
-                        {"now": now, "worker_id": worker_id, "expires_at": expires_at},
+                        {
+                            "now": now,
+                            "now_tolerance": now + timedelta(seconds=1),
+                            "worker_id": worker_id,
+                            "expires_at": expires_at,
+                        },
+                    )
+                )
+                .mappings()
+                .first()
+            )
+        return _attempt_from_row(row) if row is not None else None
+
+    async def claim_task(
+        self, task_id: str, worker_id: str, *, now: datetime, lease_seconds: int
+    ) -> Attempt | None:
+        """Claim only this task's attempt; never take or complete another task's work."""
+        expires_at = now + timedelta(seconds=lease_seconds)
+        async with self._sessionmaker() as session, session.begin():
+            row = (
+                (
+                    await session.execute(
+                        _CLAIM_TASK_SQL,
+                        {
+                            "task_id": task_id,
+                            "now": now,
+                            "now_tolerance": now + timedelta(seconds=1),
+                            "worker_id": worker_id,
+                            "expires_at": expires_at,
+                        },
                     )
                 )
                 .mappings()
