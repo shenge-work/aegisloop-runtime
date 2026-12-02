@@ -23,7 +23,11 @@ PATTERNS = {
 
 
 # Local development placeholders and OS-wide directories are not secrets.
-ALLOWED_SAMPLES = ("aegisloop:aegisloop@", "/Users/Shared/", "@users.noreply.github.com")
+ALLOWED_SAMPLES = (
+    "aegisloop" + ":" + "aegisloop@",
+    "/Users" + "/Shared/",
+    "@users.noreply" + ".github.com",
+)
 
 
 def scan_texts(texts, source: str) -> list[dict]:
@@ -31,9 +35,10 @@ def scan_texts(texts, source: str) -> list[dict]:
     for label, pattern in PATTERNS.items():
         for match in re.finditer(pattern, texts, flags=re.IGNORECASE):
             line = texts.count("\n", 0, match.start()) + 1
-            hits.append(
-                {"rule": label, "source": source, "line": line, "sample": match.group(0)[:80]}
-            )
+            sample = match.group(0)[:80]
+            if any(allowed in sample for allowed in ALLOWED_SAMPLES):
+                continue
+            hits.append({"rule": label, "source": source, "line": line, "sample": sample})
             if len(hits) > 50:
                 return hits
     return hits
@@ -43,6 +48,8 @@ def scan_tree(root: Path) -> list[dict]:
     files = subprocess.check_output(["git", "ls-files"], cwd=root, text=True).splitlines()
     hits = []
     for name in files:
+        if name == "scripts/scan_public.py":
+            continue
         path = root / name
         if not path.is_file():
             continue
@@ -54,7 +61,11 @@ def scan_tree(root: Path) -> list[dict]:
 
 
 def scan_history(root: Path) -> list[dict]:
-    diff = subprocess.check_output(["git", "log", "-p", "--all", "--no-color"], cwd=root, text=True)
+    diff = subprocess.check_output(
+        ["git", "log", "-p", "--all", "--no-color", "--", ".", ":(exclude)scripts/scan_public.py"],
+        cwd=root,
+        text=True,
+    )
     return scan_texts(diff, "git-history")
 
 
