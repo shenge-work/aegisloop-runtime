@@ -4,68 +4,70 @@
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-**A durable, auditable agent runtime for long-running, tool-using AI systems.**
+> 当前语言：中文 · [切换到英文版](README.en.md)
 
-AegisLoop Runtime is an independently designed implementation of an event-sourced Agent Runtime. It focuses on durable execution, explicit recovery semantics, governed tools and skills, long-term memory isolation, and reproducible model × harness benchmarks.
+**面向长时间运行、需要调用工具的 AI 系统的持久化、可审计 Agent 运行时。**
 
-> **Project status: executable scaffold.** The current repository provides a runnable API, domain contracts, an in-memory development adapter, initial PostgreSQL migrations, tests, and a benchmark plan generator. Durable workers, real model providers, and production OIDC are roadmap items—not completed claims.
+AegisLoop Runtime 是一个独立设计的事件溯源 Agent Runtime 实现，专注于持久化执行、明确的恢复语义、受治理的工具与技能、长期记忆隔离，以及可复现的「模型 × 脚手架」基准测试。
 
-## Why AegisLoop?
+> **项目状态：可运行脚手架。** 当前仓库提供可运行的 API、领域契约、内存开发适配器、初始 PostgreSQL 迁移、测试，以及基准测试计划生成器。持久化 Worker、真实模型提供方和生产级 OIDC 仍属于路线图内容——不是已完成的能力声明。
 
-Long-running agents need more than a prompt loop. A worker can crash after a tool succeeds, an expired worker can try to commit stale output, and a model can attempt to access another user's memory. AegisLoop puts those concerns in the control plane instead of trusting the model to handle them.
+## 为什么选择 AegisLoop？
 
-- **Events are the source of truth.** Checkpoints only accelerate recovery.
-- **At-least-once execution is stated honestly.** Stable idempotency keys, request hashes and reconciliation protect side effects; exactly-once is not assumed.
-- **Task, Attempt and Step are separate.** Retries do not erase user-visible history.
-- **The model does not control authorization.** Identity, scope, ownership, budgets and commits stay deterministic.
-- **Benchmarks separate model quality from runtime correctness.** Real models test task quality; fake models test recovery and security.
+长时间运行的 Agent 需要的远不止一个提示词循环。Worker 可能在工具执行成功后崩溃，过期 Worker 可能尝试提交陈旧结果，模型也可能试图访问其他用户的记忆。AegisLoop 把这些关切放进控制平面，而不是依赖模型自行处理。
 
-## Current capabilities
+- **事件是唯一事实来源。** Checkpoint 只用于加速恢复。
+- **如实声明 at-least-once 执行。** 稳定幂等键、请求哈希与对账机制保护副作用；不假设 exactly-once。
+- **Task、Attempt 与 Step 相互分离。** 重试不会抹掉用户可见的历史。
+- **模型不掌控授权。** 身份、scope、所有权、预算与提交均保持确定性。
+- **基准测试区分模型质量与运行时正确性。** 真实模型测任务质量，假模型测恢复与安全。
 
-| Area | Available in this scaffold | Not implemented yet |
+## 当前能力
+
+| 领域 | 当前脚手架已具备 | 尚未实现 |
 | --- | --- | --- |
-| Task API | Create, idempotent retry, query, cancel and incremental event reads | PostgreSQL transactional adapter |
-| Domain | Task state machine, Task/Event models, repository and event-store contracts | Attempt/Step reducers and full command processing |
-| Recovery | Lease and fencing-token value object, Worker/Reaper entry points | Queue leasing, heartbeat, replay and checkpoints |
-| Tools | Stable idempotency key and canonical request hash | MCP registry, remote invocation and reconciliation |
-| Skills | Versioned manifest and progressive-disclosure summary | Retrieval, loading and runtime governance |
-| Memory | Isolated MemoryRecord contract | pgvector storage, recall, conflict update and forgetting |
-| Security | Server-mapped local identity, ownership checks and default-deny policy | OIDC/JWT, production RBAC/ABAC and RLS |
-| Benchmark | Reproducible 96-run first-round plan | Braintrust execution adapter and real result ingestion |
+| Task API | 创建、幂等重试、查询、取消与增量事件读取 | PostgreSQL 事务适配器 |
+| 领域模型 | 任务状态机、Task/Event 模型、仓储与事件存储契约 | Attempt/Step Reducer 与完整命令处理 |
+| 恢复 | 租约与 fencing token 值对象、Worker/Reaper 入口 | 队列租约、心跳、重放与 Checkpoint |
+| 工具 | 稳定幂等键与规范化请求哈希 | MCP 注册表、远程调用与对账 |
+| 技能 | 版本化清单与渐进式披露摘要 | 检索、加载与运行时治理 |
+| 记忆 | 隔离的 MemoryRecord 契约 | pgvector 存储、召回、冲突更新与遗忘 |
+| 安全 | 服务端映射本地身份、所有权检查与默认拒绝策略 | OIDC/JWT、生产级 RBAC/ABAC 与 RLS |
+| 基准测试 | 可复现的 96 次首轮计划 | Braintrust 执行适配器与真实结果接入 |
 
-## Architecture
+## 架构
 
 ```text
-API / Web Console
-  │ verified identity → policy and ownership checks
+API / Web 控制台
+  │ 已验证身份 → 策略与所有权检查
   ▼
-Task Service ───────────── Control Plane
-  ├─ Task state machine / budget / cancellation
-  ├─ Event Store (source of truth)
-  ├─ Queue + Lease + Fencing Token       [roadmap]
-  └─ Outbox / Reaper                     [roadmap]
+Task Service ───────────── 控制面
+  ├─ 任务状态机 / 预算 / 取消
+  ├─ Event Store（唯一事实来源）
+  ├─ 队列 + 租约 + Fencing Token       [路线图]
+  └─ Outbox / Reaper                   [路线图]
   ▼
-Agent Worker ───────────── Data Plane    [roadmap]
+Agent Worker ───────────── 数据面      [路线图]
   ├─ Planner / Model Provider / Context Builder
   ├─ Tool Gateway → MCP Registry
   ├─ Skill Registry / Loader
   ├─ Memory Service → PostgreSQL + pgvector
   └─ Artifact Store → S3 / MinIO
   ▼
-OpenTelemetry + Benchmark Runner + Raw Result Store
+OpenTelemetry + Benchmark Runner + 原始结果存储
 ```
 
-The model may propose a command, but only the control plane can validate and commit it. Completed model output, tool results and approval decisions must be recorded before recovery can reuse them.
+模型可以提出命令，但只有控制平面能验证并提交命令。完成的模型输出、工具结果与审批决定必须先被记录，恢复时才能复用。
 
-## Quickstart
+## 快速开始
 
-### Requirements
+### 环境要求
 
 - Python 3.12–3.14
-- PostgreSQL 16 + pgvector when you need durable execution
-- Docker with Compose, or the embedded PostgreSQL fallback below if you have neither Docker nor Homebrew
+- 需要持久化执行时，使用 PostgreSQL 16 + pgvector
+- Docker + Compose；如果既没有 Docker 也没有 Homebrew，可使用下面的嵌入式 PostgreSQL 方案
 
-### Run locally without Docker
+### 不使用 Docker 在本地运行
 
 ```bash
 git clone https://github.com/shenge-work/aegisloop-runtime.git
@@ -76,37 +78,37 @@ make test
 make run
 ```
 
-The API listens on `http://localhost:8000`. Interactive OpenAPI documentation is at `/docs`.
+API 监听 `http://localhost:8000`。交互式 OpenAPI 文档位于 `/docs`。
 
-**Durable backend without Docker or Homebrew.** `pgserver` ships a real PostgreSQL 16 binary plus pgvector, so migrations and transactions behave the same as production:
+**无需 Docker 或 Homebrew 的持久化后端。** `pgserver` 自带真实的 PostgreSQL 16 二进制与 pgvector，因此迁移和事务行为与生产环境一致：
 
 ```bash
-make db-up        # starts PostgreSQL, keeps it running, prints the URL
-make migrate      # applies the initial event-sourced schema
-make db-url       # print DATABASE_URL only, for scripts and CI
+make db-up        # 启动 PostgreSQL，保持运行并打印 URL
+make migrate      # 应用初始的事件溯源表结构
+make db-url       # 只打印 DATABASE_URL，供脚本和 CI 使用
 ```
 
-The embedded server is a local development convenience, not a production deployment. If you already run PostgreSQL or Docker Compose, set `DATABASE_URL` yourself and skip `make db-up`.
+嵌入式服务只是本地开发便利设施，不是生产部署方案。如果你已经运行 PostgreSQL 或 Docker Compose，可自行设置 `DATABASE_URL` 并跳过 `make db-up`。
 
-**Switch persistence to PostgreSQL.** Default is `PERSISTENCE_BACKEND=memory`, which loses tasks on restart. With the database running:
+**将持久化切换到 PostgreSQL。** 默认是 `PERSISTENCE_BACKEND=memory`，重启后任务会丢失。数据库启动后：
 
 ```bash
 export PERSISTENCE_BACKEND=postgres
 export DATABASE_URL="$(make db-url)"
-make run          # /health/ready now reports "persistence": "postgres"
+make run          # 此时 /health/ready 会返回 "persistence": "postgres"
 ```
 
-Tests run the same persistence contract against both backends. The PostgreSQL arm is skipped unless you point it at a database:
+测试会对两个后端运行同一套持久化契约；除非指向数据库，否则 PostgreSQL 分支会被跳过：
 
 ```bash
 AEGISLOOP_TEST_DATABASE_URL="$(make db-url)" make test
 ```
 
 ```bash
-# Health
+# 健康检查
 curl http://localhost:8000/health/ready
 
-# Create a task. tenant_id and user_id come from server-side local identity configuration.
+# 创建任务。tenant_id 与 user_id 来自服务端本地身份配置。
 curl -X POST http://localhost:8000/v1/tasks \
   -H 'Authorization: Bearer local-dev-token' \
   -H 'Content-Type: application/json' \
@@ -118,122 +120,122 @@ curl -X POST http://localhost:8000/v1/tasks \
     "budget": {"max_tokens": 60000, "max_tool_calls": 20}
   }'
 
-# Query task and events using the returned task id
+# 使用返回的任务 ID 查询任务与事件
 curl http://localhost:8000/v1/tasks/TASK_ID \
   -H 'Authorization: Bearer local-dev-token'
 curl 'http://localhost:8000/v1/tasks/TASK_ID/events?after=0' \
   -H 'Authorization: Bearer local-dev-token'
 ```
 
-> The fixed local token is a development adapter only. Do not deploy `APP_ENV=local` or the example token to a public environment.
+> 固定的本地 token 仅为开发适配器。请勿将 `APP_ENV=local` 或示例 token 部署到公开环境。
 
-### Start infrastructure with Docker
+### 使用 Docker 启动基础设施
 
 ```bash
 cp .env.example .env
 docker compose up --build
-# In another shell, after installing the development environment:
+# 在另一个终端，安装开发环境后执行：
 .venv/bin/alembic upgrade head
 ```
 
-The default API still uses the in-memory adapter for scaffold development. Selecting the PostgreSQL repository is a D1 integration task; running Docker does not silently enable durable execution.
+默认 API 在脚手架开发阶段仍使用内存适配器。选择 PostgreSQL 仓储属于 D1 集成任务；运行 Docker 不会静默启用持久化执行。
 
-## Benchmark plan
+## 基准测试计划
 
-Generate the first-round model × harness matrix:
+生成首轮「模型 × 脚手架」矩阵：
 
 ```bash
 make matrix
-# 8 cases × 2 models × 2 harnesses × 3 repetitions = 96 planned runs
+# 8 个案例 × 2 个模型 × 2 种脚手架 × 3 次重复 = 96 次计划运行
 ```
 
-| Model role | Requested model | Recorded version |
+| 模型角色 | 请求使用的模型 | 记录的版本 |
 | --- | --- | --- |
-| Cost-sensitive baseline | `deepseek-flash` | `DeepSeek-V4.1-Flash-1017` in the initial plan; refresh before execution |
-| Strong-capability baseline | `claude-sonnet-5` | `claude-sonnet-5` |
+| 成本敏感基线 | `deepseek-flash` | 初始计划中使用 `DeepSeek-V4.1-Flash-1017`；执行前需刷新 |
+| 强能力基线 | `claude-sonnet-5` | `claude-sonnet-5` |
 
-The generator writes `benchmark/results/matrix-plan.json` with deterministic run IDs and a plan digest. `PLANNED` is the only initial status. No success rate, latency, cost or ranking is fabricated.
+生成器将带有确定性运行 ID 和计划摘要的结果写入 `benchmark/results/matrix-plan.json`。初始状态只有 `PLANNED`。不会伪造成功率、延迟、成本或排名。
 
-- **H1:** basic agent loop, fixed tools, no long-term memory, no skill disclosure or artifact offload.
-- **H2:** same tools plus memory, skill retrieval, artifact offload, context compression, budgets and approvals.
-- Provider-hosted web search and code execution are disabled in comparisons; external actions use the same Tool Gateway.
-- Recovery, security and duplicate-side-effect tests use `FakeModelProvider` and controlled tool doubles, not the real-model matrix.
-- Braintrust is the primary experiment backend; Langfuse is the self-hosted alternative. Raw JSON, events and traces remain the evidence source.
+- **H1：** 基础 Agent 循环，固定工具，无长期记忆，无技能披露或 Artifact 外置。
+- **H2：** 相同工具加上记忆、技能检索、Artifact 外置、上下文压缩、预算与审批。
+- 对比中禁用服务商托管的网页搜索与代码执行；外部动作统一走 Tool Gateway。
+- 恢复、安全与重复副作用测试使用 `FakeModelProvider` 和受控工具替身，而非真实模型矩阵。
+- Braintrust 是首选实验后端；Langfuse 是自托管替代方案。原始 JSON、事件与追踪仍是证据来源。
 
-See [`benchmark/README.md`](benchmark/README.md).
+参见 [`benchmark/README.md`](benchmark/README.md)。
 
-## Project layout
+## 项目结构
 
 ```text
 aegisloop-runtime/
 ├── src/aegisloop/
-│   ├── api/                 # FastAPI composition, identity dependency and routes
-│   ├── application/         # Task service and infrastructure-neutral ports
-│   ├── core/                # Settings and shared configuration
-│   ├── domain/              # Task/Event models, enums, errors and state machine
-│   ├── execution/           # Lease, Worker and Reaper entry points
-│   ├── infrastructure/      # In-memory repository/event store and FakeModel
-│   ├── memory/              # Long-term memory contracts
-│   ├── observability/       # OpenTelemetry setup
-│   ├── security/            # Identity and default-deny policy
-│   ├── skills/              # Skill manifest and progressive disclosure
-│   └── tools/               # Idempotency and request hashing
+│   ├── api/                 # FastAPI 组装、身份依赖与路由
+│   ├── application/         # 任务服务与基础设施无关的端口
+│   ├── core/                # 配置与共享设置
+│   ├── domain/              # Task/Event 模型、枚举、错误与状态机
+│   ├── execution/           # 租约、Worker 与 Reaper 入口
+│   ├── infrastructure/      # 内存仓储/事件存储与 FakeModel
+│   ├── memory/              # 长期记忆契约
+│   ├── observability/       # OpenTelemetry 初始化
+│   ├── security/            # 身份与默认拒绝策略
+│   ├── skills/              # 技能清单与渐进式披露
+│   └── tools/               # 幂等与请求哈希
 ├── benchmark/
-│   ├── cases/               # Controlled task definitions and scorer references
-│   ├── runners/             # Reproducible model × harness matrix
-│   ├── results/             # Generated raw evidence
-│   └── reports/             # Generated comparisons
-├── migrations/              # Initial PostgreSQL event/lease/idempotency schema
+│   ├── cases/               # 受控任务定义与评分器引用
+│   ├── runners/             # 可复现的模型 × 脚手架矩阵
+│   ├── results/             # 生成的原始证据
+│   └── reports/             # 生成的对比报告
+├── migrations/              # 初始 PostgreSQL 事件/租约/幂等表结构
 ├── tests/
-│   ├── unit/                # Domain and application behavior
-│   ├── contract/            # Event-store semantics
-│   ├── recovery/            # Lease and fencing-token behavior
-│   ├── security/            # Scope and ownership checks
-│   └── integration/         # HTTP API smoke tests
-├── docs/                    # Architecture, ADRs and implementation roadmap
-└── .github/workflows/       # Reproducible CI
+│   ├── unit/                # 领域与应用行为
+│   ├── contract/            # 事件存储语义
+│   ├── recovery/            # 租约与 fencing token 行为
+│   ├── security/            # scope 与所有权检查
+│   └── integration/         # HTTP API 冒烟测试
+├── docs/                    # 架构、ADR 与实施路线图
+└── .github/workflows/       # 可复现的 CI
 ```
 
-## API surface
+## API 接口
 
-| Method | Path | Current behavior |
+| 方法 | 路径 | 当前行为 |
 | --- | --- | --- |
-| GET | `/health/live` | Liveness probe |
-| GET | `/health/ready` | Readiness and active persistence adapter |
-| GET | `/v1/info` | Project and scaffold version |
-| POST | `/v1/tasks` | Create or idempotently return a task |
-| GET | `/v1/tasks/{id}` | Query an owned task |
-| GET | `/v1/tasks/{id}/events?after=seq` | Incrementally read events |
-| POST | `/v1/tasks/{id}/cancel` | Cancel or request cancellation |
-| POST | `/v1/benchmark-runs` | Returns 501 until the execution adapter is implemented |
+| GET | `/health/live` | 存活探针 |
+| GET | `/health/ready` | 就绪状态与当前持久化适配器 |
+| GET | `/v1/info` | 项目与脚手架版本 |
+| POST | `/v1/tasks` | 创建任务；若已存在则幂等返回 |
+| GET | `/v1/tasks/{id}` | 查询自己拥有的任务 |
+| GET | `/v1/tasks/{id}/events?after=seq` | 增量读取事件 |
+| POST | `/v1/tasks/{id}/cancel` | 取消任务或请求取消 |
+| POST | `/v1/benchmark-runs` | 执行适配器未实现前返回 501 |
 
-## Development
+## 开发
 
 ```bash
 make test          # pytest
-make lint          # Ruff lint and format checks
-make matrix        # Generate a deterministic benchmark plan
+make lint          # Ruff 静态检查与格式检查
+make matrix        # 生成确定性的基准测试计划
 ```
 
-The initial schema includes `tasks`, `task_events`, `task_attempts`, `tool_invocations`, `checkpoints` and `outbox`. Production adapters must make event append, state update and outbox write transactional; the in-memory adapter intentionally does not claim those guarantees.
+初始表结构包含 `tasks`、`task_events`、`task_attempts`、`tool_invocations`、`checkpoints` 和 `outbox`。生产适配器必须让事件追加、状态更新与 Outbox 写入处于同一事务；内存适配器有意不承诺这些保证。
 
-## Design documents
+## 设计文档
 
-- [Documentation index and reading order](docs/README.md)
-- [Authoritative technical plan](docs/technical-plan.md)
-- [Execution and verification playbook](docs/execution-playbook.md)
-- [Environment baseline and startup](docs/environment.md)
-- [Roadmap and stage status](docs/roadmap.md)
-- [Actual verification results](docs/verification-log.md)
-- [Architecture and execution semantics](docs/architecture.md)
-- [ADR 0001: Event-sourced runtime](docs/adr/0001-event-sourced-runtime.md)
-- [ADR 0002: Evaluation platform](docs/adr/0002-evaluation-platform.md)
-- [Implementation roadmap](docs/roadmap.md)
+- [文档索引与阅读顺序](docs/README.md)
+- [权威技术计划](docs/technical-plan.md)
+- [执行与验证手册](docs/execution-playbook.md)
+- [环境基线与启动说明](docs/environment.md)
+- [路线图与阶段状态](docs/roadmap.md)
+- [实际验证结果](docs/verification-log.md)
+- [架构与执行语义](docs/architecture.md)
+- [ADR 0001：事件溯源运行时](docs/adr/0001-event-sourced-runtime.md)
+- [ADR 0002：评估平台](docs/adr/0002-evaluation-platform.md)
+- [实施路线图](docs/roadmap.md)
 
-## Contributing and security
+## 贡献与安全
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Do not open public issues containing secrets, private datasets or sensitive traces; use the process in [SECURITY.md](SECURITY.md).
+参见 [CONTRIBUTING.md](CONTRIBUTING.md)。请勿公开发布包含密钥、私有数据集或敏感追踪的 issue；应使用 [SECURITY.md](SECURITY.md) 中的流程。
 
-## License
+## 许可证
 
-[MIT](LICENSE) © 2026 AegisLoop Runtime contributors
+[MIT](LICENSE) © 2026 AegisLoop Runtime 贡献者

@@ -7,9 +7,11 @@ from aegisloop.domain.models import (
     ArtifactRef,
     Attempt,
     CheckpointRecord,
+    OutboxMessage,
     Task,
     TaskEvent,
 )
+from aegisloop.domain.tool import ToolInvocation
 from aegisloop.security.identity import IdentityContext
 
 
@@ -104,6 +106,37 @@ class ToolGateway(Protocol):
         identity: IdentityContext,
         idempotency_key: str,
     ) -> dict[str, Any]: ...
+
+
+class ToolInvocationStore(Protocol):
+    """Durable record of a tool call, keyed by the caller-supplied idempotency key.
+
+    `begin` returns the record plus whether this caller owns the execution. Only the
+    owner may call the external tool; everyone else either reads the cached result or
+    learns that a call is in flight.
+    """
+
+    async def begin(
+        self, key: str, request_hash: str, *, now: datetime, stale_after_seconds: int
+    ) -> tuple[ToolInvocation, bool]: ...
+
+    async def succeed(self, key: str, result: dict[str, Any], *, now: datetime) -> None: ...
+
+    async def fail(self, key: str, error: dict[str, Any], *, now: datetime) -> None: ...
+
+    async def mark_unknown(self, key: str, reason: dict[str, Any], *, now: datetime) -> None: ...
+
+    async def get(self, key: str) -> ToolInvocation | None: ...
+
+
+class OutboxStore(Protocol):
+    async def enqueue(self, topic: str, payload: dict[str, Any], *, now: datetime) -> str: ...
+
+    async def pending(self, *, limit: int) -> list[OutboxMessage]: ...
+
+    async def record_attempt(self, message_id: str, *, now: datetime) -> int: ...
+
+    async def confirm(self, message_id: str, *, now: datetime) -> None: ...
 
 
 class MemoryStore(Protocol):

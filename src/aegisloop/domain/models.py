@@ -68,3 +68,13 @@ class CheckpointRecord:
     state_hash: str
     harness_version: str
     created_at: datetime = field(default_factory=utc_now)
+
+
+@dataclass(slots=True, frozen=True)
+class OutboxMessage:
+    topic: str
+    payload: dict[str, Any]
+    id: str = field(default_factory=lambda: str(uuid4()))
+    attempts: int = 0
+    published_at: datetime | None = None
+    created_at: datetime = field(default_factory=utc_now)

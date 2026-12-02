@@ -20,3 +20,7 @@ class Forbidden(DomainError):
 
 class StaleFencingToken(DomainError):
     pass
+
+
+class ReconcileRequired(DomainError):
+    """A non-retryable call lost its outcome; a human or a reconciler must decide."""

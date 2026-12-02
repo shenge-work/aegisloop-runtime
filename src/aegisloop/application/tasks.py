@@ -2,7 +2,13 @@
 
 from collections.abc import Callable
 
-from aegisloop.application.ports import AttemptStore, EventStore, TaskRepository, UnitOfWork
+from aegisloop.application.ports import (
+    AttemptStore,
+    EventStore,
+    OutboxStore,
+    TaskRepository,
+    UnitOfWork,
+)
 from aegisloop.domain.enums import EventType, TaskStatus
 from aegisloop.domain.errors import InvalidTransition, ResourceNotFound
 from aegisloop.domain.models import Task, TaskEvent, utc_now
@@ -13,9 +19,12 @@ from aegisloop.security.identity import IdentityContext
 class NullUnitOfWork:
     """Development boundary: no database transaction, keeps adapters pluggable."""
 
-    def __init__(self, tasks: TaskRepository, events: EventStore) -> None:
+    def __init__(
+        self, tasks: TaskRepository, events: EventStore, outbox: OutboxStore | None = None
+    ) -> None:
         self.tasks = tasks
         self.events = events
+        self.outbox = outbox
 
     async def __aenter__(self) -> UnitOfWork:
         return self
@@ -82,6 +91,13 @@ class TaskService:
                     "budget": task.budget,
                 },
             )
+            outbox = getattr(uow, "outbox", None)
+            if outbox is not None:
+                await outbox.enqueue(
+                    "task.created",
+                    {"task_id": task.id, "status": task.status.value},
+                    now=utc_now(),
+                )
             return task
 
     async def get_task(self, identity: IdentityContext, task_id: str) -> Task:

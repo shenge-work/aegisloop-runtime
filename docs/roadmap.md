@@ -8,7 +8,7 @@
 | D1 | 领域模型、PostgreSQL Repository/EventStore、迁移 | VERIFIED | 契约测试双后端通过；进入 D2 队列与租约 |
 | D2 | 队列、Worker、租约、fencing、取消 | VERIFIED | 两进程竞争与迟交被拒已验证；进入 D3 |
 | D3 | Agent、Reducer、Checkpoint、Artifact | VERIFIED | 重放一致性已验证；进入 D4 工具幂等 |
-| D4 | 工具幂等、副作用恢复、Outbox | NOT_STARTED | 等待 D3 |
+| D4 | 工具幂等、副作用恢复、Outbox | VERIFIED | 幂等与对账已验证；进入 D5 MCP 与 Skills |
 | D5 | MCP、Skills、权限前过滤 | NOT_STARTED | 等待 D4 |
 | D6 | 长期记忆与遗忘 | NOT_STARTED | 等待 D5 |
 | D7 | OIDC、ABAC、审批与审计 | NOT_STARTED | 等待 D6 |

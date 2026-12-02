@@ -18,6 +18,7 @@ from aegisloop.application.ports import UnitOfWork
 from aegisloop.domain.enums import AttemptStatus, EventType, TaskStatus
 from aegisloop.domain.errors import Conflict, StaleFencingToken
 from aegisloop.domain.models import Attempt, Task, TaskEvent, utc_now
+from aegisloop.infrastructure.persistence.outbox import PostgresOutboxStore
 from aegisloop.infrastructure.persistence.tables import task_attempts, task_events, tasks
 
 
@@ -151,16 +152,23 @@ class PostgresEventStore:
 
 
 class PostgresUnitOfWork(UnitOfWork):
-    def __init__(self, session: AsyncSession) -> None:
+    def __init__(
+        self,
+        session: AsyncSession,
+        session_factory: async_sessionmaker[AsyncSession] | None = None,
+    ) -> None:
         self._session = session
+        self._session_factory = session_factory
         self._transaction: Any = None
         self.tasks: PostgresTaskRepository
         self.events: PostgresEventStore
+        self.outbox: PostgresOutboxStore
 
     async def __aenter__(self) -> UnitOfWork:
         self._transaction = await self._session.begin()
         self.tasks = PostgresTaskRepository(self._session)
         self.events = PostgresEventStore(self._session)
+        self.outbox = PostgresOutboxStore(self._session_factory, session=self._session)
         return self
 
     async def __aexit__(self, exc_type: object, exc: object, tb: object) -> bool:
@@ -186,7 +194,7 @@ class PostgresDatabase:
         return PostgresAttemptQueue(self._sessionmaker)
 
     def unit_of_work(self) -> PostgresUnitOfWork:
-        return PostgresUnitOfWork(self._sessionmaker())
+        return PostgresUnitOfWork(self._sessionmaker(), self._sessionmaker)
 
     async def ping(self) -> None:
         async with self._engine.connect() as connection:

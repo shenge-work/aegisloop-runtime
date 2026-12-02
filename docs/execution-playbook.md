@@ -21,7 +21,7 @@
 | D1 | PostgreSQL 领域存储与事务 | VERIFIED | D1-001 |
 | D2 | 队列、Worker、租约与 fencing | VERIFIED | D2-001 |
 | D3 | Agent 循环、Reducer、Checkpoint | VERIFIED | D3-001 |
-| D4 | 工具幂等、恢复与 Outbox | NOT_STARTED | D4-* |
+| D4 | 工具幂等、恢复与 Outbox | VERIFIED | D4-001 |
 | D5 | MCP 与 Skills 治理 | NOT_STARTED | D5-* |
 | D6 | 长期记忆生命周期 | NOT_STARTED | D6-* |
 | D7 | 权限、审批与安全审计 | NOT_STARTED | D7-* |
@@ -138,8 +138,8 @@ pytest tests/integration/test_checkpoint_artifact.py -q
 **验证**
 
 ```bash
-pytest tests/recovery/test_tool_crash_windows.py -q
-pytest tests/contract/test_outbox_contract.py -q
+pytest tests/integration/test_tool_idempotency.py -q
+pytest tests/integration/test_outbox.py -q
 ```
 
 **必须证明**：同一逻辑操作跨 Attempt 使用同一 key；同 key 不同参数被拒绝；外部写操作计数不增加；不可确认场景进入对账并留下审计。

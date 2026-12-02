@@ -61,3 +61,29 @@ checkpoints = sa.Table(
     sa.Column("harness_version", sa.String(100), nullable=False),
     sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
 )
+
+tool_invocations = sa.Table(
+    "tool_invocations",
+    metadata,
+    sa.Column("idempotency_key", sa.String(200), primary_key=True),
+    sa.Column("request_hash", sa.String(64), nullable=False),
+    sa.Column("status", sa.String(30), nullable=False),
+    sa.Column("response_ref", sa.String(36), nullable=True),
+    sa.Column("attempt_count", sa.Integer(), nullable=False),
+    sa.Column("response_json", sa.JSON(), nullable=True),
+    sa.Column("error_json", sa.JSON(), nullable=True),
+    sa.Column("trace_id", sa.String(64), nullable=True),
+    sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+)
+
+outbox = sa.Table(
+    "outbox",
+    metadata,
+    sa.Column("id", sa.String(36), primary_key=True),
+    sa.Column("topic", sa.String(100), nullable=False),
+    sa.Column("payload", sa.JSON(), nullable=False),
+    sa.Column("attempts", sa.Integer(), nullable=False),
+    sa.Column("published_at", sa.DateTime(timezone=True), nullable=True),
+    sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+)
