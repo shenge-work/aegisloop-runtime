@@ -33,3 +33,6 @@ benchmark/results/*
 benchmark/reports/*
 !benchmark/reports/.gitkeep
 .dev/
+
+# Internal tooling
+.workbuddy/
