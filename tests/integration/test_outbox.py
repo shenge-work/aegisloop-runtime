@@ -108,11 +108,6 @@ async def test_task_event_and_outbox_commit_together() -> None:
 
 @pytest.mark.skipif(not TEST_DATABASE_URL, reason="needs PostgreSQL")
 async def test_outbox_row_disappears_when_the_transaction_rolls_back() -> None:
-    engine = create_async_engine(TEST_DATABASE_URL, pool_pre_ping=True)
-    async with engine.begin() as connection:
-        await connection.execute(sa.text("TRUNCATE outbox"))
-    await engine.dispose()
-
     database = PostgresDatabase(TEST_DATABASE_URL)
     try:
         with pytest.raises(RuntimeError):
@@ -120,6 +115,10 @@ async def test_outbox_row_disappears_when_the_transaction_rolls_back() -> None:
                 await uow.outbox.enqueue("task.created", {"task_id": "doomed"}, now=utc_now())
                 raise RuntimeError("business failure after the event")
 
-        assert await PostgresOutboxStore(database.sessionmaker).pending(limit=10) == []
+        async with database.sessionmaker() as session:
+            row = await session.execute(
+                sa.text("SELECT 1 FROM outbox WHERE payload->>'task_id' = 'doomed'")
+            )
+        assert row.first() is None
     finally:
         await database.dispose()
