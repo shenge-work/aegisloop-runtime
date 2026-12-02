@@ -13,7 +13,7 @@
 | D6 | 长期记忆与遗忘 | VERIFIED | pgvector 预过滤与遗忘墓碑已验证；进入 D7 |
 | D7 | OIDC、ABAC、审批与审计 | VERIFIED | 生产身份、四眼审批、审计已验证；进入 D8 |
 | D8 | Provider、Harness、报告与溯源 | VERIFIED（校准路径） | 32 组确定性执行完成；真实模型另需凭据 |
-| D9 | 通用端到端演示 | NOT_STARTED | 等待 D8 |
+| D9 | 通用端到端演示 | VERIFIED | 五镜头可复跑，恢复哈希一致；进入 D10 |
 | D10 | 30min+ 长稳与发布门禁 | NOT_STARTED | 等待 D9 |
 
 当前基线：Python 3.12.14，嵌入式 PostgreSQL 16.2 + pgvector 0.6.2，初始迁移 7 张表已建立；Ruff 通过，25 tests passed，96 组矩阵为 PLANNED。骨架可执行，但不能据此宣称完整 Runtime 能力已实现。

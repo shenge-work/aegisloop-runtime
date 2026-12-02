@@ -26,7 +26,7 @@
 | D6 | 长期记忆生命周期 | VERIFIED | D6-001 |
 | D7 | 权限、审批与安全审计 | VERIFIED | D7-001 |
 | D8 | Benchmark 与可观测 | VERIFIED | D8-001 |
-| D9 | 通用端到端演示 | NOT_STARTED | D9-* |
+| D9 | 通用端到端演示 | VERIFIED | D9-001 |
 | D10 | 30min+ 长稳与公开发布门禁 | NOT_STARTED | D10-* |
 
 ## E0 · 环境与基线
@@ -245,6 +245,8 @@ pytest tests/integration/test_end_to_end_demo.py -q
 ```
 
 **必须证明**：四个镜头均可重复；事件序号无缺口；恢复前后状态哈希一致；越权和重复副作用断言可观察。
+
+**已实现（D9-001）**：`demo/` 用真实 worker 子进程串联模型决策、MCP 工具、审批门禁、Artifact 与事件提交；`--crash-after` 硬退出后由租约过期与 reaper 触发重启，归一化状态哈希与不中断参照一致。除四个规定镜头外，另加审批门禁镜头。五个镜头与 `tests/integration/test_end_to_end_demo.py` 全部通过。
 
 ## D10 · 长稳与发布门禁
 
