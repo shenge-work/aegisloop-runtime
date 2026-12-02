@@ -17,7 +17,8 @@
 | ENV-005 | 2026-12-03 | E0 | 通过（CI） |
 | D1-001 | 2026-12-03 | D1 | 通过（PostgreSQL 持久化与事务） |
 | ENV-006 | 2026-12-03 | E0 | 通过（D1 提交的 CI） |
-| ENV-007 | 2026-12-03 | E0 | 通过（迁址 /Users/Shared 后重建） |
+| ENV-007 | 2026-12-03 | E0 | 通过（迁址 /Users/Shared 后重建，已被 ENV-008 取代） |
+| ENV-008 | 2026-12-03 | E0 | 通过（迁址 文稿目录后重建） |
 
 ## BASE-001 · Python 3.12 基线验证
 
@@ -126,3 +127,14 @@
 - `scripts/check-env.sh` → `Result: READY`；`ruff` 通过；含 PostgreSQL 的 42 项测试全部通过。
 
 结论：项目位置变更不影响代码与迁移，环境可按 `environment.md` 从零重建。
+
+## ENV-008 · 迁址到文稿目录
+
+日期：2026-12-03｜位置：`~/Documents/aegisloop-runtime`
+
+- 按要求从 `/Users/Shared` 移动到 `~/Documents`（Finder 中的“文稿”），Git 历史与远端 `ce111bf` 一致。
+- 同样因 `.venv` 与 `.dev/pgdata` 内含旧绝对路径，删除重建：Python 3.12.14、`.[dev,local-db]`、PostgreSQL 16.2 + pgvector 0.6.2。
+- `alembic upgrade head` 从空库执行 `0001_initial` 与 `0002_client_request_id`；`check-env.sh` 输出 READY。
+- `ruff` 通过，42 项测试（含 PostgreSQL 契约与集成用例）全部通过。
+
+结论：项目稳定落在文稿目录，环境可按 `environment.md` 从零重建；此前的 `/Users/Shared` 位置已空。
