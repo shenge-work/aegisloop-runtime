@@ -1049,3 +1049,13 @@ AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
 ```
 
 - 边界：工具调用被取消不等于远端一定没执行，因此按 `RECONCILE_REQUIRED` 结束，不做自动重试。
+
+## 真实模型复测 · 账户级免费额度仍然耗尽
+
+日期：2026-12-03｜入口：`make check-provider`
+
+- `make check-provider` 仍返回 HTTP 429：`free quota exhausted`，模型 `coding-glm-5.3-free`。
+- 改用 `coding-glm-5.4-free`、`coding-glm-5.3-flash-free`、`coding-kimi-k3-free` 逐个探测，全部同一个账户级 429；不是单个模型限流。
+- `GET /v1/models` 可用（658 个模型），说明网络和密钥有效；阻塞在免费额度，不在连通性。
+- 本机没有 Ollama / llama-server，也没有本地模型可替代。
+- 结论：真实模型的质量/成本/延迟数据仍无法产生；96 组矩阵继续只作为 FakeModel 校准数据，不能对外宣称模型排名。需要充值、切付费模型或换一个可用 provider 才能继续。
