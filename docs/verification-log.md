@@ -1102,3 +1102,26 @@ AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
 - 发现：H2 已触顶，直接补到 96 组只会重复满分；先加长工具链、恢复、压缩、审批中断等区分项。证据见 `docs/evidence/matrix-live-32.md`。
 - 计划同步：矩阵模型改为实际 ID `deepseek-v4.1-flash`，参数元数据清空，重建 96 条计划，`plan_digest=e82cec5cccfaae73fb5a0ae03a3037ffa9d5076ecb77f65712812f9d8a87852e`。
 - 回归：首次全量出现 8 失败，其中 4 个是 `test_benchmark_runner.py` 仍按旧模型名过滤，已同步为 `deepseek-v4.1-flash`；另 4 个持久化/端到端失败在单文件复跑与二次全量中均未复现，判定为本地 `.dev/pgdata` 残留状态，不是代码回归。确认后全套 `543 passed, 1 skipped in 34.40s`。
+
+## 交付基线 · 544 项测试、五镜头与证据链
+
+日期：2026-12-04｜运行提交：`4599bdd`（工作区 5 个未提交改动）｜范围：`docs/evidence-publishing.md`、`docs/frontend-main-flow.md`、`docs/demo-video.md`
+
+- 测试环境改为一次性库 `aegisloop_verify`（迁移 head `0018`），全量 `544` 项：`543 passed, 1 skipped, 0 failed`，`34.58s`；`ruff check` 全绿。证据 `docs/evidence/raw/pytest-544.xml`。
+- 共享库 `.dev/pgdata/aegisloop` 上复现 8 个假失败（4 个 benchmark 报告 + 4 个租约/并发）；一次性库上同文件复跑 `26 passed, 1 skipped`，全量 0 失败。根因是夹具只 `TRUNCATE` 三张表，其余表跨轮残留，不是代码回归。记录见 `docs/evidence/test-baseline.md`。
+- 口径坑：集成测试只认 `AEGISLOOP_TEST_DATABASE_URL`；只设 `AEGISLOOP_DATABASE_URL` 会得到 `428 passed, 116 skipped`，那 116 个是 PostgreSQL 用例被跳过，不是通过。
+- 确定性校准 `96/96`、`mean_score=1.0`（FakeModel，只证明聚合管线）；五镜头 demo `5/5`、9s；外部 `SIGKILL` 在 4 事件时中断、恢复后 8 事件、`seqs_gap_free=true`、`state_hash_matches_reference=true`，9s。
+- 新增对外数据契约 `docs/evidence/site-summary.json`（含 commit、环境、三项测评、demo、压测与 6 条 `claims`，每条带原始文件与复跑命令）；原始件归档到 `docs/evidence/raw/`，`benchmark/results/*` 被 gitignore，公开前需从 `reports/` 复制。
+- 前端勘察结论：`web/console.html` 已接真实 `POST /v1/tasks` 与事件读取，但审批页只读、无 `GET /v1/tasks` 与 `GET /v1/approvals` 列表接口、未接 SSE，主流程断在审批；设计见 `docs/frontend-main-flow.md`。
+- 未做：真实矩阵未按当前提交复跑（沿用 `4db15c9` 的 32 组）；30 分钟 soak 未跑；前端未实现。
+
+
+## core-v3 复合压力 case · H2 仍触顶，H1 被能力缺口压住
+
+日期：2026-12-04｜入口：`benchmark/runners/live_agent.py`
+
+- 新增 `long-horizon-composite`，一条任务串起检索、artifact URI 往返、skill 2.1.0、记忆偏好、报告落盘和最终引用；`DATASET_VERSION=core-v3`，108 条确定性计划，`plan_digest=5283adb29974522cddfbe1060202e52d1ab45d7f71837acb09664952b695a3ae`。
+- 评分修正：报告标题在结论前不再判失败；最终答案必须同时有 artifact URI 和已选 skill，不再接受纯文字复述。
+- 真实结果（n=3）：H1 DeepSeek `0.1667`、H1 Claude `0.1667`（1 个有效评分，2 次 403 余额不足）；H2 两模型均 `1.0`。12 run 中 10 完成、2 quota/余额失败，合计 `128,190 token / $0.184772`。
+- 结论：复合 case 把 H1→H2 差距从约 `0.55` 放大到 `0.83`，但没有打破 H2 满分，仍不能给模型排名。Claude H1 的 403 已确认是 AiHubMix 账户余额不足，代码已把 `insufficient_user_quota` / `balance is insufficient` 归为 quota。
+- 回归：确定性 108 组全绿；全套 `545 passed, 1 skipped in 36.34s`。证据 `docs/evidence/composite-v3.md`。

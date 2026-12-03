@@ -38,7 +38,7 @@ def test_report_never_counts_planned_as_success():
     report = build_report(payload, planned_total=len(build_matrix(repetitions=3)))
 
     assert report["completed"] == len(CORE_CASES)
-    assert report["planned_unexecuted"] == 96 - len(CORE_CASES)
+    assert report["planned_unexecuted"] == len(build_matrix(repetitions=3)) - len(CORE_CASES)
     assert report["success_rate"] == 1.0
     assert "PLANNED" not in str(report)
 

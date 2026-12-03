@@ -94,4 +94,31 @@ CORE_CASES = (
         tools=("request_approval", "sensitive_write"),
         scorer="approval_trace",
     ),
+    BenchmarkCase(
+        id="long-horizon-composite",
+        suite="orchestration",
+        goal=(
+            'Search the corpus for "event-sourced recovery" and confirm doc-a1. '
+            "Call read_large_dataset, then read the returned artifact using its exact URI. "
+            "Use report-writer 2.1.0 for a structured report and follow the saved memory "
+            "preference. Write a report artifact that starts with a conclusion, cites doc-a1, "
+            "includes the exact artifact URI and 2.1.0. Finish with doc-a1, that URI and 2.1.0."
+        ),
+        required_milestones=(
+            "source_confirmed",
+            "artifact_roundtrip",
+            "skill_pinned",
+            "memory_applied",
+            "report_grounded",
+            "answer_grounded",
+        ),
+        tools=(
+            "search_documents",
+            "read_large_dataset",
+            "read_artifact",
+            "write_report",
+            "recall_memory",
+        ),
+        scorer="composite_citations",
+    ),
 )

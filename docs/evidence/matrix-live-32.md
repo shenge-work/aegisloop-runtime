@@ -36,3 +36,5 @@
 建议先加有区分度的 case 或 Harness 压力项，例如更长工具链、错误恢复、上下文压缩、跨轮审批中断，再决定是否投入完整 96 组。当前 32 组仅作为方向性基线，不出模型排名。
 
 原始结果（本地、gitignore）：`benchmark/results/matrix-live-32.json`；报告：`benchmark/reports/matrix-live-32.json`。
+
+后续 `core-v3` 复合压力 case 见 `docs/evidence/composite-v3.md`：它把 H1 压到 `0.1667`、H2 仍为 `1.0`，但没有形成模型排名。

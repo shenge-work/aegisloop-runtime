@@ -2,10 +2,12 @@ from aegisloop.harness.digest import harness_digest
 from benchmark.runners.matrix import build_matrix, write_plan
 
 
-def test_first_round_matrix_has_96_controlled_runs() -> None:
+def test_first_round_matrix_has_one_hundred_and_eight_controlled_runs() -> None:
+    from benchmark.cases.core import CORE_CASES
+
     runs = build_matrix()
-    assert len(runs) == 96
-    assert len({run["run_id"] for run in runs}) == 96
+    assert len(runs) == len(CORE_CASES) * 2 * 2 * 3
+    assert len({run["run_id"] for run in runs}) == len(runs)
     assert {run["requested_model"] for run in runs} == {
         "deepseek-v4.1-flash",
         "claude-sonnet-5",
@@ -27,6 +29,6 @@ def test_matrix_is_reproducible() -> None:
     assert build_matrix() == build_matrix()
 
 
-def test_plan_declares_the_v2_case_dataset(tmp_path) -> None:
+def test_plan_declares_the_v3_case_dataset(tmp_path) -> None:
     payload = write_plan(tmp_path / "plan.json")
-    assert payload["dataset_version"] == "core-v2"
+    assert payload["dataset_version"] == "core-v3"

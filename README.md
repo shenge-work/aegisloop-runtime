@@ -10,7 +10,7 @@
 
 AegisLoop Runtime 是一个独立设计的事件溯源 Agent Runtime 实现，专注于持久化执行、明确的恢复语义、受治理的工具与技能、长期记忆隔离，以及可复现的「模型 × 脚手架」基准测试。
 
-> **项目状态：可运行实现，校准路径已验证。** D1–D12 的事件存储、租约与 fencing、幂等工具、MCP 与 Skill 治理、pgvector 记忆、JWT 身份与审批审计、基准执行器、真实 Worker 演示、30 分钟长稳、任务终态、预算拦截与常驻 worker 均有测试与证据。真实模型已完成 32 组首轮（2 模型 × 2 Harness × 8 case × 1 次）：H2 两模型均 1.0，H1 为 0.4479 / 0.4062，成本 `$0.165`；H2 已触顶，完整 96 组暂不补，先增加区分度。仓库不含模型凭据，确定性 FakeModel 的 96 组仍只作校准。
+> **项目状态：可运行实现，校准路径已验证。** D1–D12 的事件存储、租约与 fencing、幂等工具、MCP 与 Skill 治理、pgvector 记忆、JWT 身份与审批审计、基准执行器、真实 Worker 演示、30 分钟长稳、任务终态、预算拦截与常驻 worker 均有测试与证据。真实模型完成 32 组 `core-v2` 首轮（2 模型 × 2 Harness × 8 case × 1 次，H2 两模型均 1.0，H1 为 0.4479 / 0.4062，成本 `$0.165`）和一个 `core-v3` 复合压力 case（2 模型 × 2 Harness × 3 次：H2 均 1.0，H1 均 0.1667，成本 `$0.185`）。H2 仍触顶，模型排名不成立；完整 108 组暂不补，先加模型必须自己做对的 case。仓库不含模型凭据，确定性 FakeModel 的 108 组仍只作校准。
 
 ## 为什么选择 AegisLoop？
 
@@ -42,7 +42,7 @@ AegisLoop Runtime 是一个独立设计的事件溯源 Agent Runtime 实现，�
 | 执行闭环 | 事件重建上下文、每次模型调用前记录 `PROMPT_RENDERED`（hash/artifact）、每步记忆召回与 `MEMORY_RECALLED` 钉版、JSON 命令解析、按准入身份投影工具、网关派发、观察回灌、步数上限、高风险挂起审批并按批准动作续跑 | 并行工具 |
 | 观测 | 任务/步骤/工具三层 span、事件与 token/延迟指标、`GET /v1/tasks/{id}/trace` 单 id 还原因果链、benchmark trace 对齐 | 日志关联、采样与看板 |
 | 压测 | 本地两 worker 进程 × 2 并发 + 真实 PostgreSQL 的 40 任务压测；报告含吞吐、排队延迟、认领分布、工具调用次数与 attempt_count，脚本内置断言 | 真两机、网络分区、故障注入与持续压测 |
-| 基准测试 | 96 组确定性校准 + 32 组真实首轮，`case × model × harness` cell 聚合（n/均分/P50/P95/tokens/cost/失败分类）、逐效果评分器、溯源报告；报告含 cache_hit_rate、context_occupancy 与首条 probe，缺数据为 null；每条计划/结果带 `harness_digest`；可选 DeepEval 语义评分器（20 case fixture、dataset checksum、`SCORED`/`JUDGE_UNSTABLE`/`GRADER_ERROR` 三态）；`GET /v1/benchmark-runs` 读取 `benchmark/reports` 真实报告 | H2 触顶，完整 96 组未执行；真实 judge 与 Braintrust 同步；`POST /v1/benchmark-runs` 仍返回 501 |
+| 基准测试 | 108 组确定性校准 + 32 组 `core-v2` 真实首轮 + 12 组 `core-v3` 复合压力，`case × model × harness` cell 聚合（n/均分/P50/P95/tokens/cost/失败分类）、逐效果评分器、溯源报告；报告含 cache_hit_rate、context_occupancy 与首条 probe，缺数据为 null；每条计划/结果带 `harness_digest`；可选 DeepEval 语义评分器（20 case fixture、dataset checksum、`SCORED`/`JUDGE_UNSTABLE`/`GRADER_ERROR` 三态）；`GET /v1/benchmark-runs` 读取 `benchmark/reports` 真实报告 | H2 触顶，完整 108 组未执行；真实 judge 与 Braintrust 同步；`POST /v1/benchmark-runs` 仍返回 501 |
 | 演示与长稳 | 五个可复跑镜头、外部 SIGKILL 恢复（含 25 步长任务中点 kill）、单步模型/工具超时、30 分钟长稳（3050 任务 0 失败）、单任务 31 分钟（1880.9s、28 事件无缺口） | 未覆盖跨区域与真实模型负载 |
 
 ## 架构
@@ -158,7 +158,7 @@ docker compose up --build
 
 ```bash
 make matrix
-# 8 个案例 × 2 个模型 × 2 种脚手架 × 3 次重复 = 96 次计划运行
+# 9 个案例 × 2 个模型 × 2 种脚手架 × 3 次重复 = 108 次计划运行
 ```
 
 | 模型角色 | 请求使用的模型 | 记录的版本 |
@@ -282,7 +282,7 @@ aegisloop-runtime/
 make test          # pytest
 make lint          # Ruff 静态检查与格式检查
 make matrix        # 生成确定性的基准测试计划
-make benchmark     # 用确定性模型跑 96 组（3 次重复），写出溯源结果与聚合报告
+make benchmark     # 用确定性模型跑 108 组（3 次重复），写出溯源结果与聚合报告
 make demo          # 五个真实 Worker 镜头：正常、恢复、越权、重复副作用、审批门禁
 make kill-demo     # 从外部 SIGKILL 一个 Worker，验证租约回收与续跑
 make soak          # 30 分钟长稳，周期注入崩溃、竞争与重复投递

@@ -58,6 +58,7 @@ class OpenAICompatibleProvider:
         self.output_rate = output_usd_per_million
         self._transport = transport
         self.last_usage: dict[str, Any] = {}
+        self.last_model: str | None = None
         self.calls = 0
 
     def _client(self) -> httpx.AsyncClient:
@@ -146,6 +147,7 @@ class OpenAICompatibleProvider:
 
                 data = response.json()
                 self.calls += 1
+                self.last_model = str(data.get("model") or self.model)
                 choices = data.get("choices") or []
                 if not choices:
                     raise ProviderError(

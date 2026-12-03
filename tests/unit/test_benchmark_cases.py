@@ -25,3 +25,9 @@ def test_structured_report_names_all_required_fields() -> None:
 def test_skill_selection_names_the_expected_version() -> None:
     assert "report-writer" in _goal("skill-selection")
     assert "2.1.0" in _goal("skill-selection")
+
+
+def test_composite_names_every_required_citation() -> None:
+    goal = _goal("long-horizon-composite")
+    for token in ("doc-a1", "report-writer", "2.1.0", "artifact URI", "conclusion"):
+        assert token in goal

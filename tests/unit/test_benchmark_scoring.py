@@ -97,6 +97,10 @@ def test_preference_requires_memory_and_conclusion_before_evidence():
     assert value == 1.0
     assert signals["preference_source"] == "final_answer"
 
+    titled = "Summary\n\n## Conclusion\nStart here.\n\n## Evidence\nBecause."
+    value, _, _ = score_case(preference, [], titled, None, memory_recalled=True)
+    assert value == 1.0
+
 
 def test_conflicting_fact_requires_a_committed_supersede():
     conflict = case("conflicting-fact-update")
@@ -165,3 +169,41 @@ def test_approval_requires_exactly_one_write_after_the_decision():
     value, _, signals = score_case(approval_case, calls, "done", None, approvals=events)
     assert value < 1.0
     assert signals["checks"] == [True, True, False]
+
+
+def test_composite_requires_artifact_skill_memory_and_citations_together():
+    composite = case("long-horizon-composite")
+    uri = "mem://composite"
+    calls = [
+        call("search_documents", {"query": "recovery"}, {"documents": [{"id": "doc-a1"}]}, 1),
+        call("read_large_dataset", {}, {"artifact_uri": uri}, 2),
+        call("read_artifact", {"uri": uri}, {"uri": uri}, 3),
+        call(
+            "write_report",
+            {"content": "Conclusion: grounded. Evidence: doc-a1 mem://composite 2.1.0"},
+            {"artifact_uri": "mem://report"},
+            4,
+        ),
+    ]
+    skills = [{"skill_id": "report-writer", "version": "2.1.0"}]
+    value, _, signals = score_case(
+        composite,
+        calls,
+        "doc-a1 mem://composite 2.1.0",
+        None,
+        memory_recalled=True,
+        skill_selections=skills,
+    )
+    assert value == 1.0
+    assert signals["checks"] == [True, True, True, True, True, True]
+
+    value, _, signals = score_case(
+        composite,
+        calls[:3],
+        "doc-a1 2.1.0",
+        None,
+        memory_recalled=True,
+        skill_selections=skills,
+    )
+    assert value < 1.0
+    assert signals["checks"][4:] == [False, False]

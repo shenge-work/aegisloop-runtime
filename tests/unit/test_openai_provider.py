@@ -41,6 +41,8 @@ async def test_invoke_maps_chat_completion_and_sends_bearer_token():
     result = await provider.invoke({"goal": "ping", "step": 2, "harness_version": "h2"})
 
     assert result["content"] == "pong"
+    assert result["model"] == "test-model"
+    assert provider.last_model == "test-model"
     assert result["usage"]["total_tokens"] == 7
     assert result["usage"]["cost_micros"] == 45
     assert result["latency_ms"] >= 0

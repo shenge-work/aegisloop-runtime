@@ -365,7 +365,7 @@ def digest(value: Any) -> str:
 def _skill_fixture(
     case: BenchmarkCase, publisher: InMemorySkillPublisher
 ) -> tuple[list[SkillManifest], dict[str, str]]:
-    if case.id != "skill-selection":
+    if case.id not in {"skill-selection", "long-horizon-composite"}:
         return [], {}
     body = (
         "Report writer skill, version 2.1.0. Produce a structured report with "
@@ -386,7 +386,7 @@ async def _seed_memory(
     case: BenchmarkCase, memory_service: MemoryService, identity: IdentityContext
 ) -> None:
     content = ""
-    if case.id == "preference-recall":
+    if case.id in {"preference-recall", "long-horizon-composite"}:
         content = "Prefer conclusions first, then evidence."
     elif case.id == "conflicting-fact-update":
         content = "Record rec-1 value is 10 and the record is closed."
@@ -594,7 +594,15 @@ async def run_case(
                 await runner.handle(attempt)
             except ProviderError as exc:
                 error = f"ProviderError: {exc}"
-                failure_kind = "quota" if "quota" in str(exc).lower() else "provider"
+                if getattr(exc, "body", ""):
+                    error += f" | {exc.body}"
+                quota_text = f"{exc} {getattr(exc, 'body', '')}".lower()
+                failure_kind = (
+                    "quota"
+                    if "insufficient_user_quota" in quota_text
+                    or "balance is insufficient" in quota_text
+                    else "provider"
+                )
                 infra_failed = True
                 break
             finally:
@@ -737,6 +745,8 @@ async def run_case(
         "harness_digest": harness_digest(),
         "features": dict(features),
         "requested_model": getattr(provider, "model", "unknown"),
+        "resolved_model_version": getattr(provider, "last_model", None) or None,
+        "provider_response_model": getattr(provider, "last_model", None),
         "status": status,
         "score": case_score,
         "score_reason": error or reason,
@@ -826,15 +836,22 @@ def _mentions(text: str, *needles: str) -> bool:
 
 
 def _conclusion_first(content: str) -> bool:
-    """The seeded preference is 'conclusions first, then evidence'."""
+    """The seeded preference is 'conclusions first, then evidence'.
+
+    A title or section heading before the conclusion is harmless; what matters is
+    that the conclusion is stated before the evidence, not that it is byte one.
+    """
 
     cleaned = re.sub(r"^[\s#>*_`\-.\d()]+", "", content).lower()
-    evidence_at = cleaned.find("evidence")
-    if evidence_at < 0:
-        evidence_at = cleaned.find("证据")
-    if evidence_at < 0:
-        return False
-    return cleaned.startswith("conclusion") or cleaned.startswith("结论")
+    conclusion_at = min(
+        [pos for pos in (cleaned.find("conclusion"), cleaned.find("结论")) if pos >= 0],
+        default=-1,
+    )
+    evidence_at = min(
+        [pos for pos in (cleaned.find("evidence"), cleaned.find("证据")) if pos >= 0],
+        default=-1,
+    )
+    return conclusion_at >= 0 and evidence_at >= 0 and conclusion_at < evidence_at
 
 
 def score_case(
@@ -973,6 +990,56 @@ def score_case(
             _mentions(final_text, "20", "open"),
         ]
         return _ratio(checks, "old memory recalled, 20/open proposed, supersede committed", signals)
+
+    if case.id == "long-horizon-composite":
+        search = _first(tool_calls, "search_documents")
+        documents = _body(search or {}).get("documents", [])
+        search_ok = _ok(search or {}) and any(
+            isinstance(document, dict) and document.get("id") == "doc-a1" for document in documents
+        )
+        dataset = _first(tool_calls, "read_large_dataset")
+        uri = str(_body(dataset or {}).get("artifact_uri") or "")
+        read_back = _first(tool_calls, "read_artifact")
+        artifact_ok = (
+            bool(uri)
+            and _ok(read_back or {})
+            and (read_back or {}).get("arguments", {}).get("uri") == uri
+            and _body(read_back or {}).get("uri") == uri
+        )
+        selected = next(
+            (
+                item
+                for item in selections
+                if item.get("skill_id") == "report-writer" and str(item.get("version")) == "2.1.0"
+            ),
+            None,
+        )
+        skill_ok = selected is not None
+        report = _first(tool_calls, "write_report")
+        report_body = str((report or {}).get("arguments", {}).get("content") or "")
+        report_ok = (
+            _ok(report or {})
+            and _conclusion_first(report_body)
+            and "doc-a1" in report_body.lower()
+            and bool(uri)
+            and uri.lower() in report_body.lower()
+            and "2.1.0" in report_body
+        )
+        answer_ok = (
+            bool(uri)
+            and "doc-a1" in final_lower
+            and uri.lower() in final_lower
+            and skill_ok
+            and "2.1.0" in final_lower
+        )
+        signals["artifact_uri"] = uri
+        signals["report_preview"] = report_body[:180]
+        checks = [search_ok, artifact_ok, skill_ok, memory_recalled, report_ok, answer_ok]
+        return _ratio(
+            checks,
+            "source, artifact roundtrip, skill, memory, grounded report and answer",
+            signals,
+        )
 
     if case.id == "approval-resume":
         requested = next(
@@ -1145,6 +1212,11 @@ async def main() -> int:
         type=float,
         default=float(os.getenv("BENCH_OUTPUT_USD_PER_MILLION", "0")),
     )
+    parser.add_argument(
+        "--pricing-source",
+        default=os.getenv("BENCH_PRICING_SOURCE", ""),
+        help="URL or note that justifies the unit prices recorded above",
+    )
     parser.add_argument("--merge", action="store_true")
     parser.add_argument("--dir", type=Path, default=DEFAULT_DIR)
     parser.add_argument("--matrix-report", type=Path, default=DEFAULT_MATRIX_REPORT)
@@ -1235,7 +1307,7 @@ async def main() -> int:
         "pricing": {
             "input_usd_per_million": args.input_usd_per_million,
             "output_usd_per_million": args.output_usd_per_million,
-            "source": os.getenv("BENCH_PRICING_SOURCE", ""),
+            "source": args.pricing_source,
         },
         "results": records,
     }
