@@ -928,3 +928,23 @@ AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
 
 - 真实服务复跑任务 `0a35c51d-01ae-43de-baa3-2f9352e1caca`：开流后 0.4 秒取消，收到 4 帧。
 - 边界：断线窗口内的 NOTIFY 仍会丢，靠重读兜底；重连检测是 0.5 秒轮询，非零延迟。
+
+## U-001 补口 · 基准报告批次切换
+
+日期：2026-12-03｜范围：`web/console.html`
+
+- 起点：基准页把 `S.benchRuns[0]` 写死，列表接口返回多份报告也只能看到最新一份。
+- 落地：新增 `S.benchRunId` 与 `loadBenchReport(runId)`；顶部 `.seg` 列出全部批次，点击 `data-act="bench-run"` 重读 `GET /v1/benchmark-runs/{id}` 并刷新 cells；读取失败保留当前报告并提示。
+- 验证：
+
+```
+# 抽取最后一个 <script> 后做语法检查
+node --check /tmp/console.js
+# 通过
+
+curl -s -H "Authorization: Bearer local-dev-token" \
+  http://127.0.0.1:8000/v1/benchmark-runs
+# 返回 dev-run、matrix-report 两份；详情均含 runs_total 与 cells
+```
+
+- 边界：只切换报告，不做跨报告对比，也不提供重新跑批。

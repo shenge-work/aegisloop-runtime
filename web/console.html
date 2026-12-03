@@ -152,6 +152,7 @@ kbd{
 .panel-head h3{margin:0;font-size:13px;font-weight:550}
 .panel-head .hint{margin-left:auto;color:var(--text-3);font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .panel-body{padding:18px 20px}
+.bench-run-bar{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
 .grid{display:grid;gap:16px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -731,6 +732,7 @@ const S = {
   plans: [],
   usage: null,
   benchRuns: [],
+  benchRunId: null,
   benchReport: null,
   benchCases: [],
   benchCols: [],
@@ -918,23 +920,29 @@ async function hydrateLiveExtras() {
   S.usage = usage;
   S.benchRuns = Array.isArray(runs) ? runs : [];
   S.benchReport = null;
+  S.benchRunId = null;
   S.benchCases = [];
   S.benchCols = [];
   S.benchCells = [];
-  if (S.benchRuns.length) {
-    const report = await apiFetch(`/v1/benchmark-runs/${encodeURIComponent(S.benchRuns[0].id)}`).catch(() => null);
-    if (report && Array.isArray(report.cells)) {
-      S.benchReport = report;
-      S.benchCells = report.cells;
-      S.benchCases = [...new Set(report.cells.map(c => c.case_id))];
-      const colMap = new Map();
-      report.cells.forEach(c => {
-        const key = c.harness_version + "|" + c.requested_model;
-        if (!colMap.has(key)) colMap.set(key, { harness: c.harness_version, model: c.requested_model });
-      });
-      S.benchCols = [...colMap.values()];
-    }
-  }
+  if (S.benchRuns.length) await loadBenchReport(S.benchRuns[0].id, false);
+}
+
+async function loadBenchReport(runId, redraw = true) {
+  const report = await apiFetch(`/v1/benchmark-runs/${encodeURIComponent(runId)}`).catch(() => null);
+  if (!report || !Array.isArray(report.cells)) return false;
+  S.benchRunId = runId;
+  S.benchReport = report;
+  S.benchSel = null;
+  S.benchCells = report.cells;
+  S.benchCases = [...new Set(report.cells.map(c => c.case_id))];
+  const colMap = new Map();
+  report.cells.forEach(c => {
+    const key = c.harness_version + "|" + c.requested_model;
+    if (!colMap.has(key)) colMap.set(key, { harness: c.harness_version, model: c.requested_model });
+  });
+  S.benchCols = [...colMap.values()];
+  if (redraw) render();
+  return true;
 }
 
 async function loadTaskEvents(id, after = 0) {
@@ -1883,9 +1891,15 @@ function viewBenchmarkLive() {
   const scoreOf = (c, h, m) => S.benchCells.find(x => x.case_id === c && x.harness_version === h && x.requested_model === m);
   const colLabel = col => `${col.harness.startsWith("h1") ? "H1" : "H2"} · ${col.model}`;
   return `
-    ${pageHead("Benchmark · Live report", "基准", `读取 ${esc(S.benchRuns[0]?.id || "latest")} 的已提交报告；矩阵执行仍由批处理产生，不在 API 进程里假装开跑。`, `
+    ${pageHead("Benchmark · Live report", "基准", `读取 ${esc(S.benchRunId || "latest")} 的已提交报告；切换批次只读磁盘报告，不在 API 进程里假装开跑。`, `
       <button class="btn" data-act="copy" data-text="make matrix && make benchmark">复制跑批命令</button>
     `)}
+    ${S.benchRuns.length ? `<div class="panel-box" style="margin-bottom:14px"><div class="panel-body bench-run-bar">
+      <div class="seg">
+        ${S.benchRuns.map(run => `<button class="${run.id === S.benchRunId ? "on" : ""}" data-act="bench-run" data-id="${esc(run.id)}">${esc(run.id)}</button>`).join("")}
+      </div>
+      <span class="hint">${S.benchRuns.length} 份报告 · 按 generated_at 倒序</span>
+    </div></div>` : ""}
     <div class="panel-box ledger">
       <div class="cell"><div class="cell-top"><span class="k">计划</span><span class="tag neutral plain">${esc(report.commit || "—")}</span></div><div class="v">${report.planned_total ?? report.runs_total ?? 0}</div><div class="f">${esc(report.generated_at || "—")}</div></div>
       <div class="cell"><div class="cell-top"><span class="k">已完成</span><span class="tag ok plain">runs</span></div><div class="v">${report.completed ?? 0}</div><div class="f">已计分 ${report.scored ?? 0} · 配额阻塞 ${report.quota_blocked ?? 0}</div></div>
@@ -2263,6 +2277,11 @@ const ACTIONS = {
     S.audit.unshift({ t: nowHHMM(), actor: "demo-tenant/demo-analyst", action: "approval.consume", resource: d.id, decision: "allow", policy: "demo-policy-v1", trace: a?.task || "" });
     toast("已消费：该审批单次有效", "ok");
     render();
+  },
+  "bench-run": async (d) => {
+    if (d.id === S.benchRunId) return;
+    const ok = await loadBenchReport(d.id, true);
+    if (!ok) toast("报告读取失败：" + d.id, "bad");
   },
   "bench-cell": (d) => {
     if (d.live === "1") { S.benchSel = S.benchCells[Number(d.idx)]; render(); return; }
