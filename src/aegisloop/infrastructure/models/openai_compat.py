@@ -119,7 +119,10 @@ class OpenAICompatibleProvider:
                     raise ProviderError(f"transport error: {type(exc).__name__}: {exc}") from exc
 
                 if response.status_code in RETRY_STATUS and attempt < self.max_retries:
-                    await asyncio.sleep(2**attempt)
+                    # Free tiers rate-limit by the minute; a short backoff would just
+                    # burn the remaining retries inside the same window.
+                    backoff = 10 if response.status_code == 429 else 2**attempt
+                    await asyncio.sleep(backoff)
                     continue
                 if response.status_code >= 400:
                     raise ProviderError(

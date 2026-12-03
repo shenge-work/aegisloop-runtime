@@ -179,6 +179,8 @@ make benchmark-live    # 8 core cases against the real model, writes live-<model
 
 Scoring stays conservative: `json_schema` cases pass only if the answer parses as JSON, `artifact_reference` cases only if an artifact is cited, and every other case is recorded as `null` (unscored) and excluded from the mean. Free text cannot prove a milestone, so a blank beats a fabricated pass.
 
+The live path is single-turn: it sends the goal to the model without injecting the Tool Gateway, so the model has no retrieval or report tools. What it proves is connectivity, latency, tokens and format scoring; tool chains, MCP/Skills and recovery still need the full agent loop. A relay can also answer HTTP 200 with a "free quota exhausted" notice, which the runner records as `QUOTA_EXHAUSTED` instead of a success.
+
 See [`benchmark/README.md`](benchmark/README.md).
 
 ## Project layout

@@ -179,6 +179,8 @@ make benchmark-live    # 8 个核心用例 × 真实模型，写出 live-<model>
 
 评分保持保守：`json_schema` 用例看答案能否解析为 JSON，`artifact_reference` 用例看是否给出 artifact 引用，其余用例记为 `null`（unscored）且不计入均分——自由文本无法证明 milestone 达成，宁可留空，不伪造通过。
 
+当前 live 路径是单轮对话：只把 goal 交给模型，不注入 Tool Gateway，因此模型拿不到检索与写报告工具。它能证明的是连接、延迟、token 与格式评分；工具链、MCP/Skills 与恢复能力仍要在完整 Agent 循环里验证。中转站也可能用 HTTP 200 返回“免费额度已用完”的提示，runner 会把它记为 `QUOTA_EXHAUSTED`，而不是成功。
+
 参见 [`benchmark/README.md`](benchmark/README.md)。
 
 ## 项目结构

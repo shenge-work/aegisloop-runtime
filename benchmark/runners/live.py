@@ -25,6 +25,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from dotenv import load_dotenv
+
 sys.path.insert(0, "src")
 
 from aegisloop.infrastructure.models.openai_compat import (  # noqa: E402
@@ -34,6 +36,20 @@ from aegisloop.infrastructure.models.openai_compat import (  # noqa: E402
 from benchmark.cases.core import CORE_CASES, BenchmarkCase  # noqa: E402
 
 DEFAULT_DIR = Path("benchmark/results")
+
+# A relay can answer 200 with a quota notice instead of a completion. That is not a
+# successful run, and counting it as one would inflate every downstream number.
+QUOTA_MARKERS = (
+    "only try 10 times",
+    "increase the free quota",
+    "recharge your account",
+    "insufficient_user_quota",
+)
+
+
+def quota_notice(text: str) -> bool:
+    lowered = text.lower()
+    return any(marker in lowered for marker in QUOTA_MARKERS)
 
 
 def current_commit() -> str:
@@ -88,6 +104,19 @@ async def run_case(
     try:
         result = await provider.invoke({"goal": case.goal, "harness_version": harness, "step": 1})
         text = result.get("content") or ""
+        if quota_notice(text):
+            record.update(
+                {
+                    "status": "QUOTA_EXHAUSTED",
+                    "score": None,
+                    "score_reason": "relay returned a quota notice instead of a completion",
+                    "content_preview": text[:600],
+                    "latency_ms": result.get("latency_ms"),
+                    "usage": result.get("usage"),
+                }
+            )
+            record["finished_at"] = datetime.now(UTC).isoformat()
+            return record
         case_score, reason = score(case, text)
         record.update(
             {
@@ -122,7 +151,8 @@ async def run_case(
 
 def summarize(records: list[dict[str, Any]], model: str, harness: str) -> dict[str, Any]:
     scored = [r["score"] for r in records if r.get("score") is not None]
-    failed = [r for r in records if r["status"] != "COMPLETED"]
+    failed = [r for r in records if r["status"] == "FAILED"]
+    quota = [r for r in records if r["status"] == "QUOTA_EXHAUSTED"]
     tokens = sum(int((r.get("usage") or {}).get("total_tokens") or 0) for r in records)
     return {
         "schema_version": 1,
@@ -130,8 +160,9 @@ def summarize(records: list[dict[str, Any]], model: str, harness: str) -> dict[s
         "model": model,
         "harness_version": harness,
         "cases": len(records),
-        "completed": len(records) - len(failed),
+        "completed": len(records) - len(failed) - len(quota),
         "failed": len(failed),
+        "quota_exhausted": len(quota),
         "scored": len(scored),
         "unscored": len(records) - len(scored) - len(failed),
         "mean_score": round(sum(scored) / len(scored), 4) if scored else None,
@@ -147,12 +178,16 @@ def summarize(records: list[dict[str, Any]], model: str, harness: str) -> dict[s
 
 
 async def main() -> int:
+    load_dotenv()
     parser = argparse.ArgumentParser(description="Live benchmark against a real model")
     parser.add_argument("--base", default=os.getenv("LLM_BASE_URL", "https://aihubmix.com/v1"))
     parser.add_argument("--model", default=os.getenv("LLM_MODEL", "deepseek-v4.1-flash-1017"))
     parser.add_argument("--harness", default="h2-enhanced-v1")
     parser.add_argument("--proxy", default=os.getenv("LLM_PROXY"))
     parser.add_argument("--repetitions", type=int, default=1)
+    parser.add_argument("--cases", default="", help="comma separated case ids to run")
+    parser.add_argument("--merge", action="store_true", help="merge into an existing result file")
+    parser.add_argument("--delay", type=float, default=4.0, help="seconds between cases")
     parser.add_argument("--dir", type=Path, default=DEFAULT_DIR)
     args = parser.parse_args()
 
@@ -170,9 +205,15 @@ async def main() -> int:
         max_retries=2,
     )
 
+    wanted = {c.strip() for c in args.cases.split(",") if c.strip()}
+    selected = [case for case in CORE_CASES if not wanted or case.id in wanted]
+    if not selected:
+        print(json.dumps({"ok": False, "error": "no matching case ids"}, ensure_ascii=False))
+        return 2
+
     records: list[dict[str, Any]] = []
     for repeat in range(1, args.repetitions + 1):
-        for case in CORE_CASES:
+        for index, case in enumerate(selected):
             run_id = f"live-{case.id}-{args.model}-r{repeat}".replace("/", "_")
             record = await run_case(provider, case, args.harness, run_id)
             print(
@@ -181,8 +222,22 @@ async def main() -> int:
                 flush=True,
             )
             records.append(record)
+            if index < len(selected) - 1 and args.delay > 0:
+                await asyncio.sleep(args.delay)
 
     slug = re.sub(r"[^a-zA-Z0-9._-]+", "-", args.model)
+    args.dir.mkdir(parents=True, exist_ok=True)
+    result_path = args.dir / f"live-{slug}.json"
+    report_path = Path("benchmark/reports") / f"live-{slug}.json"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+
+    if args.merge and result_path.exists():
+        previous = json.loads(result_path.read_text(encoding="utf-8"))
+        merged = {r["case_id"]: r for r in previous.get("results", [])}
+        for record in records:
+            merged[record["case_id"]] = record
+        records = [merged[c.id] for c in CORE_CASES if c.id in merged]
+
     payload = {
         "schema_version": 1,
         "commit": current_commit(),
@@ -191,10 +246,6 @@ async def main() -> int:
         "repetitions": args.repetitions,
         "results": records,
     }
-    args.dir.mkdir(parents=True, exist_ok=True)
-    result_path = args.dir / f"live-{slug}.json"
-    report_path = Path("benchmark/reports") / f"live-{slug}.json"
-    report_path.parent.mkdir(parents=True, exist_ok=True)
     result_path.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8"
     )

@@ -14,6 +14,8 @@ import json
 import os
 import sys
 
+from dotenv import load_dotenv
+
 sys.path.insert(0, "src")
 
 from aegisloop.infrastructure.models.openai_compat import (  # noqa: E402
@@ -23,6 +25,7 @@ from aegisloop.infrastructure.models.openai_compat import (  # noqa: E402
 
 
 async def main() -> int:
+    load_dotenv()
     parser = argparse.ArgumentParser(description="Check an OpenAI-compatible relay")
     parser.add_argument("--base", default=os.getenv("LLM_BASE_URL", "https://aihubmix.com/v1"))
     parser.add_argument("--model", default=os.getenv("LLM_MODEL", "deepseek-v4.1-flash-1017"))

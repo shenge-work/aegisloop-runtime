@@ -30,3 +30,15 @@ def test_milestone_cases_stay_unscored_rather_than_fake_a_pass():
     value, reason = score(research, "I retrieved sources and wrote a report.")
     assert value is None
     assert "unscored" in reason
+
+
+def test_quota_notice_is_not_a_pass():
+    from benchmark.runners.live import quota_notice
+
+    notice = (
+        "Sorry, to prevent abuse of free resources, accounts that have not been "
+        "recharged can only try 10 times. You can increase the free quota after "
+        "recharging: https://console.aihubmix.com/topup"
+    )
+    assert quota_notice(notice) is True
+    assert quota_notice("pong") is False
