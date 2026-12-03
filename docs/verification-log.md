@@ -948,3 +948,24 @@ curl -s -H "Authorization: Bearer local-dev-token" \
 ```
 
 - 边界：只切换报告，不做跨报告对比，也不提供重新跑批。
+
+## B-001 补口 · 配额墙短路与空均值
+
+日期：2026-12-03｜范围：`benchmark/runners/live_agent.py`、`benchmark/runners/aggregate.py`
+
+- 起点：免费模型额度耗尽时，`live_agent` 仍会对每个 case 重试 3 次，把同一个账户级 429 重复到 8/96 次；全被配额阻塞时报告 `mean_score=0`，把“没计分”误写成“零分”。
+- 落地：首个 `quota_blocked` 后停止后续 case，结果顶层记 `aborted_reason=quota`，进程退 2；`build_report` 把 `aborted_reason` 带进报告，`scored=0` 时 `mean_score=null`，`planned_unexecuted` 反映未跑数量。
+- 验证：
+
+```bash
+PYTHONPATH=src .venv/bin/python -m pytest -o addopts="" -q tests/unit/test_benchmark_aggregate.py
+# 8 passed
+
+PYTHONPATH=src:. .venv/bin/python -m benchmark.runners.live_agent \
+  --model coding-glm-5.3-free --cases preference-recall,skill-selection \
+  --dir /tmp/quota-smoke-live --matrix-report /tmp/quota-smoke-live-matrix.json
+# r1 FAILED skill-selection ... -> stopped after skill-selection
+# exit=2；报告 runs_total=1 / planned_total=2 / quota_blocked=1 / scored=0 / mean_score=null
+```
+
+- 边界：短路只按 `quota_blocked` 判定，provider 的 400/鉴权失败不触发；一次配额墙仍会消耗首个 case 已发出的调用。

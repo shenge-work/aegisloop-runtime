@@ -241,7 +241,8 @@ def build_report(
         "quota_blocked": sum(1 for result in results if _quota_blocked(result)),
         "scored": len(scores),
         "success_rate": round(completed / len(results), 4) if results else 0.0,
-        "mean_score": round(sum(scores) / len(scores), 4) if scores else 0.0,
+        "mean_score": round(sum(scores) / len(scores), 4) if scores else None,
+        "aborted_reason": payload.get("aborted_reason"),
         "by_configuration": {
             key: {"runs": len(values), "mean_score": round(sum(values) / len(values), 4)}
             for key, values in sorted(configurations.items())

@@ -78,6 +78,21 @@ def test_failed_run_is_never_counted_as_a_score() -> None:
     assert cell["mean_score"] is None
 
 
+def test_report_with_only_quota_failures_has_no_mean_score() -> None:
+    payload = {
+        "commit": "abc",
+        "harness_digest": "d" * 64,
+        "aborted_reason": "quota",
+        "results": [_record("r1", "FAILED", None, quota_blocked=True)],
+    }
+    report = build_report(payload, planned_total=8)
+    assert report["scored"] == 0
+    assert report["mean_score"] is None
+    assert report["quota_blocked"] == 1
+    assert report["planned_unexecuted"] == 7
+    assert report["aborted_reason"] == "quota"
+
+
 def test_report_keeps_run_ids_and_raw_path() -> None:
     payload = {
         "commit": "abc",

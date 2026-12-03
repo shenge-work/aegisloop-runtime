@@ -900,6 +900,7 @@ async def main() -> int:
     records: list[dict[str, Any]] = []
     calls_made = 0
     calls_total = len(selected) * args.repeat
+    aborted_reason: str | None = None
     for repeat_index in range(1, args.repeat + 1):
         for case in selected:
             record = await run_case(
@@ -917,8 +918,16 @@ async def main() -> int:
             )
             records.append(record)
             calls_made += 1
+            if _quota_blocked(record):
+                # The relay budget is account-wide: once one case hits the wall,
+                # every remaining case would burn retries against the same 429.
+                aborted_reason = "quota"
+                print(f"stopped after {case.id}: provider quota is exhausted", flush=True)
+                break
             if calls_made < calls_total and args.delay > 0:
                 await asyncio.sleep(args.delay)
+        if aborted_reason:
+            break
 
     slug = re.sub(r"[^a-zA-Z0-9._-]+", "-", args.model)
     args.dir.mkdir(parents=True, exist_ok=True)
@@ -939,6 +948,7 @@ async def main() -> int:
         "harness_digest": harness_digest(),
         "features": dict(HARNESS_CAPABILITIES[args.harness]),
         "repeat": args.repeat,
+        "aborted_reason": aborted_reason,
         "results": records,
     }
     matrix_report = build_report(
@@ -952,6 +962,7 @@ async def main() -> int:
     )
     agent_report = summarize(records, args.model, args.harness)
     agent_report["cells"] = matrix_report["cells"]
+    agent_report["aborted_reason"] = aborted_reason
     result_path.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
@@ -964,7 +975,7 @@ async def main() -> int:
         json.dumps(matrix_report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     print(f"wrote {result_path}, {report_path} and {args.matrix_report}")
-    return 0
+    return 2 if aborted_reason == "quota" else 0
 
 
 def current_commit() -> str:
