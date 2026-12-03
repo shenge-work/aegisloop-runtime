@@ -607,7 +607,11 @@ def _ratio(checks: list[bool], label: str, signals: dict[str, Any]):
 
 
 def summarize(records: list[dict[str, Any]], model: str, harness: str) -> dict[str, Any]:
-    scored = [r["score"] for r in records if r.get("score") is not None]
+    scored = [
+        r["score"]
+        for r in records
+        if r.get("score") is not None and "quota" not in r.get("score_reason", "").lower()
+    ]
     failed = [r for r in records if r["status"] == "FAILED"]
     incomplete = [r for r in records if r["status"] == "INCOMPLETE"]
     completed = [r for r in records if r["status"] == "COMPLETED"]
@@ -622,6 +626,7 @@ def summarize(records: list[dict[str, Any]], model: str, harness: str) -> dict[s
         "failed": len(failed),
         "scored": len(scored),
         "goals_met_without_answer": len([r for r in incomplete if r.get("score") == 1.0]),
+        "quota_blocked": len([r for r in failed if "quota" in r.get("score_reason", "").lower()]),
         "mean_score": round(sum(scored) / len(scored), 4) if scored else None,
         "avg_steps": round(sum(r.get("steps", 0) for r in records) / len(records), 2)
         if records
@@ -632,7 +637,9 @@ def summarize(records: list[dict[str, Any]], model: str, harness: str) -> dict[s
         "note": (
             "Scores count observable steps committed as events (tool calls, artifacts, "
             "protocol-valid final answers). INCOMPLETE means the run stopped without a "
-            "final answer; committed steps are still scored. Not a human quality judgement."
+            "final answer; committed steps are still scored. quota_blocked counts runs "
+            "stalled on the relay's free-quota wall, so the mean excludes them rather than "
+            "reading them as model failures. Not a human quality judgement."
         ),
     }
 
@@ -646,6 +653,7 @@ async def main() -> int:
     parser.add_argument("--proxy", default=os.getenv("LLM_PROXY"))
     parser.add_argument("--cases", default="")
     parser.add_argument("--delay", type=float, default=6.0)
+    parser.add_argument("--merge", action="store_true")
     parser.add_argument("--dir", type=Path, default=DEFAULT_DIR)
     args = parser.parse_args()
 
@@ -682,6 +690,11 @@ async def main() -> int:
     result_path = args.dir / f"agent-{slug}.json"
     report_path = Path("benchmark/reports") / f"agent-{slug}.json"
     report_path.parent.mkdir(parents=True, exist_ok=True)
+    if args.merge and result_path.exists():
+        previous = json.loads(result_path.read_text(encoding="utf-8")).get("results", [])
+        by_case = {r["case_id"]: r for r in previous}
+        by_case.update({r["case_id"]: r for r in records})
+        records = list(by_case.values())
     payload = {
         "schema_version": 1,
         "commit": current_commit(),
