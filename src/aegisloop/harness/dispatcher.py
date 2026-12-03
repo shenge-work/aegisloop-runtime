@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from aegisloop.domain.errors import ResourceNotFound
+from aegisloop.domain.redaction import set_redacted_attribute
 from aegisloop.harness.context import ToolBinding
 from aegisloop.mcp.gateway import McpGateway
 from aegisloop.mcp.registry import McpRegistry
@@ -110,7 +111,7 @@ class ToolDispatcher:
                 key,
                 version=binding.version or None,
             )
-            span.set_attribute("aegisloop.outcome", "ok")
+            set_redacted_attribute(span, "aegisloop.outcome", "ok")
         return DispatchResult(tool=binding, result=result, idempotency_key=key)
 
 

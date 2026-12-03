@@ -1582,3 +1582,30 @@ candidate = \min \{ subject \mid grant.subject \ne applicant,\ approval:decide \
 - `test_approval_notifications.py`：请求/决定各写一条 outbox，payload 带 expires_at/decided_by；无 outbox 仍可用。
 - `test_notifications.py`：webhook 2xx 成功、503 失败、非审批主题不投递、未配置 URL 时消息 pending 且回执失败。
 - 全量 `497 passed, 1 skipped`。
+
+
+## 三十四、S-001 审计与 OTel span 脱敏
+
+### 34.1 写入前清洗
+
+审计链与 trace 都是“写入即永久”：审计链不能回填改写，span 一旦导出也无法撤回。因此清洗点放在 `AuditStore.append` 与 `set_redacted_attribute`，不在查询/展示路径。
+
+### 34.2 审计 reason
+
+`domain/audit.py` 的 `sanitize_audit_entry` 只改 `reason`：干净对象返回同一引用，脏对象用 `replace` 生成新对象。两个存储实现都在算哈希前调用它，所以 `entry_hash` 覆盖的是清洗后的内容，`verify_chain` 仍能证明“存储的就是写入的”。`actor_subject`、`resource_id`、`action` 等标识字段不清洗，避免审计定位信息被误抹。
+
+### 34.3 Span 属性
+
+`domain/redaction.py` 提供 `redact_attribute` 与 `set_redacted_attribute`：字符串走同一套 `redact_text`，字符串序列复制后逐项清洗，数字/布尔原样。`telemetry.py`、`dispatcher.py`、`runner.py` 的所有 span 属性都改走该入口；`src/aegisloop` 内不再有裸 `set_attribute`。
+
+### 34.4 验收
+
+- `test_audit_redaction.py`：干净 reason 同一对象；三类凭据写链前替换；哈希与清洗后内容一致；链验证通过。
+- `test_audit_redaction_pg.py`：真实 PostgreSQL 行内 reason 无原文。
+- `test_span_redaction.py`：step action 与 tool name 注入 provider key 后，导出 span 只有 `***REDACTED***`。
+- `test_telemetry.py`：原有父子关系与指标不受影响。
+- 全量 `502 passed, 1 skipped`。
+
+### 34.5 边界
+
+只清洗审计 `reason`；span 只处理字符串与字符串序列；metrics attribute 未统一清洗；不做历史回填；正则仍是识别式而非熵检测。

@@ -98,6 +98,25 @@ def redact_text(text: str) -> tuple[str, int]:
     return text, hits
 
 
+def redact_attribute(value: Any) -> Any:
+    """Redact a value before it becomes a span attribute or audit free text.
+
+    OTel attributes are primitives or homogeneous sequences, so strings are the
+    only leaves that can carry a credential. Lists and tuples are copied, never
+    mutated in place, because callers may still hold the original.
+    """
+
+    if isinstance(value, str):
+        return redact_text(value)[0]
+    if isinstance(value, (list, tuple)):
+        return [redact_attribute(item) for item in value]
+    return value
+
+
+def set_redacted_attribute(span: Any, key: str, value: Any) -> None:
+    span.set_attribute(key, redact_attribute(value))
+
+
 def sanitize_event_payload(
     payload: Mapping[str, Any] | None,
     *,

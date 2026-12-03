@@ -2,9 +2,9 @@
 
 日期：2026-12-03
 
-基线：工作区 `main`（文档改动未提交），本地 PostgreSQL 16 + pgvector；起始基线 `459 passed, 1 skipped`，当前 `483 passed`。
+基线：工作区 `main`，本地 PostgreSQL 16 + pgvector；起始基线 `459 passed, 1 skipped`，当前 `502 passed`。
 
-执行进度：P0 的 M-001、O-6、B-001、DOC-002 均已完成；P1 的 O-7、K2-3 已完成（`497 passed`）。下一项按计划做 S-001。
+执行进度：P0 的 M-001、O-6、B-001、DOC-002 均已完成；P1 的 O-7、K2-3、S-001 已完成（`502 passed`）。下一项按计划做 A-003。
 
 依据：[technical-plan.md](technical-plan.md) §7/§8/§10、[roadmap.md](roadmap.md)、[reference-open-go-work.md](reference-open-go-work.md)、[scale-up-assessment.md](evidence/scale-up-assessment.md)，以及当前代码复核。
 
@@ -64,7 +64,7 @@
 | P0  | DOC-002 | 口径校准                             | 0.5 人日   | 无                     | README/roadmap 不再把 "库完成" 写成 "运行时完成"               |
 | P1  | O-7     | 成本与上下文三指标                        | 2 人日     | B-001 报告 schema       | 报告含 cache\_hit/context\_occupancy/probe，缺数据为 null |
 | P1  | K2-3    | 审批升级与通知 sink                     | 3–4 人日   | `authz_grants`、O-1 回执 | DONE（2026-12-03）：TTL 过半升级、过期终态、webhook 投递可追责 |
-| P1  | S-001   | 审计与 OTel span 脱敏补口               | 1–2 人日   | `domain/redaction.py` | 注入密钥后审计 /span 无原文                                 |
+| P1  | S-001   | 审计与 OTel span 脱敏补口               | 1–2 人日   | `domain/redaction.py` | DONE（2026-12-03）：reason 与 span 属性无密钥原文           |
 | P1  | A-003   | `Retry-After` 与主动 429 压测         | 1 人日     | 现有准入闸                 | 超限响应带头，压测有拒绝率与恢复时间                                |
 | P1  | U-001   | SSE 推送与控制台补齐                     | 4–5 人日   | B-001 报告              | 事件秒级上屏；计划 / 用量 / 基准页读真实数据                         |
 | P2  | O-5     | 技能四分结构与三态路由                      | 2–3 人日   | 无                     | 点名 / 关键词 / 常驻三通道用例；BM25 仍是默认                      |
@@ -180,7 +180,7 @@
 
 * **K2-3 审批升级与通知（已完成，2026-12-03）。** TTL 过半发 `APPROVAL_ESCALATED`，从 `authz_grants` 选第二审批人；到期走既有 `FAILED` + `failure.code=APPROVAL_EXPIRED`，不新增第六个任务状态；通知复用 outbox + O-1 回执投到可配置 webhook，未配 sink 时消息保持 pending 并记失败回执。证据 `docs/evidence/K2-3.md`。
 
-* **S-001 审计与 span 脱敏（1–2 人日）。** 复用 `domain/redaction.py` 对 `audit_log.reason` 与 OTel span 属性做同一套清洗；补注入密钥用例。这是 O-3 明确留下的两个口子。
+* **S-001 审计与 span 脱敏（已完成，2026-12-03）。** 复用 `domain/redaction.py` 对 `audit_log.reason` 与 OTel span 属性做同一套清洗；审计在算哈希前清洗，span 属性统一走 `set_redacted_attribute`；补注入密钥用例。证据 `docs/evidence/S-001.md`。
 
 * **A-003 准入响应头（1 人日）。** 429 加 `Retry-After`，用 `docs/load-two-workers.json` 做一次主动拒绝压测，记录拒绝率与恢复时间；跨进程全局闸仍不做。
 

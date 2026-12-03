@@ -801,3 +801,30 @@ AEGISLOOP_DATABASE_URL="$URL" PYTHONPATH=src .venv/bin/alembic upgrade head
 
 - 证据 `docs/evidence/K2-3.md`；技术方案第三十三节。
 - 边界：到期终态沿用 `FAILED` + `APPROVAL_EXPIRED`，未新增任务状态；审批落库与 outbox 入队仍是两个事务；webhook 只验证 2xx，无签名/退避/死信；110 秒热审批预设未做。
+
+## S-001 · 审计与 OTel span 脱敏
+
+日期：2026-12-03｜范围：`domain/redaction.py`、`domain/audit.py`、`infrastructure/persistence/governance.py`、`observability/telemetry.py`、`harness/dispatcher.py`、`execution/runner.py`
+
+- 复核起点：O-3 只清洗事件 payload；`audit_log.reason` 与 `aegisloop.action/tool/command` 仍会原样落库或导出。
+- 落地：`redact_attribute`/`set_redacted_attribute` 复用同一套 9 类规则；两个 `AuditStore.append` 在算哈希前清洗 `reason`，所以哈希覆盖清洗后内容；所有 span 属性改走统一入口，`src/aegisloop` 内无裸 `set_attribute`。
+- 验证命令与结果：
+
+```
+PYTHONPATH=src .venv/bin/python -m pytest -o addopts="" -q \
+  tests/unit/test_audit_redaction.py tests/unit/test_span_redaction.py \
+  tests/unit/test_event_redaction.py tests/unit/test_telemetry.py
+# 29 passed
+
+URL="postgresql+asyncpg://postgres@/aegisloop?host=$PWD/.dev/pgdata"
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q tests/integration/test_audit_redaction_pg.py
+# 1 passed
+
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q
+# 502 passed, 1 skipped in 24.52s
+```
+
+- 证据 `docs/evidence/S-001.md`；技术方案第三十四节；O-003 边界已回填说明。
+- 边界：只清洗审计 `reason` 与 span 字符串属性；metrics attribute 未统一清洗；历史 `audit_log`/已导出 trace 不回填；规则仍是识别式，不是熵检测。

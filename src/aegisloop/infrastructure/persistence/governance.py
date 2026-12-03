@@ -11,6 +11,7 @@ from aegisloop.domain.audit import (
     GENESIS_HASH,
     AuditChainVerification,
     AuditEntry,
+    sanitize_audit_entry,
     seal_audit_entry,
     verify_entries,
 )
@@ -111,6 +112,7 @@ class InMemoryAuditStore:
 
     async def append(self, entry: AuditEntry) -> AuditEntry:
         async with self._lock:
+            entry = sanitize_audit_entry(entry)
             chain = [row for row in self._rows if row.tenant_id == entry.tenant_id and row.chained]
             seq = chain[-1].chain_seq + 1 if chain else 1
             prev = chain[-1].entry_hash if chain else GENESIS_HASH
@@ -145,6 +147,7 @@ class PostgresAuditStore:
         self._sessions = session_factory
 
     async def append(self, entry: AuditEntry) -> AuditEntry:
+        entry = sanitize_audit_entry(entry)
         async with self._sessions() as session, session.begin():
             # Serialize chain growth per tenant without a table-level lock.
             await session.execute(

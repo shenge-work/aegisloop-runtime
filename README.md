@@ -35,7 +35,7 @@ AegisLoop Runtime 是一个独立设计的事件溯源 Agent Runtime 实现，�
 | 计划审批 | `PlanProposal` 计划级对象：提出、查询、批准/拒绝、超时 sweep；批准后派发普通 Task 并回填结果 | 不拆多任务 DAG；无 Web 审批卡与独立“计划完成”事件 |
 | 技能 | BM25 短名单（英文词 + 中文二元组、同分按 id）、`skill_selected` 事件、正文经 `SkillLoader` 按 checksum 注入；可选外部 reranker（flag、3 秒超时、失败回退与冷却） | 向量召回、中文分词器、技能市场/热更新 |
 | 记忆 | pgvector 预过滤召回（模型名 + 维度隔离）、每步召回并落 `MEMORY_RECALLED` 钉版、任务终态情节记忆幂等写入、遗忘墓碑、`GET/DELETE /v1/memories` | 默认 `hash-v1` 词法嵌入，非语义；模型不主动写记忆；无向量索引与嵌入成本核算 |
-| 安全 | JWT（HS256）、tenant 映射、四眼审批、只追加审计、Artifact 归属；策略包风险分级与审批挂起/唤醒；TTL 过半从 `authz_grants` 升级第二审批人；事件 payload 落账前脱敏（9 类凭据）与 256 KiB 截断，上限可配 | OIDC/RS256；审计表与 OTel span 属性尚未脱敏 |
+| 安全 | JWT（HS256）、tenant 映射、四眼审批、只追加审计、Artifact 归属；策略包风险分级与审批挂起/唤醒；TTL 过半从 `authz_grants` 升级第二审批人；事件 payload、审计 reason 与 OTel span 属性落账/导出前脱敏（9 类凭据），事件 payload 另有 256 KiB 截断，上限可配 | OIDC/RS256；metrics 属性未统一脱敏 |
 | 调度 | attempt 优先级、`run_at` 延迟执行、租户公平认领、协作式取消；interval/once 触发器按 CAS 推进且幂等建任务 | 事件触发器、misfire 补跑、分布式调度 |
 | 准入与背压 | 全局非终态任务上限（PostgreSQL advisory lock 串行化）、超限 429 `queue_saturated`、进程内模型/工具独立并发闸、按租户/状态队列深度 gauge | 跨进程全局闸、`Retry-After`、按租户公平准入与告警规则 |
 | 内核治理 | 租户注册与配额准入、同事务计量、usage ledger、审计哈希链与 verify API；策略包与风险分级（K2-001）已接 | 账单导出与结算；策略表达式、多级审批链 |

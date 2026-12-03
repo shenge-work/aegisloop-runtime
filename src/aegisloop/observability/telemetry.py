@@ -14,6 +14,8 @@ from typing import Any
 
 from opentelemetry import metrics, trace
 
+from aegisloop.domain.redaction import set_redacted_attribute
+
 TRACER_NAME = "aegisloop.runtime"
 _STEP_CONTEXT: ContextVar[Any] = ContextVar("aegisloop_step_span", default=None)
 METER_NAME = "aegisloop.runtime"
@@ -58,30 +60,34 @@ class Telemetry:
     @contextmanager
     def task_span(self, attempt) -> Iterator[Any]:
         with self._tracer.start_as_current_span("task.attempt") as span:
-            span.set_attribute("aegisloop.task_id", attempt.task_id)
-            span.set_attribute("aegisloop.attempt_id", attempt.id)
-            span.set_attribute("aegisloop.tenant_id", getattr(attempt, "tenant_id", "") or "")
+            set_redacted_attribute(span, "aegisloop.task_id", attempt.task_id)
+            set_redacted_attribute(span, "aegisloop.attempt_id", attempt.id)
+            set_redacted_attribute(
+                span, "aegisloop.tenant_id", getattr(attempt, "tenant_id", "") or ""
+            )
             yield span
 
     @contextmanager
     def step_span(self, state, step_seq: int, action: str) -> Iterator[Any]:
         with self._tracer.start_as_current_span("agent.step") as span:
-            span.set_attribute("aegisloop.task_id", state.task_id)
-            span.set_attribute("aegisloop.tenant_id", state.tenant_id)
-            span.set_attribute("aegisloop.trace_id", state.trace_id)
-            span.set_attribute("aegisloop.step_seq", step_seq)
-            span.set_attribute("aegisloop.action", action)
+            set_redacted_attribute(span, "aegisloop.task_id", state.task_id)
+            set_redacted_attribute(span, "aegisloop.tenant_id", state.tenant_id)
+            set_redacted_attribute(span, "aegisloop.trace_id", state.trace_id)
+            set_redacted_attribute(span, "aegisloop.step_seq", step_seq)
+            set_redacted_attribute(span, "aegisloop.action", action)
             _STEP_CONTEXT.set(trace.set_span_in_context(span))
             yield span
 
     @contextmanager
     def tool_span(self, identity, *, task_id: str, step_seq: int, name: str) -> Iterator[Any]:
         with self._tracer.start_as_current_span("tool.call", context=_STEP_CONTEXT.get()) as span:
-            span.set_attribute("aegisloop.task_id", task_id)
-            span.set_attribute("aegisloop.tenant_id", identity.tenant_id)
-            span.set_attribute("aegisloop.trace_id", getattr(identity, "trace_id", "") or "")
-            span.set_attribute("aegisloop.step_seq", step_seq)
-            span.set_attribute("aegisloop.tool", name)
+            set_redacted_attribute(span, "aegisloop.task_id", task_id)
+            set_redacted_attribute(span, "aegisloop.tenant_id", identity.tenant_id)
+            set_redacted_attribute(
+                span, "aegisloop.trace_id", getattr(identity, "trace_id", "") or ""
+            )
+            set_redacted_attribute(span, "aegisloop.step_seq", step_seq)
+            set_redacted_attribute(span, "aegisloop.tool", name)
             yield span
 
     def record_event(self, event_type: str) -> None:

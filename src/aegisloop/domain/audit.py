@@ -15,6 +15,8 @@ from datetime import UTC, datetime
 from hashlib import sha256
 from uuid import uuid4
 
+from aegisloop.domain.redaction import redact_text
+
 GENESIS_HASH = "0" * 64
 
 
@@ -53,6 +55,18 @@ class AuditChainVerification:
 
 def _created_at_token(entry: AuditEntry) -> str:
     return entry.created_at.astimezone(UTC).isoformat(timespec="microseconds")
+
+
+def sanitize_audit_entry(entry: AuditEntry) -> AuditEntry:
+    """Redact the free-text reason before the entry is hashed and stored.
+
+    The hash is computed over the sanitised entry, so verification still proves
+    the stored reason is the one that was written. A clean reason keeps object
+    identity, which makes the fast path allocation-free.
+    """
+
+    reason, hits = redact_text(entry.reason)
+    return replace(entry, reason=reason) if hits else entry
 
 
 def canonical_audit_body(entry: AuditEntry) -> str:
@@ -127,6 +141,7 @@ __all__ = [
     "AuditEntry",
     "audit_entry_hash",
     "canonical_audit_body",
+    "sanitize_audit_entry",
     "seal_audit_entry",
     "verify_entries",
 ]

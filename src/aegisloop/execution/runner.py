@@ -39,7 +39,7 @@ from aegisloop.domain.errors import (
 )
 from aegisloop.domain.metering import MeterEvent, MeterUnit
 from aegisloop.domain.models import Attempt, TaskEvent, utc_now
-from aegisloop.domain.redaction import redact_text
+from aegisloop.domain.redaction import redact_text, set_redacted_attribute
 from aegisloop.domain.reducer import TaskState, apply, empty_state
 from aegisloop.domain.usage import normalize_usage
 from aegisloop.execution.fenced import FencedEventStore
@@ -496,7 +496,7 @@ class TaskRunner:
                 state = apply(state, event)
                 transcript.append(_model_item(event))
                 command = self._planner.parse(result)
-                step_span.set_attribute("aegisloop.command", command.kind)
+                set_redacted_attribute(step_span, "aegisloop.command", command.kind)
 
             latency_ms = (timed() - started) * 1000
             self._telemetry.record_model(
