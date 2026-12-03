@@ -66,6 +66,7 @@ from aegisloop.infrastructure.persistence.triggers import (
     InMemoryTriggerStore,
     PostgresTriggerStore,
 )
+from aegisloop.infrastructure.streaming import MemoryEventListener, PostgresEventListener
 from aegisloop.memory.store import InMemoryMemoryStore
 from aegisloop.observability.telemetry import Telemetry
 from aegisloop.observability.tracing import configure_observability
@@ -133,6 +134,9 @@ def create_app() -> FastAPI:
             authorizer=authorizer,
             ttl_seconds=settings.plan_approval_ttl_seconds,
         )
+        event_listener: MemoryEventListener | PostgresEventListener = PostgresEventListener(
+            settings.database_url
+        )
         persistence_name = "postgres"
     else:
         task_repository = InMemoryTaskRepository()
@@ -161,9 +165,12 @@ def create_app() -> FastAPI:
             tenant_role_map=base_role_map,
         )
         role_grant_service = RoleGrantService(InMemoryRoleGrantStore(), base_map=base_role_map)
+        event_listener = MemoryEventListener()
         task_service = TaskService(
             task_repository,
-            InMemoryEventStore(max_payload_bytes=settings.event_payload_max_bytes),
+            InMemoryEventStore(
+                max_payload_bytes=settings.event_payload_max_bytes, signal=event_listener
+            ),
             attempts=InMemoryAttemptQueue(),
             quota=quota_service,
             max_inflight=settings.worker_max_inflight,
@@ -189,6 +196,8 @@ def create_app() -> FastAPI:
             await database.ping()
         await role_grant_service.refresh(authorizer)
         yield
+        if isinstance(event_listener, PostgresEventListener):
+            await event_listener.close()
         if database is not None:
             await database.dispose()
 
@@ -212,6 +221,7 @@ def create_app() -> FastAPI:
     app.state.memory_service = memory_service
     app.state.authorizer = authorizer
     app.state.telemetry = telemetry
+    app.state.event_listener = event_listener
 
     status_by_error = {
         ResourceNotFound: 404,

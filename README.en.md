@@ -26,14 +26,14 @@ Long-running agents need more than a prompt loop. A worker can crash after a too
 
 | Area | Implemented (tests and evidence) | Not implemented yet / known limits |
 | --- | --- | --- |
-| Task API | Create, idempotent retry, query, cancel, incremental event reads, SSE resume (`/stream` + `Last-Event-ID`); task and attempt enqueued in one transaction | Remote workers share the API database; SSE is database polling |
+| Task API | Create, idempotent retry, query, cancel, incremental event reads, SSE resume (`/stream` + `Last-Event-ID`); task and attempt enqueued in one transaction | Remote workers share the API database; SSE uses PostgreSQL `LISTEN/NOTIFY` with a 0.5s polling fallback when the trigger is absent, and the LISTEN connection does not auto-reconnect |
 | Domain | Task state machine, reducer, checkpoint, replay consistency | Step-level state machines still expressed through the event sequence |
 | Authorization | JWT scopes + ownership; RBAC-lite matrix of five roles × seven actions enforced on create/read/cancel, tools, approval decisions, artifacts and audit reads; `AUTHZ_DECISION` events, role inheritance, tenant grants, OIDC group mapping, per-call tool audit, role CRUD and persisted `authz_grants` | Policy expressions and multi-level approval chains; instances do not watch grant changes in the database |
 | Recovery | Lease, heartbeat, fencing token, reaper, resume after a crash; resident worker pool and approval sweeper | Cross-region scheduling |
 | Tools | Stable idempotency key, request hash, UNKNOWN reconciliation, at-least-once outbox; local and remote HTTP JSON-RPC MCP share one governed path with manifest checksum; typed file tools constrained by root, symlink and 1 MiB cap, writes approval-gated; workspace split into `uploads/deliver/tmp/repos` with writes limited to `deliver` and `tmp` | SSE/streamable MCP sessions, mTLS, retries and circuit breakers; no file locks or streaming reads; `repos/` has no git hooks |
 | Delivery receipts | Every outbox attempt, failure and delivery writes `DELIVERY_ATTEMPTED`/`DELIVERY_FAILED` plus audit; one `message_delivery` row per outbound message; approval request/decision/escalation/expiry go through the outbox and an optional webhook sink, and an unconfigured sink leaves messages pending with a failed receipt | A webhook 2xx proves only that the endpoint returned, not third-party delivery; no IM sink, signing or dead-letter queue |
 | Plan approval | `PlanProposal` object with propose, query, approve/reject and timeout sweep; approval dispatches a regular task and backfills the result | No multi-task DAG; no web approval card or dedicated completion event |
-| Skills | BM25 shortlist (English terms + CJK bigrams, ties by id), `skill_selected` event, body injected through `SkillLoader` with checksum; optional external reranker (flag, 3s timeout, fallback and cooldown) | Vector recall, CJK tokenizer, skill marketplace/hot reload |
+| Skills | BM25 shortlist (English terms + CJK bigrams, ties by id), `skill_selected` event, body injected through `SkillLoader` with checksum; three-state routing `#id` mention > `keyword` BM25 > `always_on` (400-token budget, estimated body cost in `context_tokens`), unknown mention fails closed; optional external reranker (flag, 3s timeout, fallback and cooldown) | Vector recall, CJK tokenizer, skill marketplace/hot reload; the four asset kinds are metadata only, slash-command execution and hooks are not implemented |
 | Memory | pgvector pre-filtered recall (model + dimension isolation), per-step recall pinned in `MEMORY_RECALLED`, idempotent episodic write on success, forgetting tombstones, `GET/DELETE /v1/memories` | Default `hash-v1` is lexical, not semantic; the model has no write verb; no vector index or embedding cost accounting |
 | Security | JWT (HS256), tenant mapping, four-eyes approval, append-only audit, artifact ownership; risk-graded policy bundle with approval suspend/resume; TTL-half escalation to a second approver selected from `authz_grants`; event payloads, audit reasons and OTel span attributes redacted (9 credential shapes) before storage/export, event payloads capped at 256 KiB | OIDC/RS256; metric attributes are not uniformly redacted |
 | Scheduling | Attempt priority, `run_at` delays, tenant-fair claiming, cooperative cancellation; interval/once triggers advance by CAS and enqueue idempotently | Event triggers, misfire catch-up, distributed scheduling |
@@ -42,7 +42,7 @@ Long-running agents need more than a prompt loop. A worker can crash after a too
 | Execution loop | Event-rebuilt context, `PROMPT_RENDERED` before every model call (hash/artifact), per-step memory recall pinned in `MEMORY_RECALLED`, JSON command parsing, identity-projected tools, gateway dispatch, observation feedback, step cap, high-risk approval suspend and resume | Parallel tools |
 | Observability | Task/step/tool spans, event and token/latency metrics, `GET /v1/tasks/{id}/trace`, benchmark trace alignment | Log correlation, sampling and dashboards |
 | Load tests | Two local worker processes × 2 concurrency against real PostgreSQL, 40-task report with throughput, queue latency, claim distribution and attempt counts, asserted in the script | Two hosts, network partitions, fault injection, sustained load |
-| Benchmark | 96 deterministic runs aggregated by `case × model × harness` cell (n / mean / P50 / P95 / tokens / cost / failure kinds), scorer, provenance report; the report also carries cache_hit_rate, context_occupancy and a first-run probe, with null for missing data; every plan/result carries a `harness_digest` (source-tree hash plus capability declaration); optional DeepEval semantic grader (20-case fixture, dataset checksum, `SCORED`/`JUDGE_UNSTABLE`/`GRADER_ERROR`) | Real-model execution and a real judge, Braintrust sync; semantic scores are fake-judge only |
+| Benchmark | 96 deterministic runs aggregated by `case × model × harness` cell (n / mean / P50 / P95 / tokens / cost / failure kinds), scorer, provenance report; the report also carries cache_hit_rate, context_occupancy and a first-run probe, with null for missing data; every plan/result carries a `harness_digest` (source-tree hash plus capability declaration); optional DeepEval semantic grader (20-case fixture, dataset checksum, `SCORED`/`JUDGE_UNSTABLE`/`GRADER_ERROR`); `GET /v1/benchmark-runs` lists real reports under `benchmark/reports` and the console renders report `cells` | Real-model execution and a real judge, Braintrust sync; `POST /v1/benchmark-runs` still returns 501, the async matrix job is not wired into the runtime |
 | Demo and soak | Five reproducible shots, external SIGKILL recovery, 30-minute soak (3050 tasks, 0 failures), single 31-minute task evidence | No cross-region or real-model load |
 
 ## Architecture
@@ -252,6 +252,7 @@ aegisloop-runtime/
 | POST | `/v1/approvals/{id}/decision` | Approve or reject; the creator cannot self-approve |
 | POST | `/v1/approvals/{id}/consume` | Consume an approval and resume the approved action |
 | POST | `/v1/plans` | Propose a plan-level approval object |
+| GET | `/v1/plans?limit=n` | List plans by tenant; approvers see the whole tenant, other roles only their own |
 | GET | `/v1/plans/{id}` | Read plan status and backfilled result |
 | POST | `/v1/plans/{id}/decision` | Approve or reject a plan |
 | POST/GET/DELETE | `/v1/triggers` | Create, list and delete interval/once triggers |
@@ -261,6 +262,8 @@ aegisloop-runtime/
 | GET | `/v1/usage` | Token, tool-call and cost usage by tenant and period |
 | GET/POST/PUT | `/v1/tenants`, `/v1/tenants/{id}`, `/v1/tenants/{id}/quota` | Tenant config, creation and quota updates |
 | GET | `/v1/audit`, `/v1/audit/verify` | Read the audit chain and verify its integrity |
+| GET | `/v1/benchmark-runs` | List summaries from `benchmark/reports/*.json`, newest `generated_at` first |
+| GET | `/v1/benchmark-runs/{run_id}` | Read the full report; unlisted ids return 404 |
 | POST | `/v1/benchmark-runs` | Returns 501 until the execution adapter is implemented |
 
 ## Development
@@ -284,7 +287,7 @@ make migrate       # terminal 2
 make demo
 ```
 
-The schema includes `tasks`, `task_events`, `task_attempts`, `tool_invocations`, `checkpoints`, `outbox`, `memories`, `approvals`, `audit_log`, tenant/quota/metering tables, `message_delivery`, `plan_requests` and `authz_grants` (migrations `0001`–`0017`). Production adapters must make event append, state update and outbox write transactional; the in-memory adapter intentionally does not claim those guarantees.
+The schema includes `tasks`, `task_events`, `task_attempts`, `tool_invocations`, `checkpoints`, `outbox`, `memories`, `approvals`, `audit_log`, tenant/quota/metering tables, `message_delivery`, `plan_requests` and `authz_grants` (migrations `0001`–`0018`). Production adapters must make event append, state update and outbox write transactional; the in-memory adapter intentionally does not claim those guarantees.
 
 ## Design documents
 

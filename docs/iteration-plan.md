@@ -2,9 +2,9 @@
 
 日期：2026-12-03
 
-基线：工作区 `main`，本地 PostgreSQL 16 + pgvector；起始基线 `459 passed, 1 skipped`，当前 `503 passed`。
+基线：工作区 `main`，本地 PostgreSQL 16 + pgvector；起始基线 `459 passed, 1 skipped`，当前 `515 passed`。
 
-执行进度：P0 的 M-001、O-6、B-001、DOC-002 均已完成；P1 的 O-7、K2-3、S-001、A-003 已完成（`503 passed`）。下一项按计划做 U-001。
+执行进度：P0 的 M-001、O-6、B-001、DOC-002 均已完成；P1 的 O-7、K2-3、S-001、A-003、U-001 与 P2 的 O-5 已完成（`515 passed`）。
 
 依据：[technical-plan.md](technical-plan.md) §7/§8/§10、[roadmap.md](roadmap.md)、[reference-open-go-work.md](reference-open-go-work.md)、[scale-up-assessment.md](evidence/scale-up-assessment.md)，以及当前代码复核。
 
@@ -66,8 +66,8 @@
 | P1  | K2-3    | 审批升级与通知 sink                     | 3–4 人日   | `authz_grants`、O-1 回执 | DONE（2026-12-03）：TTL 过半升级、过期终态、webhook 投递可追责 |
 | P1  | S-001   | 审计与 OTel span 脱敏补口               | 1–2 人日   | `domain/redaction.py` | DONE（2026-12-03）：reason 与 span 属性无密钥原文           |
 | P1  | A-003   | `Retry-After` 与主动 429 压测         | 1 人日     | 现有准入闸                 | DONE（2026-12-03）：429 带头，80 请求拒绝率 95%、恢复 0.057s |
-| P1  | U-001   | SSE 推送与控制台补齐                     | 4–5 人日   | B-001 报告              | 事件秒级上屏；计划 / 用量 / 基准页读真实数据                         |
-| P2  | O-5     | 技能四分结构与三态路由                      | 2–3 人日   | 无                     | 点名 / 关键词 / 常驻三通道用例；BM25 仍是默认                      |
+| P1  | U-001   | SSE 推送与控制台补齐                     | 4–5 人日   | B-001 报告              | DONE（2026-12-03）：LISTEN/NOTIFY 唤醒；计划 / 用量 / 基准页读真实数据 |
+| P2  | O-5     | 技能四分结构与三态路由                      | 2–3 人日   | 无                     | DONE（2026-12-03）：点名 / 关键词 / 常驻三通道；常驻 token 预算 400 |
 | P2  | —       | 事件触发器、跨进程闸、E2B/PTC、真两机、O-8、MinIO | 各 2–8 人日 | 外部条件或新组件              | 沿用暂缓清单，条件满足再动                                     |
 
 ## 五、P0 详情
@@ -184,9 +184,9 @@
 
 * **A-003 准入响应头（已完成，2026-12-03）。** 429 加 `Retry-After` 与结构化 body；新增 `scripts/load_admission.py` 在隔离库主动压满闸，80 请求 / 4 准入 / 76 拒绝（95%），取消后 0.057 秒恢复；跨进程全局闸仍不做。证据 `docs/evidence/A-003.md`。
 
-* **U-001 推送与控制台（4–5 人日）。** SSE 从 0.5s 轮询改为 `LISTEN/NOTIFY` 或事件提交后唤醒；控制台补计划、用量、记忆、基准四页读真实 API；`/v1/benchmark-runs` 接异步矩阵任务（依赖 B-001 的报告格式）。
+* **U-001 推送与控制台（已完成，2026-12-03）。** SSE 改为事件提交后唤醒，PostgreSQL 走 `LISTEN/NOTIFY` 触发器、无 listener 回退 0.5 秒轮询；控制台计划、用量、基准页读真实 API，任务页用 Bearer + `ReadableStream` 渲染 SSE；`/v1/benchmark-runs` 只读 `benchmark/reports` 真实报告，`POST` 仍 501。证据 `docs/evidence/U-001.md`。
 
-* **O-5 技能三态路由（2–3 人日）。** 点名必选、关键词、`always_on` 三通道，`always_on` 有 token 上限；BM25 仍是默认，checksum 钉版不变。它是加分项，不是作业必需，排 P1 末位。
+* **O-5 技能三态路由（已完成，2026-12-03）。** `#id` 点名必选、`keyword` BM25、`always_on` 常驻三通道；常驻按正文估算受 400 token 预算限制，未知点名失败；BM25 仍是默认，checksum 钉版不变。证据 `docs/evidence/O-005.md`。
 
 ## 七、暂缓项与反转条件
 

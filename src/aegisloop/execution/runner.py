@@ -65,6 +65,7 @@ from aegisloop.skills.loader import (
     SkillIntegrityError,
     SkillLoader,
     SkillPublisher,
+    SkillRoutingError,
     SkillSelector,
 )
 from aegisloop.skills.manifest import SkillManifest
@@ -450,7 +451,11 @@ class TaskRunner:
             )
             state = apply(state, event)
 
-        state = await self._select_skills(attempt, state)
+        try:
+            state = await self._select_skills(attempt, state)
+        except SkillRoutingError as exc:
+            await self._fail(attempt, "SKILL_NOT_FOUND", str(exc))
+            return
         try:
             skill_bodies = await self._load_selected_skills(state)
         except SkillIntegrityError as exc:

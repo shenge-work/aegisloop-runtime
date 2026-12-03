@@ -851,3 +851,55 @@ AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
 
 - 证据 `docs/evidence/A-003.md`；技术方案第三十五节。
 - 边界：压测走进程内 ASGITransport，不含真实网络与多进程；只覆盖 `QUEUE_SATURATED`，`QuotaExceeded` 未加 `Retry-After`。
+
+## U-001 · 事件唤醒 SSE 与控制台真实数据
+
+日期：2026-12-03｜范围：`infrastructure/streaming.py`、`api/routes/tasks.py`、`api/routes/plans.py`、`api/routes/benchmarks.py`、`web/console.html`
+
+- 起点：SSE 每 0.5 秒查库；计划/用量/基准页是静态样例；`GET /v1/benchmark-runs` 不存在。
+- 落地：内存事件提交后 publish；PostgreSQL 迁移 `0018` 建 `task_events_notify` 触发器发 `pg_notify`；SSE 有 listener 时等待通知，无 listener 回退 0.5 秒，15 秒 keep-alive。新增 `GET /v1/plans`（按租户/角色过滤）、`GET /v1/benchmark-runs` 与详情（只读报告文件）；控制台三页接真实 API，任务页用 Bearer + `ReadableStream` + 断线重连渲染 SSE。
+- 真实联调：任务 `4b14c780-f194-4e5e-ad9c-42ec7fdd36f2` 在 0.5 秒内收到 4 帧；计划 `63b23a51-7066-4eef-ab03-448c9f0235ae`、真实用量 ledger、`dev-run` 96/96 / 32 cells 均上屏；直接任务 URL 修复为可读。
+- 验证命令与结果：
+
+```
+PYTHONPATH=src .venv/bin/python -m pytest -o addopts="" -q \
+  tests/unit/test_sse_stream.py tests/unit/test_plan_approval.py \
+  tests/unit/test_benchmark_reports.py tests/integration/test_event_notify_pg.py \
+  tests/integration/test_console_data_api.py
+# all passed
+
+URL="postgresql+asyncpg://postgres@/aegisloop?host=$PWD/.dev/pgdata"
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q
+# 509 passed, 1 skipped in 25.00s
+
+AEGISLOOP_DATABASE_URL="$URL" PYTHONPATH=src .venv/bin/alembic upgrade head
+# 0017_approval_escalation -> 0018_event_notify
+```
+
+- 证据 `docs/evidence/U-001.md`；技术方案第三十六节。
+- 边界：LISTEN 断线不自动重连；多 watcher 有 `Event.clear` 竞争；通知丢失最坏等 15 秒；计划页只读；`POST /v1/benchmark-runs` 仍 501。
+
+## O-005 · 技能四类元数据与三态路由
+
+日期：2026-12-03｜范围：`skills/manifest.py`、`skills/loader.py`、`skills/roster.py`、`core/config.py`、`execution/daemon.py`、`execution/runner.py`
+
+- 起点：技能只有 BM25 一条概率路径，点名与常驻没有确定性保证。
+- 落地：manifest 增 `kind` 与 `routing`（`pinned|keyword|always_on`，默认 keyword）；`#id` 点名必选，未知点名抛 `SkillNotFound` 并记 `SKILL_NOT_FOUND`；只有 keyword 进 BM25；`always_on` 按正文 `chars/4` 估算累加，受 `SKILL_ALWAYS_ON_TOKEN_BUDGET`（默认 400）限制；`skill_selected` 增 `channel/kind/context_tokens`。
+- 验证命令与结果：
+
+```
+PYTHONPATH=src .venv/bin/python -m pytest -o addopts="" -q \
+  tests/unit/test_skill_routing.py tests/unit/test_skill_roster.py \
+  tests/unit/test_skill_bm25.py tests/unit/test_skill_manifest.py \
+  tests/unit/test_skill_fixture.py
+# 25 passed
+
+URL="postgresql+asyncpg://postgres@/aegisloop?host=$PWD/.dev/pgdata"
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q
+# 515 passed, 1 skipped in 25.44s
+```
+
+- 证据 `docs/evidence/O-005.md`；技术方案第三十七节。
+- 边界：四类资产只有 `kind` 元数据，斜杠命令与 hooks 未做；token 是估算；只认 `#id`，未知点名让任务失败。

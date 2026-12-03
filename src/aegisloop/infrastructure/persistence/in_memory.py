@@ -62,10 +62,11 @@ class InMemoryTaskRepository:
 
 
 class InMemoryEventStore:
-    def __init__(self, max_payload_bytes: int | None = None) -> None:
+    def __init__(self, max_payload_bytes: int | None = None, signal: object | None = None) -> None:
         self._events: dict[str, list[TaskEvent]] = defaultdict(list)
         self._locks: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
         self._max_payload_bytes = max_payload_bytes
+        self._signal = signal
 
     async def append(
         self,
@@ -87,6 +88,8 @@ class InMemoryEventStore:
                 fencing_token=fencing_token,
             )
             events.append(event)
+            if self._signal is not None:
+                self._signal.publish(task_id)  # type: ignore[attr-defined]
             return deepcopy(event)
 
     async def stream_after(self, task_id: str, seq: int = 0) -> AsyncIterator[TaskEvent]:

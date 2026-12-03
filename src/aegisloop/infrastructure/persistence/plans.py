@@ -99,6 +99,17 @@ class InMemoryPlanStore:
             if row.status is PlanStatus.PENDING and row.expires_at <= now
         ][:limit]
 
+    async def list_for(
+        self, *, tenant_id: str, user_id: str | None, limit: int
+    ) -> list[PlanProposal]:
+        rows = [
+            row
+            for row in self._rows.values()
+            if row.tenant_id == tenant_id and (user_id is None or row.user_id == user_id)
+        ]
+        rows.sort(key=lambda row: row.created_at, reverse=True)
+        return rows[:limit]
+
     async def events(self, plan_id: str) -> list[dict[str, Any]]:
         return list(self._events.get(stream_id(plan_id), []))
 
@@ -187,6 +198,24 @@ class PostgresPlanStore:
                     .limit(limit)
                 )
             ).mappings()
+            return [_plan(row) for row in rows]
+
+    async def list_for(
+        self, *, tenant_id: str, user_id: str | None, limit: int
+    ) -> list[PlanProposal]:
+        async with self._sessions() as session:
+            query = sa.select(plan_requests).where(plan_requests.c.tenant_id == tenant_id)
+            if user_id is not None:
+                query = query.where(plan_requests.c.user_id == user_id)
+            rows = (
+                (
+                    await session.execute(
+                        query.order_by(plan_requests.c.created_at.desc()).limit(limit)
+                    )
+                )
+                .mappings()
+                .all()
+            )
             return [_plan(row) for row in rows]
 
     async def events(self, plan_id: str) -> list[dict[str, Any]]:

@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     artifact_bucket: str = "aegisloop-artifacts"
     artifact_dir: str = ".dev/artifacts"
     prompt_render_mode: str = "artifact"
+    benchmark_report_dir: str = "benchmark/reports"
     prompt_inline_limit: int = 4096
     authz_mode: str = "enforce"
     authz_role_map: str = ""
@@ -104,6 +105,8 @@ class Settings(BaseSettings):
     queue_depth_interval_seconds: float = 15.0
     skill_roster_path: str = ""
     skill_shortlist_size: int = 3
+    # Never let always-on skills grow without a bound. 0 disables the channel.
+    skill_always_on_token_budget: int = 400
     skill_reranker_enabled: bool = False
     skill_reranker_url: str = ""
     skill_reranker_api_key: str = ""
@@ -158,6 +161,7 @@ class Settings(BaseSettings):
             "worker_max_inflight",
             "model_concurrency",
             "tool_concurrency",
+            "skill_always_on_token_budget",
         ):
             if getattr(self, name) < 0:
                 raise ValueError(f"{name} must be zero or positive")

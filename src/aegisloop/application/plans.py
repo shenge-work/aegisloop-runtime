@@ -78,6 +78,14 @@ class PlanService:
         await self._audit_append(identity, plan, "propose", "allow", "plan proposed")
         return plan
 
+    async def list_plans(self, identity: IdentityContext, *, limit: int = 50) -> list[PlanProposal]:
+        approver = APPROVE_SCOPE in identity.scopes
+        return await self._plans.list_for(
+            tenant_id=identity.tenant_id,
+            user_id=None if approver else identity.user_id,
+            limit=limit,
+        )
+
     async def get(self, identity: IdentityContext, plan_id: str) -> PlanProposal:
         plan = await self._plans.get(plan_id)
         if plan is None or plan.tenant_id != identity.tenant_id:

@@ -46,6 +46,7 @@ async def _event_stream(
     identity: IdentityContext,
     task_id: str,
     after: int,
+    listener: object | None = None,
 ) -> AsyncIterator[str]:
     cursor = after
     last_write = time.monotonic()
@@ -67,10 +68,16 @@ async def _event_stream(
                 yield _sse_frame(event)
             if not tail:
                 return
-        if time.monotonic() - last_write >= SSE_KEEPALIVE_SECONDS:
+        notified = False
+        if listener is not None:
+            notified = await listener.wait(task_id, SSE_KEEPALIVE_SECONDS)  # type: ignore[attr-defined]
+        else:
+            await asyncio.sleep(SSE_POLL_SECONDS)
+        if notified:
+            last_write = time.monotonic()
+        elif time.monotonic() - last_write >= SSE_KEEPALIVE_SECONDS:
             last_write = time.monotonic()
             yield ": keep-alive\n\n"
-        await asyncio.sleep(SSE_POLL_SECONDS)
 
 
 @router.post("", response_model=TaskResponse, status_code=status.HTTP_201_CREATED)
@@ -122,7 +129,14 @@ async def stream_task_events(
     await service.get_task(identity, task_id)
     cursor = _resolve_cursor(after, last_event_id)
     return StreamingResponse(
-        _event_stream(request, service, identity, task_id, cursor),
+        _event_stream(
+            request,
+            service,
+            identity,
+            task_id,
+            cursor,
+            getattr(request.app.state, "event_listener", None),
+        ),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",

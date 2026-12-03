@@ -47,3 +47,15 @@ async def test_stream_replays_after_cursor_then_closes_on_terminal() -> None:
     frames = [frame async for frame in _event_stream(Request(), Service(), None, "task-1", 1)]
     assert frames[0] == "retry: 1000\n\n"
     assert [line.splitlines()[0] for line in frames[1:]] == ["id: 2"]
+
+
+async def test_event_store_publishes_and_listener_wakes() -> None:
+    from aegisloop.infrastructure.persistence.in_memory import InMemoryEventStore
+    from aegisloop.infrastructure.streaming import MemoryEventListener
+
+    listener = MemoryEventListener()
+    store = InMemoryEventStore(signal=listener)
+    await store.append("task-1", 0, EventType.TASK_CREATED, {})
+
+    assert await listener.wait("task-1", 0.01) is True
+    assert await listener.wait("task-1", 0.01) is False

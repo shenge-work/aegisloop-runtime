@@ -195,6 +195,8 @@ async def run_daemon(settings: Settings, stop: asyncio.Event | None = None) -> N
             reranker_timeout_seconds=settings.skill_reranker_timeout_seconds,
             reranker_cooldown_seconds=settings.skill_reranker_cooldown_seconds,
             limit=settings.skill_shortlist_size,
+            always_on_token_budget=settings.skill_always_on_token_budget,
+            instruction_tokens=skill_catalog.instruction_tokens,
         )
     runner = TaskRunner(
         database.sessionmaker,

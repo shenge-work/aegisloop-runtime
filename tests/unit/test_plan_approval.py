@@ -112,3 +112,14 @@ async def test_expired_plan_is_rejected_by_the_sweeper() -> None:
         "PLAN_REJECTED",
     ]
     assert (await audit.verify_chain("tenant-a")).ok
+
+
+async def test_list_plans_scopes_by_role() -> None:
+    service, _store, _tasks, _audit = _service()
+    own = await service.propose(_creator(), goal="own plan", steps=[{"title": "one"}])
+    other = await service.propose(
+        _creator(user_id="user-c", subject="other"), goal="other plan", steps=[{"title": "two"}]
+    )
+
+    assert [plan.id for plan in await service.list_plans(_creator())] == [own.id]
+    assert {plan.id for plan in await service.list_plans(_approver())} == {own.id, other.id}

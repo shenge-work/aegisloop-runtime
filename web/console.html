@@ -443,8 +443,8 @@ input[type=radio]:checked::after{content:"";position:absolute;inset:3px;border-r
       <div class="side-foot-title">运行时基线</div>
       <div class="side-foot-row"><span>PostgreSQL</span><b>16.2</b></div>
       <div class="side-foot-row"><span>pgvector</span><b>0.6.2</b></div>
-      <div class="side-foot-row"><span>迁移链</span><b>0001–0006</b></div>
-      <div class="side-foot-row"><span>测试</span><b>161 ✓ / 1 skip</b></div>
+      <div class="side-foot-row"><span>迁移链</span><b>0001–0018</b></div>
+      <div class="side-foot-row"><span>测试</span><b>515 ✓ / 1 skip</b></div>
       <div class="side-foot-row"><span>长稳</span><b>3050 · 0 失败</b></div>
     </div>
   </aside>
@@ -728,6 +728,14 @@ const S = {
   memKindWrite: "preference",
   recall: null,
   tasks: TASKS.map(t => ({ ...t })),
+  plans: [],
+  usage: null,
+  benchRuns: [],
+  benchReport: null,
+  benchCases: [],
+  benchCols: [],
+  benchCells: [],
+  stream: { task: null, controller: null, timer: null },
   approvals: APPROVALS0.map(a => ({ ...a })),
   audit: AUDIT0.map(a => ({ ...a })),
   memories: MEM0.map(m => ({ ...m })),
@@ -824,11 +832,15 @@ async function probeApi(silent = true) {
     S.api.info = info;
     S.api.error = "";
     if (!silent) toast("已连接 " + S.api.base, "ok");
-    hydrateLiveTasks();
+    await hydrateLiveTasks();
+    await hydrateLiveExtras();
+    if (S.route === "task") watchTask(S.taskId);
     return true;
   } catch (e) {
     S.api.mode = "snapshot";
     S.api.health = null;
+    S.benchReport = null;
+    S.benchSel = null;
     S.api.error = location.protocol === "file:"
       ? "file:// 无法跨域调用 API，请用 /console 同源打开"
       : (e.message || "unreachable");
@@ -877,6 +889,7 @@ function taskFromApi(body, events) {
 async function hydrateLiveTasks() {
   let ids = [];
   try { ids = JSON.parse(localStorage.getItem("aegisloop.taskIds") || "[]"); } catch { ids = []; }
+  if (S.route === "task" && S.taskId && !ids.includes(S.taskId)) ids = [S.taskId, ...ids];
   if (!ids.length) return;
   const keep = [];
   for (const id of ids.slice(0, 20)) {
@@ -895,16 +908,49 @@ async function hydrateLiveTasks() {
   render();
 }
 
+async function hydrateLiveExtras() {
+  const [plans, usage, runs] = await Promise.all([
+    apiFetch("/v1/plans").catch(() => []),
+    apiFetch("/v1/usage").catch(() => null),
+    apiFetch("/v1/benchmark-runs").catch(() => [])
+  ]);
+  S.plans = Array.isArray(plans) ? plans : [];
+  S.usage = usage;
+  S.benchRuns = Array.isArray(runs) ? runs : [];
+  S.benchReport = null;
+  S.benchCases = [];
+  S.benchCols = [];
+  S.benchCells = [];
+  if (S.benchRuns.length) {
+    const report = await apiFetch(`/v1/benchmark-runs/${encodeURIComponent(S.benchRuns[0].id)}`).catch(() => null);
+    if (report && Array.isArray(report.cells)) {
+      S.benchReport = report;
+      S.benchCells = report.cells;
+      S.benchCases = [...new Set(report.cells.map(c => c.case_id))];
+      const colMap = new Map();
+      report.cells.forEach(c => {
+        const key = c.harness_version + "|" + c.requested_model;
+        if (!colMap.has(key)) colMap.set(key, { harness: c.harness_version, model: c.requested_model });
+      });
+      S.benchCols = [...colMap.values()];
+    }
+  }
+}
+
 async function loadTaskEvents(id, after = 0) {
   const rows = await apiFetch(`/v1/tasks/${id}/events?after=${after}`);
+  return rows.map(eventRow);
+}
+
+function eventRow(e) {
   const map = { TASK_CREATED: "system", MODEL_RESULT_COMMITTED: "model", TOOL_RESULT_COMMITTED: "tool", APPROVAL_DECIDED: "warn", CHECKPOINT_WRITTEN: "system", TASK_CANCELED: "fail", TASK_CANCEL_REQUESTED: "warn", TASK_STARTED: "system" };
-  return rows.map(e => ({
-    seq: e.event_seq, type: e.event_type, fence: e.fencing_token,
-    at: new Date(e.created_at).toLocaleTimeString("zh-CN", { hour12: false }),
-    payload: e.payload,
-    summary: summarizeEvent(e.event_type, e.payload),
-    kind: map[e.event_type] || "system"
-  }));
+  return {
+    seq: e.event_seq || e.seq, type: e.event_type || e.type, fence: e.fencing_token,
+    at: new Date(e.created_at || Date.now()).toLocaleTimeString("zh-CN", { hour12: false }),
+    payload: e.payload || {},
+    summary: summarizeEvent(e.event_type || e.type, e.payload || {}),
+    kind: map[e.event_type || e.type] || "system"
+  };
 }
 
 function summarizeEvent(type, p) {
@@ -940,9 +986,11 @@ const NAV = [
   { group: "治理", items: [
     { id: "tools", label: "工具与技能", icon: "hex" },
     { id: "memory", label: "长期记忆", icon: "dot" },
+    { id: "plans", label: "计划", icon: "list" },
     { id: "approvals", label: "审批与审计", icon: "shield" }
   ]},
   { group: "评估", items: [
+    { id: "usage", label: "成本与用量", icon: "bars" },
     { id: "benchmark", label: "基准", icon: "bars" }
   ]},
   { group: "", items: [
@@ -1003,7 +1051,9 @@ function navBadge(id) {
   if (id === "tasks") return String(S.tasks.length);
   if (id === "approvals") { const n = S.approvals.filter(a => a.status === "PENDING").length; return n ? String(n) : ""; }
   if (id === "memory") return String(S.memories.filter(m => m.status === "active").length);
-  if (id === "benchmark") return "32/96";
+  if (id === "plans") { const n = S.plans.filter(p => p.status === "PENDING").length; return n ? String(n) : ""; }
+  if (id === "usage" && S.usage) return String(S.usage.total_tokens || 0);
+  if (id === "benchmark") return S.benchReport ? String(S.benchReport.completed || 0) : "—";
   return "";
 }
 
@@ -1011,8 +1061,8 @@ function render() {
   renderShell();
   const view = {
     overview: viewOverview, tasks: viewTasks, task: viewTask, recovery: viewRecovery,
-    tools: viewTools, memory: viewMemory, approvals: viewApprovals,
-    benchmark: viewBenchmark, access: viewAccess
+    tools: viewTools, memory: viewMemory, plans: viewPlans, approvals: viewApprovals,
+    usage: viewUsage, benchmark: viewBenchmark, access: viewAccess
   }[S.route] || viewOverview;
   $("#app").innerHTML = view();
   renderOverlay();
@@ -1090,7 +1140,7 @@ function viewOverview() {
           <div class="kv"><span>持久化适配器</span><b>${live ? esc(S.api.health?.persistence || "—") : "postgres · 嵌入式 16.2"}</b></div>
           <div class="kv"><span>pgvector</span><b>${liveMem ? "不适用（内存适配器）" : "0.6.2 · dim=8"}</b></div>
           <div class="kv"><span>迁移链</span><b>${liveMem ? "不适用（内存适配器）" : "0001 → 0006（head）"}</b></div>
-          <div class="kv"><span>测试套件</span><b>161 passed · 1 skipped</b></div>
+          <div class="kv"><span>测试套件</span><b>515 passed · 1 skipped</b></div>
           <div class="kv"><span>公开内容扫描</span><b>0 命中（树 + 历史）</b></div>
           <div class="kv"><span>真实模型凭据</span><b style="color:var(--warn)">未配置</b></div>
           <div class="kv"><span>API 端点</span><b>${esc(S.api.base)}</b></div>
@@ -1700,9 +1750,74 @@ function fmtCd(sec) {
 }
 
 /* ============================================================
+   11.5 视图 · 计划
+   ============================================================ */
+function viewPlans() {
+  const live = S.api.mode === "live";
+  const rows = S.plans;
+  return `
+    ${pageHead("Plan · Approval", "计划", "计划级审批：先审步骤与预算，通过后才派发一条普通任务。本页只读已提交的 plan_requests。", `
+      <button class="btn" data-act="probe">刷新真实数据</button>
+    `)}
+    ${!live ? `<div class="panel-box"><div class="panel-body"><div class="hint">快照模式：未连接运行时，不展示伪造的计划。先在「接入与身份」连上本机 API。</div></div></div>` : ""}
+    ${live && !rows.length ? `<div class="panel-box"><div class="panel-body"><div class="hint">当前租户还没有计划。通过 <span class="mono">POST /v1/plans</span> 提议后，这里会读真实记录。</div></div></div>` : ""}
+    ${live && rows.length ? `<div class="panel-box">
+      <div class="panel-head"><h3>计划请求</h3><span class="hint">${rows.length} 条 · 来自 /v1/plans</span></div>
+      <table>
+        <thead><tr><th>目标</th><th>状态</th><th>步骤</th><th>预算</th><th>过期</th><th>任务</th></tr></thead>
+        <tbody>${rows.map(p => `
+          <tr>
+            <td><b>${esc(p.goal)}</b><div class="small dim mono">${esc(p.id)}</div></td>
+            <td>${planStatusTag(p.status)}</td>
+            <td>${p.steps.length}<div class="small dim">${esc(p.steps.map(x => x.title).slice(0, 3).join(" → "))}</div></td>
+            <td class="mono">${Number(p.budget?.max_tokens || 0).toLocaleString()} tok<br><span class="dim">${Number(p.budget?.max_tool_calls || 0)} calls</span></td>
+            <td class="small">${esc((p.expires_at || "").replace("T", " ").slice(0, 19))}</td>
+            <td class="mono small">${p.task_id ? esc(p.task_id.slice(0, 12)) : "—"}</td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>` : ""}`;
+}
+
+function planStatusTag(status) {
+  const map = { PENDING: ["warn", "待审批"], APPROVED: ["ok", "已通过"], DISPATCHED: ["info", "已派发"], REJECTED: ["bad", "已拒绝"], EXPIRED: ["neutral", "已过期"], FAILED: ["bad", "失败"] };
+  const [tone, label] = map[status] || ["neutral", status || "—"];
+  return `<span class="tag ${tone}">${label}</span>`;
+}
+
+/* ============================================================
+   11.6 视图 · 用量
+   ============================================================ */
+function viewUsage() {
+  const live = S.api.mode === "live";
+  const u = S.usage;
+  const num = n => Number(n || 0).toLocaleString();
+  return `
+    ${pageHead("Usage · Ledger", "成本与用量", "usage ledger 的租户聚合：token、工具调用、存储与墙钟时间；不把估算值写成账单。", `
+      <button class="btn" data-act="probe">刷新真实数据</button>
+    `)}
+    ${!live ? `<div class="panel-box"><div class="panel-body"><div class="hint">快照模式：未连接运行时，不展示伪造的用量。</div></div></div>` : ""}
+    ${live && !u ? `<div class="panel-box"><div class="panel-body"><div class="hint">用量接口不可用（需要 <span class="mono">usage:read</span> scope）。</div></div></div>` : ""}
+    ${live && u ? `
+      <div class="panel-box ledger">
+        <div class="cell"><div class="cell-top"><span class="k">总 token</span><span class="tag info plain">${esc(u.since)} 起</span></div><div class="v">${num(u.total_tokens)}</div><div class="f">输入 ${num(u.input_tokens)} · 输出 ${num(u.output_tokens)}</div></div>
+        <div class="cell"><div class="cell-top"><span class="k">工具调用</span><span class="tag neutral plain">ledger</span></div><div class="v">${num(u.tool_calls)}</div><div class="f">按租户聚合</div></div>
+        <div class="cell"><div class="cell-top"><span class="k">存储</span><span class="tag neutral plain">bytes</span></div><div class="v">${num(u.storage_bytes)}</div><div class="f">artifact + 事件体积</div></div>
+        <div class="cell"><div class="cell-top"><span class="k">墙钟</span><span class="tag neutral plain">wall</span></div><div class="v">${(Number(u.wall_ms || 0) / 60000).toFixed(1)}</div><div class="f">分钟</div></div>
+        <div class="cell"><div class="cell-top"><span class="k">成本</span><span class="tag neutral plain">micros</span></div><div class="v">$${(Number(u.cost_micros || 0) / 1e6).toFixed(4)}</div><div class="f">未配置价格时为 0</div></div>
+        <div class="cell"><div class="cell-top"><span class="k">租户</span><span class="tag info plain">identity</span></div><div class="v" style="font-size:18px">${esc(u.tenant_id)}</div><div class="f">${esc(u.until || "至今")}</div></div>
+      </div>
+      <div class="panel-box" style="margin-top:16px"><div class="panel-body">
+        <div class="kv"><span>接口</span><b class="mono">GET /v1/usage?since=${esc(u.since)}</b></div>
+        <div class="hint" style="margin-top:8px">token 与成本来自 meter_events / usage_ledger；缺价格或未计量时保留 0，不做推测。</div>
+      </div></div>` : ""}`;
+}
+
+/* ============================================================
    12. 视图 · 基准
    ============================================================ */
 function viewBenchmark() {
+  if (S.api.mode === "live" && S.benchReport) return viewBenchmarkLive();
   const sel = S.benchSel;
   return `
     ${pageHead("Benchmark · Evidence", "基准", "8 个用例 × 2 个模型 × 2 套 Harness × 3 次重复 = 96 组计划；当前 32 组确定性执行，其余缺真实模型凭据。", `
@@ -1759,6 +1874,52 @@ function viewBenchmark() {
         </div>
         <div class="code" style="margin-top:14px">${esc(sel.hash)}</div>
       </div>
+    </div>` : ""}`;
+}
+
+function viewBenchmarkLive() {
+  const report = S.benchReport;
+  const sel = S.benchSel;
+  const scoreOf = (c, h, m) => S.benchCells.find(x => x.case_id === c && x.harness_version === h && x.requested_model === m);
+  const colLabel = col => `${col.harness.startsWith("h1") ? "H1" : "H2"} · ${col.model}`;
+  return `
+    ${pageHead("Benchmark · Live report", "基准", `读取 ${esc(S.benchRuns[0]?.id || "latest")} 的已提交报告；矩阵执行仍由批处理产生，不在 API 进程里假装开跑。`, `
+      <button class="btn" data-act="copy" data-text="make matrix && make benchmark">复制跑批命令</button>
+    `)}
+    <div class="panel-box ledger">
+      <div class="cell"><div class="cell-top"><span class="k">计划</span><span class="tag neutral plain">${esc(report.commit || "—")}</span></div><div class="v">${report.planned_total ?? report.runs_total ?? 0}</div><div class="f">${esc(report.generated_at || "—")}</div></div>
+      <div class="cell"><div class="cell-top"><span class="k">已完成</span><span class="tag ok plain">runs</span></div><div class="v">${report.completed ?? 0}</div><div class="f">已计分 ${report.scored ?? 0} · 配额阻塞 ${report.quota_blocked ?? 0}</div></div>
+      <div class="cell"><div class="cell-top"><span class="k">成功率</span><span class="tag ok plain">report</span></div><div class="v">${report.success_rate == null ? "—" : (Number(report.success_rate) * 100).toFixed(1) + "%"}</div><div class="f">按已执行 run</div></div>
+      <div class="cell"><div class="cell-top"><span class="k">均分</span><span class="tag info plain">scored</span></div><div class="v">${report.mean_score == null ? "—" : Number(report.mean_score).toFixed(3)}</div><div class="f">仅计分项，不把 null 当通过</div></div>
+      <div class="cell"><div class="cell-top"><span class="k">cell</span><span class="tag neutral plain">聚合</span></div><div class="v">${S.benchCells.length}</div><div class="f">${S.benchCases.length} case × ${S.benchCols.length} 配置</div></div>
+      <div class="cell"><div class="cell-top"><span class="k">digest</span><span class="tag neutral plain">钉版</span></div><div class="v mono" style="font-size:14px">${shortHash(report.harness_digest)}</div><div class="f">${esc(report.result_path || "—")}</div></div>
+    </div>
+    ${S.benchCells.length ? `<div class="panel-box" style="margin-top:16px">
+      <div class="panel-head"><h3>用例 × 配置矩阵</h3><span class="hint">点击格子读取该 cell 的聚合</span></div>
+      <div class="heat">
+        <div class="heat-row"><div class="heat-h">case</div>${S.benchCols.map(c => `<div class="heat-h">${esc(colLabel(c))}</div>`).join("")}</div>
+        ${S.benchCases.map(c => `<div class="heat-row"><div class="heat-k mono">${esc(c)}</div>${S.benchCols.map(col => {
+          const cell = scoreOf(c, col.harness, col.model);
+          if (!cell) return `<div class="heat-c" style="opacity:.35"><i></i>—</div>`;
+          const idx = S.benchCells.indexOf(cell);
+          return `<div class="heat-c ${cell.mean_score >= 0.999 ? "s1" : "s0"}" data-act="bench-cell" data-live="1" data-idx="${idx}"><i></i>${Number(cell.mean_score).toFixed(1)}</div>`;
+        }).join("")}</div>`).join("")}
+      </div>
+      <div class="panel-body"><div class="hint">分数来自报告 cells 的 mean_score；灰色表示该配置没有执行记录。</div></div>
+    </div>` : `<div class="panel-box" style="margin-top:16px"><div class="panel-body"><div class="hint">报告里没有 cells 聚合。</div></div></div>`}
+    ${sel && sel.case_id ? `<div class="panel-box" style="margin-top:16px">
+      <div class="panel-head"><h3>${esc(sel.case_id)}</h3><span class="hint">${esc(sel.harness_version)} · ${esc(sel.requested_model)}</span></div>
+      <div class="panel-body"><div class="grid g2"><div>
+        <div class="kv"><span>mean_score</span><b>${Number(sel.mean_score).toFixed(3)}</b></div>
+        <div class="kv"><span>n / scored</span><b>${sel.n} / ${sel.scored}</b></div>
+        <div class="kv"><span>p50 / p95</span><b>${sel.p50_latency_ms ?? "—"} / ${sel.p95_latency_ms ?? "—"} ms</b></div>
+        <div class="kv"><span>failure_kinds</span><b>${esc(JSON.stringify(sel.failure_kinds || {}))}</b></div>
+      </div><div>
+        <div class="kv"><span>tokens</span><b>${esc(JSON.stringify(sel.tokens || {}))}</b></div>
+        <div class="kv"><span>cost_usd</span><b>${sel.cost_usd ?? "—"}</b></div>
+        <div class="kv"><span>run_ids</span><b class="mono">${esc((sel.run_ids || []).join(", "))}</b></div>
+        <div class="kv"><span>commit</span><b>${esc(report.commit || "—")}</b></div>
+      </div></div></div>
     </div>` : ""}`;
 }
 
@@ -1935,15 +2096,99 @@ function go(view, taskId = null, tab = null) {
   const hash = taskId ? `#/tasks/${taskId}` : `#/${view}`;
   if (location.hash !== hash) history.pushState(null, "", hash);
   render();
+  if (S.route === "task" && S.api.mode === "live") watchTask(S.taskId);
+  else stopTaskStream();
 }
 
 function parseHash() {
   const h = location.hash.replace(/^#\/?/, "");
   const [head, id] = h.split("/");
   if (head === "tasks" && id) { S.route = "task"; S.taskId = decodeURIComponent(id); }
-  else if (["overview", "tasks", "recovery", "tools", "memory", "approvals", "benchmark", "access"].includes(head)) {
+  else if (["overview", "tasks", "recovery", "tools", "memory", "plans", "approvals", "usage", "benchmark", "access"].includes(head)) {
     S.route = head; S.taskId = null;
   } else S.route = "overview";
+}
+
+function stopTaskStream() {
+  if (S.stream.controller) S.stream.controller.abort();
+  if (S.stream.timer) clearTimeout(S.stream.timer);
+  S.stream = { task: null, controller: null, timer: null };
+}
+
+function watchTask(id) {
+  if (!id || S.api.mode !== "live") return;
+  if (S.stream.task === id && S.stream.controller) return;
+  stopTaskStream();
+  const controller = new AbortController();
+  S.stream = { task: id, controller, timer: null };
+  streamLoop(id, controller.signal).catch(() => {});
+}
+
+async function streamLoop(id, signal) {
+  let cursor = 0;
+  const task = S.tasks.find(x => x.id === id);
+  if (task && task.events.length) cursor = task.events[task.events.length - 1].seq;
+  while (!signal.aborted) {
+    try {
+      const res = await fetch(`${S.api.base.replace(/\/$/, "")}/v1/tasks/${encodeURIComponent(id)}/stream?after=${cursor}`, {
+        headers: { "Authorization": "Bearer " + S.api.token, "Accept": "text/event-stream" },
+        signal
+      });
+      if (!res.ok || !res.body) throw new Error("HTTP " + res.status);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      while (!signal.aborted) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const blocks = buffer.split("\n\n");
+        buffer = blocks.pop() || "";
+        for (const block of blocks) {
+          const dataLine = block.split("\n").find(line => line.startsWith("data: "));
+          if (!dataLine) continue;
+          let event;
+          try { event = JSON.parse(dataLine.slice(6)); } catch { continue; }
+          cursor = Math.max(cursor, Number(event.event_seq || 0));
+          appendStreamEvent(id, event);
+        }
+      }
+    } catch (e) {
+      if (signal.aborted) return;
+    }
+    const current = S.tasks.find(x => x.id === id);
+    if (!current || ["SUCCEEDED", "FAILED", "CANCELED"].includes(current.status)) return;
+    await new Promise(resolve => setTimeout(resolve, 1000));
+  }
+}
+
+function appendStreamEvent(id, event) {
+  const task = S.tasks.find(x => x.id === id);
+  if (!task) return;
+  if (task.events.some(row => row.seq === event.event_seq)) return;
+  task.events.push(eventRow(event));
+  task.events.sort((a, b) => a.seq - b.seq);
+  const status = {
+    TASK_STARTED: "RUNNING", TASK_SUCCEEDED: "SUCCEEDED", TASK_FAILED: "FAILED",
+    TASK_CANCELED: "CANCELED", TASK_CANCEL_REQUESTED: "CANCELING",
+    APPROVAL_REQUESTED: "WAITING_APPROVAL"
+  }[event.event_type];
+  if (status) task.status = status;
+  if (["SUCCEEDED", "FAILED", "CANCELED"].includes(task.status)) {
+    apiFetch(`/v1/tasks/${id}`).then(body => {
+      Object.assign(task, taskFromApi(body, task.events));
+    }).catch(() => {}).finally(scheduleConsoleRender);
+  } else {
+    scheduleConsoleRender();
+  }
+}
+
+function scheduleConsoleRender() {
+  if (S.stream.timer) return;
+  S.stream.timer = setTimeout(() => {
+    S.stream.timer = null;
+    if (S.route === "task" && S.stream.task === S.taskId) render();
+  }, 120);
 }
 
 const ACTIONS = {
@@ -2020,6 +2265,7 @@ const ACTIONS = {
     render();
   },
   "bench-cell": (d) => {
+    if (d.live === "1") { S.benchSel = S.benchCells[Number(d.idx)]; render(); return; }
     const c = BENCH_CASES[Number(d.col)];
     const caseId = d.case;
     const col = BENCH_COLS[Number(d.col)];

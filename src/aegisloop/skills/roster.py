@@ -1,7 +1,7 @@
 """Load a static skill roster for selection; malformed rosters fail at startup."""
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from aegisloop.skills.loader import InMemorySkillPublisher
@@ -16,6 +16,7 @@ class SkillRosterError(ValueError):
 class SkillCatalog:
     manifests: tuple[SkillManifest, ...]
     publisher: InMemorySkillPublisher | None
+    instruction_tokens: dict[tuple[str, str], int] = field(default_factory=dict)
 
 
 def load_skill_catalog(path: str) -> SkillCatalog:
@@ -42,6 +43,7 @@ def load_skill_catalog(path: str) -> SkillCatalog:
         raise SkillRosterError("skill roster contains duplicate ids")
 
     publisher: InMemorySkillPublisher | None = None
+    tokens: dict[tuple[str, str], int] = {}
     if any(body is not None for body in instructions):
         if any(body is None for body in instructions):
             raise SkillRosterError("either every roster entry or none must carry instructions")
@@ -52,7 +54,9 @@ def load_skill_catalog(path: str) -> SkillCatalog:
             digest = publisher.publish(manifest.id, manifest.version, body)
             if digest != manifest.checksum.lower():
                 raise SkillRosterError(f"{manifest.id}@{manifest.version} checksum mismatch")
-    return SkillCatalog(manifests=tuple(manifests), publisher=publisher)
+            # Conservative occupancy estimate: four characters per token.
+            tokens[(manifest.id, manifest.version)] = max(1, len(body) // 4)
+    return SkillCatalog(manifests=tuple(manifests), publisher=publisher, instruction_tokens=tokens)
 
 
 def load_skill_roster(path: str) -> list[SkillManifest]:

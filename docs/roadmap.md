@@ -145,7 +145,7 @@
 
 RBAC-lite（`security/authz.py` 的 PDP 与 `AUTHZ_DECISION` 事件）已完成角色矩阵、五类判定点、shadow 审计、角色继承、租户动态授权、OIDC group 映射与角色目录；本轮补齐持久化 `authz_grants` 表与角色 CRUD（[P1-RBAC 证据](evidence/P1-RBAC.md)，[持久化证据](evidence/P1-RBAC-PERSISTENCE.md)）。DeepEval 评分器已落地 `benchmark/graders/`：20 case fixture、固定 judge 版本、graders 三态与 checksum（[P1-DEEPEVAL 证据](evidence/P1-DEEPEVAL.md)）。E2B `ExecutionProvider` 与 PTC harness 变体仍在 ADR 0003 的条件采纳清单内，评估结论与前置门槛见 [规模化评估](evidence/scale-up-assessment.md)：暂缓，不以无沙箱的 stub 冒充完成。
 
-当前基线：Python 3.12.14，嵌入式 PostgreSQL 16.2 + pgvector 0.6.2，迁移链 `0001`–`0017`；Ruff 通过；真实 PostgreSQL 上 `503 passed, 1 skipped`（跳过项是内存后端并发用例）；CI 使用 pgvector 服务跑同一套集成测试；96 组矩阵已用确定性 FakeModel 全量跑通并按 cell 聚合，真实模型执行仍受额度限制。
+当前基线：Python 3.12.14，嵌入式 PostgreSQL 16.2 + pgvector 0.6.2，迁移链 `0001`–`0018`；Ruff 通过；真实 PostgreSQL 上 `515 passed, 1 skipped`（跳过项是内存后端并发用例）；CI 使用 pgvector 服务跑同一套集成测试；96 组矩阵已用确定性 FakeModel 全量跑通并按 cell 聚合，真实模型执行仍受额度限制。
 
 ## 下一轮迭代（进行中）
 
@@ -157,6 +157,6 @@ RBAC-lite（`security/authz.py` 的 PDP 与 `AUTHZ_DECISION` 事件）已完成�
 | P0 | M-001 | 长期记忆写入、召回、重放钉版与隔离 | DONE（2026-12-03） |
 | P0 | O-6 | Harness digest 注册表 | DONE（2026-12-03） |
 | P0 | B-001 | H2 真实化、矩阵重复与聚合、单一路径 | DONE（三刀完成，ADR 0007） |
-| P1 | O-7 / K2-3 / S-001 / A-003 / U-001 / O-5 | 成本维度、审批升级与通知、审计脱敏、`Retry-After`、推送与控制台、技能三态路由 | IN_PROGRESS（O-7、K2-3、S-001、A-003 DONE；U-001、O-5 未启动） |
+| P1/P2 | O-7 / K2-3 / S-001 / A-003 / U-001 / O-5 | 成本维度、审批升级与通知、审计脱敏、`Retry-After`、推送与控制台、技能三态路由 | DONE（2026-12-03，证据 U-001 / O-005） |
 
 P2 暂缓项不变：事件触发器、跨进程全局闸、E2B/PTC、真两机三 Worker、O-8、MinIO/Docker；反转条件见 [scale-up-assessment.md](evidence/scale-up-assessment.md)。

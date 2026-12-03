@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 
 from aegisloop.api.dependencies import get_identity, get_plan_service
 from aegisloop.api.schemas import PlanCreateRequest, PlanDecisionRequest, PlanResponse
@@ -10,6 +10,16 @@ from aegisloop.application.plans import PlanService
 from aegisloop.security.identity import IdentityContext
 
 router = APIRouter(tags=["plans"])
+
+
+@router.get("/v1/plans", response_model=list[PlanResponse])
+async def list_plans(
+    identity: Annotated[IdentityContext, Depends(get_identity)],
+    plans: Annotated[PlanService, Depends(get_plan_service)],
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> list[PlanResponse]:
+    rows = await plans.list_plans(identity, limit=limit)
+    return [PlanResponse.from_domain(row) for row in rows]
 
 
 @router.post("/v1/plans", response_model=PlanResponse, status_code=201)

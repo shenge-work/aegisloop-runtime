@@ -1639,3 +1639,107 @@ candidate = \min \{ subject \mid grant.subject \ne applicant,\ approval:decide \
 ### 35.4 边界
 
 压测走进程内 ASGITransport，不含真实网络与多进程；跨进程全局闸、按租户公平准入与告警仍未做。429 只覆盖 `QUEUE_SATURATED`，配额耗尽的 429 尚未统一带头。
+
+
+## 三十六、U-001 事件唤醒 SSE 与控制台真实数据
+
+### 36.1 推送从轮询改为提交后唤醒
+
+任务事件仍只追加一次，SSE 端不改变游标语义。新增 `MemoryEventListener` 与 `PostgresEventListener`：
+
+- 内存后端在 `append` 成功提交后 `publish(task_id)`，同一进程内的 watcher 立即被唤醒；
+- PostgreSQL 在迁移 `0018` 中给 `task_events` 建 `AFTER INSERT` 触发器，执行 `pg_notify('aegisloop_events', NEW.task_id)`；
+- `_event_stream` 持有可选 listener：有通知就醒来读新事件，无 listener 时保留 0.5 秒轮询作为单测回退；
+- 15 秒无事件发一次 keep-alive，客户端断开由请求生命周期收尾。
+
+等待发生在“读游标之后”，所以通知早于游标更新不会丢事件；最坏情况仍可退回下一次轮询，不是严格零延迟。迁移已应用到 `aegisloop` 与隔离库 `aegisloop_a003`。
+
+### 36.2 计划列表
+
+`POST /v1/plans` 之外新增 `GET /v1/plans`：
+
+\[\text{limit} \in [1, 200], \qquad \text{default}=50\]
+
+`PlanService.list_plans` 先按租户过滤；持有 `approvals:decide` 的主体看全租户，其他角色只看 `user_id` 等于自己的计划。返回值复用 `PlanResponse`，不新增状态字段。
+
+### 36.3 基准报告只读真实文件
+
+`BenchmarkReportStore` 只扫描配置目录下直接 `*.json` 子文件，不递归：
+
+- 校验 JSON 可解析且 `runs_total` 存在；
+- 摘要按 `generated_at` 倒序；
+- 详情只接受列表中出现过的 stem，拒绝 `../` 路径；
+- 缺失返回 404，坏文件跳过而不是伪造空报告。
+
+`GET /v1/benchmark-runs` 列摘要，`GET /v1/benchmark-runs/{run_id}` 返回完整报告；`POST` 仍返回 501，因为异步矩阵任务还没有接进运行时。
+
+### 36.4 控制台
+
+`web/console.html` 新增“计划”“成本与用量”导航页，并在探测到 API 后拉：
+
+- `/v1/plans` 渲染真实计划行（状态、步数、token、调用数）；
+- `/v1/usage` 渲染真实 ledger（token、工具、存储、墙钟、成本）；
+- `/v1/benchmark-runs` 取最新报告详情，用报告 `cells` 动态构建 heatmap 与 cell 详情。
+
+离线或 API 不可达时显示 `SNAPSHOT`，不把静态样例伪装成实时数据。任务详情页用 `fetch + ReadableStream` 解析 SSE，带 Bearer 头、`AbortController`、断线 1 秒重连、120ms 节流渲染；事件到达后按 `TASK_*` 映射任务状态。直接打开任务 URL 时，路由 id 会补进 hydrate 列表，不再只依赖 `localStorage`。
+
+### 36.5 验收
+
+- `test_sse_stream.py`：内存事件 `append` 后 `wait` 立即返回；无事件超时。
+- `test_event_notify_pg.py`：真实 PostgreSQL 插入事件后 `LISTEN` 收到 `task_id`。
+- `test_plan_approval.py`：审批人看全租户，普通用户只看本人。
+- `test_benchmark_reports.py`：列表排序、坏 JSON 跳过、路径穿越与未知 id 拒绝。
+- `test_console_data_api.py`：`/v1/plans`、`/v1/usage`、`/v1/benchmark-runs` 列表与详情。
+- 真实联调：任务 `4b14c780-f194-4e5e-ad9c-42ec7fdd36f2` 在 0.5 秒内收到 4 个 SSE 帧（`TASK_CREATED`、两条 `AUTHZ_DECISION`、`TASK_CANCELED`）；计划页、用量页、基准页截图均来自 PostgreSQL 真实数据。
+- 全量 `509 passed, 1 skipped`。
+
+### 36.6 边界
+
+- `PostgresEventListener` 断线后不自动重建 LISTEN 连接；重连要重建连接并重放游标。
+- per-task `asyncio.Event` 由多个 watcher 共享，同一任务并发订阅时存在 `clear` 竞争；当前控制台单 watcher，未扩大。
+- 通知丢失时 SSE 最坏等 15 秒 keep-alive 再重读，不是严格 0.5 秒。
+- 基准页只展示最新一份报告；`BENCHMARK_REPORT_DIR` 相对进程 cwd，换目录启动会读不到。
+- 计划页只读，不提供审批操作；本地 token 无 `approvals:decide`，只看到本人计划。
+
+## 三十七、O-5 技能三态路由
+
+### 37.1 三通道
+
+`SkillManifest` 新增：
+
+- `kind`：`skill | command | expert | connector`，先落四类资产元数据；
+- `routing`：`pinned | keyword | always_on`，默认 `keyword`，保持旧 roster 的 BM25 行为。
+
+选择顺序固定为：
+
+\[
+\text{pinned mention} \succ \text{always\_on} \succ \text{keyword BM25}
+\]
+
+- **点名**：查询里 `#id` 精确命中 roster，直接入选，`channel=pinned`、`ranker=exact`；`#id` 不在 roster 抛 `SkillNotFound`，runner 记 `TASK_FAILED`，`failure.code=SKILL_NOT_FOUND`，不调模型。
+- **关键词**：只有 `routing=keyword` 的 manifest 进入 BM25；`pinned` 不参与关键词匹配，`always_on` 不重复计分。
+- **常驻**：所有 `routing=always_on` 的 manifest 按 id 排序注入，受 `SKILL_ALWAYS_ON_TOKEN_BUDGET` 约束。
+
+### 37.2 常驻 token 上限
+
+正文仍由 `SkillLoader` 按 checksum 注入，不改变钉版。roster 加载时按正文估算 token：
+
+\[\text{tokens} = \max\left(1, \left\lfloor \frac{\text{chars}}{4} \right\rfloor\right)\]
+
+选择器累加 `always_on` 的成本，超过预算的后续技能不再入选；每个入选技能把 `context_tokens` 写进 `skill_selected` 事件，供上下文占用核对。没有正文的 roster 用描述长度作为成本下限，避免预算形同虚设。
+
+### 37.3 事件与兼容
+
+`skill_selected` 事件新增 `channel`、`kind`、`context_tokens`，原有 `skill_id/version/score/reason/ranker/checksum` 不变。BM25 仍是默认路径；checksum 校验、正文按需注入与外部 reranker 的候选集语义不变——reranker 只重排 `keyword` 候选，不碰 `pinned` 与 `always_on`。
+
+### 37.4 验收
+
+- `test_skill_routing.py`：点名选中不相关键词的 pinned 技能；只有 keyword 进 BM25；`always_on` 按预算截断；未知 `#id` 抛 `SkillNotFound`；`shortlist` 仍只返回元数据。
+- `test_skill_roster.py`：`routing/kind` 保留，正文 token 成本入 catalog。
+- 全量 `515 passed, 1 skipped`。
+
+### 37.5 边界
+
+- 四类资产只到 `kind` 元数据；斜杠命令解析、hooks 挂载点与连接器生命周期未做。
+- `always_on` 成本是 `chars/4` 估算，不是真实 tokenizer；预算按 manifest 顺序截断，不做优先级排序。
+- 点名语法只认 `#id`，不支持 `#id@version` 或自然语言别名；未知点名会让整个任务失败，而不是降级为 BM25。

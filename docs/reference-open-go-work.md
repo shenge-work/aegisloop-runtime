@@ -1,6 +1,6 @@
 # 参照评估：open-go-work 吸收清单
 
-- 状态：O-3 / O-1 / O-2 / O-4 已完成（2026-12-03）；O-5～O-8 待落地
+- 状态：O-1 / O-2 / O-3 / O-4 / O-5 / O-6 / O-7 已完成（2026-12-03）；O-8 待落地
 - 日期：2026-12-03
 - 参照对象：`nodetime/open-go-work`（本地快照 `~/Documents/open-go-work`）
 - 采集方式：`github.com:443` 在本机不可达，改由 `codeload.github.com` 下载快照后本地 `git init`，`origin` 已指向原地址但**无上游历史**；如需完整历史，网络通畅后 `git fetch origin` 补齐。

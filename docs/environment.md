@@ -82,6 +82,8 @@ scripts/check-env.sh
 | `NOTIFICATION_TIMEOUT_SECONDS` | `10` | webhook 请求超时 |
 | `WORKER_MAX_INFLIGHT` | `0` | 全局非终态任务上限；0 关闭准入闸，正数超限返回 429 |
 | `ADMISSION_RETRY_AFTER_SECONDS` | `5` | 429 的 `Retry-After` 秒数，至少 1 |
+| `BENCHMARK_REPORT_DIR` | `benchmark/reports` | `GET /v1/benchmark-runs` 读取的报告目录，相对进程 cwd |
+| `SKILL_ALWAYS_ON_TOKEN_BUDGET` | `400` | `always_on` 技能正文的估算 token 上限；0 关闭常驻通道 |
 | `PROMPT_RENDER_MODE` | `artifact` | `PROMPT_RENDERED` 正文口径：artifact / inline / hash |
 
 ## 常见故障

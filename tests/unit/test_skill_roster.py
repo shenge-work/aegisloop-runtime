@@ -114,3 +114,24 @@ def test_roster_instruction_checksum_mismatch_fails_closed(tmp_path) -> None:
 
     with pytest.raises(SkillRosterError):
         load_skill_catalog(str(path))
+
+
+def test_roster_prices_always_on_instructions_and_keeps_routing(tmp_path) -> None:
+    body = "Always answer with a short citation.\n"
+    row = _row("house-style")
+    row.update(
+        {
+            "routing": "always_on",
+            "kind": "expert",
+            "instructions": body,
+            "checksum": "sha256:" + hashlib.sha256(body.encode()).hexdigest(),
+        }
+    )
+    path = tmp_path / "roster.json"
+    path.write_text(json.dumps([row]))
+
+    catalog = load_skill_catalog(str(path))
+
+    assert catalog.manifests[0].routing == "always_on"
+    assert catalog.manifests[0].kind == "expert"
+    assert catalog.instruction_tokens[("house-style", "1.0.0")] == max(1, len(body) // 4)
