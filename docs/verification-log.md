@@ -969,3 +969,24 @@ PYTHONPATH=src:. .venv/bin/python -m benchmark.runners.live_agent \
 ```
 
 - 边界：短路只按 `quota_blocked` 判定，provider 的 400/鉴权失败不触发；一次配额墙仍会消耗首个 case 已发出的调用。
+
+## H2 补口 · 记忆写入改为终态提案
+
+日期：2026-12-03｜范围：`benchmark/runners/live_agent.py`、`application/memory.py`
+
+- 起点：H2 的 `write_memory` 返回硬编码 `{"stored": true, "superseded": true}`，冲突 case 只证明模型调用了工具名，不证明真实写入或 lineage。
+- 落地：按 ADR 0008，H2 的 handler 只把 `content` 与调用时的 `last_event_seq` 排入提案队列，返回 `queued/commit_at=task_terminal`；任务到达 `TASK_SUCCEEDED` 后才用真实 `MemoryService.remember_episodic` 提交，`supersedes` 指向当前 active episodic 记录。失败/取消不提交。`remember_episodic` 新增可选 `supersedes`，默认行为不变。
+- 评分：`conflicting-fact-update` 从“召回 + 调 write_memory”改为“召回 + 提案 + 真实写入”三项；结果带 `memory_write_mode=terminal_proposal`、`memory_write_ids`、`memory_supersedes`。
+- 验证：
+
+```bash
+PYTHONPATH=src .venv/bin/python -m pytest -o addopts="" -q tests/unit/test_benchmark_live.py
+# 8 passed（含成功提交 lineage、失败丢弃两条）
+
+URL="postgresql+asyncpg://postgres@/aegisloop?host=$PWD/.dev/pgdata"
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q
+# 520 passed, 1 skipped in 27.31s
+```
+
+- 边界：提案只在 benchmark 内，生产 MCP 仍不暴露 `write_memory`；`event_seq` 是调用时观察到的流位置，不是工具结果事件；真实模型未因此重跑。

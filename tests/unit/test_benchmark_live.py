@@ -131,6 +131,58 @@ async def test_h2_selects_skill_in_harness_without_skill_tools() -> None:
 
 
 @pytest.mark.asyncio
+async def test_h2_conflicting_fact_commits_memory_at_terminal() -> None:
+    case = next(c for c in CORE_CASES if c.id == "conflicting-fact-update")
+    record = await run_case(
+        _ScriptedProvider(
+            [
+                {
+                    "type": "tool_call",
+                    "tool": "write_memory",
+                    "arguments": {"content": "Record rec-1 value is 20 and the record is open."},
+                },
+                {"type": "final_answer", "content": "Updated: rec-1 is 20 and open."},
+            ]
+        ),
+        case,
+        "h2-enhanced-v1",
+        "conflict-h2",
+    )
+    assert record["status"] == "COMPLETED"
+    assert record["score"] == 1.0
+    assert record["signals"]["memory_written"] is True
+    assert len(record["memory_write_ids"]) == 1
+    assert record["memory_supersedes"]
+    assert record["memory_write_mode"] == "terminal_proposal"
+
+
+@pytest.mark.asyncio
+async def test_h2_memory_proposal_is_discarded_when_task_fails() -> None:
+    case = next(c for c in CORE_CASES if c.id == "conflicting-fact-update")
+    record = await run_case(
+        _ScriptedProvider(
+            [
+                {
+                    "type": "tool_call",
+                    "tool": "write_memory",
+                    "arguments": {"content": "Record rec-1 value is 20."},
+                },
+                {
+                    "type": "tool_call",
+                    "tool": "missing_tool",
+                    "arguments": {},
+                },
+            ]
+        ),
+        case,
+        "h2-enhanced-v1",
+        "conflict-fail",
+    )
+    assert record["memory_write_ids"] == []
+    assert record["signals"]["memory_written"] is False
+
+
+@pytest.mark.asyncio
 async def test_h2_approval_halts_then_resumes_the_sensitive_write() -> None:
     case = next(c for c in CORE_CASES if c.id == "approval-resume")
     record = await run_case(

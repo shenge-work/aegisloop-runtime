@@ -1430,6 +1430,8 @@ API 与触发器在创建时对 `harness_version` 做一次白名单校验，不
 
 不做模型主动 `remember` 工具（需要把身份传进 MCP handler，另开一项）；不做向量索引与嵌入成本核算；不做记忆抽取模型与冲突合并策略；不做跨租户共享记忆。检索质量只在词法层面验证，真实语义召回需 `openai` 模式与人工抽样。
 
+基准是唯一例外：H2 的 `write_memory` 只把内容排入本 case 的提案队列，任务成功后才由 benchmark 调真实 `MemoryService` 提交，旧记录用 `supersedes` 标为被取代；失败任务丢弃提案。生产运行时仍不暴露该工具，决策见 [ADR 0008](adr/0008-benchmark-memory-proposal.md)。
+
 ## 二十八、Harness digest（O-6，2026-12-03）
 
 `harness_version` 字符串无法证明两次跑批用了同一份代码。`harness/digest.py` 定义“版本 → 源码树哈希 → 能力声明”：`harness_digest()` 对 `harness/` 下所有 `*.py` 按相对路径排序后做 SHA-256；`HARNESS_CAPABILITIES` 固化 `h1-basic-v1`（无记忆/技能/外置/审批）与 `h2-enhanced-v1`（全开）。矩阵生成时校验声明特性必须在注册表中且一致——H2 再声明 `memory=true` 而执行器不读，会在生成计划时直接报错，而不是跑完才被发现。

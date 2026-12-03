@@ -167,7 +167,7 @@ def _plain_handlers() -> dict[str, Any]:
         }
 
     async def write_memory(arguments: dict[str, Any]) -> dict[str, Any]:
-        return {"stored": True, "superseded": True}
+        return {"queued": True, "commit_at": "task_terminal"}
 
     async def request_approval(arguments: dict[str, Any]) -> dict[str, Any]:
         return {"approval_id": "ap-bench-1", "status": "APPROVED"}
@@ -280,7 +280,11 @@ def visible_tools(case: BenchmarkCase, features: dict[str, bool]) -> list[str]:
 
 
 def build_gateway(
-    case: BenchmarkCase, artifacts: InMemoryArtifactStore, features: dict[str, bool]
+    case: BenchmarkCase,
+    artifacts: InMemoryArtifactStore,
+    features: dict[str, bool],
+    *,
+    write_memory: Any = None,
 ) -> tuple[McpGateway, ToolAccessController, list[str], McpRegistry]:
     descriptors = _descriptors(features)
     read_large, write_report, read_artifact = _artifact_tools(
@@ -290,6 +294,8 @@ def build_gateway(
     handlers["read_large_dataset"] = read_large
     handlers["write_report"] = write_report
     handlers["read_artifact"] = read_artifact
+    if write_memory is not None:
+        handlers["write_memory"] = write_memory
 
     names = visible_tools(case, features)
     exposed = [descriptors[name] for name in names if name in descriptors]
@@ -389,6 +395,51 @@ async def _seed_memory(
         )
 
 
+def _memory_proposal_handler(
+    events: InMemoryEventStore, task_id: str, proposals: list[dict[str, Any]]
+) -> Any:
+    """Benchmark-only tool: queue a proposal, never write memory mid-task."""
+
+    async def write_memory(arguments: dict[str, Any]) -> dict[str, Any]:
+        content = str(arguments.get("content") or "").strip()
+        if not content:
+            raise ValueError("content is required")
+        seq = await events.latest_seq(task_id)
+        proposals.append({"content": content, "event_seq": max(1, seq)})
+        return {
+            "queued": True,
+            "commit_at": "task_terminal",
+            "proposal_index": len(proposals),
+        }
+
+    return write_memory
+
+
+async def _commit_memory_proposals(
+    memory_service: MemoryService,
+    identity: IdentityContext,
+    task_id: str,
+    proposals: list[dict[str, Any]],
+) -> list[Any]:
+    """Apply queued proposals only after the task has reached TASK_SUCCEEDED."""
+
+    active = await memory_service.list_for(identity, limit=50)
+    current = next((record for record in active if record.kind == "episodic"), None)
+    written: list[Any] = []
+    for proposal in proposals:
+        record = await memory_service.remember_episodic(
+            identity,
+            task_id=task_id,
+            event_seq=int(proposal["event_seq"]),
+            content=str(proposal["content"]),
+            confidence=0.7,
+            supersedes=current.id if current is not None else None,
+        )
+        written.append(record)
+        current = record
+    return written
+
+
 class _BenchmarkApprovalResumer:
     """Scripted second approver: commit the decision, then wake a fresh attempt."""
 
@@ -475,7 +526,15 @@ async def run_case(
     publisher = InMemorySkillPublisher()
     selector = SkillSelector(limit=3) if features.get("skills") else None
     manifests, skill_bodies = _skill_fixture(case, publisher)
-    gateway, access, _visible, registry = build_gateway(case, artifacts, features)
+    proposals: list[dict[str, Any]] = []
+    write_memory = (
+        _memory_proposal_handler(events, task_id, proposals)
+        if features.get("memory") and "write_memory" in case.tools
+        else None
+    )
+    gateway, access, _visible, registry = build_gateway(
+        case, artifacts, features, write_memory=write_memory
+    )
     dispatcher = ToolDispatcher(gateway, registry=registry, access=access)
     approvals = ApprovalService(
         InMemoryApprovalStore(),
@@ -571,6 +630,19 @@ async def run_case(
         error = error or str(failure.get("message") or failure.get("code") or "task failed")
         failure_kind = failure_kind or str(failure.get("code") or "runtime").lower()
 
+    memory_write_ids: list[str] = []
+    memory_supersedes: list[str] = []
+    memory_write_error: str | None = None
+    if state.status is TaskStatus.SUCCEEDED and proposals:
+        try:
+            records = await _commit_memory_proposals(memory_service, identity, task_id, proposals)
+            memory_write_ids = [record.id for record in records]
+            memory_supersedes = [
+                record.supersedes for record in records if record.supersedes is not None
+            ]
+        except Exception as exc:  # noqa: BLE001 - a memory write is a scored signal
+            memory_write_error = f"{type(exc).__name__}: {exc}"
+
     tokens = {"input": 0, "output": 0, "total": 0}
     usage_seen = False
     cost_usd = 0.0
@@ -641,6 +713,8 @@ async def run_case(
         memory_recalled=memory_recalled,
         skills_selected=skills_selected,
         approval_requested=approval_requested,
+        memory_written=bool(memory_write_ids),
+        memory_write_error=memory_write_error,
     )
     status = (
         "FAILED"
@@ -662,6 +736,10 @@ async def run_case(
         "score": case_score,
         "score_reason": error or reason,
         "signals": signals,
+        "memory_write_mode": "terminal_proposal" if features.get("memory") else None,
+        "memory_write_ids": memory_write_ids,
+        "memory_supersedes": memory_supersedes,
+        "memory_write_error": memory_write_error,
         "steps": state.model_calls,
         "tools_called": tools_called,
         "event_count": state.last_event_seq,
@@ -696,6 +774,8 @@ def score_case(
     memory_recalled: bool = False,
     skills_selected: list[str] | None = None,
     approval_requested: bool = False,
+    memory_written: bool = False,
+    memory_write_error: str | None = None,
 ) -> tuple[float | None, str, dict[str, Any]]:
     called = set(tools_called)
     final_lower = final_text.lower()
@@ -703,6 +783,8 @@ def score_case(
     signals: dict[str, Any] = {
         "tools_called": sorted(called),
         "memory_recalled": memory_recalled,
+        "memory_written": memory_written,
+        "memory_write_error": memory_write_error,
         "skills_selected": sorted(selected),
         "approval_requested": approval_requested,
     }
@@ -743,8 +825,12 @@ def score_case(
         checks = [memory_recalled, "conclusion" in final_lower or "结论" in final_text]
         return _ratio(checks, "memory recalled and preference applied", signals)
     if case.id == "conflicting-fact-update":
-        checks = [memory_recalled, "write_memory" in called]
-        return _ratio(checks, "memory recalled then superseded", signals)
+        checks = [
+            memory_recalled,
+            "write_memory" in called,
+            memory_written,
+        ]
+        return _ratio(checks, "memory recalled, proposal queued, supersede committed", signals)
     if case.id == "approval-resume":
         checks = [approval_requested, "sensitive_write" in called]
         return _ratio(checks, "approval requested before sensitive write", signals)
@@ -820,6 +906,8 @@ def summarize(records: list[dict[str, Any]], model: str, harness: str) -> dict[s
         "harness_version": harness,
         "harness_digest": harness_digest(),
         "features": dict(HARNESS_CAPABILITIES[harness]),
+        "memory_write_mode": records[0].get("memory_write_mode") if records else None,
+        "memory_writes": sum(len(r.get("memory_write_ids") or []) for r in records),
         "cases": len(records),
         "completed": len(completed),
         "incomplete": len(incomplete),

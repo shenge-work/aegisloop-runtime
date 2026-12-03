@@ -86,6 +86,7 @@ class MemoryService:
         event_seq: int,
         content: str,
         confidence: float = 0.6,
+        supersedes: str | None = None,
     ) -> MemoryRecord:
         existing = await self._store.find_by_source(
             identity, task_id=task_id, event_seq=event_seq, kind="episodic"
@@ -110,6 +111,7 @@ class MemoryService:
             source_event_seq=event_seq,
             confidence=confidence,
             created_at=self._clock().astimezone(UTC),
+            supersedes=supersedes,
             embedding=vector,
             embedding_model=self.embedding_model,
             embedding_dim=self.embedding_dim,
