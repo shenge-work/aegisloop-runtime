@@ -52,13 +52,19 @@ async def test_research_case_commits_tools_and_artifacts():
 
 
 @pytest.mark.asyncio
-async def test_structured_report_scores_on_valid_json_content():
+async def test_structured_report_requires_exact_fields():
     provider = ScriptedProvider(
-        [{"type": "final_answer", "content": '{"title": "t", "body": "b"}'}]
+        [
+            {
+                "type": "final_answer",
+                "content": '{"title":"t","summary":"s","status":"complete"}',
+            }
+        ]
     )
     record = await run_case(provider, case("structured-report"), "h1-basic-v1", "t2")
     assert record["score"] == 1.0
     assert record["signals"]["json_valid"] is True
+    assert record["signals"]["required_fields_complete"] is True
 
 
 @pytest.mark.asyncio
@@ -85,7 +91,7 @@ async def test_denied_tool_is_recorded_not_swallowed():
     record = await run_case(provider, case("skill-selection"), "h2-enhanced-v1", "t4")
     # http_fetch is not exposed for this case; the failed call is committed as a signal.
     assert "http_fetch" in record["tools_called"]
-    assert record["score"] == 0.5
+    assert record["score"] < 1.0
 
 
 def test_protocol_parser_rejects_plain_prose():

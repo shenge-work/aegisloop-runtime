@@ -71,7 +71,12 @@ def test_scorer_penalises_missing_milestones_and_bad_json():
     case = next(c for c in CORE_CASES if c.scorer == "json_schema")
     good, reason = score_case(
         case,
-        [{"milestones": ["schema_valid"], "content": '{"ok": true}'}],
+        [
+            {
+                "milestones": ["schema_valid"],
+                "content": '{"title":"t","summary":"s","status":"complete"}',
+            }
+        ],
         [],
     )
     assert 0.0 < good < 1.0
@@ -82,3 +87,9 @@ def test_scorer_penalises_missing_milestones_and_bad_json():
     )
     assert bad == 0.0
     assert "json" in reason
+
+    bad_fields, reason = score_case(
+        case, [{"milestones": list(case.required_milestones), "content": '{"ok": true}'}], []
+    )
+    assert bad_fields == 0.0
+    assert "keys" in reason

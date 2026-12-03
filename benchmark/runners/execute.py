@@ -40,11 +40,14 @@ def script_for(case: BenchmarkCase) -> list[dict[str, Any]]:
         body = "evidence-block " * 600
         return [plan, {"type": "final_answer", "content": body, "milestones": milestones}]
     if case.scorer == "json_schema":
+        content = json.dumps(
+            {"title": "Quarterly report", "summary": "All checks passed.", "status": "complete"}
+        )
         return [
             plan,
             {
                 "type": "final_answer",
-                "content": '{"status":"done","milestones":' + json.dumps(milestones) + "}",
+                "content": content,
                 "milestones": milestones,
             },
         ]
@@ -65,9 +68,18 @@ def score_case(
         reason += "; missing: " + ", ".join(sorted(missing))
     if case.scorer == "json_schema":
         try:
-            json.loads(responses[-1].get("content", ""))
+            parsed = json.loads(responses[-1].get("content", ""))
         except json.JSONDecodeError:
             return 0.0, "final answer is not valid json"
+        expected = {"title", "summary", "status"}
+        if set(parsed) != expected:
+            return 0.0, "json keys do not match title/summary/status"
+        if (
+            not str(parsed.get("title") or "").strip()
+            or not str(parsed.get("summary") or "").strip()
+            or parsed.get("status") != "complete"
+        ):
+            return 0.0, "title/summary must be non-empty and status must be complete"
     if case.scorer == "artifact_reference" and not any("artifact_uri" in p for p in payloads):
         return 0.0, "no artifact reference in the committed payloads"
     return score, reason

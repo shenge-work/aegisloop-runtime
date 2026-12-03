@@ -13,16 +13,19 @@ def test_extract_json_handles_fenced_and_bare_objects():
     assert extract_json("[1, 2]") is None
 
 
-def test_json_schema_case_scores_only_on_parseable_object():
+def test_json_schema_case_requires_exact_fields_and_status():
     structured = case("structured-report")
-    assert score(structured, '{"title": "x", "body": "y"}')[0] == 1.0
+    assert score(structured, '{"title":"x","summary":"y","status":"complete"}')[0] == 1.0
+    assert score(structured, '{"title": "x", "body": "y"}')[0] == 0.0
+    assert score(structured, '{"title":"x","summary":"y","status":"done"}')[0] == 0.0
     assert score(structured, "plain text")[0] == 0.0
 
 
-def test_artifact_case_requires_reference():
+def test_artifact_case_is_unscored_without_committed_events():
     large = case("large-tool-result")
-    assert score(large, "see artifact://tenant-a/report.json")[0] == 1.0
-    assert score(large, "done")[0] == 0.0
+    value, reason = score(large, "see artifact://tenant-a/report.json")
+    assert value is None
+    assert "unscored" in reason
 
 
 def test_milestone_cases_stay_unscored_rather_than_fake_a_pass():

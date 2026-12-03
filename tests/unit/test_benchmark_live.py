@@ -98,18 +98,16 @@ class _AdaptiveArtifactProvider:
 @pytest.mark.asyncio
 async def test_h1_and_h2_differ_by_events_not_by_prompt_text() -> None:
     case = next(c for c in CORE_CASES if c.id == "preference-recall")
-    h1 = await run_case(
-        _ScriptedProvider([{"type": "final_answer", "content": "Conclusion: no memory."}]),
-        case,
-        "h1-basic-v1",
-        "pref-h1",
-    )
-    h2 = await run_case(
-        _ScriptedProvider([{"type": "final_answer", "content": "Conclusion: applied."}]),
-        case,
-        "h2-enhanced-v1",
-        "pref-h2",
-    )
+    script = [
+        {
+            "type": "tool_call",
+            "tool": "write_report",
+            "arguments": {"content": "Conclusion: apply the preference. Evidence: seeded memory."},
+        },
+        {"type": "final_answer", "content": "Conclusion written."},
+    ]
+    h1 = await run_case(_ScriptedProvider(script), case, "h1-basic-v1", "pref-h1")
+    h2 = await run_case(_ScriptedProvider(script), case, "h2-enhanced-v1", "pref-h2")
     assert h2["score"] == 1.0
     assert h1["score"] < h2["score"]
     assert h2["signals"]["memory_recalled"] is True
@@ -191,7 +189,7 @@ async def test_h2_approval_halts_then_resumes_the_sensitive_write() -> None:
                 {
                     "type": "tool_call",
                     "tool": "sensitive_write",
-                    "arguments": {"content": "approved change"},
+                    "arguments": {"content": "quarterly close approved"},
                 },
                 {"type": "final_answer", "content": "done"},
             ]
@@ -202,6 +200,8 @@ async def test_h2_approval_halts_then_resumes_the_sensitive_write() -> None:
     )
     assert record["score"] == 1.0
     assert record["signals"]["approval_requested"] is True
+    assert record["signals"]["approval_verified"] is True
+    assert record["signals"]["tool_executed_once"] is True
     assert record["tools_called"] == ["sensitive_write"]
 
 

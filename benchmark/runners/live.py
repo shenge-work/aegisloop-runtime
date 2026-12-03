@@ -4,7 +4,8 @@ The deterministic runner (`execute.py`) scores scripted milestones. This runner 
 real model once per case and records what came back. Scoring stays conservative:
 
 - json_schema      -> 1.0 if the answer parses as JSON, else 0.0
-- artifact_reference -> 1.0 if the answer references an artifact, else 0.0
+- artifact_reference -> null (unscored), because a free-text mention cannot prove
+  the artifact was created or read back
 - everything else  -> null (unscored), because a milestone list cannot be verified
   from free text without a human or a judge model.
 
@@ -79,13 +80,19 @@ def score(case: BenchmarkCase, text: str) -> tuple[float | None, str]:
         parsed = extract_json(text)
         if parsed is None:
             return 0.0, "answer is not valid json"
+        if case.id == "structured-report":
+            expected = {"title", "summary", "status"}
+            if set(parsed) != expected:
+                return 0.0, f"json keys {sorted(parsed)} do not match {sorted(expected)}"
+            if (
+                not str(parsed.get("title") or "").strip()
+                or not str(parsed.get("summary") or "").strip()
+                or parsed.get("status") != "complete"
+            ):
+                return 0.0, "title/summary must be non-empty and status must be complete"
         return 1.0, f"valid json with {len(parsed)} keys"
     if case.scorer == "artifact_reference":
-        hit = bool(re.search(r"artifact://|artifact_uri", text))
-        return (
-            1.0 if hit else 0.0,
-            "artifact reference present" if hit else "no artifact reference",
-        )
+        return None, "unscored: artifact creation and read-back need committed events"
     return None, f"unscored: {case.scorer} needs milestone evidence, not free text"
 
 

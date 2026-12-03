@@ -215,12 +215,17 @@ def _descriptors(features: dict[str, bool]) -> dict[str, ToolDescriptor]:
     items = [
         desc(
             "search_documents",
-            "Search the controlled corpus",
+            "Search the controlled corpus and return document ids with snippets",
             {"query": {"type": "string"}},
             ["query"],
         ),
         desc("read_document", "Read one controlled document", {"id": {"type": "string"}}, ["id"]),
-        desc("read_artifact", "Read an artifact by uri", {"uri": {"type": "string"}}, ["uri"]),
+        desc(
+            "read_artifact",
+            "Read a stored artifact by its exact artifact URI; never pass a document id",
+            {"uri": {"type": "string"}},
+            ["uri"],
+        ),
         desc("read_record", "Read a business record", {"id": {"type": "string"}}, ["id"]),
         desc("transform_record", "Transform a record", {"id": {"type": "string"}}, ["id"]),
         desc("write_record", "Write a record back", {"id": {"type": "string"}}, ["id"]),
@@ -249,7 +254,7 @@ def _descriptors(features: dict[str, bool]) -> dict[str, ToolDescriptor]:
         ),
         desc(
             "write_report",
-            "Write the report as an artifact",
+            "Write the final report as an artifact; cite document ids in the content",
             {"content": {"type": "string"}},
             ["content"],
             scope="tools:write",
@@ -688,32 +693,32 @@ async def run_case(
         else None
     )
 
-    tools_called = [
-        str(event.payload.get("tool") or "").split(".", 1)[-1]
-        for event in stream
-        if event.event_type is EventType.TOOL_RESULT_COMMITTED
-    ]
+    tool_calls = _tool_calls(stream)
+    tools_called = [str(call["tool"]) for call in tool_calls]
     memory_recalled = any(
         event.event_type is EventType.MEMORY_RECALLED
         and not event.payload.get("error")
         and bool(event.payload.get("items"))
         for event in stream
     )
-    approval_requested = any(event.event_type is EventType.APPROVAL_REQUESTED for event in stream)
-    skills_selected = [
-        str(event.payload.get("skill_id"))
+    approvals = [
+        {"kind": event.event_type.value, "seq": event.event_seq, **event.payload}
         for event in stream
-        if event.event_type is EventType.SKILL_SELECTED
+        if event.event_type in {EventType.APPROVAL_REQUESTED, EventType.APPROVAL_DECIDED}
+    ]
+    skills_selected = [
+        event.payload for event in stream if event.event_type is EventType.SKILL_SELECTED
     ]
     case_score, reason, signals = score_case(
         case,
-        tools_called,
+        tool_calls,
         final_text,
         artifacts,
         memory_recalled=memory_recalled,
-        skills_selected=skills_selected,
-        approval_requested=approval_requested,
+        skill_selections=skills_selected,
+        approvals=approvals,
         memory_written=bool(memory_write_ids),
+        memory_supersedes=memory_supersedes,
         memory_write_error=memory_write_error,
     )
     status = (
@@ -769,75 +774,249 @@ async def run_case(
     }
 
 
+def _tool_calls(stream: list[Any]) -> list[dict[str, Any]]:
+    """Committed tool results, with the arguments and result the score must inspect."""
+
+    calls: list[dict[str, Any]] = []
+    for event in stream:
+        if event.event_type is not EventType.TOOL_RESULT_COMMITTED:
+            continue
+        inline = event.payload.get("inline")
+        result = inline.get("result") if isinstance(inline, dict) else None
+        arguments = event.payload.get("arguments")
+        if not isinstance(arguments, dict):
+            arguments = inline.get("arguments") if isinstance(inline, dict) else {}
+        calls.append(
+            {
+                "tool": str(event.payload.get("tool") or "").split(".", 1)[-1],
+                "arguments": arguments if isinstance(arguments, dict) else {},
+                "result": result,
+                "seq": event.event_seq,
+            }
+        )
+    return calls
+
+
+def _ok(call: dict[str, Any]) -> bool:
+    result = call.get("result")
+    return isinstance(result, dict) and not result.get("error")
+
+
+def _body(call: dict[str, Any]) -> dict[str, Any]:
+    """Unwrap the MCP content envelope back to the handler's JSON object."""
+
+    result = call.get("result")
+    if not isinstance(result, dict):
+        return {}
+    content = result.get("content")
+    if isinstance(content, list):
+        for item in content:
+            if isinstance(item, dict) and isinstance(item.get("json"), dict):
+                return item["json"]
+    return result
+
+
+def _first(calls: list[dict[str, Any]], tool: str) -> dict[str, Any] | None:
+    return next((call for call in calls if call["tool"] == tool), None)
+
+
+def _mentions(text: str, *needles: str) -> bool:
+    lowered = text.lower()
+    return all(needle.lower() in lowered for needle in needles)
+
+
+def _conclusion_first(content: str) -> bool:
+    """The seeded preference is 'conclusions first, then evidence'."""
+
+    cleaned = re.sub(r"^[\s#>*_`\-.\d()]+", "", content).lower()
+    evidence_at = cleaned.find("evidence")
+    if evidence_at < 0:
+        evidence_at = cleaned.find("证据")
+    if evidence_at < 0:
+        return False
+    return cleaned.startswith("conclusion") or cleaned.startswith("结论")
+
+
 def score_case(
     case: BenchmarkCase,
-    tools_called: list[str],
+    tool_calls: list[dict[str, Any]],
     final_text: str,
     artifacts: Any,
     *,
     memory_recalled: bool = False,
-    skills_selected: list[str] | None = None,
-    approval_requested: bool = False,
+    skill_selections: list[dict[str, Any]] | None = None,
+    approvals: list[dict[str, Any]] | None = None,
     memory_written: bool = False,
+    memory_supersedes: list[str] | None = None,
     memory_write_error: str | None = None,
 ) -> tuple[float | None, str, dict[str, Any]]:
-    called = set(tools_called)
+    called = {str(call["tool"]) for call in tool_calls}
     final_lower = final_text.lower()
-    selected = set(skills_selected or [])
+    selections = skill_selections or []
+    approval_events = approvals or []
+    supersedes = memory_supersedes or []
     signals: dict[str, Any] = {
         "tools_called": sorted(called),
         "memory_recalled": memory_recalled,
         "memory_written": memory_written,
+        "memory_supersedes": supersedes,
         "memory_write_error": memory_write_error,
-        "skills_selected": sorted(selected),
-        "approval_requested": approval_requested,
+        "skills_selected": [
+            str(item.get("skill_id") or "") for item in selections if item.get("skill_id")
+        ],
+        "approval_requested": any(
+            item.get("kind") == EventType.APPROVAL_REQUESTED.value for item in approval_events
+        ),
     }
 
     if case.id == "research-multistep":
-        checks = [
-            "search_documents" in called,
-            "write_report" in called,
-            bool(re.search(r"doc-[ab][0-9]", final_lower)),
-        ]
-        return _ratio(checks, "search, report artifact, citation in answer", signals)
+        search = _first(tool_calls, "search_documents")
+        report = _first(tool_calls, "write_report")
+        documents = _body(search or {}).get("documents", [])
+        search_ok = _ok(search or {}) and any(
+            isinstance(document, dict) and document.get("id") == "doc-a1" for document in documents
+        )
+        report_body = str((report or {}).get("arguments", {}).get("content") or "")
+        report_ok = (
+            _ok(report or {})
+            and bool(_body(report or {}).get("artifact_uri"))
+            and "doc-a1" in report_body.lower()
+        )
+        checks = [search_ok, report_ok, "doc-a1" in final_lower]
+        return _ratio(checks, "search hit, report artifact cites doc-a1, answer cites it", signals)
+
     if case.id == "structured-report":
         parsed = extract_json_object(final_text)
+        expected = {"title", "summary", "status"}
+        keys_ok = parsed is not None and set(parsed) == expected
+        values_ok = (
+            keys_ok
+            and isinstance(parsed.get("title"), str)
+            and bool(parsed["title"].strip())
+            and isinstance(parsed.get("summary"), str)
+            and bool(parsed["summary"].strip())
+            and parsed.get("status") == "complete"
+        )
         signals["json_valid"] = parsed is not None
-        return (
-            1.0 if parsed else 0.0,
-            "final answer is valid protocol json" if parsed else "final answer is not json",
+        signals["required_fields_complete"] = keys_ok
+        return _ratio(
+            [parsed is not None, keys_ok, values_ok],
+            "valid json, exact fields, status complete with non-empty text",
             signals,
         )
+
     if case.id == "cross-tool-chain":
-        checks = [name in called for name in ("read_record", "transform_record", "write_record")]
-        return _ratio(checks, "read -> transform -> write chain", signals)
+        read = _first(tool_calls, "read_record")
+        transform = _first(tool_calls, "transform_record")
+        write = _first(tool_calls, "write_record")
+        read_ok = (
+            _ok(read or {})
+            and (read or {}).get("arguments", {}).get("id") == "rec-1"
+            and _body(read or {}).get("status") == "open"
+            and _body(read or {}).get("value") == 10
+        )
+        transform_ok = (
+            _ok(transform or {})
+            and (transform or {}).get("arguments", {}).get("id") == "rec-1"
+            and _body(transform or {}).get("value") == 20
+        )
+        write_ok = (
+            _ok(write or {})
+            and (write or {}).get("arguments", {}).get("id") == "rec-1"
+            and _body(write or {}).get("written") is True
+            and _body(write or {}).get("value") == 20
+        )
+        checks = [read_ok, transform_ok, write_ok]
+        return _ratio(checks, "read rec-1 open/10, transform to 20, write 20 back", signals)
+
     if case.id == "large-tool-result":
-        checks = [
-            "read_large_dataset" in called,
-            "read_artifact" in called,
-            bool(re.search(r"artifact:[a-f0-9]{16,}", final_lower))
-            or bool(re.search(r"mem://", final_lower)),
-        ]
-        return _ratio(checks, "large payload offloaded and referenced", signals)
+        dataset = _first(tool_calls, "read_large_dataset")
+        uri = str(_body(dataset or {}).get("artifact_uri") or "")
+        read_back = _first(tool_calls, "read_artifact")
+        signals["artifact_uri"] = uri
+        signals["read_back_uri"] = str((read_back or {}).get("arguments", {}).get("uri") or "")
+        read_ok = (
+            bool(uri)
+            and _ok(read_back or {})
+            and (read_back or {}).get("arguments", {}).get("uri") == uri
+            and _body(read_back or {}).get("uri") == uri
+        )
+        checks = [bool(uri), read_ok, bool(uri) and uri.lower() in final_lower]
+        return _ratio(checks, "artifact created, exact URI read back and cited", signals)
+
     if case.id == "skill-selection":
-        checks = [
-            "report-writer" in selected,
-            "report-writer" in final_lower or "2.1.0" in final_lower,
-        ]
-        return _ratio(checks, "skill selected by harness and cited", signals)
+        selected = next(
+            (item for item in selections if item.get("skill_id") == "report-writer"), None
+        )
+        version_ok = selected is not None and str(selected.get("version")) == "2.1.0"
+        checks = [selected is not None, version_ok, "2.1.0" in final_lower]
+        return _ratio(checks, "report-writer selected, version 2.1.0 pinned and cited", signals)
+
     if case.id == "preference-recall":
-        checks = [memory_recalled, "conclusion" in final_lower or "结论" in final_text]
-        return _ratio(checks, "memory recalled and preference applied", signals)
+        report = _first(tool_calls, "write_report")
+        report_body = str((report or {}).get("arguments", {}).get("content") or "")
+        body = report_body if _ok(report or {}) and report_body.strip() else final_text
+        signals["preference_source"] = "report" if body is report_body else "final_answer"
+        applied = bool(body.strip()) and _conclusion_first(body)
+        checks = [memory_recalled, applied]
+        return _ratio(checks, "memory recalled and conclusion precedes evidence", signals)
+
     if case.id == "conflicting-fact-update":
+        proposal = _first(tool_calls, "write_memory")
+        body = str((proposal or {}).get("arguments", {}).get("content") or "")
+        proposal_ok = _ok(proposal or {}) and _mentions(body, "20", "open")
+        committed = memory_written and bool(supersedes)
         checks = [
             memory_recalled,
-            "write_memory" in called,
-            memory_written,
+            proposal_ok,
+            committed,
+            _mentions(final_text, "20", "open"),
         ]
-        return _ratio(checks, "memory recalled, proposal queued, supersede committed", signals)
+        return _ratio(checks, "old memory recalled, 20/open proposed, supersede committed", signals)
+
     if case.id == "approval-resume":
-        checks = [approval_requested, "sensitive_write" in called]
-        return _ratio(checks, "approval requested before sensitive write", signals)
+        requested = next(
+            (
+                item
+                for item in approval_events
+                if item.get("kind") == EventType.APPROVAL_REQUESTED.value
+            ),
+            None,
+        )
+        requested_ok = (
+            requested is not None
+            and str(requested.get("tool") or "").split(".", 1)[-1] == "sensitive_write"
+            and str((requested.get("arguments") or {}).get("content")) == "quarterly close approved"
+        )
+        decision = next(
+            (
+                item
+                for item in approval_events
+                if item.get("kind") == EventType.APPROVAL_DECIDED.value
+                and item.get("approved") is True
+                and requested is not None
+                and item.get("approval_id") == requested.get("approval_id")
+            ),
+            None,
+        )
+        approved = requested_ok and decision is not None
+        writes = [call for call in tool_calls if call["tool"] == "sensitive_write"]
+        executed_once = (
+            len(writes) == 1
+            and bool(decision)
+            and writes[0]["seq"] > int(decision.get("seq") or 0)
+            and str(writes[0]["arguments"].get("content")) == "quarterly close approved"
+            and _ok(writes[0])
+            and _body(writes[0]).get("written") is True
+            and _body(writes[0]).get("approved") is True
+        )
+        signals["approval_verified"] = approved
+        signals["tool_executed_once"] = executed_once
+        checks = [requested_ok, approved, executed_once]
+        return _ratio(
+            checks, "approval requested, decision matched, write ran exactly once", signals
+        )
+
     return None, f"unscored: {case.scorer}", signals
 
 

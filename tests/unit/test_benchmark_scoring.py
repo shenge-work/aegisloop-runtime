@@ -1,0 +1,167 @@
+"""The live agent scorer must verify the effect, not just the tool name."""
+
+from benchmark.cases.core import CORE_CASES
+from benchmark.runners.live_agent import score_case
+
+
+def case(case_id: str):
+    return next(c for c in CORE_CASES if c.id == case_id)
+
+
+def call(tool: str, arguments: dict, body: dict, seq: int):
+    return {
+        "tool": tool,
+        "arguments": arguments,
+        "result": {"content": [{"type": "json", "json": body}]},
+        "seq": seq,
+    }
+
+
+def approval(kind: str, seq: int, **payload):
+    return {"kind": kind, "seq": seq, **payload}
+
+
+def test_structured_report_requires_exact_fields_and_status():
+    structured = case("structured-report")
+    exact = '{"title": "t", "summary": "s", "status": "complete"}'
+    assert score_case(structured, [], exact, None)[0] == 1.0
+
+    missing = '{"title": "t", "summary": "s"}'
+    assert score_case(structured, [], missing, None)[0] < 1.0
+
+    extra = '{"title": "t", "summary": "s", "status": "complete", "extra": 1}'
+    assert score_case(structured, [], extra, None)[0] < 1.0
+
+    wrong_status = '{"title": "t", "summary": "s", "status": "done"}'
+    assert score_case(structured, [], wrong_status, None)[0] < 1.0
+
+
+def test_cross_tool_chain_checks_the_written_value():
+    cross = case("cross-tool-chain")
+    calls = [
+        call("read_record", {"id": "rec-1"}, {"status": "open", "value": 10}, 1),
+        call("transform_record", {"id": "rec-1"}, {"value": 20}, 2),
+        call("write_record", {"id": "rec-1"}, {"written": True, "value": 99}, 3),
+    ]
+    value, _, signals = score_case(cross, calls, "", None)
+    assert value < 1.0
+    assert signals["checks"] == [True, True, False]
+
+
+def test_research_requires_a_real_report_artifact():
+    research = case("research-multistep")
+    calls = [
+        call("search_documents", {"query": "recovery"}, {"documents": [{"id": "doc-a1"}]}, 1),
+        call("write_report", {"content": "cites doc-a1"}, {}, 2),
+    ]
+    value, _, signals = score_case(research, calls, "doc-a1", None)
+    assert value < 1.0
+    assert signals["checks"] == [True, False, True]
+
+
+def test_large_result_requires_the_exact_artifact_uri():
+    large = case("large-tool-result")
+    calls = [
+        call("read_large_dataset", {}, {"artifact_uri": "mem://aaaa"}, 1),
+        call("read_artifact", {"uri": "mem://bbbb"}, {"uri": "mem://bbbb"}, 2),
+    ]
+    value, _, signals = score_case(large, calls, "mem://cccc", None)
+    assert value < 1.0
+    assert signals["checks"] == [True, False, False]
+
+
+def test_skill_selection_requires_the_pinned_version():
+    skill = case("skill-selection")
+    value, _, signals = score_case(
+        skill,
+        [],
+        "report-writer 2.0.0",
+        None,
+        skill_selections=[{"skill_id": "report-writer", "version": "2.0.0"}],
+    )
+    assert value < 1.0
+    assert signals["checks"] == [True, False, False]
+
+
+def test_preference_requires_memory_and_conclusion_before_evidence():
+    preference = case("preference-recall")
+    ordered = "Conclusion: start here.\n\nEvidence: because."
+    value, _, _ = score_case(preference, [], ordered, None, memory_recalled=False)
+    assert value == 0.5
+
+    reversed_order = "Evidence: because.\n\nConclusion: start here."
+    value, _, _ = score_case(preference, [], reversed_order, None, memory_recalled=True)
+    assert value == 0.5
+
+    value, _, signals = score_case(preference, [], ordered, None, memory_recalled=True)
+    assert value == 1.0
+    assert signals["preference_source"] == "final_answer"
+
+
+def test_conflicting_fact_requires_a_committed_supersede():
+    conflict = case("conflicting-fact-update")
+    calls = [call("write_memory", {"content": "rec-1 is 20 and open"}, {"queued": True}, 1)]
+    value, _, signals = score_case(
+        conflict,
+        calls,
+        "rec-1 is 20 and open",
+        None,
+        memory_recalled=True,
+        memory_written=True,
+        memory_supersedes=[],
+    )
+    assert value < 1.0
+    assert signals["checks"] == [True, True, False, True]
+
+
+def test_approval_requires_a_matching_decision():
+    approval_case = case("approval-resume")
+    requested = approval(
+        "APPROVAL_REQUESTED",
+        1,
+        approval_id="ap-1",
+        tool="bench-sandbox.sensitive_write",
+        arguments={"content": "quarterly close approved"},
+    )
+    calls = [
+        call(
+            "sensitive_write",
+            {"content": "quarterly close approved"},
+            {"written": True, "approved": True},
+            2,
+        )
+    ]
+    value, _, signals = score_case(approval_case, calls, "done", None, approvals=[requested])
+    assert value < 1.0
+    assert signals["checks"] == [True, False, False]
+
+
+def test_approval_requires_exactly_one_write_after_the_decision():
+    approval_case = case("approval-resume")
+    events = [
+        approval(
+            "APPROVAL_REQUESTED",
+            1,
+            approval_id="ap-1",
+            tool="bench-sandbox.sensitive_write",
+            arguments={"content": "quarterly close approved"},
+        ),
+        approval("APPROVAL_DECIDED", 2, approval_id="ap-1", approved=True),
+    ]
+    calls = [
+        call(
+            "sensitive_write",
+            {"content": "quarterly close approved"},
+            {"written": True, "approved": True},
+            3,
+        ),
+        call(
+            "sensitive_write",
+            {"content": "quarterly close approved"},
+            {"written": True, "approved": True},
+            4,
+        ),
+    ]
+    value, _, signals = score_case(approval_case, calls, "done", None, approvals=events)
+    assert value < 1.0
+    assert signals["checks"] == [True, True, False]
