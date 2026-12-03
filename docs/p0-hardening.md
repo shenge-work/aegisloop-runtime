@@ -205,7 +205,23 @@ make soak-single
 
 说明：这次运行启动于 A2-001 代码合入前，因此事件里没有 `PROMPT_RENDERED`；这不影响 P0-4 的验收口径（租约、连续事件、终态与用量）。A2-001 的输入落事件另由 `A2-001.md` 与全量测试证明。
 
-边界：这次证据是**不中断的 31 分钟**，不是“长任务中途被杀再恢复”。短任务的外部 `SIGKILL` 恢复已由 D10-002 证明；长任务中途被杀的组合留到 P1。
+边界：这次证据是**不中断的 31 分钟**，不是“长任务中途被杀再恢复”。短任务的外部 `SIGKILL` 恢复已由 D10-002 证明。
+
+### 长任务中途被杀恢复（补）
+
+2026-12-03 补了“长任务形态 + 外部 SIGKILL”的组合，但不重复等待 31 分钟：
+
+- `demo/scenario.py` 的脚本模型支持 `total_steps > 3`：前两步仍是 `search_documents` / `write_report`，中间插入 `continue`，最后一步收尾。
+- `demo/worker.py` 新增 `--max-model-steps`；`demo/external_kill.py` 新增 `steps` / `pause_after` 参数。
+- 新集成用例跑 25 步任务，在第 7 条事件后从外部 `SIGKILL`，7 秒后 reap，再起一个 worker；最终 30 条事件无缺口，`state_hash` 与同配置参考任务一致。
+- 这证明“多步长任务中途被杀 → 新 worker 从事件流恢复”与短任务用的是同一套租约/fencing/重放；31 分钟墙钟仍由 P0-4 单独证明，两者不混写成一个结论。
+
+```bash
+URL="postgresql+asyncpg://postgres@/aegisloop?host=$PWD/.dev/pgdata"
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q tests/integration/test_external_kill.py
+# 2 passed in 17.21s
+```
 
 ## 与 Lessie 的取舍
 

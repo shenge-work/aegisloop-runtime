@@ -112,8 +112,13 @@ def build_gateway(server: LocalMcpServer, executor) -> McpGateway:
     return McpGateway(registry, ToolAccessController(DefaultPolicyEngine()), executor)
 
 
-def scripted_step(step: int) -> dict[str, Any]:
-    """The deterministic model: search, write, then answer."""
+def scripted_step(step: int, total_steps: int = 3) -> dict[str, Any]:
+    """The deterministic model: search, write, optionally continue, then answer.
+
+    ``total_steps`` > 3 inserts plain ``continue`` turns between the two tool calls
+    and the final answer, so a test can exercise a long multi-step task without
+    inventing a second scenario.
+    """
     if step == 1:
         return {
             "type": "tool_call",
@@ -129,6 +134,12 @@ def scripted_step(step: int) -> dict[str, Any]:
             "arguments": {"content": REPORT},
             "milestones": ["report_written"],
             "usage": {"input_tokens": 460, "output_tokens": 120},
+        }
+    if step < total_steps:
+        return {
+            "type": "continue",
+            "content": f"step {step} of {total_steps}",
+            "usage": {"input_tokens": 380, "output_tokens": 20},
         }
     return {
         "type": "final_answer",

@@ -90,6 +90,7 @@ async def run(
     crash_after: int = 0,
     pause_after: int = 0,
     lease_seconds: int = 30,
+    max_model_steps: int = MAX_MODEL_STEPS,
 ) -> int:
     db = _db(dsn)
     queue = db.attempt_queue
@@ -114,7 +115,7 @@ async def run(
         committed += 1
         if crash_after and committed >= crash_after:
             os._exit(137)
-    while state.model_calls < MAX_MODEL_STEPS:
+    while state.model_calls < max_model_steps:
         step = state.model_calls + 1
         try:
             ensure_model_budget(state)
@@ -130,7 +131,7 @@ async def run(
             )
             await queue.complete(attempt.id, worker_id, attempt.fencing_token)
             return 2
-        response = scripted_step(step)
+        response = scripted_step(step, max_model_steps)
         event = await commit(
             db,
             attempt,
@@ -205,6 +206,7 @@ def main() -> None:
     parser.add_argument("--crash-after", type=int, default=0)
     parser.add_argument("--pause-after", type=int, default=0)
     parser.add_argument("--lease-seconds", type=int, default=30)
+    parser.add_argument("--max-model-steps", type=int, default=MAX_MODEL_STEPS)
     args = parser.parse_args()
     if not args.dsn:
         sys.exit("AEGISLOOP_DATABASE_URL or --dsn is required")
@@ -216,6 +218,7 @@ def main() -> None:
             crash_after=args.crash_after,
             pause_after=args.pause_after,
             lease_seconds=args.lease_seconds,
+            max_model_steps=args.max_model_steps,
         )
     )
     print(f"worker exit={code}")

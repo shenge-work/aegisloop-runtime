@@ -19,7 +19,9 @@ from demo.orchestrator import normalized_hash, prepare_task, read_evidence
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _command(url: str, task_id: str, artifacts: Path, extra: list[str]) -> list[str]:
+def _command(
+    url: str, task_id: str, artifacts: Path, extra: list[str], *, max_model_steps: int
+) -> list[str]:
     return [
         sys.executable,
         "-m",
@@ -30,6 +32,8 @@ def _command(url: str, task_id: str, artifacts: Path, extra: list[str]) -> list[
         url,
         "--artifacts",
         str(artifacts),
+        "--max-model-steps",
+        str(max_model_steps),
         *extra,
     ]
 
@@ -40,9 +44,11 @@ def _env() -> dict[str, str]:
     return env
 
 
-def _run_to_completion(url: str, task_id: str, artifacts: Path) -> subprocess.CompletedProcess:
+def _run_to_completion(
+    url: str, task_id: str, artifacts: Path, *, max_model_steps: int
+) -> subprocess.CompletedProcess:
     return subprocess.run(
-        _command(url, task_id, artifacts, []),
+        _command(url, task_id, artifacts, [], max_model_steps=max_model_steps),
         cwd=ROOT,
         env=_env(),
         capture_output=True,
@@ -51,13 +57,22 @@ def _run_to_completion(url: str, task_id: str, artifacts: Path) -> subprocess.Co
     )
 
 
-def _spawn_paused(url: str, task_id: str, artifacts: Path, *, pause_after: int, lease_seconds: int):
+def _spawn_paused(
+    url: str,
+    task_id: str,
+    artifacts: Path,
+    *,
+    pause_after: int,
+    lease_seconds: int,
+    max_model_steps: int,
+):
     return subprocess.Popen(
         _command(
             url,
             task_id,
             artifacts,
             ["--pause-after", str(pause_after), "--lease-seconds", str(lease_seconds)],
+            max_model_steps=max_model_steps,
         ),
         cwd=ROOT,
         env=_env(),
@@ -89,17 +104,29 @@ async def _wait_for_events(url: str, task_id: str, count: int) -> dict[str, Any]
     raise AssertionError(f"task {task_id} only reached {len(evidence.get('seqs', []))} events")
 
 
-async def run(url: str, base: Path) -> dict[str, Any]:
+async def run(url: str, base: Path, *, steps: int = 3, pause_after: int = 3) -> dict[str, Any]:
+    if steps < 3:
+        raise ValueError("steps must be at least 3")
+    if 1 > pause_after:
+        raise ValueError("pause_after must be positive")
     artifacts = base / "artifacts"
-    reference = await prepare_task(url, f"kill-ref-{uuid.uuid4().hex[:8]}")
-    completed = _run_to_completion(url, reference.id, artifacts)
+    budget = {"max_tokens": steps * 1_000 + 2_000, "max_tool_calls": 4}
+    reference = await prepare_task(url, f"kill-ref-{uuid.uuid4().hex[:8]}", budget=budget)
+    completed = _run_to_completion(url, reference.id, artifacts, max_model_steps=steps)
     assert completed.returncode == 0, completed.stderr + completed.stdout
     expected_hash = normalized_hash(await read_evidence(url, reference.id))
 
-    task = await prepare_task(url, f"kill-{uuid.uuid4().hex[:8]}")
-    proc = _spawn_paused(url, task.id, artifacts, pause_after=3, lease_seconds=5)
+    task = await prepare_task(url, f"kill-{uuid.uuid4().hex[:8]}", budget=budget)
+    proc = _spawn_paused(
+        url,
+        task.id,
+        artifacts,
+        pause_after=pause_after,
+        lease_seconds=5,
+        max_model_steps=steps,
+    )
     try:
-        partial = await _wait_for_events(url, task.id, 4)
+        partial = await _wait_for_events(url, task.id, pause_after + 1)
         os.kill(proc.pid, signal.SIGKILL)
         proc.wait(timeout=10)
     finally:
@@ -110,21 +137,24 @@ async def run(url: str, base: Path) -> dict[str, Any]:
     killed_code = proc.returncode
     assert killed_code == -signal.SIGKILL, killed_code
     partial = await read_evidence(url, task.id)
-    assert len(partial["seqs"]) == 4, partial["seqs"]
+    assert len(partial["seqs"]) == pause_after + 1, partial["seqs"]
 
     await asyncio.sleep(7)
     reaped = await _reap(url)
     assert reaped >= 1
 
-    restarted = _run_to_completion(url, task.id, artifacts)
+    restarted = _run_to_completion(url, task.id, artifacts, max_model_steps=steps)
     assert restarted.returncode == 0, restarted.stderr + restarted.stdout
     recovered = await read_evidence(url, task.id)
-    assert recovered["seqs"] == list(range(1, 9)), recovered["seqs"]
+    expected_events = steps + 5
+    assert recovered["seqs"] == list(range(1, expected_events + 1)), recovered["seqs"]
     assert normalized_hash(recovered) == expected_hash
 
     return {
         "shot": "external-kill",
         "task_id": task.id,
+        "steps": steps,
+        "pause_after": pause_after,
         "external_signal": "SIGKILL",
         "killed_returncode": killed_code,
         "events_at_kill": len(partial["seqs"]),

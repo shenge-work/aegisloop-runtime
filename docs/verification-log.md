@@ -1010,3 +1010,24 @@ AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
 ```
 
 - 边界：40 步是步数上限，不保证墙钟；实际 30 分钟仍取决于单步模型/工具耗时。`step_timeout_seconds` 仍未在 runner 内强制执行，长单步只靠租约心跳保活。
+
+## 主流程补口 · 长任务中点 SIGKILL 恢复
+
+日期：2026-12-03｜范围：`demo/scenario.py`、`demo/worker.py`、`demo/external_kill.py`
+
+- 问题：短任务 SIGKILL 恢复（D10-002）和 31 分钟不间断长任务（P0-4）都有证据，但“多步长任务执行到一半被杀再恢复”没有组合证据。
+- 改动：脚本模型支持 `total_steps > 3`，前两步仍为 `search_documents`/`write_report`，中间插入 `continue`；worker 新增 `--max-model-steps`；外部 kill 演示新增 `steps`/`pause_after`，预算随步数放大。
+- 验证：25 步任务在 7 条事件后 `SIGKILL`，7 秒后 reap，再起 worker；最终 30 条事件无缺口，`state_hash` 与同配置参考任务一致，进程退出码 -9。
+
+```bash
+URL="postgresql+asyncpg://postgres@/aegisloop?host=$PWD/.dev/pgdata"
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q tests/integration/test_external_kill.py
+# 2 passed in 17.21s
+
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q
+# 523 passed, 1 skipped in 36.19s
+```
+
+- 边界：25 步是“长任务形态”，不是 31 分钟墙钟；墙钟由 P0-4 单独证明。kill 后等待 7 秒是租约过期时间，不是生产默认 60 秒的完整复现。
