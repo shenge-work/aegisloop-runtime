@@ -174,12 +174,20 @@ export LLM_MODEL=deepseek-v4.1-flash-1017
 export LLM_PROXY=http://127.0.0.1:7897         # optional; AiHubMix needs one from some networks
 
 make check-provider    # list models + one chat smoke test
-make benchmark-live    # 8 core cases against the real model, writes live-<model>.json
+make benchmark-live    # single-turn control: goal only, no tools, writes live-<model>.json
+make benchmark-agent   # real loop: model -> Tool Gateway -> events -> score, agent-<model>.json
 ```
 
-Scoring stays conservative: `json_schema` cases pass only if the answer parses as JSON, `artifact_reference` cases only if an artifact is cited, and every other case is recorded as `null` (unscored) and excluded from the mean. Free text cannot prove a milestone, so a blank beats a fabricated pass.
+The two paths differ in what they can prove:
 
-The live path is single-turn: it sends the goal to the model without injecting the Tool Gateway, so the model has no retrieval or report tools. What it proves is connectivity, latency, tokens and format scoring; tool chains, MCP/Skills and recovery still need the full agent loop. A relay can also answer HTTP 200 with a "free quota exhausted" notice, which the runner records as `QUOTA_EXHAUSTED` instead of a success.
+- `live` is a single-turn control. It sends the goal without the Tool Gateway, so it only shows connectivity, latency, tokens and format, and 6 of 8 cases stay unscored.
+- `agent` is the real loop. Each case exposes only the tools it declares; calls go through the `McpGateway` registry, access controller and idempotent executor; every model result and tool result is committed as an event and sealed with a `state_hash`. Scoring reads committed events, so all 8 cases carry observable signals.
+
+Scores are a ratio over observable steps, not a quality judgement: each case lists checks (was a given tool called, did it produce an artifact, does the answer cite it, was approval requested before the sensitive write) and scores the fraction that passed. `h1` accepts a plain-text answer; `h2` requires the strict JSON tool protocol plus done criteria and a budget, so the gap between them is the harness contribution.
+
+One measured run (`flint-v1.1-free` / `h1-basic-v1`, 8 cases): all 8 scored, `completed=5 / incomplete=1 / failed=2`, mean 0.5417, 3.1 steps and 7.1 events on average. The two failures are empty model messages; one case finished the tool chain but never wrote a wrap-up answer. Details live in `benchmark/results/agent-*.json` and `benchmark/reports/agent-*.json` (local, gitignored).
+
+Limits, stated plainly: the default budget is 5 tool calls plus one wrap-up turn, the model must keep the JSON protocol (`h1` relaxes this to plain text), and weak models can still return empty messages or repeat the same tool. A relay can also answer HTTP 200 with a "free quota exhausted" notice, recorded as `QUOTA_EXHAUSTED`; a 429 that means the daily allowance is gone fails fast instead of retrying inside the minute window.
 
 See [`benchmark/README.md`](benchmark/README.md).
 

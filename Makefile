@@ -1,4 +1,4 @@
-.PHONY: setup test lint run matrix benchmark benchmark-live check-provider demo soak scan env db-up db-url migrate
+.PHONY: setup test lint run matrix benchmark benchmark-live benchmark-agent check-provider demo soak soak-single scan env db-up db-url migrate
 
 PY := .venv/bin/python
 
@@ -33,6 +33,9 @@ check-provider:
 benchmark-live:
 	PYTHONPATH=src:. $(PY) -m benchmark.runners.live --repetitions 1
 
+benchmark-agent:
+	PYTHONPATH=src:. $(PY) -m benchmark.runners.live_agent
+
 # Real worker processes against the local PostgreSQL: five shots, no clicks.
 demo:
 	PYTHONPATH=src:. AEGISLOOP_DATABASE_URL="$$($(PY) scripts/dev_db.py --url-only)" $(PY) -m demo.run_demo
@@ -44,6 +47,10 @@ kill-demo:
 # 30 minutes of real tasks with periodic crashes, races and duplicate deliveries.
 soak:
 	PYTHONPATH=src:. AEGISLOOP_DATABASE_URL="$$($(PY) scripts/dev_db.py --url-only)" $(PY) scripts/soak.py --minutes 30
+
+# One task continuously above 30 minutes with a long lease and periodic heartbeats.
+soak-single:
+	PYTHONPATH=src:. AEGISLOOP_DATABASE_URL="$$($(PY) scripts/dev_db.py --url-only)" $(PY) scripts/soak_single_task.py --minutes 31 --step-seconds 75
 
 # Secrets, local paths and private identifiers, current tree and history.
 scan:

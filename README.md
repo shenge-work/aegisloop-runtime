@@ -10,7 +10,7 @@
 
 AegisLoop Runtime 是一个独立设计的事件溯源 Agent Runtime 实现，专注于持久化执行、明确的恢复语义、受治理的工具与技能、长期记忆隔离，以及可复现的「模型 × 脚手架」基准测试。
 
-> **项目状态：可运行实现，校准路径已验证。** D1–D10 的事件存储、租约与 fencing、幂等工具、MCP 与 Skill 治理、pgvector 记忆、JWT 身份与审批审计、基准执行器、真实 Worker 演示、30 分钟长稳与公开内容扫描均有测试与证据。**真实模型质量、成本与延迟尚未评估**：仓库不含任何模型凭据，96 组矩阵仍只是计划。
+> **项目状态：可运行实现，校准路径已验证。** D1–D12 的事件存储、租约与 fencing、幂等工具、MCP 与 Skill 治理、pgvector 记忆、JWT 身份与审批审计、基准执行器、真实 Worker 演示、30 分钟长稳、任务终态、预算拦截与常驻 worker 均有测试与证据。**真实模型质量、成本与延迟尚未评估**：仓库不含任何模型凭据，96 组矩阵仍只是计划。
 
 ## 为什么选择 AegisLoop？
 
@@ -26,9 +26,9 @@ AegisLoop Runtime 是一个独立设计的事件溯源 Agent Runtime 实现，�
 
 | 领域 | 已实现（有测试与证据） | 尚未实现 / 已知限制 |
 | --- | --- | --- |
-| Task API | 创建、幂等重试、查询、取消、增量事件读取；PostgreSQL 事务适配器 | 无 |
+| Task API | 创建、幂等重试、查询、取消、增量事件读取；创建即在同一事务内入队；PostgreSQL 事务适配器 | 远程 worker 与 API 仍共用数据库，无跨区域调度 |
 | 领域模型 | 任务状态机、Reducer、Checkpoint、重放一致性 | Step 级独立状态机仍由事件序列表达 |
-| 恢复 | 租约、心跳、fencing token、reaper、崩溃后续跑 | 跨区域调度与优先级队列 |
+| 恢复 | 租约、心跳、fencing token、reaper、崩溃后续跑；常驻 WorkerPool 与审批过期扫描 | 跨区域调度与优先级队列 |
 | 工具 | 稳定幂等键、请求哈希、UNKNOWN 对账、Outbox at-least-once | 远程 MCP 传输（当前为进程内 MCP 语义） |
 | 技能 | 版本化清单、checksum 校验、按需加载 | 无 |
 | 记忆 | pgvector 预过滤召回、冲突更新、遗忘墓碑 | 无 |
@@ -97,6 +97,7 @@ make db-url       # 只打印 DATABASE_URL，供脚本和 CI 使用
 export PERSISTENCE_BACKEND=postgres
 export DATABASE_URL="$(make db-url)"
 make run          # 此时 /health/ready 会返回 "persistence": "postgres"
+.venv/bin/aegisloop-worker   # 另一个终端：常驻 worker 领取并执行任务
 ```
 
 测试会对两个后端运行同一套持久化契约；除非指向数据库，否则 PostgreSQL 分支会被跳过：
@@ -174,12 +175,20 @@ export LLM_MODEL=deepseek-v4.1-flash-1017
 export LLM_PROXY=http://127.0.0.1:7897         # 按需；国内访问 AiHubMix 通常要走代理
 
 make check-provider    # 列模型 + 一次 chat 冒烟
-make benchmark-live    # 8 个核心用例 × 真实模型，写出 live-<model>.json
+make benchmark-live    # 单轮对照：goal 直给模型，无工具，写出 live-<model>.json
+make benchmark-agent   # 真实工具循环：模型 → Tool Gateway → 事件 → 评分，写出 agent-<model>.json
 ```
 
-评分保持保守：`json_schema` 用例看答案能否解析为 JSON，`artifact_reference` 用例看是否给出 artifact 引用，其余用例记为 `null`（unscored）且不计入均分——自由文本无法证明 milestone 达成，宁可留空，不伪造通过。
+两条路径的差别是“能不能证明工具链”：
 
-当前 live 路径是单轮对话：只把 goal 交给模型，不注入 Tool Gateway，因此模型拿不到检索与写报告工具。它能证明的是连接、延迟、token 与格式评分；工具链、MCP/Skills 与恢复能力仍要在完整 Agent 循环里验证。中转站也可能用 HTTP 200 返回“免费额度已用完”的提示，runner 会把它记为 `QUOTA_EXHAUSTED`，而不是成功。
+- `live` 是单轮对照，只发 goal，不注入 Tool Gateway。它只能证明连接、延迟、token 与格式，6/8 用例无法评分。
+- `agent` 是真实循环：每个用例只暴露自己声明的工具，工具调用经 `McpGateway` 的注册表、权限控制器与幂等执行器，每次模型结果和工具结果都作为事件提交，最后用 `state_hash` 固化。评分读已提交事件，8/8 用例都有可观测信号。
+
+评分口径是“可观测步骤比例”，不是主观质量分：每个用例列出若干检查项（是否调用了某个工具、是否产出 artifact、最终答案是否引用、是否先审批再写），按通过比例计分。`h1` 允许纯文本答案，`h2` 要求严格的 JSON 工具协议并给出完成标准与预算，两者的差值就是 harness 本身的贡献。
+
+一次实测（`flint-v1.1-free` / `h1-basic-v1`，8 例）：8 例全部有分，`completed=5 / incomplete=1 / failed=2`，均分 0.5417，平均 3.1 步、7.1 个事件。失败的两例是模型返回空消息，1 例工具链全做完但没给收尾答案。明细在 `benchmark/results/agent-*.json` 与 `benchmark/reports/agent-*.json`（本地，不入库）。
+
+限制照实写：默认预算 5 次工具调用加 1 次收尾；模型必须遵守 JSON 协议（`h1` 放宽为纯文本可接受）；弱模型仍可能空响应或反复调同一工具。中转站也可能用 HTTP 200 返回“免费额度已用完”的提示，runner 记为 `QUOTA_EXHAUSTED`；429 若属每日额度用尽则直接失败，不做分钟级退避重试。
 
 参见 [`benchmark/README.md`](benchmark/README.md)。
 

@@ -104,6 +104,18 @@ async def run_case(
     try:
         result = await provider.invoke({"goal": case.goal, "harness_version": harness, "step": 1})
         text = result.get("content") or ""
+        if not text.strip():
+            record.update(
+                {
+                    "status": "EMPTY_RESPONSE",
+                    "score": None,
+                    "score_reason": "model returned an empty message",
+                    "latency_ms": result.get("latency_ms"),
+                    "usage": result.get("usage"),
+                }
+            )
+            record["finished_at"] = datetime.now(UTC).isoformat()
+            return record
         if quota_notice(text):
             record.update(
                 {
@@ -167,9 +179,15 @@ def summarize(records: list[dict[str, Any]], model: str, harness: str) -> dict[s
         "unscored": len(records) - len(scored) - len(failed),
         "mean_score": round(sum(scored) / len(scored), 4) if scored else None,
         "total_tokens": tokens,
-        "avg_latency_ms": round(sum(r.get("latency_ms") or 0 for r in records) / len(records), 1)
-        if records
-        else None,
+        "avg_latency_ms": (
+            round(
+                sum(r["latency_ms"] for r in records if r.get("latency_ms") is not None)
+                / len([r for r in records if r.get("latency_ms") is not None]),
+                1,
+            )
+            if any(r.get("latency_ms") is not None for r in records)
+            else None
+        ),
         "note": (
             "Live run against a real relay. Unscored cases are reported as null, "
             "never as passes; milestone-level quality still needs a judge."

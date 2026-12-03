@@ -32,3 +32,27 @@ The run records `run_id`, code commit, resolved model version, harness version, 
 committed payloads, `state_hash` and a written score reason for every run. A `PLANNED` entry is
 never counted as a success, and `planned_unexecuted` stays visible in the report. The platform
 upload is optional: if it fails, the raw result on disk is untouched.
+
+## Real model loop
+
+```bash
+make benchmark-agent   # 8 cases, real relay, tool loop, events, state_hash
+```
+
+`runners/live_agent.py` differs from the single-turn `runners/live.py` in three ways:
+
+- Each case exposes only the tools it declares, through `LocalMcpServer` + `McpGateway`
+  (registry, access controller, idempotent executor). A denied or missing tool is committed
+  as a failed tool event, not swallowed.
+- Every model message and tool result is appended as an event through `FencedEventStore`,
+  so the run ends with a replayable log and a `state_hash`.
+- Scoring reads the committed events: the fraction of observable checks that passed
+  (tool called, artifact produced, answer cites it, approval precedes the sensitive write).
+  It is evidence of steps taken, not a human quality rating.
+
+`h1-basic-v1` accepts a plain-text final answer and states nothing extra; `h2-enhanced-v1`
+states done criteria, a tool-call budget and the strict JSON protocol. The score gap between
+them is what the harness contributes.
+
+Limits are deliberate: 5 tool calls plus one wrap-up turn per case, no retries of identical
+calls, and no fabricated passes — an `INCOMPLETE` run still reports the steps it committed.
