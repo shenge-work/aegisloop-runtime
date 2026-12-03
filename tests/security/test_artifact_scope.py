@@ -32,3 +32,29 @@ async def test_unknown_uri_and_foreign_uri_answer_the_same(tmp_path) -> None:
     for uri in ("local://" + "0" * 64, ref.uri):
         with pytest.raises(ResourceNotFound):
             await store.get(stranger, uri)
+
+
+def _role_identity(user: str, role: str) -> IdentityContext:
+    return IdentityContext(
+        f"tenant-a/{user}",
+        "tenant-a",
+        user,
+        frozenset(),
+        None,
+        "v1",
+        frozenset({role}),
+    )
+
+
+async def test_artifact_read_requires_the_artifact_action(tmp_path) -> None:
+    from aegisloop.domain.errors import Forbidden
+    from aegisloop.security.authz import Authorizer
+
+    store = ScopedArtifactStore(LocalArtifactStore(tmp_path / "artifacts"), authorizer=Authorizer())
+    owner = _role_identity("user-a", "owner")
+    ref = await store.put(owner, b"report", "text/plain")
+    assert await store.get(owner, ref.uri) == b"report"
+
+    approver = _role_identity("user-a", "approver")
+    with pytest.raises(Forbidden, match="AUTHZ_DENIED"):
+        await store.get(approver, ref.uri)

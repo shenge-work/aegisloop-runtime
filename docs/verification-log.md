@@ -273,3 +273,279 @@
 - 边界：单机、5 秒租约、无心跳协程、只杀一次。
 
 结论：D10 补充成立。崩溃注入不再只依赖进程内退出，外部 `kill -9` 的信号路径与恢复结果都有可复跑证据。
+
+## D11-001 · P0-0 任务终态与 P0-1 租约生命周期
+
+日期：2026-12-03｜证据：`docs/evidence/D11-001.md`
+
+- 新增 `TASK_SUCCEEDED`、`TASK_FAILED`、`APPROVAL_REQUESTED`、`APPROVAL_EXPIRED`；`PostgresTaskProjector` 在事件事务内按 version 更新任务行，正常任务不再停在 PENDING。
+- `LeaseKeeper` 后台续租；Worker 在 handler 与租约丢失之间竞速，丢失即取消 handler 并拒绝 `complete`；模型步加 45 秒超时。
+- `make demo` 五镜头通过：正常镜头 8 个事件，恢复镜头崩溃在 seq 4、reaped 2 个 attempt、最终 8 个事件、序号无缺口、状态哈希与参照一致。
+- 演示库任务行：`SUCCEEDED 7 / RUNNING 1 / PENDING 1`；RUNNING 为审批门禁镜头，PENDING 为更早失败演示遗留的未入队参考任务。
+- 全量 192 项收集，191 通过、1 跳过；`ruff check` 与 `ruff format --check` 干净。
+
+结论：P0-0、P0-1 成立。任务终态与长 handler 保活都有可复跑证据；审批门禁终态与单任务 30 分钟证据分别留给 P0-3、P0-4。
+
+## D12-001 · P0-2 预算强制与 P0-3 常驻运行时
+
+日期：2026-12-03｜证据：`docs/evidence/D12-001.md`
+
+- 预算进入 `TaskState`，模型调用前查 `max_tokens`、工具调用前查 `max_tool_calls`；超限提交 `TASK_FAILED`（`BUDGET_EXHAUSTED`），不再继续产生副作用。
+- 迁移 `0008_budget_usage` 增加 `tokens_used`、`tool_calls_used`、`cost_micros`；投影器按事件增量更新。
+- `POST /v1/tasks` 在同一事务内入队首个 attempt；`0009_open_attempt_unique` 保证一个任务只有一个打开中的 attempt，重复入队返回 Conflict。
+- `aegisloop-worker` 启动 WorkerPool + Reaper + OutboxDispatcher + ApprovalSweeper；创建后不手工入队，任务在测试中跑到 `SUCCEEDED`。
+- 审批过期扫描把 pending 审批置 `EXPIRED`，任务追加 `APPROVAL_EXPIRED` 并投影为 FAILED。
+- 新增 6 项集成/恢复测试通过；全量 210 项收集，209 通过、1 跳过；ruff 干净。
+
+结论：P0-2、P0-3 成立。入口到执行的闭环、预算硬约束与审批过期都有真实 PostgreSQL 证据；工具注册表与 outbox sink 仍留到后续阶段。
+
+## K1-001 · 内核地基：KernelContext、配额、计量与审计链
+
+日期：2026-12-03｜迁移：`0010_kernel`
+
+- 新增 `KernelContext`（`IdentityContext` 子类，带 `trace_id` / `request_id`）。`POST /v1/tasks` 从 `X-Trace-Id` 取关联 ID 并写入 `TASK_CREATED`；Reducer 在任务状态中保留 `tenant_id` 与 `trace_id`。
+- 新增 `tenants`、`tenant_quotas`、`meter_events`、`usage_ledger` 四张表。`usage_ledger` 由计量事件在同一事务内 upsert，可从 `meter_events` 全量重建。
+- `TaskRunner` 把模型用量转成 `MeterEvent`，与 `MODEL_RESULT_COMMITTED` 同事务提交；事务回滚后事件与计量都不存在（Postgres 用例验证）。
+- 审计链按租户封链：`entry_hash = sha256(prev_hash|canonical(entry))`，Postgres 侧用 `pg_advisory_xact_lock` 串行化链增长；`GET /v1/audit/verify` 返回首个断点与链外遗留行数。
+- 配额准入在 `TaskService.create_task` 内、创建之前执行：并发、日任务数、月 token、月成本四项任一超限即返回 429，不产生事件、Attempt 或任务行。
+- 新增 34 项测试：审计篡改（内存与 DB 两层）、配额拒绝无副作用、计量单价冻结与账本重建、5 个 Postgres 内核用例、6 个治理 API 用例。真实 PostgreSQL：`243 passed, 1 skipped`；`ruff check` 与 `ruff format --check` 干净。
+
+结论：K1 成立。计量与业务事件同源、审计可被外部验证、配额拒绝无副作用，三点都有可复跑证据。策略包、触发器、span 与远程 MCP 分别留给 K2/K3。
+
+## L2-001 · 执行内核接线：工具与观察真正进入循环
+
+日期：2026-12-03｜代码：`src/aegisloop/harness/`、`execution/runner.py`、`execution/daemon.py`
+
+- `TaskRunner` 改为事件驱动的单步循环：重建 `TaskState` 与 transcript → 组上下文 → 一次模型调用 → 提交模型结果（同事务计量）→ 解析命令 → final / tool / invalid 三分支；工具结果再作为 observation 进入下一步。
+- transcript 只从已提交事件还原：Reducer 不存正文，worker 重启、换机、重放都不会丢失或臆造对话。
+- `TASK_CREATED` 增记 `user_id` 与准入 `scopes`；执行身份只带这两项，工具可见集与网关校验都以此为准，执行期不能自我提权。
+- 工具键 `tenant|task|step_seq|tool` 在重放时保持不变，Postgres 用例验证同一步重复派发只产生一次成功调用。
+- daemon 装配 `runtime` 内置工具（`echo`、`now`）、`McpGateway`、`ToolExecutor` 与审计存储，生产路径不再有"无工具"空窗。
+- 新增 10 项单元与 3 项真实 PostgreSQL 集成用例；全量 `256 passed, 1 skipped`（原 243）；ruff check/format 干净。
+
+结论：L2 成立。"工具与记忆进循环"的第一半（工具、观察、计量、幂等）已闭环；记忆 provider 注入与审批等待分别留给 L2 续做与 K2。
+
+## K2-001 · 风险分级与审批等待进入执行链路
+
+日期：2026-12-03｜代码：`security/policy.py`、`harness/dispatcher.py`、`domain/reducer.py`、`execution/runner.py`、`infrastructure/persistence/approval_resume.py`
+
+- `PolicyBundle` 提供版本、审批阈值、默认风险、按工具覆盖与拒绝名单；`DefaultPolicyEngine.assess` 先准入后分级，准入失败不进入风险比较。
+- `ToolDescriptor` 增加 `risk`；工具绑定把风险带进 prompt（`requires_approval`），模型能看见哪些调用会停下来。
+- 高风险调用提交 `APPROVAL_REQUESTED` 后任务置 `WAITING_APPROVAL`，worker 返回不占租约；批准后 resumer 提交 `APPROVAL_DECIDED` 并唤醒 attempt，执行的是事件里固化的那次调用，不重新问模型。
+- 审批消费先于派发：未批准、动作/scope 不符、过期、已消费都会以 `APPROVAL_INVALID` 失败；决策 id 与挂起动作不一致则 `APPROVAL_MISMATCH`。
+- 决策与租约竞争时用 savepoint 捕获唯一约束冲突，把同一 attempt 重置为 `QUEUED`；claim 递增 fencing token，旧持有者无法重复提交。
+- 新增 9 项单元与 4 项真实 PostgreSQL 集成用例；全量 `269 passed, 1 skipped`（原 256）；ruff check/format 干净。
+
+结论：K2-001 成立。"高风险动作进入审批边界"从一句口号变成可复跑的四条路径：挂起、批准执行、拒绝收尾、决策撞租约。触发器、优先级、公平性与取消传播仍留给 K2 其余部分。
+
+## K2-002 · 调度语义、取消传播与触发器
+
+日期：2026-12-03｜代码：`application/tasks.py`、`infrastructure/persistence/postgres.py`、`domain/trigger.py`、`application/triggers.py`、`execution/trigger_scheduler.py`、`api/routes/triggers.py`、`migrations/versions/0011_schedule.py`
+
+- claim 改为三层排序：同租户在飞 attempt 数升序 → `priority` 降序 → `available_at`/`created_at` 升序；`SKIP LOCKED` 只锁 attempt 行，候选对 `tasks` 用 `LEFT JOIN`，孤儿 attempt 仍可认领。
+- `Attempt.priority` 与 `TaskService.create_task(priority, run_at)` 落地；`run_at` 直接映射到 `available_at`，未到时间不可认领。
+- 取消语义修正：`PENDING` 直接终态并丢弃排队 attempt；运行中任务停在 `CANCELING` 且**保留租约**，由 worker 在下一步边界提交 `TASK_CANCELED`；没有打开 attempt 时控制面直接收尾。早期"先撤 attempt 再观察"会让 fenced 提交失败、任务卡死，已废弃。
+- 触发器：`Trigger`（interval/once）+ Postgres/InMemory store + `TriggerService` + `TriggerScheduler`；每槽位用 `client_request_id=trigger:<id>:<next_run_at>` 保证只建一个任务，`advance` 用 `next_run_at == expected` 做 CAS，once 触发后禁用。
+- API 增 `POST/GET/DELETE /v1/triggers`，scope 为 `triggers:write`/`triggers:read`；daemon 增 `trigger_poll_interval_seconds`（默认 5s）的调度循环；迁移 `0011_schedule` 已应用。
+- 新增 12 项测试（10 项真实 PostgreSQL + 2 项 API）；全量 `281 passed, 1 skipped`（原 269）；ruff check/format 干净。
+
+结论：K2-002 成立。优先级、延迟执行、租户公平、取消传播与时间触发器进入同一条可复跑的调度链路；事件触发器与审批升级仍未做。
+
+## K3-001 · 可观测性：span、metrics 与 trace 关联
+
+日期：2026-12-03｜代码：`observability/telemetry.py`、`observability/tracing.py`、`execution/runner.py`、`harness/dispatcher.py`、`api/routes/tasks.py`、`benchmark/runners/execute.py`
+
+- 三层 span：`task.attempt` → `agent.step` → `tool.call`；步骤 span 包住一次模型决策与命令解析，工具 span 用 `ContextVar` 继承步骤上下文，异步边界不丢父子关系。
+- 四类指标进全局 meter：事件计数、终态计数、模型调用/ token / 延迟、步骤延迟、工具调用；指标属性刻意不含 tenant/user/task 等高基数字段。
+- 无 provider 时全部 no-op；配置 `otel_exporter_otlp_endpoint` 时 span 与 metric 同时走 OTLP；daemon 把同一份 `Telemetry` 交给 runner 与 dispatcher。
+- 新增 `GET /v1/tasks/{task_id}/trace`：返回 trace_id、状态、起止时间、耗时与有序事件链；失败任务可从一个 trace_id 还原 `TASK_CREATED … TASK_FAILED`。
+- benchmark 的 `trace_id = run_id` 并写入该用例的 `TASK_CREATED` payload，结果与原始事件可互相回查。
+- 新增 5 项测试（2 单元 + 2 真实 PostgreSQL + 1 API）；全量 `286 passed, 1 skipped`（原 281）；ruff check/format 干净。
+
+结论：K3-001 成立。可观测从"只初始化了 OTel"变成"有 span、有指标、有 trace 查询"；远程 MCP transport 与多机压测仍未做。
+
+## K3-002 · 远程 MCP 传输
+
+日期：2026-12-03｜代码：`mcp/remote.py`、`mcp/registry.py`、`core/config.py`、`execution/daemon.py`
+
+- registry 的服务类型放宽为 `McpServerLike`，远端服务与本地服务实现同一个 `handle` 契约，checksum、gateway、scope、幂等层全部复用。
+- `RemoteMcpServer` 用 HTTP JSON-RPC：发现时把 `inputSchema`/`requiredScope`/`risk` 映射到内部描述符，远端风险默认 `medium`；调用带 `_meta.idempotencyKey` 与 `Idempotency-Key` 头、可选 Bearer token，并把 `structuredContent` / `content[].json` 归一成 observation。
+- 每次调用前重拉 `tools/list` 比对 checksum，注册后清单漂移返回 `-32001`，gateway 转工具失败；连接失败、超时、非 2xx、坏 JSON 都返回 `-32000`，不把半截响应当成功。
+- `REMOTE_MCP_SERVERS`（JSON 数组）与 `REMOTE_MCP_TIMEOUT_SECONDS` 落地；worker 启动时 fail-closed 挂载，daemon 持有并关闭共享 httpx 客户端。
+- 新增 7 项单元用例（ASGI 真实 HTTP 序列化、双头、归一、漂移、503、registry checksum、配置解析）；全量 `293 passed, 1 skipped`（原 286）；ruff check/format 干净。
+
+结论：K3-002 成立。工具层从"只有进程内"扩展到"可挂远端服务且不放松治理"；SSE/initialize 会话与多机压测仍未做。
+
+
+## K3-003 · 本地两进程压测
+
+日期：2026-12-03｜代码：`infrastructure/models/fake.py`、`execution/daemon.py`、`scripts/load_two_workers.py`、`tests/unit/test_load_report.py`
+
+- 新增 `FakeToolCallingProvider`：按 transcript 是否已有 `[result from ` 决定返回 `runtime.echo` 调用或 `final_answer`；无进程内状态，重放与换进程决策一致。`build_model` 增加 `llm_provider == "fake_tool"` 分支。
+- `scripts/load_two_workers.py`：默认清开发库 → 起 2 个独立 worker 进程（各 2 并发，lease 10s / heartbeat 3s / step timeout 5s / poll 0.2s）→ 1 个 warmup 任务 → 清库 → 投 40 个双租户任务 → 等终态 → SIGINT 收尾 → 从数据库汇总报告并断言。
+- 实测：40/40 `SUCCEEDED`；wall 0.566s，70.7 任务/秒；排队延迟 p50 232ms / p95 339ms / max 343ms（受 0.2s 轮询与瞬时投递影响）；worker-0 与 worker-1 各认领 20；40 次工具调用全部成功且 `attempt_count=1`；每任务 attempts=1、2 条模型结果、1 条工具结果。
+- 报告落盘 `docs/load-two-workers.json`（run `759b4a35`）；`assert_report` 对终态、工具次数/状态/attempt_count、每任务事件数、attempts 与 owner 数逐项校验。
+- 新增 4 项单元用例（报告汇总、重复执行被拒、单 owner 被拒、百分位）；全量 `297 passed, 1 skipped`（原 293）；ruff check/format 干净。
+
+结论：K3-003 成立（本地两进程模拟）。两个独立 worker 进程在真实 PostgreSQL 上并发认领同一批任务，40 个任务全部完成且每个副作用只发生一次；这不替代跨主机、网络分区与故障注入压测。
+
+## A1-001 · 类型化文件工具
+
+日期：2026-12-03｜代码：`infrastructure/tools/files.py`、`infrastructure/tools/__init__.py`、`core/config.py`、`execution/daemon.py`、`tests/unit/test_file_tools.py`
+
+- 新增 `FileTools` 与四个工具：`read_file`、`write_file`、`patch`、`search_files`，注册在既有 `runtime` 本地 MCP server，复用 `tools/list`、`tools/call`、checksum 与幂等执行路径。
+- 路径在 `resolve(strict=False)` 展开 `..` 与 symlink 后必须相对根；`../../etc/passwd`、根外 symlink 都返回 `path_out_of_root`。单文件默认上限 1 MiB，超限拒绝不截断。
+- `write_file` 用同目录临时文件 + `os.replace` 原子替换；`patch` 精确匹配，歧义时要求 `replace_all`；`search_files` 返回 `路径:行号:内容`。
+- 写类工具声明 `risk=high`，默认策略下 `ToolDispatcher.assess_for` 返回 `approve`，进入既有 `WAITING_APPROVAL` 路径；读类工具为 low，缺 `tools:call` scope 时 gateway 直接 `Forbidden` 并审计。
+- 配置新增 `FILE_TOOL_ROOT`（默认 `.`）与 `FILE_TOOL_MAX_BYTES`（默认 1048576）；daemon 启动时传入。
+- 新增 7 项单元用例；全量 `304 passed, 1 skipped`（原 297）；ruff check/format 干净。
+
+结论：A1-001 成立。类型化文件工具进入同一治理链，根约束与大小上限在工具内部强制执行，写操作没有绕过审批。
+
+## A1-002 · 准入与背压
+
+日期：2026-12-03｜代码：`domain/errors.py`、`application/tasks.py`、`application/ports.py`、`infrastructure/persistence/postgres.py`、`infrastructure/persistence/in_memory.py`、`core/config.py`、`api/app.py`、`execution/daemon.py`、`execution/runner.py`、`execution/queue_depth.py`、`observability/telemetry.py`
+
+- `TaskService(max_inflight)` 在查重、租户配额之后检查全局非终态任务数；超限抛 `QueueSaturated(limit, used)`，事务回滚，不写任务、不写 `TASK_CREATED`、不入 attempt。
+- PostgreSQL 用 `pg_advisory_xact_lock(hashtext('aegisloop:admission'))` 把准入计数与插入串行化到同一事务提交；两个并发创建只允许一个成功。
+- API 把 `QueueSaturated` 映射 429，异常处理器计 `aegisloop.admission.rejections`；`QueueDepthMonitor` 每 15 秒按 tenant/status 写 `aegisloop.queue.depth`。
+- daemon 按 `MODEL_CONCURRENCY` / `TOOL_CONCURRENCY` 各建一个进程内 `asyncio.Semaphore`，分别包住模型调用与工具派发；0 表示不建闸，保持基线行为。
+- 新增 `tests/unit/test_admission_backpressure.py`（3）、`tests/integration/test_admission_gate.py`（3，含两个并发创建、队列深度、模型闸峰值 1）、`tests/integration/test_backpressure_api.py`（1，HTTP 429）。
+- 全量 `311 passed, 1 skipped`（原 304）；ruff check/format 干净。
+- 前后压测：改动前 run `759b4a35`，40/40、70.7 任务/秒、p50 232.47ms、20/20；改动后 run `e5ef4212`，40/40、70.7 任务/秒、p50 182.8ms、19/21。默认关闭新闸，未见退化。报告 `docs/load-two-workers.json`，改动前副本 `docs/load-two-workers-before-a1-002.json`。
+
+结论：A1-002 成立。创建路径有了可拒绝的全局闸，模型与工具各有独立进程内并发闸，队列深度可直接观测；跨进程全局闸、`Retry-After`、公平准入与主动 429 压测仍属后续工作。
+
+## A1-003 · BM25 skill 选择与选择事件
+
+日期：2026-12-03｜代码：`skills/bm25.py`、`skills/loader.py`、`skills/roster.py`、`skills/reranker.py`、`domain/enums.py`、`domain/reducer.py`、`execution/runner.py`、`harness/context.py`、`core/config.py`、`execution/daemon.py`
+
+- BM25 用英文小写词（停用词过滤）与中文汉字二元组；排序 `(-score, id)`，同分不依赖 roster 顺序。
+- `SkillSelector.select` 返回带 `checksum`/`score`/`reason`/`ranker` 的短名单；`shortlist` 保持原三项元数据视图。
+- Runner 在首个模型调用前选一次并提交 `SKILL_SELECTED`；reducer 累积 `selected_skills`，重放不重选。未命中不写事件，上下文写 `[skills] 本回合无匹配 skill`。
+- `SKILL_ROSTER_PATH` 支持可选 `instructions`：全部条目带正文时启动校验 sha256，并经 `SkillLoader.load` 注入；混合形态与 checksum 不符 fail-closed。
+- 外部 reranker 仅 flag 打开，3 秒超时、无重试、失败回退 BM25 并冷却 60 秒，缺 URL/key 直接跳过；只允许重排候选。
+- 新增 20 项用例：BM25 中英文、同分、空结果、limit、reranker 重排/异常/超时/缺 key、roster 解析/checksum、20 条查询快照、runner 事件顺序/重放/未命中/正文注入。
+- 全量 `331 passed, 1 skipped`（原 311）；ruff check/format 干净。
+- 固定 roster 与 20 条查询落在 `benchmark/cases/skill-selection.json`。
+
+结论：A1-003 成立。技能匹配从关键词交集变为可审计的 BM25 短名单，选择结果进入事件流并可重放；正文只在命中后经校验的 `SkillLoader` 注入。向量召回、中文分词器、技能市场与具体厂商 reranker 仍未做。
+
+## A2-002 · harness 版本 fail-closed
+
+日期：2026-12-03｜代码：`core/config.py`、`execution/runner.py`、`execution/daemon.py`、`tests/unit/test_harness_version_config.py`、`tests/integration/test_harness_version_gate.py`
+
+- `REGISTERED_HARNESS_VERSIONS` 默认 `h1-basic-v1`，逗号切分去空白；空清单启动即失败。
+- `TaskRunner` 在 `_load` 后、`TASK_STARTED` 前比对 `state.harness_version`；不匹配写 `TASK_FAILED`，`failure.code=HARNESS_VERSION_MISMATCH`，附 `pinned`/`registered`，不写 `TASK_STARTED`，不调模型。
+- daemon 把配置注册表传入 runner；未传注册表的 soak/历史 runner 保持原行为。
+- checkpoint 版本比较保留：不一致只回退全量重放，与执行许可互不替代。
+- 新增 5 项用例（unit 3、integration 2）；全量 `336 passed, 1 skipped`（原 331）；ruff 干净。
+
+结论：A2-002 成立。版本从标签变成执行许可，失败发生在任务开始之前且不留假开始记录。
+
+## SSE-001 · 任务事件 SSE 断点续传
+
+日期：2026-12-03｜代码：`api/routes/tasks.py`、`tests/unit/test_sse_stream.py`
+
+- 新增 `GET /v1/tasks/{task_id}/stream`，按 `event_seq` 输出 SSE；支持 `after` 与 `Last-Event-ID`，取较大值续读。
+- 响应开始前校验任务所有权，未授权不建立长连接；终态后补读一次尾事件再关闭，避免漏掉最后一条。
+- 空闲每 15 秒发 `: keep-alive`；轮询间隔 0.5 秒。
+- 新增 3 项单元用例，覆盖游标优先级、帧格式、按游标重放与终态关闭；手工冒烟验证 `after=0` 收到 `TASK_CREATED`、`Last-Event-ID=1` 不重放。
+- 未改 runner、事件类型与 `TaskState`，`/events` 轮询接口保持原样。
+
+结论：SSE-001 成立。事件流具备了断线重连的 API 入口；当前是数据库轮询，控制台切换与高并发推送仍未做。
+
+## A2-001 · 渲染输入落事件
+
+日期：2026-12-03｜代码：`domain/enums.py`、`domain/reducer.py`、`harness/context.py`、`execution/runner.py`、`core/config.py`、`execution/daemon.py`
+
+- `ContextBuilder` 输出 `render_hash`/`prompt_chars`/`omitted_steps`/`tools_fingerprint`/`tool_count`；`PROMPT_RENDERED` 在 `model.invoke` 前提交。
+- `PROMPT_RENDER_MODE` 支持 `artifact`、`inline`、`hash`；事件只推进流位置，不进入 `TaskState`，`model_calls` 与预算不变。
+- 修复：提交 `PROMPT_RENDERED` 后本地 `state` 未推进 `last_event_seq`，导致下一步被 reducer 判为缺口；现在提交后立即 `apply` 该事件。
+- 新增 6 项用例（unit 5、integration 1），覆盖确定性哈希、省略计数、状态哈希不变、Artifact 字节回读、事件顺序与重放。
+- 全量（独立库）：`346 passed, 1 skipped`；ruff 干净。
+
+结论：A2-001 成立。模型看到什么也进入事件流，且不改变任务语义状态；输入侧的可重建性从“输出记录”补到“渲染输入记录”。
+
+## A2-001 · 渲染输入落事件
+
+日期：2026-12-03｜代码：`domain/enums.py`、`harness/context.py`、`harness/dispatcher.py`、`execution/runner.py`、`domain/reducer.py`、`core/config.py`、`execution/daemon.py`
+
+- 每次模型调用前提交一条 `PROMPT_RENDERED`，payload 含 prompt 哈希、字符数、省略步数、工具指纹与数量、skills、harness 版本、模型标识、step_seq 与正文引用；顺序在 `MODEL_RESULT_COMMITTED` 之前。
+- `artifact` 模式正文进内容寻址 Artifact；`inline` 仅小 prompt；`hash` 不落正文。daemon 默认使用 `LocalArtifactStore(.dev/artifacts)`。
+- reducer 显式忽略该事件；`state_hash` 语义面排除 `last_event_seq`，checkpoint 单独绑定位置，因此事件不改变语义哈希与 `model_calls`。
+- 同步 demo 与三处既有事件序列断言；新增 6 项用例（unit 4、integration 2）。
+- 定向 `pytest -k "prompt_render or replay or state_hash"` → `16 passed`；全量 `345 passed, 1 skipped`；ruff 干净。
+
+结论：A2-001 成立。模型看到的输入在调用前成为可核对事实，正文可按哈希读回；它只记账，不推进任务语义。
+
+## O-003 · 事件 payload 落账前脱敏与截断
+
+日期：2026-12-03｜代码：`domain/redaction.py`、`infrastructure/persistence/postgres.py`、`infrastructure/persistence/in_memory.py`、`core/config.py`、`api/app.py`、`execution/daemon.py`｜来源：`reference-open-go-work.md` O-3
+
+- `sanitize_event_payload` 在 `EventStore.append` 构造 `TaskEvent` 之前执行，因此写入方拿到的、状态机消费的与重放读回的是同一份已清洗 payload；运行态与重放态不会分叉。
+- 覆盖 9 类形态：私钥整段、`sk-*`、`gh[pousr]_*`、`xox[abprs]-*`、`AKIA/ASIA*`、`LTAI*`、`Bearer <token>`（保留前缀）、`*_API_KEY / *_SECRET / *_TOKEN / password` 键值（保留键名）、`postgres|mysql|mongo|redis` 连接串口令（保留 scheme 与用户名）。命中替换为 `***REDACTED***`。
+- 单条 payload 上限 `EVENT_PAYLOAD_MAX_BYTES`（默认 262144，最小 1024）；超限时截断最长的字符串叶子，字典键与列表长度保留，标记 `...[truncated: original N chars]`，结构无处可截时退化为按字节计。
+- 清洗确定性且幂等：同一输入同一输出，规则与截断标记不再二次命中。`PostgresDatabase` / `InMemoryEventStore` 均可传 `max_payload_bytes`，API 与 daemon 从 `Settings` 透传。
+- 新增 23 项单元用例与 1 项 PostgreSQL 用例（直查 `task_events.payload`，并断言写入返回值与重读值相等）。
+- 测试在独立库 `aegisloop_o3` 上跑，避免与并行会话的 31 分钟单任务 soak 抢占主库：全量 `370 passed, 1 skipped`（新增前同一命令 `346 passed, 1 skipped`）；ruff 干净。
+- 未做：审计表与 OTel span 属性的脱敏、历史事件回填（append-only 不允许原地改写）、按租户/按事件类型分档上限。
+
+结论：O-003 成立。凭据在进入唯一事实来源之前就被清除，且清洗不改变事件结构、不影响既有基线哈希。
+
+
+## P0-4 · 单任务 31 分钟长稳
+
+日期：2026-12-03｜代码：`scripts/soak_single_task.py`
+
+- 在独立库 `aegisloop_soak` 跑单任务 25 步 × 75 秒；task `99459dd5-33f5-424e-8f6b-bcaa160ef2fe`。
+- 结果：`status=SUCCEEDED`、`wall_seconds=1880.9`（≥1800）、事件 28 条且 `1..28` 无缺口、25 条 `MODEL_RESULT_COMMITTED`、`tokens_used=15000`（25×600）、`tool_calls_used=0`。
+- 证据：`docs/evidence/P0-4-single-30min.json`。该次运行早于 A2-001 合入，事件中无 `PROMPT_RENDERED`，不影响 P0-4 口径。
+- 第一次尝试因共享库被并发集成测试 `TRUNCATE` 而中断；本次改用独立库，隔离后复跑成功。
+
+结论：P0-4 成立。P0-0 至 P0-4 全部完成，D11–D12 可标记 VERIFIED。
+
+## P1 RBAC-lite 核心（部分实现）
+
+日期：2026-12-03｜代码：`security/authz.py`、`security/identity.py`、`security/kernel.py`、`security/provider.py`、`security/jwt.py`、`application/tasks.py`、`api/app.py`、`execution/daemon.py`、`execution/trigger_scheduler.py`
+
+- 五角色 × 七动作固定矩阵，默认拒绝；跨租户、非属主、自批均拒绝；approver/auditor 可租户内跨属主读取。
+- `TaskService` 在 create/read/cancel 上强制 PDP，拒绝映射 403；每次动作裁决写哈希链 `AuditEntry`。
+- JWT `roles`、`AUTHZ_ROLE_MAP`、本地 owner、trigger operator 四条角色来源接通；`shadow` 生产启动拒绝。
+- 新增 44 个 security 用例与 2 个 API 用例；全量 `416 passed, 1 skipped`；ruff 干净。
+- 边界：`tool:call`、`artifact:read`、`approval:decide`、`audit:read` 尚未接线；`AUTHZ_DECISION` 任务事件未写；角色管理未做。详见 `docs/evidence/P1-RBAC.md`。
+
+结论：RBAC-lite 的核心判定与任务入口已成立，仍未达到 ADR 0004 的全判定点验收，不能标记 P1 完成。
+
+### P1 RBAC-lite 扩到工具与审批
+
+日期：2026-12-03｜代码：`security/tool_access.py`、`application/approvals.py`、`execution/daemon.py`、`api/app.py`
+
+- `ToolAccessController` 接 `Authorizer`：`tool:call` 先过 RBAC；viewer/auditor 的可见工具为空，直接调用抛 `AUTHZ_DENIED`；owner/operator 继续按 scope 过滤。
+- `ApprovalService.decide` 接 `Authorizer`：`approval:decide` 先过 RBAC，拒绝写 `approval:decide` deny 审计后抛 `AUTHZ_DENIED`；创建者自批仍由原有四眼检查拒绝。
+- 新增 3 项用例（tool 2、approval 1）；全量 `419 passed, 1 skipped`；ruff 干净。
+- 边界：Artifact 读取与审计查询路由的 RBAC 尚未接；`AUTHZ_DECISION` 任务事件未写。
+
+### P1 RBAC-lite 收口到五类判定点
+
+日期：2026-12-03｜代码：`infrastructure/artifacts.py`、`api/dependencies.py`、`api/routes/governance.py`、`api/app.py`
+
+- `ScopedArtifactStore.get` 接 `Authorizer`：`artifact:read` 先过 RBAC；approver 无该动作直接 `AUTHZ_DENIED`，viewer/auditor 按矩阵放行。
+- `/v1/audit` 与 `/v1/audit/verify` 在原有 scope 后追加 `audit:read` 角色判定；viewer 即使有 scope 也 403。
+- 新增 2 项用例（artifact 1、API 审计 1）；全量 `421 passed, 1 skipped`；ruff 干净。
+- 仍缺：`AUTHZ_DECISION` 任务事件、角色管理、工具 allow 逐调用审计、shadow 审计。
+
+### P1 RBAC-lite 剩余项收口
+
+日期：2026-12-03｜代码：`security/authz.py`、`security/jwt.py`、`security/provider.py`、`application/tasks.py`、`application/approvals.py`、`security/tool_access.py`、`mcp/gateway.py`、`api/routes/authz.py`、`api/routes/governance.py`、`domain/enums.py`、`domain/reducer.py`、`api/schemas.py`
+
+- `AUTHZ_DECISION` 任务事件：创建后、取消前、读取拒绝时写入；事件只推进 `last_event_seq`，不改变状态与 `state_hash`；成功读取不写，避免 SSE 轮询无限增长。
+- 角色继承固定图；`AUTHZ_TENANT_ROLE_MAP` 按租户/主体追加授权，`*` 为全员；OIDC `groups`/`cognito:groups` 经 `AUTHZ_GROUP_ROLE_MAP` 并入 token 角色。
+- `GET /v1/authz/me` 返回有效角色与动作；`GET /v1/authz/roles` 返回角色目录，仅 owner/auditor + `audit:read`。
+- `shadow` 保留底层 `policy_allowed/policy_reason`：放行但审计写 deny，任务事件带 `shadow=true`。
+- `McpGateway` 每次实际工具调用写 allow 审计；拒绝仍写 deny；shadow 下工具执行、审计写 deny。
+- 修正 daemon 的 `ApprovalService` 未注入 `Authorizer`；trace API 的 `finished_at` 改为只认终态事件，避免 `AUTHZ_DECISION` 被误当完成。
+- 新增 13 项用例（authz 8、JWT 1、gateway 2、API 2，含既有矩阵扩展与配置校验）；全量 `434 passed, 1 skipped`；ruff check/format 干净。
+- 边界：角色 CRUD 与持久化授权表未做；OIDC group 只在 token 验证时映射；策略表达式、审批升级链未做。
+
+结论：ADR 0004 列出的角色矩阵、五类判定点、`AUTHZ_DECISION`、shadow 审计与工具逐调用审计均已落地；RBAC-lite 可标记完成，剩余项属于完整 RBAC 范畴。

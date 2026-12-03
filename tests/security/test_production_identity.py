@@ -5,6 +5,7 @@ import time
 import pytest
 
 from aegisloop.core.config import Settings
+from aegisloop.security.authz import Authorizer, Role
 from aegisloop.security.jwt import InvalidToken, JwtVerifier, sign_hs256
 from aegisloop.security.provider import parse_tenant_map, resolve_identity
 
@@ -90,3 +91,17 @@ def test_local_mode_still_accepts_its_token() -> None:
     assert identity.user_id == "demo-user"
     assert parse_tenant_map("a:t1, b:t2") == {"a": "t1", "b": "t2"}
     assert time.time() > 0
+
+
+def test_oidc_groups_map_to_roles_without_a_roles_claim() -> None:
+    verifier = JwtVerifier(
+        SECRET,
+        ISSUER,
+        AUDIENCE,
+        {"claim-a": "tenant-a"},
+        clock=lambda: NOW,
+        group_map={"ops": frozenset({Role.OPERATOR})},
+    )
+    identity = verifier.verify(_token(groups=["ops", "everyone"]))
+    assert identity.roles == frozenset({"operator"})
+    assert Authorizer().effective_roles(identity) == frozenset({Role.OPERATOR, Role.VIEWER})

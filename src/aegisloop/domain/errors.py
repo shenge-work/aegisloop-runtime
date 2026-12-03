@@ -18,8 +18,43 @@ class Forbidden(DomainError):
     pass
 
 
+class QueueSaturated(DomainError):
+    """The control plane has no free task slot right now; retry later."""
+
+    def __init__(self, *, limit: int, used: int) -> None:
+        super().__init__(f"worker inflight limit reached: used {used} of {limit}")
+        self.limit = limit
+        self.used = used
+
+    @property
+    def code(self) -> str:
+        return "QUEUE_SATURATED"
+
+
 class StaleFencingToken(DomainError):
     pass
+
+
+class StepTimeout(DomainError):
+    """One model or tool step exceeded its deadline inside a live lease."""
+
+
+class TaskCancelled(DomainError):
+    """A worker stopped because the task entered CANCELING."""
+
+
+class BudgetExhausted(DomainError):
+    """A task reached a declared model-token or tool-call budget."""
+
+    def __init__(self, limit_name: str, *, limit: int, used: int) -> None:
+        super().__init__(f"{limit_name} budget exhausted: used {used} of {limit}")
+        self.limit_name = limit_name
+        self.limit = limit
+        self.used = used
+
+    @property
+    def code(self) -> str:
+        return "BUDGET_EXHAUSTED"
 
 
 class ReconcileRequired(DomainError):

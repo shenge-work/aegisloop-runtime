@@ -5,8 +5,9 @@ import hashlib
 from pathlib import Path
 
 from aegisloop.application.ports import ArtifactStore
-from aegisloop.domain.errors import ResourceNotFound
+from aegisloop.domain.errors import Forbidden, ResourceNotFound
 from aegisloop.domain.models import ArtifactRef
+from aegisloop.security.authz import Authorizer, AuthzAction
 from aegisloop.security.identity import IdentityContext
 
 _SCHEME = "local://"
@@ -74,9 +75,10 @@ class ScopedArtifactStore:
     belongs in the same migration as the object store.
     """
 
-    def __init__(self, inner: ArtifactStore) -> None:
+    def __init__(self, inner: ArtifactStore, *, authorizer: Authorizer | None = None) -> None:
         self._inner = inner
         self._owners: dict[str, tuple[str, str]] = {}
+        self._authorizer = authorizer
 
     async def put(self, identity: IdentityContext, data: bytes, media_type: str) -> ArtifactRef:
         ref = await self._inner.put(data, media_type)
@@ -87,6 +89,14 @@ class ScopedArtifactStore:
         owner = self._owners.get(uri)
         if owner is None or not identity.owns(*owner):
             raise ResourceNotFound("artifact")
+        if self._authorizer is not None:
+            decision = self._authorizer.authorize(
+                identity,
+                AuthzAction.ARTIFACT_READ,
+                resource={"tenant_id": owner[0], "user_id": owner[1], "id": uri},
+            )
+            if not decision.allowed:
+                raise Forbidden("AUTHZ_DENIED")
         return await self._inner.get(uri)
 
 

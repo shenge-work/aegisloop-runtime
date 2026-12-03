@@ -10,6 +10,7 @@ class ToolDescriptor(BaseModel):
     description: str = ""
     input_schema: dict[str, Any] = Field(default_factory=lambda: {"type": "object"})
     required_scope: str
+    risk: str = "low"
 
 
 class JsonRpcRequest(BaseModel):

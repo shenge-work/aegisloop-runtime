@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>AegisLoop Runtime · 控制台</title>
+<title>AegisLoop Runtime · 控制平面</title>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" />
 <style>
 /* ============================================================
-   设计语言：近黑画布 · 发丝描边 · 白色胶囊按钮 · 大字号低密度
+   AegisLoop 控制平面 · 近黑画布 / 发丝描边 / 白色胶囊 / 低密度
    ============================================================ */
 :root{
   --bg:#070709;
   --rail:#0a0a0c;
   --panel:#0c0c0f;
-  --panel-soft:#101013;
+  --soft:#101013;
   --line:rgba(255,255,255,.07);
   --line-2:rgba(255,255,255,.12);
   --text:#f3f3f4;
@@ -23,24 +23,20 @@
   --warn:#e5b968;
   --bad:#ef8272;
   --r:16px;
-  --r-sm:10px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg)}
 body{
   color:var(--text);
   font-family:Inter,"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;
-  font-size:13.5px;
-  line-height:1.55;
-  -webkit-font-smoothing:antialiased;
-  text-rendering:optimizeLegibility;
+  font-size:13.5px;line-height:1.55;-webkit-font-smoothing:antialiased;
   min-height:100vh;
 }
 body::before{
   content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   background:
-    radial-gradient(880px 520px at 8% -12%,rgba(93,219,164,.055),transparent 62%),
-    radial-gradient(720px 480px at 96% 108%,rgba(255,255,255,.028),transparent 60%);
+    radial-gradient(880px 520px at 8% -12%,rgba(93,219,164,.05),transparent 62%),
+    radial-gradient(720px 480px at 96% 108%,rgba(255,255,255,.025),transparent 60%);
 }
 a{color:inherit;text-decoration:none}
 button{font-family:inherit}
@@ -49,38 +45,30 @@ button{font-family:inherit}
 ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.09);border-radius:99px;border:3px solid transparent;background-clip:content-box}
 ::-webkit-scrollbar-track{background:transparent}
 
-/* ============ 布局：图标栏 + 文字栏 + 内容 ============ */
-.app{position:relative;z-index:1;display:grid;grid-template-columns:60px 244px minmax(0,1fr);min-height:100vh}
-
+/* ---------- 布局 ---------- */
+.app{position:relative;z-index:1;display:grid;grid-template-columns:60px 248px minmax(0,1fr);min-height:100vh}
 .rail{
-  position:sticky;top:0;height:100vh;
-  display:flex;flex-direction:column;align-items:center;gap:4px;
+  position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;gap:4px;
   padding:14px 0 16px;background:var(--rail);border-right:1px solid var(--line);
 }
-.rail-logo{
-  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
-  color:#0a0a0c;background:var(--text);margin-bottom:12px;
-}
+.rail-logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#0a0a0c;background:var(--text);margin-bottom:12px;cursor:pointer}
 .rail-btn{
   width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
-  color:#8a8a92;border:1px solid transparent;cursor:pointer;
-  transition:background .14s ease,color .14s ease;
+  color:#8a8a92;border:1px solid transparent;cursor:pointer;transition:background .14s,color .14s;
 }
 .rail-btn:hover{background:rgba(255,255,255,.05);color:var(--text)}
 .rail-btn.active{background:rgba(255,255,255,.075);color:var(--text);border-color:var(--line)}
 .rail-spacer{flex:1}
 .rail-avatar{
   width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
-  background:#1a1a1f;border:1px solid var(--line-2);color:var(--text-2);
-  font-size:11px;font-weight:600;letter-spacing:.02em;
+  background:#1a1a1f;border:1px solid var(--line-2);color:var(--text-2);font-size:11px;font-weight:600;
 }
 
-.panel{
-  position:sticky;top:0;height:100vh;overflow:auto;
-  display:flex;flex-direction:column;
+.side{
+  position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;
   background:var(--panel);border-right:1px solid var(--line);
 }
-.panel-top{display:flex;align-items:center;gap:2px;padding:18px 12px 12px 16px}
+.side-top{display:flex;align-items:center;gap:2px;padding:18px 12px 12px 16px}
 .wordmark{font-size:13px;font-weight:600;letter-spacing:-.01em;margin-right:auto}
 .wordmark span{color:var(--text-3);font-weight:400}
 .icon-btn{
@@ -89,34 +77,18 @@ button{font-family:inherit}
 }
 .icon-btn:hover{background:rgba(255,255,255,.06);color:var(--text)}
 
-.side-search{
-  display:flex;align-items:center;gap:8px;height:32px;margin:0 10px 6px;padding:0 10px;
+.cmd-btn{
+  display:flex;align-items:center;gap:9px;height:34px;margin:0 10px 6px;padding:0 10px;
   border-radius:8px;background:rgba(255,255,255,.03);border:1px solid transparent;
-  color:var(--text-3);cursor:text;transition:.14s;
+  color:var(--text-3);font-size:12px;cursor:pointer;transition:.14s;width:calc(100% - 20px);
 }
-.side-search:focus-within{background:rgba(255,255,255,.05);border-color:var(--line-2)}
-.side-search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font-size:12px}
-.side-search input::placeholder{color:var(--text-3)}
-kbd{
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:var(--text-3);
-  border:1px solid var(--line);border-radius:4px;padding:1px 5px;line-height:1.4;
-}
-.side-action{
-  display:flex;align-items:center;gap:10px;height:34px;margin:0 10px;padding:0 10px;
-  border-radius:8px;color:var(--text);font-size:12.5px;cursor:pointer;transition:.14s;
-}
-.side-action:hover{background:rgba(255,255,255,.05)}
-.side-action .plus{color:var(--text-2);display:grid;place-items:center}
-.side-action kbd{margin-left:auto}
+.cmd-btn:hover{background:rgba(255,255,255,.055);color:var(--text-2)}
+.cmd-btn kbd{margin-left:auto}
 
-.side-label{
-  display:flex;align-items:center;gap:6px;
-  padding:18px 18px 6px;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--text-3);
-}
+.side-label{padding:16px 18px 6px;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--text-3)}
 .nav-item{
   display:flex;align-items:center;gap:10px;height:33px;margin:1px 10px;padding:0 10px;
-  border-radius:8px;color:var(--text-2);font-size:12.5px;cursor:pointer;
-  transition:background .14s ease,color .14s ease;
+  border-radius:8px;color:var(--text-2);font-size:12.5px;cursor:pointer;transition:.14s;
 }
 .nav-item svg{color:#7c7c85;flex:none;transition:color .14s}
 .nav-item:hover{background:rgba(255,255,255,.04);color:var(--text)}
@@ -124,66 +96,40 @@ kbd{
 .nav-item.active{background:rgba(255,255,255,.075);color:var(--text);font-weight:550}
 .nav-item.active svg{color:var(--text)}
 .nav-badge{
-  margin-left:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  font-size:10.5px;color:var(--text-3);letter-spacing:0;
+  margin-left:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--text-3);
 }
 .nav-item.active .nav-badge{color:var(--text-2)}
-
-.side-foot{margin-top:auto;padding:16px 18px 20px;border-top:1px solid var(--line)}
+.side-foot{margin-top:auto;padding:14px 18px 20px;border-top:1px solid var(--line)}
 .side-foot-title{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);margin-bottom:9px}
 .side-foot-row{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--text-3);padding:3px 0}
-.side-foot-row b{
-  color:var(--text-2);font-weight:500;
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;
-}
+.side-foot-row b{color:var(--text-2);font-weight:500;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
 
-/* ============ 主区 ============ */
 .main{min-width:0;display:flex;flex-direction:column}
 .topline{
-  position:sticky;top:0;z-index:30;
-  display:flex;align-items:center;justify-content:flex-end;gap:10px;
-  height:58px;width:100%;max-width:1200px;margin:0 auto;padding:0 40px;
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;
+  height:58px;width:100%;max-width:1240px;margin:0 auto;padding:0 40px;
   background:linear-gradient(180deg,#070709 62%,rgba(7,7,9,0));
 }
-.content{width:100%;max-width:1200px;margin:0 auto;padding:0 40px 96px}
+.content{width:100%;max-width:1240px;margin:0 auto;padding:0 40px 96px}
 
-.ghost-select{
-  height:30px;padding:0 10px;border-radius:999px;appearance:none;
-  background:transparent;border:1px solid var(--line);color:var(--text-2);
-  font-size:11.5px;outline:0;cursor:pointer;transition:.14s;
-}
-.ghost-select:hover{border-color:var(--line-2);color:var(--text)}
-.ghost-select option{background:#111114;color:var(--text)}
-.live{
-  display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px;border-radius:999px;
-  border:1px solid var(--line);color:var(--text-2);font-size:11.5px;background:rgba(255,255,255,.015);
-}
-.live i{width:5px;height:5px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(93,219,164,.12)}
-.avatar{
-  width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
-  background:#1a1a1f;border:1px solid var(--line-2);color:var(--text-2);
-  font-size:11px;font-weight:600;
-}
-
-/* ============ 页头 ============ */
+/* ---------- 通用 ---------- */
+.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-3);margin-bottom:14px;font-weight:500}
 .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;padding:26px 0 30px;flex-wrap:wrap}
-.eyebrow{
-  font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-3);
-  margin-bottom:14px;font-weight:500;
-}
-.page-title{
-  margin:0;font-size:34px;line-height:1.12;font-weight:600;letter-spacing:-.028em;
-}
-.page-sub{margin:12px 0 0;color:var(--text-2);font-size:13px;line-height:1.65;max-width:64ch}
+.page-title{margin:0;font-size:34px;line-height:1.12;font-weight:600;letter-spacing:-.028em}
+.page-sub{margin:12px 0 0;color:var(--text-2);font-size:13px;line-height:1.65;max-width:68ch}
 .head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.muted{color:var(--text-2)}
+.dim{color:var(--text-3)}
+.small{font-size:11.5px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+.spacer{flex:1}
+.row{display:flex;align-items:center;gap:10px}
+.wrap{flex-wrap:wrap}
 
-/* ============ 按钮 ============ */
 .btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  height:34px;padding:0 16px;border-radius:999px;cursor:pointer;
-  border:1px solid var(--line-2);background:transparent;color:var(--text);
-  font-size:12.5px;font-weight:500;white-space:nowrap;
-  transition:background .14s ease,border-color .14s ease,color .14s ease;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 16px;
+  border-radius:999px;cursor:pointer;border:1px solid var(--line-2);background:transparent;color:var(--text);
+  font-size:12.5px;font-weight:500;white-space:nowrap;transition:.14s;
 }
 .btn:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2)}
 .btn:active{transform:translateY(.5px)}
@@ -196,49 +142,44 @@ kbd{
 .btn-sm{height:28px;padding:0 12px;font-size:11.5px}
 .btn[disabled]{opacity:.4;cursor:not-allowed}
 .btn kbd{border-color:rgba(0,0,0,.18);color:rgba(0,0,0,.45);margin-left:2px}
-.btn-primary:hover kbd{color:rgba(0,0,0,.45)}
-
-/* ============ 面板 ============ */
-.panel-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
-.monitor{display:flex;flex-direction:column}
-.monitor .panel-body{flex:1}
-.panel-head{
-  display:flex;align-items:center;gap:12px;
-  padding:16px 20px;border-bottom:1px solid var(--line);
+kbd{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:var(--text-3);
+  border:1px solid var(--line);border-radius:4px;padding:1px 5px;line-height:1.4;
 }
-.panel-head h3{margin:0;font-size:13px;font-weight:550;letter-spacing:.005em}
+
+.panel-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.panel-head{display:flex;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--line)}
+.panel-head h3{margin:0;font-size:13px;font-weight:550}
 .panel-head .hint{margin-left:auto;color:var(--text-3);font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .panel-body{padding:18px 20px}
 .grid{display:grid;gap:16px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.row{display:flex;align-items:center;gap:10px}
-.spacer{flex:1}
-.muted{color:var(--text-2)}
-.small{font-size:11.5px}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;letter-spacing:0}
 
-/* ============ 数字账本（替代 6 张 KPI 卡） ============ */
-.ledger{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.ledger .cell{padding:22px 24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.ledger .cell:nth-child(3n){border-right:0}
-.ledger .cell:nth-last-child(-n+3){border-bottom:0}
-.cell-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.cell .k{font-size:11px;color:var(--text-3);letter-spacing:.02em}
-.cell .v{
-  font-size:31px;font-weight:600;letter-spacing:-.035em;line-height:1;
-  margin-top:16px;font-variant-numeric:tabular-nums;
+/* ---------- 顶栏状态 ---------- */
+.mode{
+  display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px;border-radius:999px;
+  border:1px solid var(--line);color:var(--text-2);font-size:11.5px;cursor:pointer;background:rgba(255,255,255,.015);
 }
-.cell .v small{font-size:15px;font-weight:500;color:var(--text-3);letter-spacing:-.01em;margin-left:2px}
-.cell .f{font-size:11px;color:var(--text-3);margin-top:10px;line-height:1.5}
-.ledger-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mode:hover{border-color:var(--line-2);color:var(--text)}
+.mode i{width:5px;height:5px;border-radius:50%;background:var(--text-3)}
+.mode.live i{background:var(--ok);box-shadow:0 0 0 3px rgba(93,219,164,.12)}
+.mode.snap i{background:var(--warn)}
+.identity{
+  display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 11px;border-radius:999px;
+  border:1px solid var(--line);color:var(--text-2);font-size:11.5px;background:rgba(255,255,255,.015);
+}
+.identity b{color:var(--text);font-weight:500}
+.avatar{
+  width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  background:#1a1a1f;border:1px solid var(--line-2);color:var(--text-2);font-size:11px;font-weight:600;
+}
 
-/* ============ 标签：点 + 文字，弱化色块 ============ */
+/* ---------- 标签 ---------- */
 .tag{
-  display:inline-flex;align-items:center;gap:6px;
-  height:22px;padding:0 9px;border-radius:999px;
-  font-size:10.5px;font-weight:500;letter-spacing:.01em;white-space:nowrap;
-  border:1px solid var(--line-2);background:rgba(255,255,255,.02);color:var(--text-2);
+  display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;
+  font-size:10.5px;font-weight:500;white-space:nowrap;border:1px solid var(--line-2);
+  background:rgba(255,255,255,.02);color:var(--text-2);
 }
 .tag::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.85;flex:none}
 .tag.ok{color:var(--ok);border-color:rgba(93,219,164,.2);background:rgba(93,219,164,.055)}
@@ -246,35 +187,41 @@ kbd{
 .tag.bad{color:var(--bad);border-color:rgba(239,130,114,.2);background:rgba(239,130,114,.05)}
 .tag.info{color:#c8c8ce;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.05)}
 .tag.neutral{color:var(--text-3)}
-.ledger .tag::before{display:none}
+.tag.plain::before{display:none}
 
-/* ============ 表格 ============ */
+/* ---------- 数字账本 ---------- */
+.ledger{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ledger-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ledger .cell{padding:20px 22px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ledger .cell:nth-child(3n){border-right:0}
+.ledger .cell:nth-last-child(-n+3){border-bottom:0}
+.ledger-5 .cell{border-right:1px solid var(--line) !important;border-bottom:0 !important}
+.ledger-5 .cell:last-child{border-right:0 !important}
+.cell-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cell .k{font-size:11px;color:var(--text-3)}
+.cell .v{font-size:30px;font-weight:600;letter-spacing:-.035em;line-height:1;margin-top:14px;font-variant-numeric:tabular-nums}
+.cell .v small{font-size:14px;font-weight:500;color:var(--text-3);margin-left:2px}
+.cell .f{font-size:11px;color:var(--text-3);margin-top:9px;line-height:1.5}
+.cell[data-act]{cursor:pointer;transition:background .14s}
+.cell[data-act]:hover{background:rgba(255,255,255,.02)}
+
+/* ---------- 表格 ---------- */
 table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:12px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{
-  color:var(--text-3);font-weight:500;font-size:10.5px;
-  letter-spacing:.08em;text-transform:uppercase;padding-top:10px;padding-bottom:10px;
-}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--text-3);font-weight:500;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding-top:10px;padding-bottom:10px}
 th:first-child,td:first-child{padding-left:20px}
 th:last-child,td:last-child{padding-right:20px}
 tbody tr:last-child td{border-bottom:0}
-tbody tr{transition:background .12s ease}
+tbody tr{transition:background .12s}
 tbody tr:hover td{background:rgba(255,255,255,.018)}
+tr.clickable{cursor:pointer}
 td{font-size:12.5px}
 td .sub{display:block;color:var(--text-3);font-size:11px;margin-top:3px;line-height:1.45}
 
-/* ============ 底部小统计条 ============ */
-.strip{display:flex;border-top:1px solid var(--line)}
-.strip .s{flex:1;padding:14px 20px;border-right:1px solid var(--line)}
-.strip .s:last-child{border-right:0}
-.strip .s b{display:block;font-size:15px;font-weight:600;letter-spacing:-.02em}
-.strip .s span{display:block;font-size:10.5px;color:var(--text-3);margin-top:4px}
-
-/* ============ 表单 ============ */
+/* ---------- 表单 ---------- */
 .input,.select,.textarea{
-  width:100%;background:#0a0a0d;border:1px solid var(--line);border-radius:9px;
-  color:var(--text);font-size:12.5px;outline:0;font-family:inherit;
-  transition:border-color .14s ease,background .14s ease;
+  width:100%;background:#0a0a0d;border:1px solid var(--line);border-radius:9px;color:var(--text);
+  font-size:12.5px;outline:0;font-family:inherit;transition:.14s;
 }
 .input,.select{height:34px;padding:0 11px}
 .select{
@@ -283,1236 +230,1998 @@ td .sub{display:block;color:var(--text-3);font-size:11px;margin-top:3px;line-hei
   background-repeat:no-repeat;background-position:right 10px center;
 }
 .select option{background:#111114}
-.textarea{min-height:92px;padding:10px 11px;resize:vertical;line-height:1.65}
+.textarea{min-height:88px;padding:10px 11px;resize:vertical;line-height:1.65}
 .input:focus,.select:focus,.textarea:focus{border-color:rgba(255,255,255,.26);background:#0d0d11}
 .input::placeholder,.textarea::placeholder{color:var(--text-3)}
 .field{margin-bottom:14px}
-.field label{display:block;color:var(--text-3);font-size:11px;margin-bottom:7px;letter-spacing:.02em}
+.field label{display:block;color:var(--text-3);font-size:11px;margin-bottom:7px}
 .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.field-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2)}
-
-/* ============ 时间线 ============ */
-.timeline{position:relative;padding-left:20px}
-.timeline::before{content:"";position:absolute;left:3px;top:10px;bottom:10px;width:1px;background:var(--line)}
-.ev{position:relative;padding:11px 0}
-.ev::before{
-  content:"";position:absolute;left:-20px;top:17px;width:7px;height:7px;border-radius:50%;
-  background:#4a4a52;box-shadow:0 0 0 3px var(--panel);
-}
-.ev.model::before{background:#e6e6e9}
-.ev.tool::before{background:var(--ok)}
-.ev.system::before{background:#3f3f47}
-.ev.fail::before{background:var(--bad)}
-.ev-head{display:flex;align-items:center;gap:9px}
-.ev-title{font-weight:500;font-size:12.5px;letter-spacing:-.005em}
-.ev-time{margin-left:auto;color:var(--text-3);font-size:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.ev-body{color:var(--text-3);font-size:11.5px;margin-top:3px}
-.ev-payload{
-  margin-top:9px;padding:10px 12px;border-radius:9px;
-  background:#08080b;border:1px solid var(--line);
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  font-size:10.5px;line-height:1.65;color:#8a8a93;white-space:pre-wrap;word-break:break-word;
-}
-
-/* ============ Lessie 式输入器 ============ */
-.composer{
-  background:var(--panel-soft);border:1px solid rgba(255,255,255,.09);
-  border-radius:20px;padding:16px 16px 12px;
-  transition:border-color .16s ease,background .16s ease;
-}
-.composer:focus-within{border-color:rgba(255,255,255,.2);background:#121216}
-.composer .composer-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.composer .composer-title h3{margin:0;font-size:12px;font-weight:550;color:var(--text)}
-.composer .composer-title span{font-size:10.5px;color:var(--text-3);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.composer textarea{
-  width:100%;border:0;background:transparent;outline:0;resize:none;
-  color:var(--text);font-size:14px;line-height:1.7;min-height:78px;padding:0;
-  font-family:inherit;
-}
-.composer textarea::placeholder{color:var(--text-3)}
-.composer-config{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.chip-field{display:flex;align-items:center;gap:6px;min-width:0}
-.chip-field > span{font-size:10.5px;color:var(--text-3);white-space:nowrap}
-.chip-field .select{
-  height:28px;border-radius:999px;border-color:transparent;background-color:rgba(255,255,255,.045);
-  font-size:11.5px;color:var(--text-2);padding:0 24px 0 10px;background-position:right 8px center;
-}
-.chip-field .select:hover{background-color:rgba(255,255,255,.075);color:var(--text)}
-.chip-field .input{
-  height:28px;border-radius:999px;border-color:transparent;background-color:rgba(255,255,255,.045);
-  font-size:11.5px;padding:0 12px;
-}
-.chip-field .input:focus{background-color:rgba(255,255,255,.075)}
-.composer-foot{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-.chip{
-  display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;
-  border-radius:999px;border:1px solid transparent;background:transparent;
-  color:var(--text-3);font-size:11.5px;cursor:pointer;transition:.14s;
-}
-.chip:hover{background:rgba(255,255,255,.06);color:var(--text)}
-.caps{
-  display:none;grid-template-columns:1fr 1fr;gap:8px;
-  margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);
-}
-.caps.open{display:grid}
-.caps label{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text-2);cursor:pointer}
+.check{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2);cursor:pointer}
 input[type=checkbox]{
   appearance:none;width:14px;height:14px;border-radius:4px;border:1px solid var(--line-2);
-  background:transparent;cursor:pointer;position:relative;flex:none;transition:.14s;
+  background:transparent;cursor:pointer;position:relative;flex:none;
 }
 input[type=checkbox]:checked{background:var(--text);border-color:var(--text)}
 input[type=checkbox]:checked::after{
   content:"";position:absolute;left:4px;top:1.5px;width:4px;height:7px;
   border:solid #0a0a0c;border-width:0 1.6px 1.6px 0;transform:rotate(42deg);
 }
-.composer-note{font-size:10.5px;color:var(--text-3);margin-top:12px;line-height:1.6}
+input[type=radio]{appearance:none;width:13px;height:13px;border-radius:50%;border:1px solid var(--line-2);cursor:pointer;position:relative}
+input[type=radio]:checked{border-color:var(--text)}
+input[type=radio]:checked::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--text)}
 
-/* ============ 其他 ============ */
-.pill-tabs{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
-.pill-tab{padding:5px 12px;border-radius:999px;font-size:11.5px;color:var(--text-3);cursor:pointer;transition:.14s}
-.pill-tab:hover{color:var(--text-2)}
-.pill-tab.active{background:rgba(255,255,255,.09);color:var(--text);font-weight:550}
+/* ---------- 分段 / 标签页 ---------- */
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.seg button{padding:5px 12px;border-radius:999px;font-size:11.5px;color:var(--text-3);cursor:pointer;background:transparent;border:0}
+.seg button:hover{color:var(--text-2)}
+.seg button.on{background:rgba(255,255,255,.09);color:var(--text);font-weight:550}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin:26px 0 0}
+.tabs button{
+  padding:10px 0;font-size:12.5px;color:var(--text-3);cursor:pointer;background:transparent;border:0;
+  border-bottom:1px solid transparent;margin-bottom:-1px;transition:.14s;
+}
+.tabs button:hover{color:var(--text-2)}
+.tabs button.on{color:var(--text);border-color:var(--text)}
 
-.bar{height:2px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;min-width:60px;flex:none}
-.bar > i{display:block;height:100%;border-radius:99px;background:rgba(255,255,255,.42)}
+/* ---------- 代码 / KV ---------- */
+.code{
+  background:#08080b;border:1px solid var(--line);border-radius:10px;padding:13px 16px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.7;
+  color:#8f8f98;overflow:auto;white-space:pre;tab-size:2;
+}
+.code.scroll{max-height:320px;overflow:auto}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--text-3)}
+.kv b{font-weight:500;color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+.hint{font-size:11px;color:var(--text-3);line-height:1.65}
 
-.toast-wrap{position:fixed;right:22px;bottom:22px;z-index:60;display:flex;flex-direction:column;gap:8px}
+/* ---------- 时间线 ---------- */
+.timeline{position:relative;padding-left:20px}
+.timeline::before{content:"";position:absolute;left:3px;top:10px;bottom:10px;width:1px;background:var(--line)}
+.ev{position:relative;padding:10px 0}
+.ev::before{content:"";position:absolute;left:-20px;top:16px;width:7px;height:7px;border-radius:50%;background:#4a4a52;box-shadow:0 0 0 3px var(--panel)}
+.ev.model::before{background:#e6e6e9}
+.ev.tool::before{background:var(--ok)}
+.ev.system::before{background:#3f3f47}
+.ev.fail::before{background:var(--bad)}
+.ev.warn::before{background:var(--warn)}
+.ev-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ev-title{font-weight:500;font-size:12.5px}
+.ev-time{margin-left:auto;color:var(--text-3);font-size:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.ev-body{color:var(--text-3);font-size:11.5px;margin-top:3px}
+.ev-payload{
+  margin-top:9px;padding:10px 12px;border-radius:9px;background:#08080b;border:1px solid var(--line);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;line-height:1.65;
+  color:#8a8a93;white-space:pre-wrap;word-break:break-word;
+}
+.attempt-head{
+  display:flex;align-items:center;gap:10px;padding:12px 0 4px;margin-top:6px;
+}
+.attempt-head .ln{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--text-3);letter-spacing:.06em}
+
+/* ---------- 恢复泳道 ---------- */
+.lanes{display:flex;flex-direction:column;gap:22px;padding:6px 0 2px}
+.lane{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.lane-label{font-size:11.5px;color:var(--text-2)}
+.lane-label b{display:block;color:var(--text);font-weight:500;margin-bottom:2px}
+.track{display:flex;align-items:center;position:relative}
+.node{
+  width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;
+  border:1px solid var(--line-2);background:#0b0b0e;font-size:10.5px;color:var(--text-2);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer;transition:.14s;
+}
+.node:hover{border-color:rgba(255,255,255,.3);color:var(--text)}
+.node.ok{border-color:rgba(93,219,164,.28);color:var(--ok)}
+.node.bad{border-color:rgba(239,130,114,.3);color:var(--bad)}
+.node.ghost{border-style:dashed;color:var(--text-3)}
+.conn{flex:1;height:1px;background:var(--line);min-width:8px}
+.conn.dashed{background:repeating-linear-gradient(90deg,var(--line) 0 4px,transparent 4px 8px)}
+.kill{
+  display:flex;align-items:center;gap:6px;padding:0 10px;color:var(--bad);font-size:10.5px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;
+}
+.kill i{display:block;width:1px;height:24px;background:var(--bad);opacity:.6}
+
+/* ---------- 热力矩阵 ---------- */
+.heat{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.heat-row{display:grid;grid-template-columns:170px repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.heat-row:last-child{border-bottom:0}
+.heat-h{background:#0b0b0e;color:var(--text-3);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:10px 12px}
+.heat-k{padding:11px 12px;font-size:12px;color:var(--text-2);border-right:1px solid var(--line)}
+.heat-c{
+  padding:11px 12px;font-size:12px;cursor:pointer;border-right:1px solid var(--line);
+  display:flex;align-items:center;gap:8px;transition:background .12s;
+}
+.heat-c:last-child{border-right:0}
+.heat-c:hover{background:rgba(255,255,255,.03)}
+.heat-c.s1{color:var(--ok)}
+.heat-c.s0{color:var(--bad)}
+.heat-c.sn{color:var(--text-3)}
+.heat-c i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.8}
+
+/* ---------- 抽屉/模态/命令面板 ---------- */
+.backdrop{
+  position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);
+  display:flex;align-items:flex-start;justify-content:center;padding:8vh 24px 24px;overflow:auto;
+}
+.modal{
+  width:min(660px,100%);background:#0e0e12;border:1px solid var(--line-2);border-radius:20px;
+  padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .18s ease;
+}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+.modal h3{margin:0 0 6px;font-size:16px;font-weight:600;letter-spacing:-.02em}
+.modal .sub{color:var(--text-3);font-size:12px;margin-bottom:20px}
+.modal-foot{display:flex;align-items:center;gap:8px;margin-top:22px}
+
+.palette-item{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:9px;cursor:pointer;font-size:12.5px;
+  color:var(--text-2);
+}
+.palette-item .k{margin-left:auto;font-size:10.5px;color:var(--text-3);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.palette-item.on{background:rgba(255,255,255,.06);color:var(--text)}
+
+/* ---------- 其他 ---------- */
+.strip{display:flex;border-top:1px solid var(--line)}
+.strip .s{flex:1;padding:13px 20px;border-right:1px solid var(--line)}
+.strip .s:last-child{border-right:0}
+.strip .s b{display:block;font-size:15px;font-weight:600;letter-spacing:-.02em}
+.strip .s span{display:block;font-size:10.5px;color:var(--text-3);margin-top:3px}
+.bar{height:2px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;min-width:56px;flex:none}
+.bar>i{display:block;height:100%;background:rgba(255,255,255,.42)}
+.side-recent{
+  display:flex;align-items:center;gap:8px;height:30px;margin:0 10px;padding:0 10px;border-radius:8px;
+  color:var(--text-2);font-size:11.5px;cursor:pointer;transition:.14s;
+}
+.side-recent:hover{background:rgba(255,255,255,.04);color:var(--text)}
+.side-recent .d{width:5px;height:5px;border-radius:50%;flex:none;background:var(--text-3)}
+.side-recent .d.ok{background:var(--ok)}
+.side-recent .d.warn{background:var(--warn)}
+.side-recent .d.bad{background:var(--bad)}
+.side-recent .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{padding:40px 20px;text-align:center;color:var(--text-3);font-size:12px}
+.toast-wrap{position:fixed;right:22px;bottom:22px;z-index:100;display:flex;flex-direction:column;gap:8px}
 .toast{
-  min-width:240px;max-width:360px;padding:12px 15px;border-radius:12px;
-  background:#131317;border:1px solid var(--line-2);color:var(--text);
-  box-shadow:0 18px 48px rgba(0,0,0,.55);font-size:12.5px;
-  animation:toastIn .22s cubic-bezier(.2,.8,.2,1);
+  min-width:240px;max-width:380px;padding:12px 15px;border-radius:12px;background:#131317;
+  border:1px solid var(--line-2);color:var(--text);box-shadow:0 18px 48px rgba(0,0,0,.55);font-size:12.5px;
+  animation:pop .18s ease;
 }
 .toast.ok{border-color:rgba(93,219,164,.28)}
 .toast.bad{border-color:rgba(239,130,114,.3)}
-@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.crumbs{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text-3);margin-bottom:16px}
+.crumbs a{color:var(--text-2);cursor:pointer}
+.crumbs a:hover{color:var(--text)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-.view{display:none}
-.view.active{display:block;animation:fade .22s ease}
-@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-
-.approve-item{padding:16px 20px;border-bottom:1px solid var(--line)}
-.approve-item:last-child{border-bottom:0}
-.approve-item .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.provider-card{padding:18px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.012)}
-.provider-card .pname{font-size:12.5px;font-weight:550}
-.divider{height:1px;background:var(--line);margin:16px 0}
-
-@media (max-width:1120px){
+@media (max-width:1180px){
   .app{grid-template-columns:60px minmax(0,1fr)}
-  .panel{display:none}
+  .side{display:none}
   .content,.topline{padding-left:24px;padding-right:24px}
   .ledger{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ledger .cell:nth-child(3n){border-right:1px solid var(--line)}
   .ledger .cell:nth-child(2n){border-right:0}
   .ledger .cell:nth-last-child(-n+3){border-bottom:1px solid var(--line)}
   .ledger .cell:nth-last-child(-n+2){border-bottom:0}
+  .ledger-5{grid-template-columns:repeat(2,minmax(0,1fr))}
   .g2,.g3{grid-template-columns:minmax(0,1fr)}
+  .heat-row{grid-template-columns:130px repeat(4,minmax(90px,1fr));overflow-x:auto}
 }
 @media (max-width:760px){
   .app{grid-template-columns:minmax(0,1fr)}
-  .rail{
-    position:sticky;top:0;height:52px;flex-direction:row;gap:2px;
-    padding:0 10px;border-right:0;border-bottom:1px solid var(--line);z-index:40;
-  }
+  .rail{position:sticky;top:0;height:52px;flex-direction:row;gap:2px;padding:0 10px;border-right:0;border-bottom:1px solid var(--line);z-index:40}
   .rail-logo{margin:0 8px 0 0;width:28px;height:28px;border-radius:8px}
-  .rail-spacer{display:none}
-  .rail-avatar{display:none}
+  .rail-spacer,.rail-avatar{display:none}
   .content,.topline{padding-left:16px;padding-right:16px}
-  .topline{height:auto;padding-top:12px;padding-bottom:12px}
-  .page-head{padding-top:14px}
   .page-title{font-size:27px}
-  .ledger{grid-template-columns:minmax(0,1fr)}
+  .ledger,.ledger-5{grid-template-columns:minmax(0,1fr)}
   .ledger .cell{border-right:0 !important;border-bottom:1px solid var(--line) !important}
-  .ledger .cell:last-child{border-bottom:0 !important}
-  .field-grid,.composer-config,.caps{grid-template-columns:minmax(0,1fr)}
+  .panel-head{flex-wrap:wrap}
+  .lane{grid-template-columns:minmax(0,1fr);gap:10px}
+  .field-grid{grid-template-columns:minmax(0,1fr)}
 }
 </style>
 </head>
 <body>
 
 <div class="app">
-
-  <!-- ================= 图标栏 ================= -->
-  <nav class="rail">
-    <div class="rail-logo" title="AegisLoop">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <path d="M5.5 15.5A7 7 0 1 1 12 5"/>
-        <path d="M18.5 8.5A7 7 0 0 1 12 19"/>
-        <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
-      </svg>
-    </div>
-
-    <a class="rail-btn active" data-view="overview" title="总览">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-        <rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/>
-        <rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>
-      </svg>
-    </a>
-    <a class="rail-btn" data-view="runs" title="任务运行">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-        <rect x="3.5" y="4.5" width="17" height="15" rx="4"/><path d="M10.5 9.2l4.6 2.8-4.6 2.8z" fill="currentColor" stroke="none"/>
-      </svg>
-    </a>
-    <a class="rail-btn" data-view="recovery" title="中断恢复">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-        <path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4h-4"/>
-      </svg>
-    </a>
-    <a class="rail-btn" data-view="security" title="权限与审计">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-        <path d="M12 3.2l7 2.7v5.9c0 4.4-2.9 7.4-7 9-4.1-1.6-7-4.6-7-9V5.9z"/>
-      </svg>
-    </a>
-    <a class="rail-btn" data-view="benchmark" title="Benchmark">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-        <path d="M4 19V11M10 19V5M16 19v-5M22 19H2"/>
-      </svg>
-    </a>
-
-    <div class="rail-spacer"></div>
-
-    <a class="rail-btn" data-view="settings" title="模型接入">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-        <circle cx="12" cy="12" r="3"/>
-        <path d="M12 2.8v2.4M12 18.8v2.4M4.5 12H2.1M21.9 12h-2.4M6.7 6.7L5 5M19 19l-1.7-1.7M6.7 17.3L5 19M19 5l-1.7 1.7"/>
-      </svg>
-    </a>
-    <div class="rail-avatar" title="demo-user · tenant-a">S</div>
-  </nav>
-
-  <!-- ================= 文字栏 ================= -->
-  <aside class="panel">
-    <div class="panel-top">
-      <div class="wordmark">AegisLoop <span>Runtime</span></div>
-      <button class="icon-btn" id="btnFocusSearch" title="搜索 (⌘K)">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-          <circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>
-        </svg>
-      </button>
-      <button class="icon-btn" data-goto="runs" title="新建任务">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-          <path d="M12 5v14M5 12h14"/>
-        </svg>
+  <nav class="rail" id="rail"></nav>
+  <aside class="side">
+    <div class="side-top">
+      <div class="wordmark" data-act="go" data-view="overview" style="cursor:pointer">AegisLoop <span>Runtime</span></div>
+      <button class="icon-btn" data-act="palette" title="搜索与跳转 (⌘K)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
       </button>
     </div>
-
-    <label class="side-search">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-        <circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>
-      </svg>
-      <input id="globalSearch" placeholder="搜索任务、工具、记忆…" />
+    <button class="cmd-btn" data-act="palette">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+      搜索任务、页面或动作
       <kbd>⌘K</kbd>
-    </label>
-
-    <div class="side-action" data-goto="runs">
-      <span class="plus">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-          <path d="M12 5v14M5 12h14"/>
-        </svg>
-      </span>
-      <span>新建任务</span>
-    </div>
-
-    <div class="side-label">控制台</div>
-
-    <a class="nav-item active" data-view="overview">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
-      <span>总览</span>
-    </a>
-    <a class="nav-item" data-view="runs">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="4.5" width="17" height="15" rx="4"/><path d="M10.5 9.2l4.6 2.8-4.6 2.8z" fill="currentColor" stroke="none"/></svg>
-      <span>任务运行</span><span class="nav-badge" id="navRuns">0</span>
-    </a>
-    <a class="nav-item" data-view="recovery">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4h-4"/></svg>
-      <span>中断恢复</span><span class="nav-badge">D10</span>
-    </a>
-    <a class="nav-item" data-view="mcp">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2.8l7.8 4.5v9.4L12 21.2 4.2 16.7V7.3z"/></svg>
-      <span>MCP 与 Skills</span><span class="nav-badge">2</span>
-    </a>
-    <a class="nav-item" data-view="memory">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="2.6"/></svg>
-      <span>长期记忆</span><span class="nav-badge" id="navMem">3</span>
-    </a>
-    <a class="nav-item" data-view="security">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3.2l7 2.7v5.9c0 4.4-2.9 7.4-7 9-4.1-1.6-7-4.6-7-9V5.9z"/></svg>
-      <span>权限与审计</span><span class="nav-badge" id="navAudit">4</span>
-    </a>
-    <a class="nav-item" data-view="benchmark">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 19V11M10 19V5M16 19v-5M22 19H2"/></svg>
-      <span>Benchmark</span><span class="nav-badge">32/96</span>
-    </a>
-    <a class="nav-item" data-view="settings">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8.4"/></svg>
-      <span>模型接入</span>
-    </a>
-
+    </button>
+    <div id="sideNav"></div>
+    <div id="sideRecent" style="margin-top:2px"></div>
     <div class="side-foot">
-      <div class="side-foot-title">运行基线</div>
+      <div class="side-foot-title">运行时基线</div>
       <div class="side-foot-row"><span>PostgreSQL</span><b>16.2</b></div>
       <div class="side-foot-row"><span>pgvector</span><b>0.6.2</b></div>
-      <div class="side-foot-row"><span>测试</span><b>162 ✓ / 1 skip</b></div>
+      <div class="side-foot-row"><span>迁移链</span><b>0001–0006</b></div>
+      <div class="side-foot-row"><span>测试</span><b>161 ✓ / 1 skip</b></div>
       <div class="side-foot-row"><span>长稳</span><b>3050 · 0 失败</b></div>
-      <div class="side-foot-row"><span>CI</span><b style="color:var(--ok)">success</b></div>
     </div>
   </aside>
 
-  <!-- ================= 主区 ================= -->
   <main class="main">
-
-    <div class="topline">
-      <select class="ghost-select" id="tenantSwitch" title="切换租户身份">
-        <option value="tenant-a">tenant-a · 所有者</option>
-        <option value="tenant-b">tenant-b · 只读访客</option>
-      </select>
-      <span class="live"><i></i>Postgres 在线</span>
-      <div class="avatar" title="demo-user">S</div>
-    </div>
-
-    <div class="content">
-
-      <!-- ============ 总览 ============ -->
-      <section class="view active" id="view-overview">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">Control Plane · Overview</div>
-            <h1 class="page-title">运行总览</h1>
-            <p class="page-sub">事件溯源、租约执行、受治理的工具与技能，全部落在真实 PostgreSQL 上。</p>
-          </div>
-          <div class="head-actions">
-            <button class="btn" data-goto="recovery">查看恢复证据</button>
-            <button class="btn btn-primary" data-goto="runs">新建长任务</button>
-          </div>
-        </div>
-
-        <div class="panel-box ledger">
-          <div class="cell">
-            <div class="cell-top"><span class="k">长稳任务 · 30 分钟</span><span class="tag ok">已验证</span></div>
-            <div class="v">3050</div>
-            <div class="f">0 失败 · 事件缺口 0 · 1800 秒</div>
-          </div>
-          <div class="cell">
-            <div class="cell-top"><span class="k">中断恢复</span><span class="tag ok">已验证</span></div>
-            <div class="v">101</div>
-            <div class="f">租约 + fencing + reaper，SIGKILL 后重放至一致哈希</div>
-          </div>
-          <div class="cell">
-            <div class="cell-top"><span class="k">MCP / Skills</span><span class="tag ok">已启用</span></div>
-            <div class="v">2<small>/ 3</small></div>
-            <div class="f">版本固定 · checksum 校验 · 无权限不可见</div>
-          </div>
-          <div class="cell">
-            <div class="cell-top"><span class="k">长期记忆</span><span class="tag ok">已启用</span></div>
-            <div class="v">5</div>
-            <div class="f">pgvector 预过滤 · 跨用户召回为 0</div>
-          </div>
-          <div class="cell">
-            <div class="cell-top"><span class="k">用户权限隔离</span><span class="tag info">四层</span></div>
-            <div class="v">4<small>/ 4</small></div>
-            <div class="f">API / 工具 / 记忆 / Artifact 负向用例全部 403 · 404</div>
-          </div>
-          <div class="cell">
-            <div class="cell-top"><span class="k">Benchmark</span><span class="tag warn">校准路径</span></div>
-            <div class="v">0.875</div>
-            <div class="f">确定性 32 组均分 · 不代表模型质量</div>
-          </div>
-        </div>
-
-        <div class="grid g2" style="margin-top:16px">
-          <div class="panel-box">
-            <div class="panel-head"><h3>健康检查</h3><span class="hint">make env · READY</span></div>
-            <table>
-              <thead><tr><th>项</th><th>状态</th><th>说明</th></tr></thead>
-              <tbody>
-                <tr><td><span>PostgreSQL 16.2</span></td><td><span class="tag ok">就绪</span></td><td><span class="small muted">嵌入式，socket 连接</span></td></tr>
-                <tr><td><span>pgvector 0.6.2</span></td><td><span class="tag ok">就绪</span></td><td><span class="small muted">embedding(8) 已建索引</span></td></tr>
-                <tr><td><span>迁移链 0001–0006</span></td><td><span class="tag ok">head</span></td><td><span class="small muted">7 张业务表</span></td></tr>
-                <tr><td><span>公开内容扫描</span></td><td><span class="tag ok">0 命中</span></td><td><span class="small muted">当前树 + 全部历史</span></td></tr>
-                <tr><td><span>Docker / MinIO</span></td><td><span class="tag warn">可选缺失</span></td><td><span class="small muted">用嵌入式 PG，不影响演示</span></td></tr>
-                <tr><td><span>真实模型 Key</span></td><td><span class="tag warn">未配置</span></td><td><span class="small muted">见「模型接入」</span></td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="panel-box">
-            <div class="panel-head"><h3>最近运行</h3><span class="hint">点击进入任务运行</span></div>
-            <table>
-              <thead><tr><th>任务</th><th>状态</th><th>事件</th><th>耗时</th></tr></thead>
-              <tbody id="recentRuns"></tbody>
-            </table>
-            <div class="strip">
-              <div class="s"><b>6</b><span>正常事件</span></div>
-              <div class="s"><b>3</b><span>模型决策</span></div>
-              <div class="s"><b>2</b><span>工具调用</span></div>
-              <div class="s"><b>1</b><span>审批门禁</span></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ 任务运行 ============ -->
-      <section class="view" id="view-runs">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">Control Plane · Runs</div>
-            <h1 class="page-title">任务运行</h1>
-            <p class="page-sub">提交一个长任务，逐步观察模型决策、工具结果与审批门禁如何落成事件。</p>
-          </div>
-          <div class="head-actions">
-            <button class="btn btn-ghost" id="btnCrash">注入崩溃</button>
-            <button class="btn" id="btnRecover">租约回收并恢复</button>
-            <button class="btn btn-primary" id="btnStart">开始运行</button>
-          </div>
-        </div>
-
-        <div class="grid g2" style="grid-template-columns:minmax(0,460px) minmax(0,1fr);align-items:start">
-          <div class="composer">
-            <div class="composer-title"><h3>新建任务</h3><span>POST /v1/tasks</span></div>
-            <textarea id="taskGoal" placeholder="描述这个长任务要达成的结果…">检索受控语料，比较两套方案的取舍，产出带引用的报告并归档。</textarea>
-
-            <div class="composer-config">
-              <label class="chip-field"><span>模型</span>
-                <select class="select" id="taskModel">
-                  <option>deepseek-v4-flash</option>
-                  <option>gemini-4-argon</option>
-                  <option>claude-sonnet-5</option>
-                  <option>glm-5.3</option>
-                </select>
-              </label>
-              <label class="chip-field"><span>Harness</span>
-                <select class="select" id="taskHarness">
-                  <option>H2 · 外置上下文</option>
-                  <option>H1 · 单轮上下文</option>
-                </select>
-              </label>
-            </div>
-
-            <div class="composer-config">
-              <label class="chip-field"><span>预算</span><input class="input" id="taskBudget" value="120000" /></label>
-              <label class="chip-field"><span>上限</span><input class="input" value="30 分钟" disabled /></label>
-            </div>
-
-            <div class="composer-foot">
-              <button class="chip" id="btnCaps">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                能力开关
-              </button>
-              <div class="spacer"></div>
-              <button class="btn btn-primary" id="btnStart2">创建并运行 <kbd>↵</kbd></button>
-            </div>
-
-            <div class="caps" id="capsRow">
-              <label><input type="checkbox" checked /> MCP 工具</label>
-              <label><input type="checkbox" checked /> 按需 Skill</label>
-              <label><input type="checkbox" checked /> 长期记忆</label>
-              <label><input type="checkbox" checked /> 写操作审批</label>
-            </div>
-
-            <div class="composer-note">演示模式：事件在前端按真实顺序推进；接入本地 API 后改为真实 POST。</div>
-          </div>
-
-          <div class="panel-box monitor">
-            <div class="panel-head">
-              <h3>运行监控</h3>
-              <span class="tag neutral" id="runStatus" style="margin-left:auto">空闲</span>
-            </div>
-            <div class="strip" style="border-top:0">
-              <div class="s"><b id="runTimer">00:00</b><span>运行时长</span></div>
-              <div class="s"><b id="runSeq">0</b><span>已提交事件</span></div>
-              <div class="s"><b id="runTokens">0</b><span>tokens</span></div>
-              <div class="s"><b id="runCost">$0.000</b><span>估算成本</span></div>
-              <div class="s"><b id="runHash" class="mono">—</b><span>状态哈希</span></div>
-            </div>
-            <div class="panel-body">
-              <div class="timeline" id="runTimeline">
-                <div class="ev system">
-                  <div class="ev-head"><span class="ev-title">等待任务</span><span class="ev-time">—</span></div>
-                  <div class="ev-body">创建后，TASK_CREATED 会成为第 1 个事件。</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel-box" style="margin-top:16px">
-          <div class="panel-head"><h3>任务列表</h3><span class="hint" id="runsCount">3 条</span></div>
-          <table>
-            <thead><tr><th>任务</th><th>租户</th><th>状态</th><th>模型 / Harness</th><th>事件</th><th>产物</th></tr></thead>
-            <tbody id="runsTable"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- ============ 中断恢复 ============ -->
-      <section class="view" id="view-recovery">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">Control Plane · Recovery</div>
-            <h1 class="page-title">中断恢复</h1>
-            <p class="page-sub">崩溃不会丢事件：租约过期、reaper 回收、fencing 拒绝陈旧提交、重放得到一致状态。</p>
-          </div>
-          <button class="btn btn-primary" id="btnKillDemo">演练一次外部 SIGKILL</button>
-        </div>
-
-        <div class="panel-box ledger ledger-3" style="margin-bottom:16px">
-          <div class="cell">
-            <div class="cell-top"><span class="k">当前租约</span><span class="tag info">LEASED</span></div>
-            <div class="v" id="leaseTtl">30s</div>
-            <div class="f">owner: demo-worker · attempt 1</div>
-          </div>
-          <div class="cell">
-            <div class="cell-top"><span class="k">Fencing Token</span><span class="tag neutral">单调递增</span></div>
-            <div class="v" id="fenceToken">1</div>
-            <div class="f">旧 Worker 的提交会被拒绝（409）</div>
-          </div>
-          <div class="cell">
-            <div class="cell-top"><span class="k">Reaper</span><span class="tag ok">就绪</span></div>
-            <div class="v" id="reapedCount">0</div>
-            <div class="f">租约到期后置为 RETRY_SCHEDULED</div>
-          </div>
-        </div>
-
-        <div class="grid g2">
-          <div class="panel-box">
-            <div class="panel-head"><h3>恢复演练</h3><span class="hint">进程内崩溃与外部信号</span></div>
-            <table>
-              <thead><tr><th>步骤</th><th>观测</th><th>结果</th></tr></thead>
-              <tbody>
-                <tr><td><span>崩溃前已提交</span></td><td><span class="mono">seq 1–3</span></td><td><span class="tag ok">无丢失</span></td></tr>
-                <tr><td><span>进程退出码</span></td><td><span class="mono">-9 / SIGKILL</span></td><td><span class="tag ok">外部信号</span></td></tr>
-                <tr><td><span>租约过期</span></td><td><span class="mono">5s → reaper</span></td><td><span class="tag ok">回收 1 个</span></td></tr>
-                <tr><td><span>重启后事件</span></td><td><span class="mono">seq 1–6</span></td><td><span class="tag ok">无缺口</span></td></tr>
-                <tr><td><span>状态哈希</span></td><td><span class="mono">normalized</span></td><td><span class="tag ok">与参照一致</span></td></tr>
-              </tbody>
-            </table>
-            <div class="panel-body" style="padding-top:0">
-              <div class="ev-payload">D10-002 · external SIGKILL
-events_at_kill: 3 · reaped: 1 · final: 6
-hash_matches_reference: true</div>
-            </div>
-          </div>
-
-          <div class="panel-box">
-            <div class="panel-head"><h3>事件重放对比</h3><span class="hint">中断 vs 不中断</span></div>
-            <div class="panel-body">
-              <div class="timeline" id="replayTimeline">
-                <div class="ev system"><div class="ev-head"><span class="ev-title">TASK_CREATED</span><span class="ev-time">seq 1</span></div><div class="ev-body">两次运行都从这里开始</div></div>
-                <div class="ev model"><div class="ev-head"><span class="ev-title">MODEL_RESULT_COMMITTED</span><span class="ev-time">seq 2</span></div></div>
-                <div class="ev tool"><div class="ev-head"><span class="ev-title">TOOL_RESULT_COMMITTED · search</span><span class="ev-time">seq 3</span></div></div>
-                <div class="ev fail"><div class="ev-head"><span class="ev-title">Worker killed</span><span class="ev-time">SIGKILL</span></div><div class="ev-body">此时中断，状态停在 seq 3</div></div>
-                <div class="ev model"><div class="ev-head"><span class="ev-title">MODEL_RESULT_COMMITTED</span><span class="ev-time">seq 4</span></div></div>
-                <div class="ev tool"><div class="ev-head"><span class="ev-title">TOOL_RESULT_COMMITTED · write_report</span><span class="ev-time">seq 5</span></div></div>
-                <div class="ev model"><div class="ev-head"><span class="ev-title">MODEL_RESULT_COMMITTED · finish</span><span class="ev-time">seq 6</span></div></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ MCP 与 Skills ============ -->
-      <section class="view" id="view-mcp">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">Control Plane · Tools</div>
-            <h1 class="page-title">MCP 与 Skills</h1>
-            <p class="page-sub">工具先按可见性过滤，再做鉴权与 schema 校验；Skill 按需加载并固定版本。</p>
-          </div>
-          <span class="tag info">进程内 MCP 语义</span>
-        </div>
-
-        <div class="grid g2">
-          <div class="panel-box">
-            <div class="panel-head"><h3>工具目录</h3><span class="hint">visible → authorize → invoke</span></div>
-            <table>
-              <thead><tr><th>工具</th><th>可见</th><th>需审批</th><th>调用</th></tr></thead>
-              <tbody id="toolsTable"></tbody>
-            </table>
-            <div class="panel-body" style="padding-top:0">
-              <div class="small muted">无权限工具不会出现在模型上下文里，直接调用返回 403。</div>
-            </div>
-          </div>
-
-          <div class="panel-box">
-            <div class="panel-head"><h3>Skill 清单</h3><span class="hint">checksum + 版本固定</span></div>
-            <table>
-              <thead><tr><th>Skill</th><th>版本</th><th>状态</th><th>checksum</th></tr></thead>
-              <tbody id="skillsTable"></tbody>
-            </table>
-            <div class="strip">
-              <div class="s"><b>2</b><span>已加载</span></div>
-              <div class="s"><b>1</b><span>待加载</span></div>
-              <div class="s"><b>0</b><span>校验失败</span></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ 长期记忆 ============ -->
-      <section class="view" id="view-memory">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">Control Plane · Memory</div>
-            <h1 class="page-title">长期记忆</h1>
-            <p class="page-sub">按租户隔离的 pgvector 召回：先 WHERE 再按距离排序，删除即墓碑。</p>
-          </div>
-          <span class="tag neutral" id="memTenant">tenant-a</span>
-        </div>
-
-        <div class="grid g2" style="grid-template-columns:minmax(0,1fr) minmax(0,380px);align-items:start">
-          <div class="panel-box">
-            <div class="panel-head"><h3>记忆条目</h3><span class="hint" id="memCount">3 条</span></div>
-            <table>
-              <thead><tr><th>内容</th><th>来源</th><th>置信度</th><th></th></tr></thead>
-              <tbody id="memTable"></tbody>
-            </table>
-          </div>
-
-          <div class="panel-box">
-            <div class="panel-head"><h3>召回测试</h3><span class="hint">top-k</span></div>
-            <div class="panel-body">
-              <div class="field"><label>查询</label><input class="input" id="memQuery" value="报告 引用 方案取舍" /></div>
-              <button class="btn btn-primary" style="width:100%" id="btnRecall">召回</button>
-              <div id="recallResult" class="small muted" style="margin-top:14px">输入查询后点击召回，展示相似度与来源。</div>
-              <div class="ev-payload" style="margin-top:16px">constraint: tenant_id = $1
-order by embedding &lt;=&gt; $2
-cross-tenant hits: 0</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ 权限与审计 ============ -->
-      <section class="view" id="view-security">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">Control Plane · Governance</div>
-            <h1 class="page-title">权限与审计</h1>
-            <p class="page-sub">身份、所有权、审批、审计四件事分开做；负向行为与正向一样可观察。</p>
-          </div>
-          <span class="tag ok">JWT HS256 · 四眼审批</span>
-        </div>
-
-        <div class="grid g2" style="align-items:start">
-          <div class="panel-box">
-            <div class="panel-head"><h3>四层隔离矩阵</h3><span class="hint">当前身份 tenant-a</span></div>
-            <table>
-              <thead><tr><th>层</th><th>本租户</th><th>跨租户</th><th>未知资源</th></tr></thead>
-              <tbody>
-                <tr><td><span>API</span></td><td><span class="tag ok">200</span></td><td><span class="tag bad">403</span></td><td><span class="tag bad">404</span></td></tr>
-                <tr><td><span>工具</span></td><td><span class="tag ok">允许</span></td><td><span class="tag bad">拒绝</span></td><td><span class="tag bad">不可见</span></td></tr>
-                <tr><td><span>记忆</span></td><td><span class="tag ok">召回</span></td><td><span class="tag bad">0 命中</span></td><td><span class="tag bad">404</span></td></tr>
-                <tr><td><span>Artifact</span></td><td><span class="tag ok">可读</span></td><td><span class="tag bad">403</span></td><td><span class="tag bad">404</span></td></tr>
-              </tbody>
-            </table>
-            <div class="panel-body" style="padding-top:0">
-              <div class="small muted">跨租户与未知 URI 返回同一个 ResourceNotFound，不泄露存在性。</div>
-            </div>
-          </div>
-
-          <div class="panel-box">
-            <div class="panel-head"><h3>审批队列</h3><span class="hint">写操作必须四眼</span></div>
-            <div id="approvalList"></div>
-          </div>
-        </div>
-
-        <div class="panel-box" style="margin-top:16px">
-          <div class="panel-head"><h3>审计流</h3><span class="hint">只追加 · policy_version + trace_id</span></div>
-          <table>
-            <thead><tr><th>时间</th><th>动作</th><th>主体</th><th>结果</th><th>trace</th></tr></thead>
-            <tbody id="auditTable"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- ============ Benchmark ============ -->
-      <section class="view" id="view-benchmark">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">Control Plane · Benchmark</div>
-            <h1 class="page-title">Benchmark</h1>
-            <p class="page-sub">同一用例、同一 Harness 下比较模型；分数只看提交后的 payload，不看模型自称完成。</p>
-          </div>
-          <div class="pill-tabs" id="benchFilter">
-            <span class="pill-tab active" data-f="all">全部</span>
-            <span class="pill-tab" data-f="executed">已执行</span>
-            <span class="pill-tab" data-f="planned">未执行</span>
-          </div>
-        </div>
-
-        <div class="panel-box ledger ledger-3" style="margin-bottom:16px">
-          <div class="cell">
-            <div class="k">已执行</div>
-            <div class="v">32</div>
-            <div class="f">确定性 run</div>
-          </div>
-          <div class="cell">
-            <div class="k">均分</div>
-            <div class="v">0.875</div>
-            <div class="f">mean score</div>
-          </div>
-          <div class="cell">
-            <div class="k">未执行</div>
-            <div class="v">64</div>
-            <div class="f">缺真实模型凭据</div>
-          </div>
-        </div>
-
-        <div class="panel-box">
-          <div class="panel-head"><h3>模型 × Harness 矩阵</h3><span class="hint" id="benchCount">32 组</span></div>
-          <table>
-            <thead><tr><th>模型</th><th>Harness</th><th>用例族</th><th>分数</th><th>事件</th><th>单任务成本</th><th>状态</th></tr></thead>
-            <tbody id="benchTable"></tbody>
-          </table>
-          <div class="panel-body" style="padding-top:0">
-            <div class="small muted">确定性模型只证明管道、评分器与溯源成立；真实模型质量结论需配置 Key 后重跑。</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ 模型接入 ============ -->
-      <section class="view" id="view-settings">
-        <div class="page-head">
-          <div>
-            <div class="eyebrow">Control Plane · Providers</div>
-            <h1 class="page-title">模型接入</h1>
-            <p class="page-sub">用中转站的 OpenAI 兼容端点横测多模型；Key 只保存在本机浏览器会话。</p>
-          </div>
-          <span class="tag warn">Key 不上传服务器</span>
-        </div>
-
-        <div class="panel-box" style="margin-bottom:16px">
-          <div class="panel-head"><h3>Provider 配置</h3><span class="hint">写入 sessionStorage</span></div>
-          <div class="panel-body">
-            <div class="grid g2">
-              <div class="field"><label>Base URL</label><input class="input" id="providerBase" value="https://aihubmix.com/v1" /></div>
-              <div class="field"><label>API Key</label><input class="input" id="providerKey" type="password" placeholder="sk-…（仅存本地）" /></div>
-            </div>
-            <div class="row" style="flex-wrap:wrap">
-              <button class="btn btn-primary" id="btnTestProvider">测试连接</button>
-              <button class="btn" id="btnSaveProvider">保存到本机</button>
-              <span class="small muted" id="providerStatus">未测试</span>
-            </div>
-            <div class="ev-payload" style="margin-top:16px">CORS 提示：多数中转站不允许浏览器直连 /v1/models。
-若测试失败，建议用本地 `scripts/bench_provider.py` 代理，或在后端跑 Benchmark。</div>
-          </div>
-        </div>
-
-        <div class="panel-box">
-          <div class="panel-head"><h3>可选中转站</h3><span class="hint">2026-12 调研 · 额度以站内为准</span></div>
-          <div class="panel-body">
-            <div class="grid g2" id="providerCards"></div>
-          </div>
-        </div>
-      </section>
-
-    </div>
+    <div class="topline" id="topline"></div>
+    <div class="content" id="app"></div>
   </main>
 </div>
 
+<div id="overlay"></div>
 <div class="toast-wrap" id="toasts"></div>
 
 <script>
-/* ================= 数据（内联快照；演示模式不请求网络） ================= */
-const DB = {
-  tenant: "tenant-a",
-  runs: [
-    { id: "task_8f31c2", goal: "检索受控语料，比较两套方案并产出带引用报告", tenant: "tenant-a", status: "completed", model: "deepseek-v4-flash", harness: "H2", events: 6, artifact: "report-8f31.md", elapsed: "12.4s" },
-    { id: "task_2c07aa", goal: "对同一问题跑 H1/H2 对照并记录差异", tenant: "tenant-a", status: "completed", model: "gemini-4-argon", harness: "H1", events: 6, artifact: "compare-2c07.md", elapsed: "9.8s" },
-    { id: "task_91be04", goal: "长任务：多轮检索 + 审批后归档（进行中）", tenant: "tenant-a", status: "recovering", model: "claude-sonnet-5", harness: "H2", events: 3, artifact: "—", elapsed: "48.1s" }
-  ],
-  tools: [
-    { name: "search_documents", desc: "受控语料检索，只读", visible: true, approval: false, call: "允许", tone: "ok" },
-    { name: "write_report", desc: "写报告并归档，副作用", visible: true, approval: true, call: "需审批", tone: "warn" },
-    { name: "http_fetch", desc: "外部 HTTP，未授予该租户", visible: false, approval: false, call: "不可见", tone: "bad" }
-  ],
-  skills: [
-    { name: "research-brief", version: "1.4.0", state: "已加载", checksum: "9f2c…a71e" },
-    { name: "report-writer", version: "2.1.0", state: "已加载", checksum: "4d8b…c093" },
-    { name: "spreadsheet-ops", version: "0.9.2", state: "待加载", checksum: "e61a…7f44" }
-  ],
-  memories: {
-    "tenant-a": [
-      { id: "m1", content: "用户偏好：报告先给结论，再给证据链。", source: "conversation", confidence: 0.93 },
-      { id: "m2", content: "项目约定：所有产物写入 artifacts/ 并按租户隔离。", source: "skill:report-writer", confidence: 0.88 },
-      { id: "m3", content: "上次结论：H2 在外置上下文下更稳，但成本高 18%。", source: "run:task_2c07aa", confidence: 0.81 }
+/* ============================================================
+   0. 快照数据（来源：docs/verification-log.md、docs/evidence、
+      benchmark/results/dev-run.json、.dev/soak-v3.json）
+   ============================================================ */
+const SNAPSHOT_AT = "2026-12-03T03:16Z";
+const ARTIFACT = {
+  uri: "local://29c5e9e991247c680215a5f6e53ede684b49f0bf1afb7565745b3efcfc7e39c6.md",
+  sha256: "29c5e9e991247c680215a5f6e53ede684b49f0bf1afb7565745b3efcfc7e39c6",
+  size: 189,
+  media: "text/markdown",
+  preview: "# Crash-safe execution briefing\n\n- [doc-recovery] Committing one step before the next makes replay the recovery plan.\n- [doc-fencing] A worker that lost its lease must be unable to append."
+};
+const REF_HASH = "8ce764b19143079e5bc67622dbf8615f9288ba09b3ca8b3348ba666e329dd753";
+
+const GOAL = "Compile a cited briefing on crash-safe agent execution";
+
+const EV = (seq, type, fence, at, payload, summary) => ({ seq, type, fence, at, payload, summary });
+
+const EV_NORMAL = [
+  EV(1, "TASK_CREATED", 1, "18:41:12.004", {
+    goal: GOAL, harness_version: "demo-v1",
+    model_config: { provider: "deterministic", model: "demo-scripted-v1" },
+    budget: { max_tokens: 2000, max_tool_calls: 4 }
+  }, "任务与 attempt 在同一事务内落库"),
+  EV(2, "MODEL_RESULT_COMMITTED", 1, "18:41:12.318", {
+    step: 1, plan: ["sources_retrieved", "claims_grounded", "report_written"],
+    milestones: [], tokens: { input: 812, output: 143 }
+  }, "模型提交检索计划：3 个 milestone"),
+  EV(3, "TOOL_RESULT_COMMITTED", 1, "18:41:12.522", {
+    tool: "search_documents", server: "research-lab",
+    idempotency_key: "demo-tenant/6f2a…/step-2/search_documents",
+    request_hash: "sha256:4b1d…9c02", attempt_count: 1, hits: 2
+  }, "只读检索返回 2 条受控语料"),
+  EV(4, "MODEL_RESULT_COMMITTED", 1, "18:41:12.731", {
+    step: 2, action: "call_tool", tool: "write_report", approval_id: "ap_7f31c2"
+  }, "模型请求写入报告，进入审批门禁"),
+  EV(5, "TOOL_RESULT_COMMITTED", 1, "18:41:12.902", {
+    tool: "write_report", server: "research-lab",
+    idempotency_key: "demo-tenant/6f2a…/step-3/write_report",
+    request_hash: "sha256:9e77…11af", attempt_count: 1,
+    artifact_uri: ARTIFACT.uri, sha256: ARTIFACT.sha256
+  }, "审批通过后写入产物，幂等键记录一次尝试"),
+  EV(6, "MODEL_RESULT_COMMITTED", 1, "18:41:13.118", {
+    step: 3, final: true, milestones: ["sources_retrieved", "claims_grounded", "report_written"]
+  }, "收尾提交，3/3 milestone 达成")
+];
+
+const EV_RECOVERY = [
+  EV(1, "TASK_CREATED", 1, "19:02:10.004", { goal: GOAL, harness_version: "demo-v1", budget: { max_tokens: 2000, max_tool_calls: 4 } }, "attempt 1 领取租约并创建任务"),
+  EV(2, "MODEL_RESULT_COMMITTED", 1, "19:02:10.226", { step: 1, plan: ["sources_retrieved", "claims_grounded", "report_written"], tokens: { input: 809, output: 141 } }, "第 2 个事件后进程被外部 SIGKILL"),
+  EV(3, "TASK_STARTED", 2, "19:02:18.334", { attempt: 2, resumed_from_seq: 2 }, "reaper 回收后 attempt 2 接管，重放已提交前缀"),
+  EV(4, "TOOL_RESULT_COMMITTED", 2, "19:02:18.560", { tool: "search_documents", idempotency_key: "demo-tenant/8c14…/step-2/search_documents", request_hash: "sha256:4b1d…9c02", attempt_count: 1, hits: 2 }, "复用已提交的事件，不重复副作用"),
+  EV(5, "MODEL_RESULT_COMMITTED", 2, "19:02:18.771", { step: 2, action: "call_tool", tool: "write_report", approval_id: "ap_8a02d1" }, "审批记录已存在，直接继续"),
+  EV(6, "TOOL_RESULT_COMMITTED", 2, "19:02:18.948", { tool: "write_report", attempt_count: 1, artifact_uri: ARTIFACT.uri, sha256: ARTIFACT.sha256 }, "写入产物；seq 1–6 无缺口"),
+  EV(7, "MODEL_RESULT_COMMITTED", 2, "19:02:19.150", { step: 3, final: true, state_hash: REF_HASH }, "归一化哈希与不中断参照一致")
+];
+
+const TASKS = [
+  {
+    id: "6f2a9c1e-4b7d-4a02-9e11-7c5d3a8b1f04",
+    goal: GOAL, status: "SUCCEEDED", harness: "demo-v1",
+    model: { provider: "deterministic", model: "demo-scripted-v1" },
+    budget: { max_tokens: 2000, max_tool_calls: 4 },
+    created: "2026-12-02T18:41:12Z", elapsed: "1.1s", ref: "D9 · shot normal",
+    events: EV_NORMAL,
+    attempts: [
+      { n: 1, owner: "demo-worker-41872", status: "COMPLETED", fence: 1, retry: 0, lease: 30, from: 1, to: 6 }
     ],
-    "tenant-b": [
-      { id: "m4", content: "访客租户：只读演示数据，不允许写入。", source: "policy", confidence: 1.0 },
-      { id: "m5", content: "访客租户：不可读取 tenant-a 的任何产物。", source: "policy", confidence: 1.0 }
+    artifact: ARTIFACT,
+    state: { model_calls: 3, tool_calls: 2, artifact_refs: [ARTIFACT.uri], last_event_seq: 6, waiting_approval: false },
+    state_hash: REF_HASH,
+    reads: [
+      { who: "demo-analyst（owner）", result: "200", ok: true },
+      { who: "demo-intruder（其他用户）", result: "404 ResourceNotFound", ok: false },
+      { who: "local://unknown…", result: "404 ResourceNotFound", ok: false }
     ]
   },
-  approvals: [
-    { id: "ap_77", action: "write_report", task: "task_91be04", by: "demo-user", state: "pending", age: "2 分钟" },
-    { id: "ap_78", action: "artifact.delete", task: "task_8f31c2", by: "demo-user", state: "pending", age: "5 分钟" }
-  ],
-  audit: [
-    { t: "18:42:07", action: "approval.requested", subject: "demo-user", result: "ok", trace: "ap_77" },
-    { t: "18:42:06", action: "tool.denied", subject: "tenant-b", result: "403", trace: "http_fetch" },
-    { t: "18:41:59", action: "artifact.read", subject: "tenant-a", result: "ok", trace: "report-8f31.md" },
-    { t: "18:41:52", action: "memory.recall", subject: "tenant-a", result: "3 hits", trace: "q_2c07" }
-  ],
-  bench: [
-    { model: "deepseek-v4-flash", harness: "H1", family: "mixed", score: 0.82, events: 6, cost: 0.0019, state: "executed" },
-    { model: "deepseek-v4-flash", harness: "H2", family: "mixed", score: 0.91, events: 6, cost: 0.0026, state: "executed" },
-    { model: "gemini-4-argon", harness: "H1", family: "mixed", score: 0.78, events: 6, cost: 0.0031, state: "executed" },
-    { model: "gemini-4-argon", harness: "H2", family: "mixed", score: 0.88, events: 6, cost: 0.0040, state: "executed" },
-    { model: "claude-sonnet-5", harness: "H1", family: "mixed", score: 0.86, events: 6, cost: 0.0062, state: "executed" },
-    { model: "claude-sonnet-5", harness: "H2", family: "mixed", score: 0.93, events: 6, cost: 0.0078, state: "executed" },
-    { model: "glm-5.3", harness: "H1", family: "mixed", score: 0.74, events: 6, cost: 0.0011, state: "executed" },
-    { model: "glm-5.3", harness: "H2", family: "mixed", score: 0.85, events: 6, cost: 0.0015, state: "executed" },
-    { model: "gpt-5.5", harness: "H1", family: "structured", score: null, events: 0, cost: 0, state: "planned" },
-    { model: "gpt-5.5", harness: "H2", family: "artifact", score: null, events: 0, cost: 0, state: "planned" }
-  ],
-  providers: [
-    { name: "OpenRouter", base: "https://openrouter.ai/api/v1", quota: "免费 :free 模型每日 50 次（20 次/分钟）", models: "400+ 模型、70+ 厂商", note: "需代理；买满 10 credits 后上限升到 1000/天", tone: "info" },
-    { name: "AiHubMix", base: "https://aihubmix.com/v1", quota: "永久免费测试层；新用户免费模型各 10 次", models: "855 个模型，含 GPT-5.5 / Gemini 3 免费版", note: "国内直连，OpenAI 与 Anthropic 双协议", tone: "ok" },
-    { name: "硅基流动 SiliconFlow", base: "https://api.siliconflow.cn/v1", quota: "实名认证领 16 元通用券（活动至 2026-12-31）", models: "DeepSeek / Qwen / GLM 等 100+", note: "国内直连，适合开源模型横测", tone: "ok" },
-    { name: "302.AI", base: "https://api.302.ai/v1", quota: "注册填邀请码得 $1", models: "全量主流模型，按需付费", note: "零月费，余额长期有效", tone: "info" },
-    { name: "神马中转", base: "", quota: "注册送 $0.2，每日签到再加", models: "2557 个多模态模型", note: "域名与端点以站内文档为准", tone: "warn" },
-    { name: "Y-API", base: "", quota: "注册送 $1；充值 1:10", models: "48+ 模型，含免费 deepseek-v4-flash", note: "免费模型可能随时转为计费", tone: "warn" }
-  ]
+  {
+    id: "8c14b7d2-1a95-4f60-8e33-2b9d5c7a0e61",
+    goal: GOAL, status: "SUCCEEDED", harness: "demo-v1",
+    model: { provider: "deterministic", model: "demo-scripted-v1" },
+    budget: { max_tokens: 2000, max_tool_calls: 4 },
+    created: "2026-12-02T19:02:10Z", elapsed: "9.1s", ref: "D10-002 · 外部 SIGKILL",
+    events: EV_RECOVERY,
+    attempts: [
+      { n: 1, owner: "demo-worker-99602", status: "FAILED", fence: 1, retry: 0, lease: 5, from: 1, to: 2, note: "returncode -9（SIGKILL）" },
+      { n: 2, owner: "demo-worker-04118", status: "COMPLETED", fence: 2, retry: 1, lease: 30, from: 3, to: 7 }
+    ],
+    artifact: ARTIFACT,
+    state: { model_calls: 3, tool_calls: 2, artifact_refs: [ARTIFACT.uri], last_event_seq: 7, waiting_approval: false },
+    state_hash: REF_HASH,
+    reads: [
+      { who: "demo-analyst（owner）", result: "200", ok: true },
+      { who: "陈旧 Worker（fencing 1）", result: "409 拒绝提交", ok: false }
+    ]
+  },
+  {
+    id: "bench-0001-research-multistep",
+    goal: "Research a multi-step question and ground every claim in a source.",
+    status: "SUCCEEDED", harness: "h2-enhanced-v1",
+    model: { provider: "deepseek", model: "deepseek-flash" },
+    budget: { max_tokens: 60000, max_tool_calls: 20 },
+    created: "2026-12-02T17:01:50Z", elapsed: "0.4s", ref: "D8 · dev-run",
+    events: EV_NORMAL, attempts: [
+      { n: 1, owner: "bench-runner", status: "COMPLETED", fence: 1, retry: 0, lease: 30, from: 1, to: 6 }
+    ],
+    artifact: null,
+    state: { model_calls: 3, tool_calls: 2, artifact_refs: [], last_event_seq: 6, waiting_approval: false },
+    state_hash: REF_HASH, reads: []
+  },
+  {
+    id: "a71f3c88-2d64-4b19-b0e5-9f3a6c2d8e57",
+    goal: GOAL, status: "FAILED", harness: "demo-v1",
+    model: { provider: "deterministic", model: "demo-scripted-v1" },
+    budget: { max_tokens: 2000, max_tool_calls: 4 },
+    created: "2026-12-02T18:33:02Z", elapsed: "0.8s", ref: "D9 · shot approval-gate",
+    events: EV_NORMAL.slice(0, 3),
+    attempts: [
+      { n: 1, owner: "demo-worker-31209", status: "FAILED", fence: 1, retry: 0, lease: 30, from: 1, to: 3, note: "exit 3：缺少 APPROVED 记录" }
+    ],
+    artifact: null,
+    state: { model_calls: 1, tool_calls: 1, artifact_refs: [], last_event_seq: 3, waiting_approval: true },
+    state_hash: "—", reads: [],
+    reason: "没有 write_report 的 APPROVED 记录，Worker 退出 3；只有只读工具执行过，没有产物。"
+  },
+  {
+    id: "d90b5e14-7c33-4a86-9b21-0e4f8a6d2c73",
+    goal: GOAL, status: "SUCCEEDED", harness: "demo-v1",
+    model: { provider: "deterministic", model: "demo-scripted-v1" },
+    budget: { max_tokens: 2000, max_tool_calls: 4 },
+    created: "2026-12-02T18:36:41Z", elapsed: "1.0s", ref: "D9 · shot duplicate-effect",
+    events: EV_NORMAL, attempts: [
+      { n: 1, owner: "demo-worker-45510", status: "COMPLETED", fence: 1, retry: 0, lease: 30, from: 1, to: 6 }
+    ],
+    artifact: ARTIFACT,
+    state: { model_calls: 3, tool_calls: 2, artifact_refs: [ARTIFACT.uri], last_event_seq: 6, waiting_approval: false },
+    state_hash: REF_HASH, reads: [{ who: "重复调用 write_report", result: "同一响应封套 · attempt_count=1", ok: true }]
+  }
+];
+
+const TOOLS = [
+  {
+    name: "search_documents", server: "research-lab", version: "0.1.0", risk: "low",
+    scopes: ["tools:call"], approval: "not_required", visibility: "all", enabled: true,
+    checksum: "sha256:5a91c0…7bd2",
+    schema: { type: "object", properties: { query: { type: "string" }, limit: { type: "integer", default: 5 } }, required: ["query"] }
+  },
+  {
+    name: "write_report", server: "research-lab", version: "0.1.0", risk: "high",
+    scopes: ["tools:write"], approval: "required", visibility: "analyst", enabled: true,
+    checksum: "sha256:2f70ab…c41e",
+    schema: { type: "object", properties: { title: { type: "string" }, body: { type: "string" } }, required: ["title", "body"] }
+  },
+  {
+    name: "http_fetch", server: "research-lab", version: "0.1.0", risk: "medium",
+    scopes: ["tools:network"], approval: "required", visibility: "none", enabled: false,
+    checksum: "sha256:8c31de…40aa",
+    schema: { type: "object", properties: { url: { type: "string" } }, required: ["url"] }
+  }
+];
+
+const INVOCATIONS = [
+  { key: "demo-tenant/6f2a…/step-2/search_documents", hash: "sha256:4b1d…9c02", status: "SUCCEEDED", attempts: 1, result: "hits=2" },
+  { key: "demo-tenant/6f2a…/step-3/write_report", hash: "sha256:9e77…11af", status: "SUCCEEDED", attempts: 1, result: "artifact" },
+  { key: "demo-tenant/d90b…/step-3/write_report", hash: "sha256:9e77…11af", status: "SUCCEEDED", attempts: 1, result: "same envelope" },
+  { key: "demo-tenant/a71f…/step-3/write_report", hash: "sha256:9e77…11af", status: "FAILED", attempts: 0, result: "approval missing" }
+];
+
+const SKILLS = [
+  {
+    id: "research-brief", version: "1.4.0", entrypoint: "skills/research_brief.py",
+    desc: "多源检索、逐条引用，产出可审阅的简报。",
+    checksum: "sha256:9f2c0a…a71e", budget: { max_tool_calls: 4, max_tokens: 2000 },
+    tools: [{ name: "search_documents", risk: "low", approval: "not_required" }, { name: "write_report", risk: "high", approval: "required" }]
+  },
+  {
+    id: "report-writer", version: "2.1.0", entrypoint: "skills/report_writer.py",
+    desc: "把结构化结论渲染为带 artifact 引用的报告。",
+    checksum: "sha256:4d8b71…c093", budget: { max_tool_calls: 6, max_tokens: 8000 },
+    tools: [{ name: "write_report", risk: "high", approval: "required" }]
+  },
+  {
+    id: "spreadsheet-ops", version: "0.9.2", entrypoint: "skills/spreadsheet_ops.py",
+    desc: "本地表格读写；当前租户未授予。",
+    checksum: "sha256:e61a3c…7f44", budget: { max_tool_calls: 8, max_tokens: 6000 },
+    tools: [{ name: "sheet_write", risk: "high", approval: "required" }]
+  }
+];
+
+const MEM0 = [
+  { id: "m1", tenant: "demo-tenant", user: "demo-analyst", kind: "preference", content: "报告先给结论，再给证据链。", visibility: "private", confidence: 0.93, source: "task 6f2a… seq 6", created: "2026-12-02", status: "active" },
+  { id: "m2", tenant: "demo-tenant", user: "demo-analyst", kind: "convention", content: "所有产物写入 local:// 并按租户隔离归属。", visibility: "tenant", confidence: 0.88, source: "skill research-brief", created: "2026-12-02", status: "active" },
+  { id: "m3", tenant: "demo-tenant", user: "demo-analyst", kind: "insight", content: "H2 增加记忆与技能披露后更稳，但成本高 18%。", visibility: "tenant", confidence: 0.81, source: "task 8c14… seq 7", created: "2026-12-02", status: "active" },
+  { id: "m4", tenant: "demo-tenant", user: "demo-analyst", kind: "fact", content: "旧结论：H1 优于 H2。", visibility: "tenant", confidence: 0.55, source: "task older", created: "2026-11-28", status: "superseded", superseded_by: "m3" },
+  { id: "m5", tenant: "demo-tenant", user: "demo-analyst", kind: "note", content: "(tombstone)", visibility: "private", confidence: 0.7, source: "已遗忘", created: "2026-11-27", status: "tombstone" }
+];
+
+const PROVIDERS = [
+  { name: "AiHubMix", base: "https://aihubmix.com/v1", note: "国内直连，OpenAI / Anthropic 双协议", quota: "新用户免费模型各 10 次" },
+  { name: "SiliconFlow", base: "https://api.siliconflow.cn/v1", note: "国内直连，开源模型横测", quota: "实名领 16 元券（至 2026-12-31）" },
+  { name: "OpenRouter", base: "https://openrouter.ai/api/v1", note: "需代理，400+ 模型", quota: ":free 每日 50 次" },
+  { name: "302.AI", base: "https://api.302.ai/v1", note: "按需付费，余额长期有效", quota: "注册得 $1" }
+];
+
+const ENDPOINTS = [
+  ["GET", "/health/live", "存活探针", "200"],
+  ["GET", "/health/ready", "持久化适配器状态", "200"],
+  ["GET", "/v1/info", "项目与脚手架版本", "200"],
+  ["POST", "/v1/tasks", "创建任务（client_request_id 幂等）", "201"],
+  ["GET", "/v1/tasks/{id}", "读取自己拥有的任务", "200 / 404"],
+  ["GET", "/v1/tasks/{id}/events?after=seq", "增量读取事件", "200"],
+  ["POST", "/v1/tasks/{id}/cancel", "取消任务或请求取消", "200"],
+  ["POST", "/v1/tasks/{id}/approvals", "请求审批（独立 scope）", "200"],
+  ["POST", "/v1/approvals/{id}/decision", "审批决策（四眼）", "200"],
+  ["POST", "/v1/benchmark-runs", "适配器未实现前", "501"]
+];
+
+const BENCH_CASES = [
+  "research-multistep", "structured-report", "cross-tool-chain", "large-tool-result",
+  "skill-selection", "preference-recall", "conflicting-fact-update", "approval-resume"
+];
+const BENCH_COLS = [
+  { key: "h1-deepseek", harness: "h1-basic-v1", model: "deepseek-flash" },
+  { key: "h1-claude", harness: "h1-basic-v1", model: "claude-sonnet-5" },
+  { key: "h2-deepseek", harness: "h2-enhanced-v1", model: "deepseek-flash" },
+  { key: "h2-claude", harness: "h2-enhanced-v1", model: "claude-sonnet-5" }
+];
+const BENCH_SCORES = {
+  "research-multistep": [1, 1, 1, 1],
+  "structured-report": [0, 0, 0, 0],
+  "cross-tool-chain": [1, 1, 1, 1],
+  "large-tool-result": [1, 1, 1, 1],
+  "skill-selection": [1, 1, 1, 1],
+  "preference-recall": [1, 1, 1, 1],
+  "conflicting-fact-update": [1, 1, 1, 1],
+  "approval-resume": [1, 1, 1, 1]
 };
 
-/* ================= 通用工具 ================= */
-const $ = (s, root = document) => root.querySelector(s);
-const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
+const AUDIT0 = [
+  { t: "19:02:19", actor: "demo-tenant/demo-analyst", action: "artifact.write", resource: "local://29c5e9…md", decision: "allow", policy: "demo-policy-v1", trace: "8c14b7d2" },
+  { t: "19:02:18", actor: "demo-tenant/demo-reviewer", action: "approval.decide", resource: "ap_8a02d1", decision: "approve", policy: "demo-policy-v1", trace: "8c14b7d2" },
+  { t: "18:41:12", actor: "demo-tenant/demo-intruder", action: "artifact.read", resource: ARTIFACT.uri, decision: "deny · 404", policy: "demo-policy-v1", trace: "6f2a9c1e" },
+  { t: "18:33:02", actor: "demo-tenant/demo-analyst", action: "tool.invoke:write_report", resource: "ap_7f31c2", decision: "deny · no approval", policy: "demo-policy-v1", trace: "a71f3c88" },
+  { t: "18:32:58", actor: "demo-tenant/demo-analyst", action: "memory.recall", resource: "kind=preference", decision: "allow · 1 hit", policy: "demo-policy-v1", trace: "a71f3c88" }
+];
+
+const APPROVALS0 = [
+  { id: "ap_7f31c2", task: "6f2a9c1e", action: "write_report", scope: "tools:write", requester: "demo-analyst", status: "PENDING", expiresIn: 240, policy: "demo-policy-v1" },
+  { id: "ap_8a02d1", task: "8c14b7d2", action: "write_report", scope: "tools:write", requester: "demo-analyst", status: "CONSUMED", expiresIn: 0, policy: "demo-policy-v1" },
+  { id: "ap_5c11e0", task: "d90b5e14", action: "http_fetch", scope: "tools:network", requester: "demo-analyst", status: "REJECTED", expiresIn: 0, policy: "demo-policy-v1" }
+];
+
+/* ============================================================
+   1. 状态
+   ============================================================ */
+const S = {
+  route: "overview",
+  actor: "demo-analyst",
+  taskId: null,
+  tab: "events",
+  taskFilter: "all",
+  benchSel: null,
+  toolSel: "search_documents",
+  toolIdentity: "analyst",
+  memTenant: "demo-tenant",
+  memKind: "all",
+  memKindWrite: "preference",
+  recall: null,
+  tasks: TASKS.map(t => ({ ...t })),
+  approvals: APPROVALS0.map(a => ({ ...a })),
+  audit: AUDIT0.map(a => ({ ...a })),
+  memories: MEM0.map(m => ({ ...m })),
+  api: {
+    base: localStorage.getItem("aegisloop.base") || "http://127.0.0.1:8000",
+    token: localStorage.getItem("aegisloop.token") || "local-dev-token",
+    mode: "snapshot",
+    health: null,
+    info: null,
+    error: ""
+  },
+  palette: { open: false, q: "", idx: 0 },
+  modal: null,
+  openEvents: new Set(),
+  expandedSkill: null
+};
+
+/* ============================================================
+   2. 基础工具
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const shortHash = h => h && h !== "—" ? h.slice(0, 8) + "…" + h.slice(-4) : "—";
 
 function toast(msg, tone = "") {
   const el = document.createElement("div");
   el.className = "toast " + tone;
   el.textContent = msg;
   $("#toasts").appendChild(el);
-  setTimeout(() => el.remove(), 3200);
+  setTimeout(() => el.remove(), 3400);
+}
+function copyText(text) {
+  navigator.clipboard?.writeText(text).then(
+    () => toast("已复制到剪贴板", "ok"),
+    () => toast("复制失败，请手动选择", "bad")
+  );
+}
+function relTime(iso) {
+  const d = new Date(iso);
+  const diff = (Date.now() - d.getTime()) / 1000;
+  if (diff < 60) return Math.max(1, Math.round(diff)) + " 秒前";
+  if (diff < 3600) return Math.round(diff / 60) + " 分钟前";
+  if (diff < 86400) return Math.round(diff / 3600) + " 小时前";
+  return Math.round(diff / 86400) + " 天前";
+}
+function uuid() {
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+function statusMeta(s) {
+  return ({
+    SUCCEEDED: ["ok", "成功"], RUNNING: ["info", "运行中"], PENDING: ["neutral", "待领取"],
+    WAITING_APPROVAL: ["warn", "等待审批"], CANCELING: ["warn", "取消中"], CANCELED: ["neutral", "已取消"],
+    FAILED: ["bad", "失败"], COMPLETED: ["ok", "完成"], QUEUED: ["neutral", "排队"],
+    LEASED: ["info", "已租用"], RETRY_SCHEDULED: ["warn", "待重试"]
+  })[s] || ["neutral", s];
+}
+const statusTag = s => { const [t, l] = statusMeta(s); return `<span class="tag ${t}">${l}</span>`; };
+
+/* ============================================================
+   3. API 适配（可离线）
+   ============================================================ */
+async function apiFetch(path, opts = {}) {
+  const { base, token } = S.api;
+  const res = await fetch(base.replace(/\/$/, "") + path, {
+    ...opts,
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token,
+      ...(opts.headers || {})
+    }
+  });
+  let body = null;
+  try { body = await res.json(); } catch { body = null; }
+  if (!res.ok) {
+    const detail = body && (body.detail || body.error || JSON.stringify(body));
+    throw new Error("HTTP " + res.status + (detail ? " · " + detail : ""));
+  }
+  return body;
 }
 
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+async function probeApi(silent = true) {
+  try {
+    const [health, info] = await Promise.all([
+      apiFetch("/health/ready"),
+      apiFetch("/v1/info").catch(() => null)
+    ]);
+    S.api.mode = "live";
+    S.api.health = health;
+    S.api.info = info;
+    S.api.error = "";
+    if (!silent) toast("已连接 " + S.api.base, "ok");
+    hydrateLiveTasks();
+    return true;
+  } catch (e) {
+    S.api.mode = "snapshot";
+    S.api.health = null;
+    S.api.error = location.protocol === "file:"
+      ? "file:// 无法跨域调用 API，请用 /console 同源打开"
+      : (e.message || "unreachable");
+    if (!silent) toast("连接失败：" + S.api.error, "bad");
+    return false;
+  } finally {
+    render();
+  }
 }
 
-/* ================= 视图切换 ================= */
-function showView(id) {
-  $$(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + id));
-  $$(".nav-item").forEach((n) => n.classList.toggle("active", n.dataset.view === id));
-  $$(".rail-btn[data-view]").forEach((n) => n.classList.toggle("active", n.dataset.view === id));
-  if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
+async function createTask(payload) {
+  const body = await apiFetch("/v1/tasks", { method: "POST", body: JSON.stringify(payload) });
+  const task = taskFromApi(body, []);
+  S.tasks.unshift(task);
+  rememberTaskId(body.id);
+  return task;
+}
+
+function rememberTaskId(id) {
+  try {
+    const ids = JSON.parse(localStorage.getItem("aegisloop.taskIds") || "[]");
+    const next = [id, ...ids.filter(x => x !== id)].slice(0, 20);
+    localStorage.setItem("aegisloop.taskIds", JSON.stringify(next));
+  } catch { /* ignore */ }
+}
+
+function taskFromApi(body, events) {
+  const modelCalls = events.filter(e => e.type === "MODEL_RESULT_COMMITTED").length;
+  const toolCalls = events.filter(e => e.type === "TOOL_RESULT_COMMITTED").length;
+  const last = events.length ? events[events.length - 1].seq : 0;
+  return {
+    id: body.id, goal: body.goal, status: body.status, harness: body.harness_version,
+    model: body.model_config || body.model, budget: body.budget,
+    created: body.created_at, elapsed: "—", ref: "LIVE · 本机 API",
+    events,
+    attempts: [],
+    artifact: null,
+    state: {
+      model_calls: modelCalls, tool_calls: toolCalls, artifact_refs: [],
+      last_event_seq: last, waiting_approval: body.status === "WAITING_APPROVAL"
+    },
+    state_hash: "—", reads: [], live: true
+  };
+}
+
+async function hydrateLiveTasks() {
+  let ids = [];
+  try { ids = JSON.parse(localStorage.getItem("aegisloop.taskIds") || "[]"); } catch { ids = []; }
+  if (!ids.length) return;
+  const keep = [];
+  for (const id of ids.slice(0, 20)) {
+    try {
+      const [body, events] = await Promise.all([
+        apiFetch(`/v1/tasks/${id}`),
+        loadTaskEvents(id)
+      ]);
+      const task = taskFromApi(body, events);
+      const i = S.tasks.findIndex(x => x.id === id);
+      if (i >= 0) S.tasks[i] = task; else S.tasks.unshift(task);
+      keep.push(id);
+    } catch { /* 404 or deleted: drop it */ }
+  }
+  localStorage.setItem("aegisloop.taskIds", JSON.stringify(keep));
+  render();
+}
+
+async function loadTaskEvents(id, after = 0) {
+  const rows = await apiFetch(`/v1/tasks/${id}/events?after=${after}`);
+  const map = { TASK_CREATED: "system", MODEL_RESULT_COMMITTED: "model", TOOL_RESULT_COMMITTED: "tool", APPROVAL_DECIDED: "warn", CHECKPOINT_WRITTEN: "system", TASK_CANCELED: "fail", TASK_CANCEL_REQUESTED: "warn", TASK_STARTED: "system" };
+  return rows.map(e => ({
+    seq: e.event_seq, type: e.event_type, fence: e.fencing_token,
+    at: new Date(e.created_at).toLocaleTimeString("zh-CN", { hour12: false }),
+    payload: e.payload,
+    summary: summarizeEvent(e.event_type, e.payload),
+    kind: map[e.event_type] || "system"
+  }));
+}
+
+function summarizeEvent(type, p) {
+  if (type === "TASK_CREATED") return "任务与 attempt 在同一事务落库";
+  if (type === "TASK_STARTED") return "Worker 领取租约并开始执行";
+  if (type === "MODEL_RESULT_COMMITTED") return p && p.final ? "模型提交最终结果" : "模型结果已提交，恢复时可复用";
+  if (type === "TOOL_RESULT_COMMITTED") return (p && p.tool ? p.tool + " " : "") + "工具结果已提交";
+  if (type === "APPROVAL_DECIDED") return "审批决策已落事件";
+  return "事件已提交";
+}
+
+/* ============================================================
+   4. 渲染骨架
+   ============================================================ */
+const ICONS = {
+  grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+  list: '<rect x="3.5" y="4.5" width="17" height="15" rx="4"/><path d="M10.5 9.2l4.6 2.8-4.6 2.8z" fill="currentColor" stroke="none"/>',
+  loop: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4h-4"/>',
+  hex: '<path d="M12 2.8l7.8 4.5v9.4L12 21.2 4.2 16.7V7.3z"/>',
+  dot: '<circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="2.6"/>',
+  shield: '<path d="M12 3.2l7 2.7v5.9c0 4.4-2.9 7.4-7 9-4.1-1.6-7-4.6-7-9V5.9z"/>',
+  bars: '<path d="M4 19V11M10 19V5M16 19v-5M22 19H2"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.5 12H2.1M21.9 12h-2.4M6.7 6.7L5 5M19 19l-1.7-1.7M6.7 17.3L5 19M19 5l-1.7 1.7"/>'
+};
+const icon = (name, size = 16) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">${ICONS[name] || ICONS.dot}</svg>`;
+
+const NAV = [
+  { group: "运行", items: [
+    { id: "overview", label: "总览", icon: "grid" },
+    { id: "tasks", label: "任务", icon: "list" },
+    { id: "recovery", label: "恢复", icon: "loop" }
+  ]},
+  { group: "治理", items: [
+    { id: "tools", label: "工具与技能", icon: "hex" },
+    { id: "memory", label: "长期记忆", icon: "dot" },
+    { id: "approvals", label: "审批与审计", icon: "shield" }
+  ]},
+  { group: "评估", items: [
+    { id: "benchmark", label: "基准", icon: "bars" }
+  ]},
+  { group: "", items: [
+    { id: "access", label: "接入与身份", icon: "gear" }
+  ]}
+];
+
+function currentNavId() {
+  if (S.route === "task") return "tasks";
+  return S.route;
+}
+
+function renderShell() {
+  $("#rail").innerHTML = `
+    <div class="rail-logo" data-act="go" data-view="overview" title="AegisLoop">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M5.5 15.5A7 7 0 1 1 12 5"/><path d="M18.5 8.5A7 7 0 0 1 12 19"/>
+        <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+      </svg>
+    </div>
+    ${["overview", "tasks", "recovery", "tools", "benchmark"].map(id => {
+      const item = NAV.flatMap(g => g.items).find(i => i.id === id);
+      return `<div class="rail-btn ${currentNavId() === id ? "active" : ""}" data-act="go" data-view="${id}" title="${item.label}">${icon(item.icon, 17)}</div>`;
+    }).join("")}
+    <div class="rail-spacer"></div>
+    <div class="rail-btn" data-act="palette" title="搜索 (⌘K)">${icon("gear", 17)}</div>
+    <div class="rail-avatar" title="demo-analyst · demo-tenant">A</div>`;
+
+  $("#sideNav").innerHTML = NAV.map(g => `
+    ${g.group ? `<div class="side-label">${g.group}</div>` : '<div class="side-label">&nbsp;</div>'}
+    ${g.items.map(i => {
+      const badge = navBadge(i.id);
+      return `<div class="nav-item ${currentNavId() === i.id ? "active" : ""}" data-act="go" data-view="${i.id}">
+        ${icon(i.icon, 14)}<span>${i.label}</span>${badge ? `<span class="nav-badge">${badge}</span>` : ""}
+      </div>`;
+    }).join("")}
+  `).join("");
+
+  const recent = S.tasks.slice(0, 4);
+  $("#sideRecent").innerHTML = `
+    <div class="side-label">最近任务</div>
+    ${recent.map(t => `
+      <div class="side-recent" data-act="open-task" data-id="${t.id}" title="${esc(t.goal)}">
+        <span class="d ${t.status === "SUCCEEDED" ? "ok" : t.status === "FAILED" ? "bad" : "warn"}"></span>
+        <span class="t">${esc(t.goal)}</span>
+      </div>`).join("")}`;
+
+  $("#topline").innerHTML = `
+    <button class="mode ${S.api.mode === "live" ? "live" : "snap"}" data-act="probe" title="点击重新探测运行时">
+      <i></i>${S.api.mode === "live" ? "LIVE · " + esc(S.api.base.replace(/^https?:\/\//, "")) : "SNAPSHOT · D10 证据"}
+    </button>
+    <div class="spacer"></div>
+    <div class="identity"><span class="dim">tenant</span> <b>demo-tenant</b> <span class="dim">·</span> <span>${esc(S.actor)}</span></div>
+    <div class="avatar" title="${esc(S.actor)}">${S.actor === "demo-reviewer" ? "R" : "A"}</div>`;
+}
+
+function navBadge(id) {
+  if (id === "tasks") return String(S.tasks.length);
+  if (id === "approvals") { const n = S.approvals.filter(a => a.status === "PENDING").length; return n ? String(n) : ""; }
+  if (id === "memory") return String(S.memories.filter(m => m.status === "active").length);
+  if (id === "benchmark") return "32/96";
+  return "";
+}
+
+function render() {
+  renderShell();
+  const view = {
+    overview: viewOverview, tasks: viewTasks, task: viewTask, recovery: viewRecovery,
+    tools: viewTools, memory: viewMemory, approvals: viewApprovals,
+    benchmark: viewBenchmark, access: viewAccess
+  }[S.route] || viewOverview;
+  $("#app").innerHTML = view();
+  renderOverlay();
   window.scrollTo(0, 0);
 }
-$$(".nav-item").forEach((n) => n.addEventListener("click", () => showView(n.dataset.view)));
-$$(".rail-btn[data-view]").forEach((n) => n.addEventListener("click", () => showView(n.dataset.view)));
-$$("[data-goto]").forEach((b) => b.addEventListener("click", () => showView(b.dataset.goto)));
-if (location.hash) showView(location.hash.slice(1));
 
-/* ================= 快捷键 ================= */
+const pageHead = (eyebrow, title, sub, actions = "") => `
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">${eyebrow}</div>
+      <h1 class="page-title">${title}</h1>
+      <p class="page-sub">${sub}</p>
+    </div>
+    <div class="head-actions">${actions}</div>
+  </div>`;
+
+/* ============================================================
+   5. 视图 · 总览
+   ============================================================ */
+function viewOverview() {
+  const live = S.api.mode === "live";
+  const liveMem = live && S.api.health?.persistence !== "postgres";
+  const invariants = [
+    { k: "事件连续性", v: "0", u: "缺口", tag: ["ok", "已验证"], f: "seq 1–7 连续，Reducer 拒绝跳跃", go: "recovery" },
+    { k: "租约回收", v: "101", u: "次", tag: ["ok", "已回收"], f: "30 分钟长稳中 reaper 接管 101 次", go: "recovery" },
+    { k: "副作用幂等", v: "203", u: "次校验", tag: ["ok", "attempt=1"], f: "同一幂等键重复调用，只留 1 次尝试", go: "tools" },
+    { k: "租户隔离", v: "0", u: "跨租户命中", tag: ["ok", "404 同构"], f: "未知 URI 与越权读取返回同一个错误", go: "memory" },
+    { k: "审批门禁", v: "3", u: "exit", tag: ["warn", "默认拒绝"], f: "无 APPROVED 时 Worker 退出且不产生产物", go: "approvals" },
+    { k: "重放一致性", v: "✓", u: "哈希相等", tag: ["ok", "D10-002"], f: "SIGKILL 后归一化哈希与参照一致", go: "recovery" }
+  ];
+  return `
+    ${pageHead("Runtime · Overview", "运行总览", "一个控制平面控制台：先证明事件、租约与授权是对的，再谈论模型质量。", `
+      <button class="btn" data-act="probe">探测运行时</button>
+      <button class="btn btn-primary" data-act="new-task">新建任务</button>
+    `)}
+
+    <div class="panel-box ledger">
+      ${invariants.map(i => `
+        <div class="cell" data-act="go" data-view="${i.go}">
+          <div class="cell-top"><span class="k">${i.k}</span><span class="tag ${i.tag[0]} plain">${i.tag[1]}</span></div>
+          <div class="v">${i.v}<small>${i.u}</small></div>
+          <div class="f">${i.f}</div>
+        </div>`).join("")}
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="panel-box">
+        <div class="panel-head">
+          <h3>最近任务</h3>
+          <span class="hint">${S.api.mode === "live" ? "LIVE 任务 + 证据快照" : "快照 · D9/D10"}</span>
+        </div>
+        <table>
+          <thead><tr><th>任务</th><th>状态</th><th>事件</th><th>用时</th></tr></thead>
+          <tbody>
+            ${S.tasks.slice(0, 5).map(t => `
+              <tr class="clickable" data-act="open-task" data-id="${t.id}">
+                <td><span>${esc(t.goal.slice(0, 34))}${t.goal.length > 34 ? "…" : ""}</span><span class="sub mono">${esc(t.id.slice(0, 12))} · ${t.live ? "LIVE" : "快照"}</span></td>
+                <td>${statusTag(t.status)}</td>
+                <td><span class="mono">${t.events.length} / ${t.state.last_event_seq}</span></td>
+                <td><span class="small dim">${esc(t.elapsed)}</span></td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+        <div class="strip">
+          <div class="s"><b>${S.tasks.filter(t => t.status === "SUCCEEDED").length}</b><span>成功</span></div>
+          <div class="s"><b>${S.tasks.filter(t => t.status === "FAILED").length}</b><span>失败</span></div>
+          <div class="s"><b>${S.tasks.reduce((n, t) => n + t.attempts.length, 0)}</b><span>attempts</span></div>
+          <div class="s"><b>6</b><span>已提交事件 / 单任务</span></div>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-head"><h3>运行时体检</h3><span class="hint">${S.api.mode === "live" ? "GET /health/ready" : "make env · READY"}</span></div>
+        <div class="panel-body" style="padding-top:6px">
+          <div class="kv"><span>持久化适配器</span><b>${live ? esc(S.api.health?.persistence || "—") : "postgres · 嵌入式 16.2"}</b></div>
+          <div class="kv"><span>pgvector</span><b>${liveMem ? "不适用（内存适配器）" : "0.6.2 · dim=8"}</b></div>
+          <div class="kv"><span>迁移链</span><b>${liveMem ? "不适用（内存适配器）" : "0001 → 0006（head）"}</b></div>
+          <div class="kv"><span>测试套件</span><b>161 passed · 1 skipped</b></div>
+          <div class="kv"><span>公开内容扫描</span><b>0 命中（树 + 历史）</b></div>
+          <div class="kv"><span>真实模型凭据</span><b style="color:var(--warn)">未配置</b></div>
+          <div class="kv"><span>API 端点</span><b>${esc(S.api.base)}</b></div>
+        </div>
+        <div class="strip">
+          <div class="s"><b>${S.api.mode === "live" ? "在线" : "离线"}</b><span>控制面连接</span></div>
+          <div class="s"><b>${esc(S.api.mode === "live" ? (S.api.health?.status || "ready") : "证据快照")}</b><span>数据来源</span></div>
+          <div class="s"><b>${S.api.mode === "live" ? "正常" : "未连接"}</b><span>最近探测</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-box" style="margin-top:16px">
+      <div class="panel-head"><h3>证据与复跑命令</h3><span class="hint">不在浏览器里伪造执行</span></div>
+      <div class="panel-body">
+        <div class="code" id="cmdBlock">make demo       # 五镜头：正常 / 恢复 / 越权 / 重复副作用 / 审批门禁
+make kill-demo  # 外部 SIGKILL，租约回收后续跑
+make soak       # 30 分钟长稳，周期注入崩溃与重复投递
+make scan       # 扫描凭据、路径与私有标识</div>
+        <div class="row wrap" style="margin-top:12px">
+          <button class="btn btn-sm" data-act="copy" data-text="make demo">复制 demo</button>
+          <button class="btn btn-sm" data-act="copy" data-text="make kill-demo">复制 kill-demo</button>
+          <button class="btn btn-sm" data-act="copy" data-text="make soak">复制 soak</button>
+          <span class="spacer"></span>
+          <span class="small dim">commit 87b7454 · 2026-12-03 · 3050 任务 / 0 失败 / 1800s</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   6. 视图 · 任务列表
+   ============================================================ */
+function viewTasks() {
+  return `
+    ${pageHead("Runtime · Tasks", "任务", "Task 是用户可见的目标；Attempt 是一次租约；Step 是模型、工具、记忆或审批动作。三者分开记账。", `
+      <button class="btn" data-act="go" data-view="recovery">查看恢复证据</button>
+      <button class="btn btn-primary" data-act="new-task">新建任务</button>
+    `)}
+    <div class="panel-box">
+      <div class="panel-head" style="border-bottom:0;padding-bottom:10px">
+        <div class="seg" id="taskFilter">
+          ${[["all", "全部"], ["SUCCEEDED", "成功"], ["FAILED", "失败"], ["RUNNING", "运行中"]].map(([k, l]) =>
+            `<button class="${S.taskFilter === k ? "on" : ""}" data-act="task-filter" data-f="${k}">${l}</button>`).join("")}
+        </div>
+        <input class="input" id="taskSearch" placeholder="筛选目标或 ID…" style="max-width:240px;margin-left:auto" />
+      </div>
+      <table>
+        <thead><tr><th>任务</th><th>状态</th><th>Harness</th><th>模型</th><th>事件</th><th>尝试</th><th>更新</th></tr></thead>
+        <tbody id="taskRows">${taskRows()}</tbody>
+      </table>
+    </div>`;
+}
+
+function taskRows() {
+  const q = ($("#taskSearch")?.value || "").toLowerCase();
+  const list = S.tasks.filter(t =>
+    (S.taskFilter === "all" || t.status === S.taskFilter) &&
+    (!q || (t.goal + " " + t.id).toLowerCase().includes(q))
+  );
+  if (!list.length) return `<tr><td colspan="7"><div class="empty">没有匹配的任务</div></td></tr>`;
+  return list.map(t => `
+    <tr class="clickable" data-act="open-task" data-id="${t.id}">
+      <td><span>${esc(t.goal)}</span><span class="sub mono">${esc(t.id.slice(0, 13))} · ${t.live ? "LIVE" : "证据快照"}</span></td>
+      <td>${statusTag(t.status)}</td>
+      <td><span class="small muted">${esc(t.harness)}</span></td>
+      <td><span class="small">${esc(t.model?.model || "—")}</span><span class="sub">${esc(t.model?.provider || "")}</span></td>
+      <td><span class="mono">${t.events.length ? t.events.length + " / " + t.state.last_event_seq : "—"}</span></td>
+      <td><span class="mono">${t.attempts.length}</span></td>
+      <td><span class="small dim">${t.created ? relTime(t.created) : "—"}</span></td>
+    </tr>`).join("");
+}
+
+/* ============================================================
+   7. 视图 · 任务详情
+   ============================================================ */
+function viewTask() {
+  const t = S.tasks.find(x => x.id === S.taskId);
+  if (!t) return `<div class="empty">任务不存在</div>`;
+  const tabs = [["events", "事件流"], ["attempts", "尝试"], ["state", "归约状态"], ["artifact", "产物"]];
+  return `
+    <div class="crumbs"><a data-act="go" data-view="tasks">任务</a><span>/</span><span class="mono">${esc(t.id.slice(0, 13))}</span></div>
+    <div class="page-head" style="padding-top:0">
+      <div>
+        <div class="eyebrow">Task · ${esc(t.harness)}</div>
+        <h1 class="page-title" style="font-size:28px">${esc(t.goal)}</h1>
+        <div class="row wrap" style="margin-top:12px">${statusTag(t.status)}
+          <span class="tag neutral plain mono">${esc(t.id)}</span>
+          <span class="tag neutral plain">${esc(t.ref)}</span>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button class="btn" data-act="copy" data-text="${esc(t.id)}">复制 ID</button>
+        ${["PENDING", "RUNNING", "WAITING_APPROVAL"].includes(t.status) ? `<button class="btn btn-danger" data-act="cancel-task" data-id="${esc(t.id)}">取消任务</button>` : ""}
+      </div>
+    </div>
+
+    <div class="panel-box ledger ledger-5">
+      <div class="cell"><div class="k">事件</div><div class="v">${t.events.length}</div><div class="f">last_event_seq ${t.state.last_event_seq}</div></div>
+      <div class="cell"><div class="k">模型调用</div><div class="v">${t.state.model_calls}</div><div class="f">只计已提交结果</div></div>
+      <div class="cell"><div class="k">工具调用</div><div class="v">${t.state.tool_calls}</div><div class="f">attempt_count 合计</div></div>
+      <div class="cell"><div class="k">尝试</div><div class="v">${t.attempts.length}</div><div class="f">fencing ${t.attempts.length ? t.attempts[t.attempts.length - 1].fence : 0}</div></div>
+      <div class="cell"><div class="k">产物</div><div class="v">${t.artifact ? 1 : 0}</div><div class="f">${t.artifact ? "sha256 已记录" : "无产物"}</div></div>
+    </div>
+
+    <div class="tabs">
+      ${tabs.map(([k, l]) => `<button class="${S.tab === k ? "on" : ""}" data-act="tab" data-tab="${k}">${l}</button>`).join("")}
+    </div>
+    <div style="margin-top:20px">${taskTab(t)}</div>`;
+}
+
+function taskTab(t) {
+  if (S.tab === "attempts") {
+    return `<div class="panel-box">
+      <div class="panel-head"><h3>Attempt 与租约</h3><span class="hint">租约过期 → reaper → fencing 递增</span></div>
+      <table>
+        <thead><tr><th>#</th><th>Owner</th><th>状态</th><th>Fencing</th><th>提交范围</th><th>重试</th><th>租约</th></tr></thead>
+        <tbody>
+          ${t.attempts.length ? t.attempts.map(a => `
+            <tr>
+              <td><span class="mono">${a.n}</span></td>
+              <td><span class="mono">${esc(a.owner)}</span><span class="sub">${esc(a.note || "")}</span></td>
+              <td>${statusTag(a.status)}</td>
+              <td><span class="mono">${a.fence}</span></td>
+              <td><span class="mono">seq ${a.from}–${a.to}</span></td>
+              <td><span class="mono">${a.retry}</span></td>
+              <td><span class="small muted">${a.lease}s</span></td>
+            </tr>`).join("") : `<tr><td colspan="7"><div class="empty">LIVE 任务尚未派发 Worker，暂无租约记录</div></td></tr>`}
+        </tbody>
+      </table>
+      <div class="panel-body" style="padding-top:0">
+        <div class="hint">过期 Worker 提交事件、Checkpoint 或工具结果时，fencing token 校验必须失败；客户端重连只是重放事件流，不属于 Worker 恢复。</div>
+      </div>
+    </div>`;
+  }
+  if (S.tab === "state") {
+    const state = {
+      task_id: t.id, goal: t.goal, harness_version: t.harness, status: t.status,
+      last_event_seq: t.state.last_event_seq, model_calls: t.state.model_calls,
+      tool_calls: t.state.tool_calls,
+      steps: t.events.filter(e => e.type !== "TASK_CREATED").map(e => ({
+        event_seq: e.seq, kind: e.type === "MODEL_RESULT_COMMITTED" ? "model" : e.type === "TOOL_RESULT_COMMITTED" ? "tool" : "system",
+        output_ref: e.payload?.artifact_uri || null, digest: e.payload?.sha256 ? e.payload.sha256.slice(0, 16) + "…" : null
+      })),
+      artifact_refs: t.state.artifact_refs, waiting_approval: t.state.waiting_approval
+    };
+    return `<div class="grid g2" style="align-items:start">
+      <div class="panel-box">
+        <div class="panel-head"><h3>TaskState（reduce 结果）</h3><span class="hint">纯函数 · 无时钟 · 无随机</span></div>
+        <div class="panel-body"><div class="code scroll">${esc(JSON.stringify(state, null, 2))}</div></div>
+      </div>
+      <div class="panel-box">
+        <div class="panel-head"><h3>为什么可以恢复</h3><span class="hint">checkpoint 只加速</span></div>
+        <div class="panel-body">
+          <div class="kv"><span>状态来源</span><b>task_events</b></div>
+          <div class="kv"><span>归一化哈希</span><b>${shortHash(t.state_hash)}</b></div>
+          <div class="kv"><span>事件缺口</span><b>0</b></div>
+          <div class="kv"><span>step 独立状态</span><b>由事件序列表达</b></div>
+          <div class="kv"><span>artifact_refs</span><b>${t.state.artifact_refs.length}</b></div>
+          <div class="hint" style="margin-top:14px">同一个事件序列必须得到同一个状态；恢复时读取已提交的模型输出、工具结果与审批决定，而不是重新触发副作用。</div>
+          <button class="btn btn-sm" style="margin-top:14px" data-act="copy" data-text="${esc(JSON.stringify(state))}">复制状态 JSON</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  if (S.tab === "artifact") {
+    if (!t.artifact) {
+      return `<div class="panel-box"><div class="empty">这个任务没有产物。${esc(t.reason || "")}</div></div>`;
+    }
+    return `<div class="grid g2" style="align-items:start">
+      <div class="panel-box">
+        <div class="panel-head"><h3>产物</h3><span class="hint">${esc(t.artifact.media)}</span></div>
+        <div class="panel-body">
+          <div class="kv"><span>URI</span><b style="word-break:break-all;text-align:right">${esc(t.artifact.uri)}</b></div>
+          <div class="kv"><span>SHA-256</span><b>${shortHash(t.artifact.sha256)}</b></div>
+          <div class="kv"><span>大小</span><b>${t.artifact.size} B</b></div>
+          <div class="kv"><span>归属</span><b>demo-tenant / demo-analyst</b></div>
+          <div class="code" style="margin-top:14px">${esc(t.artifact.preview)}</div>
+        </div>
+      </div>
+      <div class="panel-box">
+        <div class="panel-head"><h3>读取结果</h3><span class="hint">越权与未知同构</span></div>
+        <table>
+          <thead><tr><th>读取者</th><th>结果</th></tr></thead>
+          <tbody>${t.reads.map(r => `<tr><td>${esc(r.who)}</td><td><span class="tag ${r.ok ? "ok" : "bad"}">${esc(r.result)}</span></td></tr>`).join("")}</tbody>
+        </table>
+        <div class="panel-body" style="padding-top:0">
+          <div class="hint">未知 URI 与其他用户的产物都返回 <span class="mono">ResourceNotFound</span>，不泄露资源是否存在。</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // events
+  const groups = [];
+  t.events.forEach(e => {
+    const last = groups[groups.length - 1];
+    if (!last || last.fence !== e.fence) groups.push({ fence: e.fence, items: [e] });
+    else last.items.push(e);
+  });
+  return `<div class="panel-box">
+    <div class="panel-head">
+      <h3>事件流</h3>
+      <span class="hint">append-only · (task_id, event_seq)</span>
+      ${t.live ? `<button class="btn btn-sm" data-act="reload-events" data-id="${esc(t.id)}" style="margin-left:10px">同步状态</button>` : ""}
+    </div>
+    <div class="panel-body">
+      ${t.events.length ? groups.map(g => `
+        <div class="attempt-head">
+          <span class="ln">ATTEMPT · FENCING ${g.fence}</span>
+          <span class="conn"></span>
+          <span class="ln">${g.items.length} 个事件</span>
+        </div>
+        <div class="timeline">
+          ${g.items.map(e => `
+            <div class="ev ${eventKindColor(e)}">
+              <div class="ev-head">
+                <span class="mono dim">#${e.seq}</span>
+                <span class="ev-title">${esc(e.type)}</span>
+                <span class="tag neutral plain mono">f${e.fence}</span>
+                <span class="ev-time">${esc(e.at)}</span>
+              </div>
+              <div class="ev-body">${esc(e.summary || "")}</div>
+              <div class="row" style="margin-top:6px">
+                <button class="btn btn-sm btn-ghost" data-act="toggle-ev" data-seq="${e.seq}">
+                  ${S.openEvents.has(e.seq) ? "收起 payload" : "查看 payload"}
+                </button>
+                <button class="btn btn-sm btn-ghost" data-act="copy" data-text="${esc(JSON.stringify(e.payload, null, 2))}">复制</button>
+              </div>
+              ${S.openEvents.has(e.seq) ? `<div class="ev-payload">${esc(JSON.stringify(e.payload, null, 2))}</div>` : ""}
+            </div>`).join("")}
+        </div>`).join("") : `<div class="empty">还没有事件。${t.live ? "如果任务是 PENDING，需要 worker 领取租约后才会出现事件。" : ""}</div>`}
+    </div>
+  </div>`;
+}
+
+function eventKindColor(e) {
+  if (e.type === "TASK_CREATED" || e.type === "TASK_STARTED") return "system";
+  if (e.type === "MODEL_RESULT_COMMITTED") return "model";
+  if (e.type === "TOOL_RESULT_COMMITTED") return "tool";
+  if (e.type === "APPROVAL_DECIDED") return "warn";
+  if (e.type.startsWith("TASK_CANCEL")) return "fail";
+  return "system";
+}
+
+/* ============================================================
+   8. 视图 · 恢复
+   ============================================================ */
+function viewRecovery() {
+  const rec = S.tasks.find(t => t.ref.includes("SIGKILL")) || S.tasks[1];
+  const nodes = (from, to, cls = "") => {
+    let html = "";
+    for (let i = from; i <= to; i++) {
+      html += `<div class="node ${cls}" data-act="open-ev" data-id="${rec.id}" data-seq="${i}">${i}</div>`;
+      if (i < to) html += `<div class="conn"></div>`;
+    }
+    return html;
+  };
+  return `
+    ${pageHead("Runtime · Recovery", "恢复", "崩溃不丢事件。租约过期后由 reaper 回收，fencing token 拒绝陈旧提交，重放得到同一个哈希。", `
+      <button class="btn" data-act="copy" data-text="make kill-demo">复制 kill-demo</button>
+      <button class="btn btn-primary" data-act="go" data-view="tasks">查看任务</button>
+    `)}
+
+    <div class="panel-box ledger">
+      <div class="cell"><div class="cell-top"><span class="k">外部 SIGKILL</span><span class="tag ok plain">D10-002</span></div><div class="v">-9</div><div class="f">returncode，进程无清理机会</div></div>
+      <div class="cell"><div class="cell-top"><span class="k">被杀时事件</span><span class="tag warn plain">seq 1–3</span></div><div class="v">3</div><div class="f">TASK_CREATED + 2 次模型提交</div></div>
+      <div class="cell"><div class="cell-top"><span class="k">回收 attempts</span><span class="tag ok plain">reaper</span></div><div class="v">1</div><div class="f">5 秒租约到期后回到队列</div></div>
+      <div class="cell"><div class="cell-top"><span class="k">最终事件</span><span class="tag ok plain">无缺口</span></div><div class="v">7</div><div class="f">seq 1–7，attempt 2 从 seq 3 接管</div></div>
+      <div class="cell"><div class="cell-top"><span class="k">哈希一致</span><span class="tag ok plain">true</span></div><div class="v">✓</div><div class="f">与不中断参照完全相等</div></div>
+      <div class="cell"><div class="cell-top"><span class="k">长稳回收</span><span class="tag ok plain">30 min</span></div><div class="v">101</div><div class="f">3050 任务 / 0 失败 / 事件缺口 0</div></div>
+    </div>
+
+    <div class="panel-box" style="margin-top:16px">
+      <div class="panel-head"><h3>时间轴对比</h3><span class="hint">不中断参照 vs 外部 SIGKILL</span></div>
+      <div class="panel-body">
+        <div class="lanes">
+          <div class="lane">
+            <div class="lane-label"><b>不中断参照</b>单 attempt 跑完</div>
+            <div class="track">${nodes(1, 7, "ok")}</div>
+          </div>
+          <div class="lane">
+            <div class="lane-label"><b>外部 SIGKILL</b>attempt 1 → reaper → attempt 2</div>
+            <div class="track">
+              ${nodes(1, 3, "ok")}
+              <div class="kill"><i></i>SIGKILL @3</div>
+              <div class="conn dashed"></div>
+              <div class="node ghost">···</div>
+              <div class="conn dashed"></div>
+              ${nodes(4, 7, "ok")}
+            </div>
+          </div>
+        </div>
+        <div class="hint" style="margin-top:18px">
+          等待约 5 秒租约过期 → reaper 将 attempt 置为 RETRY_SCHEDULED → 新 Worker 领取租约，fencing token 从 1 增至 2 → 重放 seq 1–3 的已提交结果，从 seq 4 继续。
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px;align-items:start">
+      <div class="panel-box">
+        <div class="panel-head"><h3>归一化状态哈希</h3><span class="hint">normalized · 与进程无关</span></div>
+        <div class="panel-body">
+          <div class="kv"><span>不中断参照</span><b>${shortHash(REF_HASH)}</b></div>
+          <div class="kv"><span>SIGKILL 恢复</span><b>${shortHash(REF_HASH)}</b></div>
+          <div class="kv"><span>比较</span><b style="color:var(--ok)">相等</b></div>
+          <div class="code" style="margin-top:14px">${esc(REF_HASH)}</div>
+          <div class="hint" style="margin-top:12px">哈希只由事件内容与顺序决定：无时钟、无随机、无模型调用参与。</div>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-head"><h3>证据 D10-002</h3><span class="hint">docs/evidence/D10-002.md</span></div>
+        <div class="panel-body">
+          <div class="code scroll">${esc(JSON.stringify({
+            shot: "external-kill",
+            external_signal: "SIGKILL",
+            killed_returncode: -9,
+            events_at_kill: 3,
+            reaped_attempts: 1,
+            final_events: 7,
+            seqs_gap_free: true,
+            state_hash_matches_reference: true
+          }, null, 2))}</div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn btn-sm" data-act="copy" data-text="make kill-demo">复制复跑命令</button>
+            <button class="btn btn-sm btn-ghost" data-act="open-task" data-id="${rec.id}">打开该任务</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-box" style="margin-top:16px">
+      <div class="panel-head"><h3>边界</h3><span class="hint">不要过度声称</span></div>
+      <div class="panel-body">
+        <div class="kv"><span>部署范围</span><b>单机 · 5 秒租约</b></div>
+        <div class="kv"><span>未覆盖</span><b>网络分区、跨节点 reaper、心跳停止时序</b></div>
+        <div class="kv"><span>信号次数</span><b>只做一次 SIGKILL，未组合工具执行中点</b></div>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   9. 视图 · 工具与技能
+   ============================================================ */
+function viewTools() {
+  const ident = S.toolIdentity;
+  const visible = t => t.visibility === "all" || (t.visibility === "analyst" && ident === "analyst");
+  const sel = TOOLS.find(t => t.name === S.toolSel) || TOOLS[0];
+  const selVisible = visible(sel);
+  return `
+    ${pageHead("Runtime · Tools", "工具与技能", "工具先按可见性过滤，再鉴权与 schema 校验；Skill 版本固定、checksum 校验、按需披露。", `
+      <div class="seg">
+        ${[["analyst", "analyst"], ["reviewer", "reviewer"], ["guest", "guest"]].map(([k, l]) =>
+          `<button class="${ident === k ? "on" : ""}" data-act="tool-ident" data-i="${k}">${l}</button>`).join("")}
+      </div>
+    `)}
+
+    <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:start">
+      <div class="panel-box">
+        <div class="panel-head"><h3>工具目录</h3><span class="hint">visible → authorize → invoke</span></div>
+        <table>
+          <thead><tr><th>工具</th><th>风险</th><th>Scope</th><th>审批</th><th>可见</th></tr></thead>
+          <tbody>
+            ${TOOLS.map(t => {
+              const v = visible(t);
+              return `<tr class="clickable" data-act="tool-select" data-name="${t.name}" style="${v ? "" : "opacity:.45"}">
+                <td><span class="mono">${esc(t.name)}</span><span class="sub">${esc(t.server)} · ${esc(t.version)}</span></td>
+                <td><span class="tag ${t.risk === "high" ? "bad" : t.risk === "medium" ? "warn" : "ok"} plain">${t.risk}</span></td>
+                <td><span class="mono dim">${esc(t.scopes.join(", "))}</span></td>
+                <td><span class="tag ${t.approval === "required" ? "warn" : "neutral"}">${t.approval === "required" ? "需要" : "不需要"}</span></td>
+                <td><span class="tag ${v ? "ok" : "bad"}">${v ? "可见" : "不可见"}</span></td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+        <div class="panel-body" style="padding-top:0">
+          <div class="kv"><span>注册表 checksum</span><b>${esc(sel.checksum)}</b></div>
+          <div class="kv"><span>列表变更</span><b>拒绝（注册时钉住）</b></div>
+          <div class="kv"><span>未授权调用</span><b>403</b></div>
+          <div class="hint" style="margin-top:12px">${ident === "guest" ? "guest 没有 tools:write / tools:network：write_report 不会进入模型上下文。" : "没有权限的工具不会出现在模型上下文里；直接调用返回 403。"}</div>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-head"><h3>${esc(sel.name)}</h3><span class="hint">${selVisible ? "可调用" : "本身份不可见"}</span></div>
+        <div class="panel-body">
+          <div class="kv"><span>MCP server</span><b>${esc(sel.server)} ${esc(sel.version)}</b></div>
+          <div class="kv"><span>风险</span><b>${esc(sel.risk)}</b></div>
+          <div class="kv"><span>审批策略</span><b>${esc(sel.approval)}</b></div>
+          <div class="kv"><span>定义 checksum</span><b>${esc(sel.checksum)}</b></div>
+          <div class="kv"><span>启用</span><b>${sel.enabled ? "true" : "false"}</b></div>
+          <div class="hint" style="margin:14px 0 8px">input_schema</div>
+          <div class="code scroll" style="max-height:230px">${esc(JSON.stringify(sel.schema, null, 2))}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-box" style="margin-top:16px">
+      <div class="panel-head"><h3>幂等调用台账</h3><span class="hint">at-least-once · 不宣称 exactly-once</span></div>
+      <table>
+        <thead><tr><th>幂等键</th><th>请求哈希</th><th>状态</th><th>尝试次数</th><th>结果</th></tr></thead>
+        <tbody>
+          ${INVOCATIONS.map(i => `
+            <tr>
+              <td><span class="mono">${esc(i.key)}</span></td>
+              <td><span class="mono dim">${esc(i.hash)}</span></td>
+              <td><span class="tag ${i.status === "SUCCEEDED" ? "ok" : i.status === "UNKNOWN" ? "warn" : "bad"}">${esc(i.status)}</span></td>
+              <td><span class="mono">${i.attempts}</span></td>
+              <td><span class="small muted">${esc(i.result)}</span></td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+      <div class="panel-body" style="padding-top:0">
+        <div class="hint">相同幂等键复用不同参数会被拒绝（409）；下游既不能去重也不能查询时，记录进入 UNKNOWN，由对账器确认，而不是重放副作用。</div>
+      </div>
+    </div>
+
+    <div class="panel-box" style="margin-top:16px">
+      <div class="panel-head"><h3>Skill 清单</h3><span class="hint">metadata → 按需加载 manifest</span></div>
+      <table>
+        <thead><tr><th>Skill</th><th>版本</th><th>预算</th><th>checksum</th><th></th></tr></thead>
+        <tbody>
+          ${SKILLS.map(s => `
+            <tr class="clickable" data-act="toggle-skill" data-id="${esc(s.id)}">
+              <td><span class="mono">${esc(s.id)}</span><span class="sub">${esc(s.desc)}</span></td>
+              <td><span class="small muted">${esc(s.version)}</span></td>
+              <td><span class="mono dim">${s.budget.max_tool_calls} calls / ${s.budget.max_tokens} tok</span></td>
+              <td><span class="mono">${esc(s.checksum)}</span></td>
+              <td><span class="small dim">${S.expandedSkill === s.id ? "收起" : "展开"}</span></td>
+            </tr>
+            ${S.expandedSkill === s.id ? `<tr><td colspan="5" style="background:#08080b">
+              <div class="code">${esc(JSON.stringify({ entrypoint: s.entrypoint, tools: s.tools, budget: s.budget }, null, 2))}</div>
+            </td></tr>` : ""}`).join("")}
+        </tbody>
+      </table>
+      <div class="panel-body" style="padding-top:0">
+        <div class="hint">规划器在选中之前只看到 id / version / description；完整 manifest 在选中后才加载，checksum 不匹配则拒绝。</div>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   10. 视图 · 记忆
+   ============================================================ */
+function viewMemory() {
+  const list = S.memories.filter(m => m.tenant === S.memTenant);
+  const active = list.filter(m => m.status === "active");
+  return `
+    ${pageHead("Runtime · Memory", "长期记忆", "写入前过闸门，召回前先按租户过滤；遗忘写墓碑，不保留正文。", `
+      <div class="seg">
+        ${[["demo-tenant", "demo-tenant"], ["other-tenant", "other-tenant"]].map(([k, l]) =>
+          `<button class="${S.memTenant === k ? "on" : ""}" data-act="mem-tenant" data-t="${k}">${l}</button>`).join("")}
+      </div>
+    `)}
+
+    <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,380px);align-items:start">
+      <div class="panel-box">
+        <div class="panel-head"><h3>记忆条目</h3><span class="hint">${list.length} 条 · active ${active.length}</span></div>
+        <table>
+          <thead><tr><th>内容</th><th>类型</th><th>可见性</th><th>置信度</th><th></th></tr></thead>
+          <tbody>
+            ${list.length ? list.map(m => `
+              <tr>
+                <td><span style="${m.status === "tombstone" ? "color:var(--text-3);text-decoration:line-through" : ""}">${esc(m.content)}</span>
+                  <span class="sub">${esc(m.source)} · ${esc(m.created)}${m.status === "superseded" ? " · 已被 m3 取代" : ""}</span></td>
+                <td><span class="tag neutral plain mono">${esc(m.kind)}</span></td>
+                <td><span class="small muted">${esc(m.visibility)}</span></td>
+                <td><span class="mono">${m.confidence.toFixed(2)}</span></td>
+                <td>${m.status === "active" ? `<button class="btn btn-sm btn-ghost" data-act="forget" data-id="${m.id}">遗忘</button>` : `<span class="tag ${m.status === "tombstone" ? "bad" : "neutral"} plain">${m.status === "tombstone" ? "墓碑" : "取代"}</span>`}</td>
+              </tr>`).join("") : `<tr><td colspan="5"><div class="empty">${S.memTenant === "other-tenant" ? "该租户没有记忆。跨租户召回命中数为 0。" : "没有记忆条目"}</div></td></tr>`}
+          </tbody>
+        </table>
+        <div class="panel-body" style="padding-top:0">
+          <div class="hint">遗忘后正文清空、只留墓碑与时间；召回查询带 <span class="mono">WHERE tenant_id = $1</span>，先过滤再排序。</div>
+        </div>
+      </div>
+
+      <div class="grid" style="gap:16px">
+        <div class="panel-box">
+          <div class="panel-head"><h3>召回</h3><span class="hint">top-k</span></div>
+          <div class="panel-body">
+            <div class="field"><label>查询</label><input class="input" id="memQuery" value="报告 引用 方案取舍" /></div>
+            <div class="row">
+              <select class="select" id="memKind" style="max-width:130px">
+                ${["all", "preference", "convention", "insight", "fact"].map(k => `<option value="${k}" ${S.memKind === k ? "selected" : ""}>${k === "all" ? "全部类型" : k}</option>`).join("")}
+              </select>
+              <button class="btn btn-primary" style="flex:1" data-act="recall">召回</button>
+            </div>
+            <div style="margin-top:14px">
+              ${S.recall ? (S.recall.hits.length ? S.recall.hits.map(h => `
+                <div class="row" style="justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)">
+                  <span class="small">${esc(h.content.slice(0, 26))}…</span>
+                  <span class="mono dim">d=${h.distance.toFixed(2)}</span>
+                </div>`).join("") : `<div class="small dim">0 命中 · 跨租户不可见</div>`)
+                : `<div class="small dim">输入查询后召回，展示相似度与来源。</div>`}
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-head"><h3>写入</h3><span class="hint">MemoryWriteGate</span></div>
+          <div class="panel-body">
+            <div class="field"><label>内容</label><textarea class="textarea" id="memContent" placeholder="要长期保留的偏好、约定或结论…" style="min-height:64px"></textarea></div>
+            <div class="field-grid">
+              <div class="field"><label>类型</label>
+                <select class="select" id="memKindWrite">
+                  ${["preference", "convention", "insight", "fact"].map(k => `<option value="${k}">${k}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field"><label>可见性</label>
+                <select class="select" id="memVis"><option>private</option><option>tenant</option></select>
+              </div>
+            </div>
+            <button class="btn btn-primary" style="width:100%" data-act="mem-write">写入记忆</button>
+            <div class="hint" style="margin-top:10px">空内容、超长（&gt;2000）、public + secret 都会在写入前被拒绝。</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   11. 视图 · 审批与审计
+   ============================================================ */
+function viewApprovals() {
+  const pending = S.approvals.filter(a => a.status === "PENDING");
+  return `
+    ${pageHead("Runtime · Governance", "审批与审计", "写操作必须有时限内的 APPROVED 记录，且决策人不能是申请人；拒绝与放行以同等权重进入审计。", `
+      <div class="seg">
+        ${[["demo-analyst", "申请人 analyst"], ["demo-reviewer", "审批人 reviewer"]].map(([k, l]) =>
+          `<button class="${S.actor === k ? "on" : ""}" data-act="actor" data-a="${k}">${l}</button>`).join("")}
+      </div>
+    `)}
+
+    <div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:start">
+      <div class="panel-box">
+        <div class="panel-head"><h3>审批队列</h3><span class="hint">${pending.length} 待处理</span></div>
+        <div>
+          ${S.approvals.map(a => `
+            <div style="padding:16px 20px;border-bottom:1px solid var(--line)">
+              <div class="row" style="justify-content:space-between">
+                <div>
+                  <div class="mono">${esc(a.action)} <span class="dim">· ${esc(a.id)}</span></div>
+                  <div class="small dim" style="margin-top:4px">${esc(a.scope)} · 申请人 ${esc(a.requester)} · task ${esc(a.task)}</div>
+                </div>
+                <span class="tag ${a.status === "PENDING" ? "warn" : a.status === "APPROVED" || a.status === "CONSUMED" ? "ok" : a.status === "REJECTED" ? "bad" : "neutral"}">${a.status}</span>
+              </div>
+              <div class="row" style="margin-top:12px">
+                ${a.status === "PENDING" ? `
+                  <span class="small dim">剩余 <b class="mono" data-cd="${esc(a.id)}">${fmtCd(a.expiresIn)}</b></span>
+                  <div class="spacer"></div>
+                  <button class="btn btn-sm btn-primary" data-act="approve" data-id="${esc(a.id)}">通过</button>
+                  <button class="btn btn-sm btn-danger" data-act="reject" data-id="${esc(a.id)}">拒绝</button>` : ""}
+                ${a.status === "APPROVED" ? `<button class="btn btn-sm" data-act="consume" data-id="${esc(a.id)}">消费用一次</button>` : ""}
+                ${a.status === "CONSUMED" ? `<span class="small dim">已消费 · 单次有效</span>` : ""}
+                ${a.status === "REJECTED" ? `<span class="small dim">拒绝原因已写审计</span>` : ""}
+              </div>
+            </div>`).join("")}
+        </div>
+        <div class="panel-body">
+          <div class="hint">四眼规则：demo-analyst 不能审批自己发起的请求；切换身份或由 demo-reviewer 决策。审批过期后状态变为 EXPIRED，Worker 必须停止。</div>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-head"><h3>四层隔离矩阵</h3><span class="hint">当前身份 demo-analyst</span></div>
+        <table>
+          <thead><tr><th>层</th><th>本租户</th><th>跨租户</th><th>未知</th></tr></thead>
+          <tbody>
+            <tr><td>API</td><td><span class="tag ok">200</span></td><td><span class="tag bad">403</span></td><td><span class="tag bad">404</span></td></tr>
+            <tr><td>工具</td><td><span class="tag ok">允许</span></td><td><span class="tag bad">拒绝</span></td><td><span class="tag bad">不可见</span></td></tr>
+            <tr><td>记忆</td><td><span class="tag ok">召回</span></td><td><span class="tag bad">0 命中</span></td><td><span class="tag bad">404</span></td></tr>
+            <tr><td>Artifact</td><td><span class="tag ok">可读</span></td><td><span class="tag bad">403</span></td><td><span class="tag bad">404</span></td></tr>
+          </tbody>
+        </table>
+        <div class="panel-body" style="padding-top:0">
+          <div class="kv"><span>策略版本</span><b>demo-policy-v1</b></div>
+          <div class="kv"><span>身份</span><b>JWT · HS256</b></div>
+          <div class="kv"><span>Scopes</span><b>tools:call / write / memory:read / write</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-box" style="margin-top:16px">
+      <div class="panel-head"><h3>审计流</h3><span class="hint">append-only · policy_version + trace_id</span></div>
+      <table>
+        <thead><tr><th>时间</th><th>主体</th><th>动作</th><th>资源</th><th>决策</th><th>trace</th></tr></thead>
+        <tbody>
+          ${S.audit.map(a => `
+            <tr>
+              <td><span class="mono dim">${esc(a.t)}</span></td>
+              <td><span class="small muted">${esc(a.actor.split("/").pop())}</span><span class="sub">demo-tenant</span></td>
+              <td><span>${esc(a.action)}</span></td>
+              <td><span class="mono dim">${esc(a.resource.length > 26 ? a.resource.slice(0, 26) + "…" : a.resource)}</span></td>
+              <td><span class="tag ${a.decision.startsWith("deny") ? "bad" : "ok"}">${esc(a.decision)}</span></td>
+              <td><span class="mono dim">${shortHash(a.trace)}</span></td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function fmtCd(sec) {
+  if (sec <= 0) return "00:00";
+  return pad(Math.floor(sec / 60)) + ":" + pad(sec % 60);
+}
+
+/* ============================================================
+   12. 视图 · 基准
+   ============================================================ */
+function viewBenchmark() {
+  const sel = S.benchSel;
+  return `
+    ${pageHead("Benchmark · Evidence", "基准", "8 个用例 × 2 个模型 × 2 套 Harness × 3 次重复 = 96 组计划；当前 32 组确定性执行，其余缺真实模型凭据。", `
+      <button class="btn" data-act="copy" data-text="make matrix && make benchmark">复制跑批命令</button>
+    `)}
+
+    <div class="panel-box ledger">
+      <div class="cell"><div class="cell-top"><span class="k">计划</span><span class="tag neutral plain">core-v1</span></div><div class="v">96</div><div class="f">plan_digest fbda97…e80d</div></div>
+      <div class="cell"><div class="cell-top"><span class="k">已执行</span><span class="tag ok plain">确定性</span></div><div class="v">32</div><div class="f">8 case × 2 model × 2 harness × 1 rep</div></div>
+      <div class="cell"><div class="cell-top"><span class="k">均分</span><span class="tag ok plain">仅计分项</span></div><div class="v">0.875</div><div class="f">28 / 32 满分，4 例 JSON 不合法</div></div>
+      <div class="cell"><div class="cell-top"><span class="k">未执行</span><span class="tag warn plain">缺凭据</span></div><div class="v">64</div><div class="f">真实模型质量尚无结论</div></div>
+      <div class="cell"><div class="cell-top"><span class="k">评分口径</span><span class="tag info plain">保守</span></div><div class="v">2</div><div class="f">json_schema / artifact_reference</div></div>
+      <div class="cell"><div class="cell-top"><span class="k">未计分</span><span class="tag neutral plain">null</span></div><div class="v">0</div><div class="f">自由文本记为 unscored，不算通过</div></div>
+    </div>
+
+    <div class="panel-box" style="margin-top:16px">
+      <div class="panel-head"><h3>用例 × Harness 矩阵</h3><span class="hint">点击格子查看 run 证据</span></div>
+      <div class="heat">
+        <div class="heat-row">
+          <div class="heat-h">case</div>
+          ${BENCH_COLS.map(c => `<div class="heat-h">${c.harness.startsWith("h1") ? "H1" : "H2"} · ${c.model}</div>`).join("")}
+        </div>
+        ${BENCH_CASES.map(c => `
+          <div class="heat-row">
+            <div class="heat-k mono">${esc(c)}</div>
+            ${BENCH_SCORES[c].map((sc, i) => `
+              <div class="heat-c ${sc === 1 ? "s1" : "s0"}" data-act="bench-cell" data-case="${esc(c)}" data-col="${i}">
+                <i></i>${sc.toFixed(1)}
+              </div>`).join("")}
+          </div>`).join("")}
+      </div>
+      <div class="panel-body">
+        <div class="hint">结构化输出用例 4/4 失败（final answer 不是合法 JSON）；其它 7 类 3/3 milestone 达成。分数只说明管道与评分器成立，不代表模型质量。</div>
+      </div>
+    </div>
+
+    ${sel ? `
+    <div class="panel-box" style="margin-top:16px">
+      <div class="panel-head"><h3>${esc(sel.caseId)}</h3><span class="hint">${esc(sel.col.harness)} · ${esc(sel.col.model)}</span></div>
+      <div class="panel-body">
+        <div class="grid g2">
+          <div>
+            <div class="kv"><span>分数</span><b>${sel.score.toFixed(1)}</b></div>
+            <div class="kv"><span>score_reason</span><b>${esc(sel.reason)}</b></div>
+            <div class="kv"><span>事件数</span><b>${sel.events}</b></div>
+            <div class="kv"><span>run_id</span><b>${esc(sel.runId)}</b></div>
+          </div>
+          <div>
+            <div class="kv"><span>trace_id</span><b>${esc(sel.trace)}</b></div>
+            <div class="kv"><span>state_hash</span><b>${shortHash(sel.hash)}</b></div>
+            <div class="kv"><span>commit</span><b>320d940</b></div>
+            <div class="kv"><span>状态</span><b>COMPLETED</b></div>
+          </div>
+        </div>
+        <div class="code" style="margin-top:14px">${esc(sel.hash)}</div>
+      </div>
+    </div>` : ""}`;
+}
+
+/* ============================================================
+   13. 视图 · 接入
+   ============================================================ */
+function viewAccess() {
+  return `
+    ${pageHead("Runtime · Access", "接入与身份", "浏览器只读证据；写操作走真实 API。离线时所有数据标注为快照，不冒充实时。", `
+      <button class="btn btn-primary" data-act="test-api">测试连接</button>
+    `)}
+
+    <div class="grid g2" style="align-items:start">
+      <div class="panel-box">
+        <div class="panel-head"><h3>控制面连接</h3><span class="hint">${S.api.mode === "live" ? "LIVE" : "SNAPSHOT"}</span></div>
+        <div class="panel-body">
+          <div class="field"><label>Base URL</label><input class="input" id="apiBase" value="${esc(S.api.base)}" /></div>
+          <div class="field"><label>Dev Token</label><input class="input" id="apiToken" value="${esc(S.api.token)}" /></div>
+          <div class="row">
+            <button class="btn btn-primary" data-act="test-api">测试并保存</button>
+            <button class="btn" data-act="save-api">仅保存</button>
+            <span class="small ${S.api.mode === "live" ? "" : "dim"}" style="margin-left:auto">${S.api.mode === "live" ? "已连接" : "未连接：" + esc(S.api.error || "未探测")}</span>
+          </div>
+          <div class="code" style="margin-top:14px">make db-up && make migrate
+export PERSISTENCE_BACKEND=postgres
+export DATABASE_URL="$(make db-url)"
+make run        # http://localhost:8000/docs</div>
+          <div class="hint" style="margin-top:10px">本地适配器使用固定 token（local-dev-token），仅用于开发；不要部署到公开环境。</div>
+          <div class="hint" style="margin-top:8px">同源打开：<span class="mono">make run</span> 后访问 <span class="mono">http://localhost:8000/console</span>。直接打开 <span class="mono">file://</span> 时浏览器会拦截跨域请求，只能看快照。</div>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-head"><h3>当前身份</h3><span class="hint">demo-policy-v1</span></div>
+        <div class="panel-body">
+          <div class="kv"><span>subject</span><b>demo-tenant/demo-analyst</b></div>
+          <div class="kv"><span>tenant_id</span><b>demo-tenant</b></div>
+          <div class="kv"><span>user_id</span><b>demo-analyst</b></div>
+          <div class="kv"><span>scopes</span><b>tools:call, tools:write, memory:*</b></div>
+          <div class="kv"><span>审批人</span><b>demo-reviewer（独立 person）</b></div>
+          <div class="kv"><span>JWT</span><b>HS256</b></div>
+          <div class="hint" style="margin-top:14px">跨租户与未知资源统一返回 ResourceNotFound；身份、scope、所有权、预算与提交都不交给模型决定。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-box" style="margin-top:16px">
+      <div class="panel-head"><h3>API 端点</h3><span class="hint">/docs 为交互式 OpenAPI</span></div>
+      <table>
+        <thead><tr><th>方法</th><th>路径</th><th>行为</th><th>响应</th></tr></thead>
+        <tbody>
+          ${ENDPOINTS.map(([m, p, d, r]) => `
+            <tr>
+              <td><span class="mono ${m === "GET" ? "" : ""}">${m}</span></td>
+              <td><span class="mono">${esc(p)}</span></td>
+              <td><span class="small muted">${esc(d)}</span></td>
+              <td><span class="tag ${r.startsWith("5") ? "warn" : "neutral"} plain mono">${esc(r)}</span></td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel-box" style="margin-top:16px">
+      <div class="panel-head"><h3>模型 Provider</h3><span class="hint">用 OpenAI 兼容端点横测</span></div>
+      <table>
+        <thead><tr><th>名称</th><th>Base URL</th><th>说明</th><th>额度</th><th></th></tr></thead>
+        <tbody>
+          ${PROVIDERS.map(p => `
+            <tr>
+              <td><span>${esc(p.name)}</span></td>
+              <td><span class="mono dim">${esc(p.base)}</span></td>
+              <td><span class="small muted">${esc(p.note)}</span></td>
+              <td><span class="small dim">${esc(p.quota)}</span></td>
+              <td><button class="btn btn-sm btn-ghost" data-act="copy" data-text="${esc(p.base)}">复制</button></td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+      <div class="panel-body" style="padding-top:0">
+        <div class="hint">浏览器直连多数中转站会触发 CORS；Benchmark 应在后端跑：<span class="mono">make check-provider / make benchmark-live</span>。</div>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   14. 覆盖层：新建任务 / 命令面板
+   ============================================================ */
+function renderOverlay() {
+  if (S.modal === "new") {
+    $("#overlay").innerHTML = `
+      <div class="backdrop" data-act="close-modal-bg">
+        <div class="modal" data-stop="1">
+          <h3>新建任务</h3>
+          <div class="sub">POST /v1/tasks · client_request_id 保证幂等；创建后需要 Worker 领取租约才会产生事件。</div>
+          <div class="field"><label>目标</label>
+            <textarea class="textarea" id="ntGoal">${esc(GOAL)}</textarea>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label>Harness</label>
+              <select class="select" id="ntHarness">
+                <option value="h1-basic-v1">h1-basic-v1 · 单轮</option>
+                <option value="h2-enhanced-v1">h2-enhanced-v1 · 记忆 + 技能</option>
+              </select>
+            </div>
+            <div class="field"><label>Provider</label>
+              <select class="select" id="ntProvider">
+                <option value="deterministic">deterministic</option>
+                <option value="deepseek">deepseek</option>
+                <option value="claude">claude</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label>max_tokens</label><input class="input" id="ntTokens" value="60000" /></div>
+            <div class="field"><label>max_tool_calls</label><input class="input" id="ntCalls" value="20" /></div>
+          </div>
+          <div class="modal-foot">
+            <span class="small dim">${S.api.mode === "live" ? "将写入真实事件存储" : "快照模式：不会真的创建"}</span>
+            <div class="spacer"></div>
+            <button class="btn" data-act="close-modal">取消</button>
+            <button class="btn btn-primary" data-act="submit-task">创建任务</button>
+          </div>
+        </div>
+      </div>`;
+  } else if (S.modal === "palette") {
+    $("#overlay").innerHTML = `
+      <div class="backdrop" data-act="close-modal-bg" style="align-items:flex-start;padding-top:12vh">
+        <div class="modal" style="width:min(600px,100%);padding:10px">
+          <input class="input" id="paletteInput" placeholder="跳转页面、搜索任务、执行动作…" value="${esc(S.palette.q)}"
+            style="height:42px;border:0;background:transparent;font-size:14px;padding:0 10px" />
+          <div style="height:1px;background:var(--line);margin:6px 0"></div>
+          <div id="paletteList" style="max-height:46vh;overflow:auto;padding:4px">${paletteListHTML()}</div>
+        </div>
+      </div>`;
+    setTimeout(() => { const el = $("#paletteInput"); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0);
+  } else {
+    $("#overlay").innerHTML = "";
+  }
+}
+
+function paletteFiltered() {
+  const q = S.palette.q.toLowerCase();
+  return paletteItems().filter(i => !q || (i.label + " " + (i.sub || "") + " " + (i.value || "")).toLowerCase().includes(q));
+}
+
+function paletteListHTML() {
+  const items = paletteFiltered();
+  if (!items.length) return `<div class="empty">没有匹配项</div>`;
+  return items.map((it, i) => `
+    <div class="palette-item ${i === S.palette.idx ? "on" : ""}" data-act="palette-run" data-kind="${it.kind}" data-value="${esc(it.value || "")}">
+      ${it.icon || "›"}<span>${esc(it.label)}</span><span class="k">${esc(it.hint || "")}</span>
+    </div>`).join("");
+}
+
+function paletteItems() {
+  const pages = NAV.flatMap(g => g.items.map(i => ({
+    kind: "go", label: i.label, value: i.id, hint: g.group || "页面", icon: icon(i.icon, 14)
+  })));
+  const tasks = S.tasks.slice(0, 6).map(t => ({ kind: "task", label: t.goal, sub: t.id, value: t.id, hint: t.status, icon: "◇" }));
+  const acts = [
+    { kind: "act", label: "新建任务", value: "new-task", hint: "动作", icon: "＋" },
+    { kind: "act", label: "重新探测运行时", value: "probe", hint: "动作", icon: "↻" },
+    { kind: "act", label: "复制 kill-demo 命令", value: "copy-kill", hint: "动作", icon: "⌘" }
+  ];
+  return [...pages, ...tasks, ...acts];
+}
+
+/* ============================================================
+   15. 路由与动作
+   ============================================================ */
+function go(view, taskId = null, tab = null) {
+  S.route = taskId ? "task" : view;
+  S.taskId = taskId;
+  if (tab) S.tab = tab;
+  const hash = taskId ? `#/tasks/${taskId}` : `#/${view}`;
+  if (location.hash !== hash) history.pushState(null, "", hash);
+  render();
+}
+
+function parseHash() {
+  const h = location.hash.replace(/^#\/?/, "");
+  const [head, id] = h.split("/");
+  if (head === "tasks" && id) { S.route = "task"; S.taskId = decodeURIComponent(id); }
+  else if (["overview", "tasks", "recovery", "tools", "memory", "approvals", "benchmark", "access"].includes(head)) {
+    S.route = head; S.taskId = null;
+  } else S.route = "overview";
+}
+
+const ACTIONS = {
+  go: (d) => go(d.view),
+  "open-task": (d) => go("tasks", d.id, "events"),
+  tab: (d) => { S.tab = d.tab; render(); },
+  "toggle-ev": (d) => {
+    const n = Number(d.seq);
+    S.openEvents.has(n) ? S.openEvents.delete(n) : S.openEvents.add(n);
+    render();
+  },
+  "open-ev": (d) => {
+    S.openEvents.add(Number(d.seq));
+    go("tasks", d.id, "events");
+    setTimeout(() => {
+      const el = $$(".ev")[Number(d.seq) - 1];
+      el?.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 40);
+  },
+  "task-filter": (d) => { S.taskFilter = d.f; render(); },
+  actor: (d) => {
+    S.actor = d.a;
+    toast(d.a === "demo-reviewer" ? "已切换为审批人：现在可以决策" : "已切换为申请人：自己的请求不能自批", "ok");
+    render();
+  },
+  "tool-select": (d) => { S.toolSel = d.name; render(); },
+  "tool-ident": (d) => {
+    S.toolIdentity = d.i;
+    const sel = TOOLS.find(t => t.name === S.toolSel);
+    const vis = sel && (sel.visibility === "all" || (sel.visibility === "analyst" && d.i === "analyst"));
+    if (!vis && sel) S.toolSel = "search_documents";
+    render();
+  },
+  "toggle-skill": (d) => { S.expandedSkill = S.expandedSkill === d.id ? null : d.id; render(); },
+  "mem-tenant": (d) => { S.memTenant = d.t; S.recall = null; render(); },
+  forget: (d) => {
+    const m = S.memories.find(x => x.id === d.id);
+    if (!m) return;
+    m.status = "tombstone"; m.content = "(tombstone)";
+    S.audit.unshift({ t: nowHHMM(), actor: "demo-tenant/demo-analyst", action: "memory.forget", resource: m.id, decision: "allow · tombstone", policy: "demo-policy-v1", trace: "local" });
+    toast("已写墓碑：正文清空，召回不再命中", "ok");
+    render();
+  },
+  "mem-write": () => {
+    const content = $("#memContent").value.trim();
+    const kind = $("#memKindWrite").value;
+    const vis = $("#memVis").value;
+    if (!content) return toast("内容不能为空", "bad");
+    if (content.length > 2000) return toast("内容超过 2000 字符", "bad");
+    S.memories.unshift({
+      id: "m" + Math.random().toString(16).slice(2, 6), tenant: S.memTenant, user: "demo-analyst",
+      kind, content, visibility: vis, confidence: 0.75,
+      source: "console 写入", created: new Date().toISOString().slice(0, 10), status: "active"
+    });
+    toast("已写入，下一次召回可见", "ok");
+    render();
+  },
+  recall: () => {
+    const q = $("#memQuery").value.trim();
+    S.memKind = $("#memKind").value;
+    const pool = S.memories.filter(m => m.tenant === S.memTenant && m.status === "active" && (S.memKind === "all" || m.kind === S.memKind));
+    const hits = pool.slice(0, 3).map((m, i) => ({ ...m, distance: 0.11 + i * 0.08 }));
+    S.recall = { q, hits };
+    S.audit.unshift({ t: nowHHMM(), actor: "demo-tenant/demo-analyst", action: "memory.recall", resource: "kind=" + (S.memKind === "all" ? "any" : S.memKind), decision: "allow · " + hits.length + " hit", policy: "demo-policy-v1", trace: "local" });
+    render();
+  },
+  approve: (d) => decideApproval(d.id, "APPROVED"),
+  reject: (d) => decideApproval(d.id, "REJECTED"),
+  consume: (d) => {
+    const a = S.approvals.find(x => x.id === d.id);
+    if (a) { a.status = "CONSUMED"; }
+    S.audit.unshift({ t: nowHHMM(), actor: "demo-tenant/demo-analyst", action: "approval.consume", resource: d.id, decision: "allow", policy: "demo-policy-v1", trace: a?.task || "" });
+    toast("已消费：该审批单次有效", "ok");
+    render();
+  },
+  "bench-cell": (d) => {
+    const c = BENCH_CASES[Number(d.col)];
+    const caseId = d.case;
+    const col = BENCH_COLS[Number(d.col)];
+    const score = BENCH_SCORES[caseId][Number(d.col)];
+    S.benchSel = {
+      caseId, col, score,
+      reason: score === 1 ? "3/3 milestones claimed" : "final answer is not valid json",
+      events: score === 1 ? 6 : 3,
+      runId: "5b7e1804e66554a0e7be",
+      trace: score === 1 ? "5b7e1804e66554a0e7be" : "c41d9f2a7b6e",
+      hash: score === 1 ? REF_HASH : "—"
+    };
+    render();
+  },
+  probe: () => probeApi(false),
+  "new-task": () => { S.modal = "new"; renderOverlay(); },
+  "close-modal": () => { S.modal = null; renderOverlay(); },
+  "close-modal-bg": (d, el, e) => { if (e.target !== el) return; S.modal = null; renderOverlay(); },
+  palette: () => { S.modal = "palette"; S.palette = { open: true, q: "", idx: 0 }; renderOverlay(); },
+  "palette-run": (d) => {
+    S.modal = null; renderOverlay();
+    if (d.kind === "go") go(d.value);
+    else if (d.kind === "task") go("tasks", d.value);
+    else if (d.kind === "act") {
+      if (d.value === "new-task") { S.modal = "new"; renderOverlay(); }
+      if (d.value === "probe") probeApi(false);
+      if (d.value === "copy-kill") copyText("make kill-demo");
+    }
+  },
+  copy: (d) => copyText(d.text || ""),
+  "submit-task": async () => {
+    const goal = $("#ntGoal").value.trim();
+    if (!goal) return toast("目标不能为空", "bad");
+    const payload = {
+      goal,
+      client_request_id: "console-" + Date.now(),
+      harness_version: $("#ntHarness").value,
+      model_config: { provider: $("#ntProvider").value, model: $("#ntProvider").value === "deterministic" ? "demo-scripted-v1" : $("#ntProvider").value + "-default" },
+      budget: { max_tokens: Number($("#ntTokens").value) || 60000, max_tool_calls: Number($("#ntCalls").value) || 20 }
+    };
+    if (S.api.mode !== "live") {
+      toast("快照模式：先在「接入与身份」连上本机 API（make run）", "bad");
+      return;
+    }
+    try {
+      const t = await createTask(payload);
+      S.modal = null;
+      render();
+      go("tasks", t.id);
+      toast("任务已创建：" + t.id.slice(0, 8), "ok");
+    } catch (e) {
+      toast("创建失败：" + e.message, "bad");
+    }
+  },
+  "cancel-task": async (d) => {
+    const t = S.tasks.find(x => x.id === d.id);
+    if (!t) return;
+    if (t.live) {
+      try {
+        const body = await apiFetch(`/v1/tasks/${d.id}/cancel`, { method: "POST" });
+        t.status = body.status;
+        toast("取消请求已提交", "ok");
+      } catch (e) { return toast("取消失败：" + e.message, "bad"); }
+    } else {
+      t.status = "CANCELING";
+      toast("快照任务：仅演示状态变化", "ok");
+    }
+    render();
+  },
+  "reload-events": async (d) => {
+    const t = S.tasks.find(x => x.id === d.id);
+    if (!t || !t.live) return;
+    try {
+      const body = await apiFetch(`/v1/tasks/${d.id}`);
+      const last = t.events.length ? t.events[t.events.length - 1].seq : 0;
+      const rows = await loadTaskEvents(t.id, last);
+      const attempts = t.attempts;
+      const fresh = taskFromApi(body, t.events.concat(rows));
+      fresh.attempts = attempts;
+      Object.assign(t, fresh);
+      render();
+      toast(rows.length ? "增量拉取 " + rows.length + " 个事件 · " + body.status : "已同步 · 无新事件 · " + body.status, "ok");
+    } catch (e) { toast("同步失败：" + e.message, "bad"); }
+  },
+  "save-api": () => {
+    S.api.base = $("#apiBase").value.trim();
+    S.api.token = $("#apiToken").value.trim();
+    localStorage.setItem("aegisloop.base", S.api.base);
+    localStorage.setItem("aegisloop.token", S.api.token);
+    toast("已保存到本机", "ok");
+  },
+  "test-api": async () => {
+    S.api.base = $("#apiBase")?.value.trim() || S.api.base;
+    S.api.token = $("#apiToken")?.value.trim() || S.api.token;
+    localStorage.setItem("aegisloop.base", S.api.base);
+    localStorage.setItem("aegisloop.token", S.api.token);
+    await probeApi(false);
+  }
+};
+
+function decideApproval(id, status) {
+  const a = S.approvals.find(x => x.id === id);
+  if (!a) return;
+  if (S.actor === a.requester) {
+    toast("四眼规则：申请人不能审批自己发起的请求，请切换为 demo-reviewer", "bad");
+    S.audit.unshift({ t: nowHHMM(), actor: "demo-tenant/" + S.actor, action: "approval.decide", resource: id, decision: "deny · self-approval", policy: "demo-policy-v1", trace: a.task });
+    render();
+    return;
+  }
+  a.status = status;
+  S.audit.unshift({
+    t: nowHHMM(), actor: "demo-tenant/" + S.actor, action: "approval.decide", resource: id,
+    decision: status === "APPROVED" ? "approve" : "reject", policy: "demo-policy-v1", trace: a.task
+  });
+  toast(status === "APPROVED" ? "已通过：写操作可继续" : "已拒绝：写操作被拦截", status === "APPROVED" ? "ok" : "bad");
+  render();
+}
+
+function nowHHMM() {
+  const d = new Date();
+  return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+}
+
+/* 事件委托 */
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const act = ACTIONS[el.dataset.act];
+  if (!act) return;
+  e.preventDefault();
+  act(el.dataset, el, e);
+});
+
+/* 键盘 */
 document.addEventListener("keydown", (e) => {
   const meta = e.metaKey || e.ctrlKey;
   if (meta && e.key.toLowerCase() === "k") {
     e.preventDefault();
-    const input = $("#globalSearch");
-    input.focus();
-    input.select();
-  }
-  if (e.key === "Escape" && document.activeElement === $("#globalSearch")) {
-    const input = $("#globalSearch");
-    input.value = "";
-    input.dispatchEvent(new Event("input"));
-    input.blur();
-  }
-});
-$("#btnFocusSearch").addEventListener("click", () => $("#globalSearch").focus());
-
-/* ================= 运行状态机 ================= */
-const EVENT_PLAN = [
-  { kind: "system", title: "TASK_CREATED", body: "任务与 attempt 在同一事务落库", tokens: 0, cost: 0, payload: { seq: 1, tenant: "tenant-a" } },
-  { kind: "model", title: "MODEL_RESULT_COMMITTED · plan", body: "模型提出检索计划（2 步）", tokens: 3200, cost: 0.0009, payload: { type: "tool_call", tool: "search_documents" } },
-  { kind: "tool", title: "TOOL_RESULT_COMMITTED · search_documents", body: "返回 2 条受控语料，幂等键已记录", tokens: 0, cost: 0.0002, payload: { attempt_count: 1, hits: 2 } },
-  { kind: "model", title: "MODEL_RESULT_COMMITTED · draft", body: "形成带引用的报告草稿", tokens: 5800, cost: 0.0014, payload: { section: "draft", citations: 2 } },
-  { kind: "tool", title: "TOOL_RESULT_COMMITTED · write_report", body: "审批通过，产物已归档", tokens: 0, cost: 0.0003, payload: { artifact_uri: "artifact://tenant-a/report.md", approved: true } },
-  { kind: "model", title: "MODEL_RESULT_COMMITTED · finish", body: "收尾并声明完成，payload 通过评分器", tokens: 2100, cost: 0.0005, payload: { status: "done" } }
-];
-
-const RUN = {
-  status: "idle", seq: 0, events: [], seconds: 0, timer: null,
-  tokens: 0, cost: 0, hash: "—", crashed: false, lease: 30, fence: 1
-};
-
-function renderRun() {
-  const badge = $("#runStatus");
-  const map = {
-    idle: ["空闲", "neutral"], running: ["运行中", "info"], crashed: ["已崩溃", "bad"],
-    reaped: ["租约已回收", "warn"], recovering: ["恢复中", "info"], completed: ["已完成", "ok"]
-  };
-  const [label, tone] = map[RUN.status] || ["空闲", "neutral"];
-  badge.textContent = label;
-  badge.className = "tag " + tone;
-  $("#runTimer").textContent = fmtTime(RUN.seconds);
-  $("#runSeq").textContent = String(RUN.seq);
-  $("#runTokens").textContent = RUN.tokens.toLocaleString();
-  $("#runCost").textContent = "$" + RUN.cost.toFixed(3);
-  $("#runHash").textContent = RUN.hash;
-  $("#leaseTtl").textContent = Math.max(0, RUN.lease) + "s";
-  $("#fenceToken").textContent = String(RUN.fence);
-
-  const tl = $("#runTimeline");
-  if (!RUN.events.length) {
-    tl.innerHTML = '<div class="ev system"><div class="ev-head"><span class="ev-title">等待任务</span><span class="ev-time">—</span></div><div class="ev-body">创建后，TASK_CREATED 会成为第 1 个事件。</div></div>';
+    if (S.modal === "palette") { S.modal = null; renderOverlay(); }
+    else ACTIONS.palette();
     return;
   }
-  tl.innerHTML = RUN.events.map((e) => `
-    <div class="ev ${e.kind}">
-      <div class="ev-head"><span class="ev-title">${esc(e.title)}</span><span class="ev-time">seq ${e.seq} · ${esc(e.at)}</span></div>
-      <div class="ev-body">${esc(e.body)}</div>
-      <div class="ev-payload">${esc(JSON.stringify(e.payload))}</div>
-    </div>`).join("");
-  tl.lastElementChild.scrollIntoView({ block: "nearest" });
-}
-
-function fmtTime(s) {
-  const m = String(Math.floor(s / 60)).padStart(2, "0");
-  const sec = String(s % 60).padStart(2, "0");
-  return m + ":" + sec;
-}
-
-function startTimer() {
-  stopTimer();
-  RUN.timer = setInterval(() => {
-    if (["running", "recovering", "crashed", "reaped"].includes(RUN.status)) {
-      RUN.seconds += 1;
-      if (RUN.status === "crashed" || RUN.status === "reaped") RUN.lease = Math.max(0, RUN.lease - 1);
-      if (RUN.lease === 0 && RUN.status === "crashed") {
-        RUN.status = "reaped";
-        RUN.fence += 1;
-        $("#reapedCount").textContent = String(Number($("#reapedCount").textContent) + 1);
-        toast("租约到期，reaper 已回收 attempt，fencing token 递增", "ok");
-      }
-      renderRun();
+  if (e.key === "Escape") {
+    if (S.modal) { S.modal = null; renderOverlay(); }
+    else if (S.route === "task") go("tasks");
+    return;
+  }
+  if (S.modal === "palette") {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const items = paletteFiltered();
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      S.palette.idx = Math.max(0, Math.min(items.length - 1, S.palette.idx + step));
+      const list = $("#paletteList");
+      if (list) list.innerHTML = paletteListHTML();
     }
-  }, 1000);
-}
-function stopTimer() { if (RUN.timer) clearInterval(RUN.timer); RUN.timer = null; }
+    if (e.key === "Enter") {
+      const it = paletteFiltered()[S.palette.idx];
+      if (it) ACTIONS["palette-run"]({ kind: it.kind, value: it.value });
+    }
+  }
+  if (meta && e.key === "Enter" && S.modal === "new") ACTIONS["submit-task"]();
+});
 
-function pushEvent(i) {
-  const plan = EVENT_PLAN[i];
-  if (!plan) return;
-  const now = new Date();
-  RUN.events.push({
-    seq: i + 1, kind: plan.kind, title: plan.title, body: plan.body, payload: plan.payload,
-    at: now.toTimeString().slice(0, 8)
+document.addEventListener("input", (e) => {
+  if (e.target.id === "taskSearch") {
+    const rows = $("#taskRows");
+    if (rows) rows.innerHTML = taskRows();
+  }
+  if (e.target.id === "paletteInput") {
+    S.palette.q = e.target.value;
+    S.palette.idx = 0;
+    const list = $("#paletteList");
+    if (list) list.innerHTML = paletteListHTML();
+  }
+});
+
+/* 审批倒计时 */
+setInterval(() => {
+  $$("[data-cd]").forEach(el => {
+    const a = S.approvals.find(x => x.id === el.dataset.cd);
+    if (!a || a.status !== "PENDING") return;
+    a.expiresIn = Math.max(0, a.expiresIn - 1);
+    el.textContent = fmtCd(a.expiresIn);
+    if (a.expiresIn === 0) {
+      a.status = "EXPIRED";
+      toast("审批已过期：" + a.id, "bad");
+      render();
+    }
   });
-  RUN.seq = i + 1;
-  RUN.tokens += plan.tokens;
-  RUN.cost += plan.cost;
-  renderRun();
-}
+}, 1000);
 
-function stepForward() {
-  const next = RUN.seq;
-  if (next >= EVENT_PLAN.length) {
-    RUN.status = "completed";
-    RUN.hash = "8ce764b1…dd753";
-    renderRun();
-    toast("任务完成：6 个事件连续，payload 通过评分器", "ok");
-    addRunRow();
-    return;
-  }
-  pushEvent(next);
-  if (RUN.seq === 3 && RUN.crashed) {
-    RUN.status = "crashed";
-    RUN.lease = 5;
-    renderRun();
-    toast("Worker 在第 3 个事件后停止，模拟崩溃", "bad");
-    return;
-  }
-  setTimeout(stepForward, 900);
-}
+window.addEventListener("hashchange", () => { parseHash(); render(); });
 
-function startRun() {
-  stopTimer();
-  RUN.status = "running"; RUN.seq = 0; RUN.events = []; RUN.seconds = 0;
-  RUN.tokens = 0; RUN.cost = 0; RUN.hash = "—"; RUN.crashed = false; RUN.lease = 30; RUN.fence = 1;
-  $("#reapedCount").textContent = "0";
-  renderRun();
-  startTimer();
-  toast("任务已创建，开始提交事件");
-  setTimeout(stepForward, 700);
-}
-
-$("#btnStart").addEventListener("click", startRun);
-$("#btnStart2").addEventListener("click", startRun);
-
-$("#btnCrash").addEventListener("click", () => {
-  if (RUN.status !== "running") return toast("请先开始一个运行中的任务");
-  RUN.crashed = true;
-  toast("已标记：下一个提交后崩溃");
-});
-
-$("#btnRecover").addEventListener("click", () => {
-  if (!["crashed", "reaped"].includes(RUN.status)) return toast("当前没有待恢复的中断");
-  RUN.status = "recovering";
-  RUN.lease = 30;
-  renderRun();
-  toast("重新领取租约（fencing 递增），从已提交事件重放");
-  setTimeout(stepForward, 700);
-});
-
-$("#btnKillDemo").addEventListener("click", () => {
-  showView("recovery");
-  RUN.crashed = false;
-  startRun();
-  setTimeout(() => { RUN.crashed = true; }, 1500);
-  toast("演示：第 3 个事件后触发 SIGKILL，租约 5 秒后回收");
-});
-
-$("#btnCaps").addEventListener("click", () => $("#capsRow").classList.toggle("open"));
-
-/* ================= 任务列表 ================= */
-function statusTag(s) {
-  if (s === "completed") return '<span class="tag ok">已完成</span>';
-  if (s === "recovering") return '<span class="tag warn">恢复中</span>';
-  if (s === "running") return '<span class="tag info">运行中</span>';
-  return '<span class="tag neutral">' + esc(s) + '</span>';
-}
-
-function renderRuns() {
-  const list = DB.runs.filter((r) => DB.tenant === "tenant-a" || r.tenant === DB.tenant);
-  $("#runsTable").innerHTML = list.map((r) => `
-    <tr data-search="${esc((r.id + " " + r.goal + " " + r.model).toLowerCase())}">
-      <td><span class="mono">${esc(r.id)}</span><span class="sub">${esc(r.goal)}</span></td>
-      <td><span class="small muted">${esc(r.tenant)}</span></td>
-      <td>${statusTag(r.status)}</td>
-      <td><span class="small">${esc(r.model)}</span><span class="sub">${esc(r.harness)}</span></td>
-      <td><span class="mono">${r.events}</span></td>
-      <td><span class="mono">${esc(r.artifact)}</span></td>
-    </tr>`).join("");
-  $("#runsCount").textContent = list.length + " 条";
-  $("#navRuns").textContent = String(list.length);
-  $("#recentRuns").innerHTML = list.slice(0, 3).map((r) => `
-    <tr><td><span class="mono">${esc(r.id)}</span></td><td>${statusTag(r.status)}</td>
-    <td><span class="mono">${r.events}</span></td><td><span class="small muted">${esc(r.elapsed)}</span></td></tr>`).join("");
-}
-
-function addRunRow() {
-  const id = "task_" + Math.random().toString(16).slice(2, 8);
-  DB.runs.unshift({
-    id, goal: $("#taskGoal").value.slice(0, 28), tenant: DB.tenant,
-    status: "completed", model: $("#taskModel").value,
-    harness: $("#taskHarness").value.slice(0, 2), events: 6,
-    artifact: "report-" + id.slice(5) + ".md", elapsed: fmtTime(RUN.seconds)
-  });
-  renderRuns();
-}
-
-/* ================= MCP / Skills ================= */
-function renderTools() {
-  $("#toolsTable").innerHTML = DB.tools.map((t) => `
-    <tr data-search="${esc((t.name + " " + t.desc).toLowerCase())}">
-      <td><span class="mono">${esc(t.name)}</span><span class="sub">${esc(t.desc)}</span></td>
-      <td><span class="tag ${t.visible ? "ok" : "bad"}">${t.visible ? "可见" : "不可见"}</span></td>
-      <td><span class="tag ${t.approval ? "warn" : "neutral"}">${t.approval ? "需要" : "不需要"}</span></td>
-      <td><span class="tag ${t.tone}">${esc(t.call)}</span></td>
-    </tr>`).join("");
-}
-
-function renderSkills() {
-  $("#skillsTable").innerHTML = DB.skills.map((s) => `
-    <tr data-search="${esc((s.name + " " + s.version).toLowerCase())}">
-      <td><span class="mono">${esc(s.name)}</span></td>
-      <td><span class="small muted">${esc(s.version)}</span></td>
-      <td><span class="tag ${s.state === "已加载" ? "ok" : "neutral"}">${esc(s.state)}</span></td>
-      <td><span class="mono">${esc(s.checksum)}</span></td>
-    </tr>`).join("");
-}
-
-/* ================= 记忆 ================= */
-function renderMem() {
-  const items = DB.memories[DB.tenant] || [];
-  $("#memTenant").textContent = DB.tenant;
-  $("#memCount").textContent = items.length + " 条";
-  $("#navMem").textContent = String(items.length);
-  $("#memTable").innerHTML = items.map((m) => `
-    <tr data-search="${esc((m.content + " " + m.source).toLowerCase())}">
-      <td><span>${esc(m.content)}</span></td>
-      <td><span class="mono">${esc(m.source)}</span></td>
-      <td><span class="mono">${m.confidence.toFixed(2)}</span></td>
-      <td><button class="btn btn-sm btn-ghost" data-forget="${esc(m.id)}">遗忘</button></td>
-    </tr>`).join("");
-  $$("[data-forget]").forEach((b) => b.addEventListener("click", () => {
-    const id = b.dataset.forget;
-    DB.memories[DB.tenant] = DB.memories[DB.tenant].filter((m) => m.id !== id);
-    renderMem();
-    addAudit("memory.forget", DB.tenant, "ok", id);
-    toast("已写入遗忘墓碑，召回不再命中", "ok");
-  }));
-}
-
-function doRecall() {
-  const q = $("#memQuery").value.trim();
-  if (!q) return toast("请输入查询");
-  const items = DB.memories[DB.tenant] || [];
-  const hits = items.slice(0, 3).map((m, i) => ({ ...m, distance: 0.12 + i * 0.09 }));
-  $("#recallResult").innerHTML = hits.length
-    ? hits.map((h) => `<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)"><span class="small">${esc(h.content.slice(0, 30))}…</span><span class="mono">d=${h.distance.toFixed(2)}</span></div>`).join("")
-    : '<span class="muted">无命中</span>';
-  addAudit("memory.recall", DB.tenant, hits.length + " hits", "q_local");
-}
-$("#btnRecall").addEventListener("click", doRecall);
-
-/* ================= 审批与审计 ================= */
-function renderApprovals() {
-  const box = $("#approvalList");
-  const pending = DB.approvals.filter((a) => a.state === "pending");
-  if (!pending.length) {
-    box.innerHTML = '<div class="panel-body small muted">没有待处理审批。</div>';
-    return;
-  }
-  box.innerHTML = pending.map((a) => `
-    <div class="approve-item">
-      <div class="top">
-        <span class="mono">${esc(a.action)}</span><span class="tag warn">待审批</span>
-      </div>
-      <div class="small muted" style="margin:8px 0 14px">${esc(a.task)} · ${esc(a.by)} · ${esc(a.age)}</div>
-      <div class="row">
-        <button class="btn btn-sm btn-primary" data-approve="${esc(a.id)}">通过</button>
-        <button class="btn btn-sm btn-danger" data-reject="${esc(a.id)}">拒绝</button>
-      </div>
-    </div>`).join("");
-  $$("[data-approve]").forEach((b) => b.addEventListener("click", () => decide(b.dataset.approve, "approved")));
-  $$("[data-reject]").forEach((b) => b.addEventListener("click", () => decide(b.dataset.reject, "rejected")));
-}
-
-function decide(id, state) {
-  const a = DB.approvals.find((x) => x.id === id);
-  if (!a) return;
-  a.state = state;
-  renderApprovals();
-  addAudit("approval." + state, a.by, "ok", id);
-  $("#navAudit").textContent = String(DB.audit.length);
-  toast(state === "approved" ? "审批通过，写操作可继续" : "审批拒绝，写操作被拦截", state === "approved" ? "ok" : "bad");
-}
-
-function addAudit(action, subject, result, trace) {
-  DB.audit.unshift({ t: new Date().toTimeString().slice(0, 8), action, subject, result, trace });
-  renderAudit();
-}
-
-function renderAudit() {
-  $("#auditTable").innerHTML = DB.audit.map((a) => `
-    <tr data-search="${esc((a.action + " " + a.subject + " " + a.trace).toLowerCase())}">
-      <td><span class="mono">${esc(a.t)}</span></td>
-      <td><span>${esc(a.action)}</span></td>
-      <td><span class="small muted">${esc(a.subject)}</span></td>
-      <td><span class="tag ${a.result === "403" ? "bad" : "ok"}">${esc(a.result)}</span></td>
-      <td><span class="mono">${esc(a.trace)}</span></td>
-    </tr>`).join("");
-  $("#navAudit").textContent = String(DB.audit.length);
-}
-
-/* ================= Benchmark ================= */
-let benchFilter = "all";
-function renderBench() {
-  const rows = DB.bench.filter((b) => benchFilter === "all" || b.state === benchFilter);
-  $("#benchCount").textContent = rows.length + " 组";
-  $("#benchTable").innerHTML = rows.map((b) => {
-    const scoreCell = b.state === "planned"
-      ? '<span class="tag neutral">待执行</span>'
-      : `<div class="row"><span class="mono" style="width:34px">${b.score.toFixed(2)}</span><div class="bar" style="width:88px"><i style="width:${Math.round(b.score * 100)}%"></i></div></div>`;
-    return `
-      <tr data-search="${esc((b.model + " " + b.harness).toLowerCase())}">
-        <td><span class="small">${esc(b.model)}</span></td>
-        <td><span class="tag ${b.harness === "H2" ? "info" : "neutral"}">${esc(b.harness)}</span></td>
-        <td><span class="small muted">${esc(b.family)}</span></td>
-        <td>${scoreCell}</td>
-        <td><span class="mono">${b.events}</span></td>
-        <td><span class="mono">${b.cost ? "$" + b.cost.toFixed(4) : "—"}</span></td>
-        <td>${b.state === "executed" ? '<span class="tag ok">已执行</span>' : '<span class="tag warn">缺凭据</span>'}</td>
-      </tr>`;
-  }).join("");
-}
-
-$$("#benchFilter .pill-tab").forEach((t) => t.addEventListener("click", () => {
-  $$("#benchFilter .pill-tab").forEach((x) => x.classList.remove("active"));
-  t.classList.add("active");
-  benchFilter = t.dataset.f;
-  renderBench();
-}));
-
-/* ================= 模型接入 ================= */
-function renderProviders() {
-  $("#providerCards").innerHTML = DB.providers.map((p) => `
-    <div class="provider-card">
-      <div class="row" style="justify-content:space-between">
-        <span class="pname">${esc(p.name)}</span>
-        <span class="tag ${p.tone}">${p.tone === "ok" ? "推荐" : p.tone === "warn" ? "需核实" : "可选"}</span>
-      </div>
-      <div class="small muted" style="margin:9px 0 6px">${esc(p.quota)}</div>
-      <div class="small" style="color:var(--text-2)">${esc(p.models)}</div>
-      <div class="small muted" style="margin-top:5px">${esc(p.note)}</div>
-      <div class="row" style="margin-top:12px">
-        ${p.base ? `<button class="btn btn-sm" data-base="${esc(p.base)}">填入 Base URL</button>` : '<span class="small muted">端点以站内文档为准</span>'}
-      </div>
-    </div>`).join("");
-  $$("[data-base]").forEach((b) => b.addEventListener("click", () => {
-    $("#providerBase").value = b.dataset.base;
-    toast("已填入 Base URL，记得填 Key 后测试");
-  }));
-}
-
-$("#btnSaveProvider").addEventListener("click", () => {
-  sessionStorage.setItem("aegisloop.base", $("#providerBase").value);
-  sessionStorage.setItem("aegisloop.key", $("#providerKey").value);
-  $("#providerStatus").textContent = "已保存到本机会话";
-  toast("Base URL 与 Key 仅保存在当前浏览器会话", "ok");
-});
-
-$("#btnTestProvider").addEventListener("click", async () => {
-  const base = $("#providerBase").value.replace(/\/$/, "");
-  const key = $("#providerKey").value || sessionStorage.getItem("aegisloop.key") || "";
-  const status = $("#providerStatus");
-  if (!base) return toast("请先填 Base URL");
-  if (!key) return toast("请先填 API Key");
-  status.textContent = "测试中…";
-  try {
-    const res = await fetch(base + "/models", { headers: { Authorization: "Bearer " + key } });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
-    const n = (data.data || []).length;
-    status.textContent = "连接成功 · " + n + " 个模型";
-    toast("连接成功，可见 " + n + " 个模型", "ok");
-  } catch (e) {
-    status.textContent = "失败：" + e.message + "（可能是 CORS）";
-    toast("直连失败，通常是 CORS 或 Key 权限；建议用后端代理", "bad");
-  }
-});
-
-/* ================= 租户切换 ================= */
-$("#tenantSwitch").addEventListener("change", (e) => {
-  DB.tenant = e.target.value;
-  renderRuns(); renderMem();
-  if (DB.tenant === "tenant-b") {
-    toast("已切换为 tenant-b（只读）：跨租户访问返回 403 / 404", "bad");
-    addAudit("tenant.switch", "tenant-b", "read-only", "session");
-  } else {
-    toast("已切换为 tenant-a（所有者）", "ok");
-  }
-});
-
-/* ================= 全局搜索：过滤当前视图表格行 ================= */
-$("#globalSearch").addEventListener("input", (e) => {
-  const q = e.target.value.trim().toLowerCase();
-  const view = $(".view.active");
-  if (!view) return;
-  $$("tbody tr", view).forEach((tr) => {
-    const hay = (tr.dataset.search || tr.textContent).toLowerCase();
-    tr.style.display = !q || hay.includes(q) ? "" : "none";
-  });
-});
-
-/* ================= 初始化 ================= */
-renderRuns(); renderTools(); renderSkills(); renderMem();
-renderApprovals(); renderAudit(); renderBench(); renderProviders(); renderRun();
-$("#navAudit").textContent = String(DB.audit.length);
-$("#memQuery").value = "报告 引用 方案取舍";
+/* ============================================================
+   16. 启动
+   ============================================================ */
+(function boot() {
+  parseHash();
+  render();
+  probeApi(true);
+})();
 </script>
 </body>
 </html>

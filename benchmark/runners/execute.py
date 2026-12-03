@@ -82,7 +82,11 @@ async def _run_case(case: BenchmarkCase, run: dict) -> dict[str, Any]:
         task_id,
         0,
         EventType.TASK_CREATED,
-        {"goal": case.goal, "harness_version": run["harness_version"]},
+        {
+            "goal": case.goal,
+            "harness_version": run["harness_version"],
+            "trace_id": run["run_id"],
+        },
     )
     state = apply(
         empty_state(task_id), [event async for event in events.stream_after(task_id, 0)][0]
@@ -96,7 +100,8 @@ async def _run_case(case: BenchmarkCase, run: dict) -> dict[str, Any]:
     for _ in script:
         state = await loop.step(attempt, state, now=utc_now())
 
-    payloads = [event.payload async for event in events.stream_after(task_id, 1)]
+    all_payloads = [event.payload async for event in events.stream_after(task_id, 0)]
+    payloads = all_payloads[1:]
     score, reason = score_case(case, script, payloads)
     return {
         "status": "COMPLETED",
@@ -105,7 +110,7 @@ async def _run_case(case: BenchmarkCase, run: dict) -> dict[str, Any]:
         "event_count": state.last_event_seq,
         "state_hash": state_hash(state),
         "trace_id": run["run_id"],
-        "raw": {"responses": script, "payloads": payloads, "task_id": task_id},
+        "raw": {"responses": script, "payloads": all_payloads, "task_id": task_id},
     }
 
 

@@ -3,18 +3,24 @@
 ## 开发时按此顺序阅读
 
 1. [technical-plan.md](technical-plan.md)：唯一技术方案母本，定义领域语义、接口、边界和最终验收。
-2. [execution-playbook.md](execution-playbook.md)：当前要做什么、怎么做、如何验证、交付什么证据。
-3. [environment.md](environment.md)：环境版本、安装步骤、启动和自检命令。
-4. [verification-log.md](verification-log.md)：真实执行结果；没有证据不得把阶段标为 VERIFIED。
-5. [architecture.md](architecture.md)：核心不变量速查，不替代完整技术方案。
-6. [demo.md](demo.md)：五个端到端镜头与复跑命令。
-7. [soak.md](soak.md)：长稳注入、公开扫描与全新环境复跑。
-8. [roadmap.md](roadmap.md)：阶段状态和下一次动作摘要。
+2. [runtime-kernel-redesign.md](runtime-kernel-redesign.md)：五大职责对照、差距证据与 K1–K3 内核校准方案。
+3. [execution-playbook.md](execution-playbook.md)：当前要做什么、怎么做、如何验证、交付什么证据。
+4. [environment.md](environment.md)：环境版本、安装步骤、启动和自检命令。
+5. [verification-log.md](verification-log.md)：真实执行结果；没有证据不得把阶段标为 VERIFIED。
+6. [architecture.md](architecture.md)：核心不变量速查，不替代完整技术方案。
+7. [demo.md](demo.md)：五个端到端镜头与复跑命令。
+8. [soak.md](soak.md)：长稳注入、公开扫描与全新环境复跑。
+9. [roadmap.md](roadmap.md)：阶段状态和下一次动作摘要。
+10. [p0-hardening.md](p0-hardening.md)：P0 加固清单，按工作包列出改动、表、测试与验收命令。
+11. [reference-open-go-work.md](reference-open-go-work.md)：第三方参照（数字员工平台）的吸收清单，含来源事实、许可证红线、P0/P1/P2 条目与逐项验收。
 
 ## 架构决策
 
 - [ADR-0001](adr/0001-event-sourced-runtime.md)：事件溯源、租约、幂等副作用。
 - [ADR-0002](adr/0002-evaluation-platform.md)：Braintrust 主选、全自托管备选。
+- [ADR-0003](adr/0003-ecosystem-adoption.md)：生态吸收边界，采纳 / 条件采纳 / 拒绝清单与反转条件。
+- [ADR-0004](adr/0004-rbac-lite.md)：RBAC-lite 角色、动作矩阵、判定顺序与授权审计。
+- [ADR-0005](adr/0005-deepeval-grader.md)：DeepEval 只作评分指标库，judge 钉版本、数据集固定、评分与运行时隔离。
 
 ## 文档同步规则
 

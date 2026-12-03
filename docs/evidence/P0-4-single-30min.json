@@ -1,0 +1,14 @@
+{
+  "task_id": "99459dd5-33f5-424e-8f6b-bcaa160ef2fe",
+  "status": "SUCCEEDED",
+  "steps": 25,
+  "step_seconds": 75.0,
+  "model_calls": 25,
+  "wall_seconds": 1880.9,
+  "started_at": "2026-12-03T07:41:16.056642+00:00",
+  "finished_at": "2026-12-03T08:12:36.923839+00:00",
+  "event_count": 28,
+  "seqs_gap_free": true,
+  "tokens_used": 15000,
+  "tool_calls_used": 0
+}

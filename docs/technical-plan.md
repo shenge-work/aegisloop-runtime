@@ -2,7 +2,7 @@
 
 > 文档角色：项目唯一技术方案母本。自主设计文档为唯一主线，历史开源改造方案不再指导实现。
 >
-> 同步基线：自主设计文档 revision 26；2026-12-02 纳入仓库。后续涉及架构语义、范围或验收标准的变化，必须同步更新本文、执行手册与验证记录。
+> 同步基线：自主设计文档 revision 37；2026-12-03 纳入内核校准（第十三节）、执行内核接线（第十四节）、风险分级审批（第十五节）、调度/触发器（第十六节）、可观测性（第十七节）、远程 MCP 传输（第十八节）、本地两进程压测（第十九节）、类型化文件工具（第二十节）、准入背压（第二十一节）、BM25 skill 选择（第二十二节）、渲染输入落事件（第二十三节）与 harness 版本 fail-closed（第二十四节）。后续涉及架构语义、范围或验收标准的变化，必须同步更新本文、执行手册与验证记录。
 >
 > 定位：不把 Agno、LangGraph、Temporal 等框架作为 Runtime 代码底座，自主实现任务调度、状态持久化、故障恢复、工具治理、长期记忆、权限隔离与 Benchmark；仅使用 PostgreSQL、对象存储、向量索引、MCP SDK 和模型 SDK 等通用基础设施。
 
@@ -588,4 +588,787 @@ agent-runtime-core/
 
 * **长期记忆质量不稳定**：先缩小为偏好与稳定事实两类，建立写入门槛和人工修正，再扩展自动经验沉淀。
 
+## 十三、内核校准：租户、计量与可信审计（K1–K3）
+
+> 2026-12-03 纳入。设计原文、逐条差距与验收断言见 [runtime-kernel-redesign.md](runtime-kernel-redesign.md)。
+
+### 13.1 职责模型：五纵三横
+
+Runtime 的能力面是五条纵向职责（Memory/State、Tool Registry、Scheduler、Permission、Observability），但可托管性来自三条横向切面：**Tenancy（谁在用）、Metering（用了多少）、Audit（做过什么）**。
+
+横向三条由内核统一提供，五条能力只消费，不允许各自实现身份校验、各自记账、各自写审计。
+
+分层：
+
+- **L0 Kernel**：KernelContext、Tenant/Quota、Meter、AuditChain、PolicyBundle。
+- **L1 五能力**：现有模块，改为消费内核。
+- **L2 Harness**：Planner、ContextBuilder、ToolDispatcher、Observer、Terminator（当前缺口，K3 前完成接线）。
+
+### 13.2 KernelContext
+
+`IdentityContext` 扩展为 `KernelContext`，新增 `trace_id` 与 `request_id`。所有公开入口（API、Worker、Trigger、Benchmark Runner）只接受 `KernelContext`；`tenant_id` 只能来自服务端解析，不得从请求体读取。
+
+### 13.3 计量：提交时记账
+
+- 每次外部消耗（输入/输出 token、工具调用、存储字节、墙钟）产生一条 `MeterEvent`。
+- `MeterEvent` 必须与同任务的业务事件在同一事务写入；不存在"有消耗、无事件"。
+- 事件保存 `unit_price_micros` 单价快照与 `price_version`；金额由 projection 用 `quantity × unit_price_micros` 计算，单价调整不追溯历史。
+- `usage_ledger` 是按 `(tenant_id, day)` 的 projection，可从 `meter_events` 全量重建；账本只增不改。
+
+### 13.4 审计链
+
+- `audit_log` 增加 `chain_seq`、`prev_hash`、`entry_hash`，按 tenant 分链。
+- `entry_hash = sha256(prev_hash || canonical(entry))`，创世 `prev_hash` 为 64 个 0。
+- `GET /v1/audit/verify` 返回链完整性结论与首个断点；策略变更、配额变更、审批决策、授权拒绝全部入链。
+- 允许存在链外历史行（升级前的旧审计），验证结果如实报告 `unchained_entries`，不伪装为完整。
+
+### 13.5 租户与三层预算
+
+| 层 | 检查点 | 失败语义 |
+| --- | --- | --- |
+| Quota | 创建任务前 | `QuotaExceeded`，4xx，不产生 Attempt |
+| Budget | 每个 step 前（现有 `domain/budget.py`） | `BudgetExhausted`，任务失败 |
+| Ledger | 每次提交时累计 | 只对账，不阻断 |
+
+租户是一等对象：`tenants`（plan、isolation_mode、status）与 `tenant_quotas`（并发、日任务数、月 token、月成本）。`isolation_mode` 首版统一为 `shared-schema`，行级隔离由 `tenant_id` 强制校验保证。
+
+### 13.6 新增表与接口
+
+表：`tenants`、`tenant_quotas`、`meter_events`、`usage_ledger`；`audit_log` 增三列。
+
+接口：
+
+| 方法 | 路径 | 行为 |
+| --- | --- | --- |
+| GET | `/v1/tenants/{id}` | 读取本租户配置与配额 |
+| POST | `/v1/tenants` | 创建租户（需 `tenants:admin`） |
+| PUT | `/v1/tenants/{id}/quota` | 更新配额，变更入审计链 |
+| GET | `/v1/usage` | 按租户与日期区间汇总用量与成本 |
+| GET | `/v1/audit` | 读取本租户审计条目 |
+| GET | `/v1/audit/verify` | 验证审计链完整性 |
+
+### 13.7 新增不变量
+
+1. 除身份解析层外，任何模块不得读取请求体中的 `tenant_id`。
+2. 每条 `MeterEvent` 与同任务业务事件同事务；回滚后两者都不存在。
+3. `usage_ledger` 可从 `meter_events` 重建，且重建值与聚合值一致。
+4. 审计链任一历史行被修改，`verify` 必须在首个断点处报告失败。
+5. 配额超限的任务不会被创建，返回 4xx 且无 Attempt、无事件。
+6. 记忆召回必须同时满足 `tenant_id` 与 `user_id` 匹配。
+7. 每条任务终态记录必须包含 `runtime_version`、`harness_version`、`policy_version`。
+
+### 13.8 分期与退出条件
+
+| 阶段 | 交付 | 退出条件 |
+| --- | --- | --- |
+| K1 | KernelContext、租户与配额、同事务计量、usage ledger、审计链与 verify | 两租户并发跑同一 fixture 账本可对到单条事件；篡改一行审计 `verify` 报断点；超配额返回 4xx 且无 Attempt |
+| K2 | PolicyBundle 与风险分级、审批升级、cron/event 触发器、priority/run_at、租户公平性、取消传播 | 单租户灌 200 任务时另一租户 P95 排队不超过基线 1.5 倍；审批超时自动升级并有审计 |
+| K3 | step 级 span、metrics、trace↔benchmark 关联、远程 MCP transport、多机压测 | 任一失败任务可由一个 trace_id 还原完整因果链；两机三 Worker 无重复副作用 |
+
+计费发票、支付通道、跨区域容灾、可视化 DAG 编辑器、K8s 原生调度进入明确的"暂不做"清单，不占主线。
+
+## 十四、执行内核接线：Harness（L2）
+
+K1 解决的是"能不能托管"，L2 解决的是"它到底有没有在循环"。此前的 `TaskRunner` 每个 attempt 只发一次模型请求，模型返回后的文本直接拼成 `TASK_SUCCEEDED`；工具 schema、历史观察、记忆都不进 prompt，工具命令只能落到 `TASK_FAILED`。这一节把四件事固定下来：上下文怎么装、命令怎么解析、工具怎么发、失败怎么记。
+
+### 14.1 四个边界
+
+| 组件 | 职责 | 明确不做 |
+| --- | --- | --- |
+| `ContextBuilder` | 组 system 提示、目标、按事件重建的 transcript、可见工具清单与预算快照；按字符预算裁剪 | 不判断授权，只格式化调用者已获准看到的工具 |
+| `Planner` | 把一次模型输出解析成唯一命令：`final` / `tool` / `invalid` | 不补全、不猜测缺失的工具名或参数 |
+| `ToolDispatcher` | 名字解析、稳定幂等键、经 `McpGateway` 调用并回传结果 | 不自建授权；隐藏工具在网关处仍会被拒并审计 |
+| `TaskRunner` | 单步循环、事件提交、计量事件、终态与失败码 | 不做计划分解，不并行执行多个工具 |
+
+### 14.2 单步序列
+
+1. 读取 `stream_after(task_id, 0)`，用 Reducer 重建 `TaskState`，同时用 `transcript_from_events` 重建对话。
+2. 预算检查（`max_tokens`）后组装请求：`messages` + `tools`。
+3. 调用模型，结果与用量一次性提交为 `MODEL_RESULT_COMMITTED`；同一事务写入模型计量事件。
+4. `Planner` 解析该结果：
+   - `final`：提交 `TASK_SUCCEEDED`。
+   - `invalid`：以 `UNKNOWN_ACTION` 失败，不尝试"看懂"模型意图。
+   - `tool`：进入第 5 步。
+5. 工具预算检查，解析绑定（全名优先，唯一短名次之），以 `tenant|task|step_seq|tool` 生成幂等键，经网关执行。
+6. 工具结果与 `tool_call` 计量事件同事务提交为 `TOOL_RESULT_COMMITTED`，observation 追加进 transcript，回到第 1 步。
+7. 步数上限仍未结束则 `STEP_LIMIT_REACHED`。
+
+### 14.3 transcript 只能从事件重建
+
+Reducer 有意不保存 observation 正文，`StepRecord` 只留 `output_ref` 与摘要。因此 worker 重启、换机、重放时，上下文不能来自进程内变量。`transcript_from_events` 从 `MODEL_RESULT_COMMITTED.inline`、`TOOL_RESULT_COMMITTED.inline.result` 还原模型发言与工具观察；正文被 offload 到 Artifact 时退化为占位引用。这条约束保证"同一事件序列得到同一 prompt"。
+
+### 14.4 授权语义：用准入时的身份，不用 worker 的余权
+
+`TASK_CREATED` 现在额外记录 `user_id` 与创建时授予的 `scopes`。执行时 `_identity_for(state)` 只带这两项，不读取 worker 进程的凭据。于是：
+
+- `bindings_for(identity)` 只投影该身份可见的工具，prompt 里不会出现"看得见但调不动"的工具；
+- 网关仍按 `required_scope` 与租户/用户归属二次校验，拒绝写审计链；
+- 提权只能发生在创建任务时，执行期无法自我扩权。
+
+### 14.5 幂等与重放
+
+工具键只由 `(tenant_id, task_id, step_seq, tool_name)` 决定，`step_seq` 取该次决策提交后的 `model_calls`。若 worker 在"工具已执行、结果未提交"之间崩溃，重放会用同一键再次调用，执行器返回缓存结果而不是重复副作用；`retry_safe=false` 的工具直接转 `UNKNOWN` 等待对账。
+
+### 14.6 失败码
+
+| 码 | 触发 |
+| --- | --- |
+| `UNKNOWN_ACTION` | 模型输出无法解析成合法命令 |
+| `TOOL_NOT_AVAILABLE` | 无 dispatcher、工具不在可见集、或注册表查无此工具 |
+| `TOOL_FORBIDDEN` | 网关授权拒绝 |
+| `TOOL_INVOCATION_FAILED` | schema 校验失败或工具执行报错 |
+| `RECONCILE_REQUIRED` | 非重试安全工具的上一次结果未知 |
+| `STEP_LIMIT_REACHED` | 达到 `worker_max_steps` 仍未收尾 |
+
+### 14.7 新增不变量
+
+8. prompt 中列出的每个工具，必须是该任务身份当时可见的工具。
+9. 每个模型结果只产生一个命令；不解析出多个动作，也不隐式重试。
+10. `TOOL_RESULT_COMMITTED` 只能由网关返回的结果生成，不得由模型文本伪造。
+11. worker 执行工具时的权限不得高于 `TASK_CREATED` 记录的 `scopes`。
+
+### 14.8 验收与证据
+
+- 单元：解析（纯文本、代码围栏、缺工具名、非对象参数）、上下文裁剪与省略计数、事件重建 transcript、绑定可见性与稳定幂等键，共 10 项。
+- 集成（真实 PostgreSQL）：工具结果回到下一步 prompt、计量三类单位与账本落库、无 scope 时工具不可见且任务以 `TOOL_NOT_AVAILABLE` 失败、同一步重复派发只执行一次，共 3 项。
+- 全量基线：`256 passed, 1 skipped`；`ruff check` 与 `ruff format --check` 干净。
+
+### 14.9 本阶段不做
+
+审批等待（`WAIT_APPROVAL` 分支随 K2 风险分级一起做）、记忆 provider 注入 `ContextBuilder`、单步并行多工具、Observer span 与指标（K3）、远程 MCP transport。
+
+## 十五、风险分级与审批等待（K2-1）
+
+K1 有审批表和审批 API，但审批与执行是两条互不相认的线：审批请求靠人工调接口创建，决策之后任务不会醒，harness 也从不因风险停下来。这一节把"高风险动作进入审批边界"变成执行链路的一部分。
+
+### 15.1 策略包
+
+| 字段 | 含义 |
+| --- | --- |
+| `version` | 策略版本，写入审批行与审计，便于回溯"当时按哪版规则放行" |
+| `approval_threshold` | `low` / `medium` / `high`；风险达到该级别即挂起等审批 |
+| `default_risk` | 工具未声明风险时的兜底 |
+| `overrides` | 按工具全名覆盖风险，如把 `fs.read` 降为 low |
+| `denied` | 无论风险高低一律拒绝的工具名单 |
+
+工具的风险首选在注册表里声明（`ToolDescriptor.risk`），策略包可覆盖。`DefaultPolicyEngine.assess` 先做准入（scope + 租户/用户归属），再做风险判定；准入不通过直接 `deny`，不进入风险比较，避免"用审批换权限"。
+
+### 15.2 挂起与唤醒
+
+1. 模型给出工具命令后，dispatcher 用 `assess_for` 取绑定与决策：`allow` 直接执行，`deny` 以 `TOOL_FORBIDDEN` 失败，`approve` 进入第 2 步。
+2. 创建审批行（TTL 由 `approval_ttl_seconds` 控制，动作记为 `tool:<server>.<tool>`），提交 `APPROVAL_REQUESTED`，payload 里带 `approval_id`、工具、参数、`step_seq`、风险与策略版本；Reducer 置 `WAITING_APPROVAL` 并保存 `pending_action`。
+3. worker 到此返回，不占租约、不空转。
+4. 审批人调用决策接口；`ApprovalService.decide` 落库并审计后，通过 `PostgresApprovalResumer` 在同一事务内提交 `APPROVAL_DECIDED`，批准时再入队一个 attempt。
+5. `APPROVAL_DECIDED` 经 Reducer 把 `pending_action` 转为 `approved_action`；新 attempt 进来后**不重新问模型**，直接消费审批并执行这条已批准的命令。
+6. 执行前 `consume` 校验审批已批准、动作与 scope 一致、未过期、未用过；任一不符以 `APPROVAL_INVALID` 失败。`TOOL_RESULT_COMMITTED` 提交后 `approved_action` 清空。
+
+这条路径保证"批准的是那一次调用"，不是"批准了这个工具"：参数与 step 号都固化在事件里，模型无法在批准后换一个调用。
+
+### 15.3 与租约的竞争
+
+决策可能落在 worker 尚未释放租约的窗口内。resumer 先尝试插入新 attempt；若违反"一个任务只允许一个打开 attempt"的唯一约束，则在 savepoint 内回滚该插入，把既有 attempt 重置为 `QUEUED`（清空 lease 字段，`available_at=now`）。下一次 claim 会按既有规则把 fencing token 加一，旧持有者的提交因 token 过期被拒，副作用不会重复。savepoint 是必需的：直接捕获取消会让整个事务进入 aborted 状态。
+
+### 15.4 决策不匹配
+
+`APPROVAL_DECIDED` 必须携带与 `pending_action` 相同的 `approval_id`。若批准的是另一条审批，任务以 `APPROVAL_MISMATCH` 失败，而不是"看起来批了就放行"。
+
+### 15.5 新增失败码
+
+| 码 | 触发 |
+| --- | --- |
+| `APPROVAL_UNAVAILABLE` | 判定需要审批，但 worker 没有装配审批服务 |
+| `APPROVAL_INVALID` | 审批未批准、动作/scope 不符、已过期或已被消费 |
+| `APPROVAL_MISMATCH` | 决策的 approval_id 与挂起动作不一致 |
+| `APPROVAL_REJECTED` | 审批人拒绝 |
+
+### 15.6 新增不变量
+
+12. 需要审批的工具调用，在审批通过前不得产生任何工具调用记录。
+13. 审批放行的对象是"某一步的某一次调用"（工具 + 参数 + step_seq），不是工具本身。
+14. 审批消费与工具执行必须一一对应；同一条审批不能被两次执行消费。
+15. 策略版本必须随审批行与审计落库，事后可回答"当时按什么规则批的"。
+
+### 15.7 验收与证据
+
+- 单元：策略包放行/挂起/拒绝/覆盖/阈值/缺 scope 六种判定；提示词对高风险工具标注 `requires_approval`；Reducer 的挂起、批准、拒绝、不匹配、结果清空五条分支，共 9 项。
+- 集成（真实 PostgreSQL）：高风险工具挂起且零调用记录；批准后不重问模型、只执行一次并收尾；拒绝直接失败且无调用；决策撞上未释放租约时唤醒同一 attempt 且只执行一次，共 4 项。
+- 全量基线：`269 passed, 1 skipped`；ruff check/format 干净。
+
+### 15.8 本阶段未做
+
+cron/事件触发器、priority/run_at、租户公平性、取消传播仍属 K2 其余部分；审批升级（多级审批人）与通知渠道未做，当前只有"一人决策 + 过期扫描"。
+
 * **自研范围失控**：任何新模块必须映射到验收矩阵；不直接影响长时、恢复、隔离或评测的功能进入后续 ADR，不占首版排期。
+
+## 十六、调度语义与触发器（K2-2）
+
+第十五节让高风险动作能停下来等人，这一节让任务能**按优先级、按时间、按计划**开始，并且能被干净地取消。三件事都属于 Scheduler 竖线，但落在不同边界：claim 决定"下一个跑谁"，触发器决定"什么时候产生任务"，取消决定"已经排上或正在跑的任务怎么收尾"。
+
+### 16.1 优先级、run_at 与租户公平
+
+`Attempt` 增 `priority`（默认 0），`task_attempts` 同步加列。`TaskService.create_task` 接受 `priority` 与 `run_at`：`run_at` 写进 attempt 的 `available_at`，不进入任务事件；优先级写进 `TASK_CREATED` payload，便于事后解释排序。
+
+claim 的排序键是三层：
+
+1. **同租户在飞 attempt 数升序**——`LEASED`/`RUNNING` 越多越靠后，防止一个租户的积压把其他租户饿死；
+2. **priority 降序**；
+3. `available_at`、`created_at` 升序。
+
+认领用 `FOR UPDATE OF a SKIP LOCKED`，只锁 attempt 行，不锁任务行；候选查询对 `tasks` 用 `LEFT JOIN`，孤儿 attempt（测试或历史数据）仍可被认领，不会因为缺任务行永久卡住。
+
+### 16.2 取消传播
+
+取消分两种结局，取决于"有没有 worker 真正持有这个任务"：
+
+- `PENDING`：任务没有 worker，直接终态 `CANCELED`，并 `cancel_for_task` 丢掉排队中的 attempt；否则这个 attempt 会一直占着"一任务一打开 attempt"的唯一约束。
+- `RUNNING` / `WAITING_APPROVAL`：先置 `CANCELING` 并提交 `TASK_CANCEL_REQUESTED`；**不撤销 worker 的租约**。worker 在下一步边界重读投影状态，看到 `CANCELING` 就提交 `TASK_CANCELED` 并返回，由 worker 自己完成 attempt 生命周期。若此刻没有任何打开 attempt（典型是审批挂起、worker 已退出），直接 `_finalize_cancel` 落 `CANCELED`，避免任务永远停在 `CANCELING`。
+
+早期实现先撤销 attempt 再让 worker 观察，结果是 worker 的 fenced 提交必然失败、任务卡死；现在的顺序是"先让持租约的人收尾，没人持租约才由控制面收尾"。取消是协作式的：正在执行的单次模型/工具调用不会被强行打断，但下一次提交前一定生效。
+
+### 16.3 触发器
+
+`Trigger` 是租户与用户拥有的计划：`kind`（`interval` / `once`）、`interval_seconds`（下限 5 秒）、`next_run_at`、`enabled`、以及创建时的 `harness_version`、`model_config`、`budget`、`scopes`。触发器只存"怎么建任务"，不存任务本身。
+
+- `PostgresTriggerStore.due(now, limit)` 取 `enabled AND next_run_at <= now`，按 `next_run_at` 排序；
+- `advance(trigger, expected)` 用 `next_run_at = expected` 做 CAS 推进；`once` 触发后置 `enabled=false`。两个调度器同时看到同一槽位，只有一个能推进；
+- `TriggerScheduler.tick` 对每个到期触发器用 `client_request_id = trigger:<id>:<next_run_at>` 创建普通任务，幂等键保证重复 tick 不会重复建任务；
+- 建任务失败（如配额拒绝）只记日志并照常推进，避免一个坏计划卡住整条队列；代价是**该槽位被跳过**，这是当前明确接受的取舍。
+
+触发任务的执行身份由触发器记录的 `scopes` 还原，不再读创建者当前权限；创建者后来被降权，已存在的计划仍按创建时的授权范围运行，直到被删除。
+
+### 16.4 API 与装配
+
+`POST /v1/triggers`、`GET /v1/triggers`、`DELETE /v1/triggers/{id}`，分别要求 `triggers:write` / `triggers:read`。列表按租户 + 用户过滤，删除先校验归属。`interval_seconds < 5` 在 schema 层直接 422。
+
+daemon 新增 `trigger_poll_interval_seconds`（默认 5 秒）的 maintenance 循环；API 进程只提供 CRUD，不跑调度，避免多副本重复触发（幂等键是第二道保险）。
+
+### 16.5 新增不变量
+
+16. 同一租户的在飞 attempt 数必须参与 claim 排序，积压不能饿死其他租户。
+17. `run_at` 之前不得被认领；`available_at` 是唯一的时间闸门。
+18. 取消 `PENDING` 任务必须同时清掉其打开 attempt；取消运行中任务必须保留租约给 worker 收尾。
+19. 同一触发槽位只能产生一个任务（`client_request_id` 唯一）。
+20. 触发器的推进必须是 CAS，慢调度器不能把 `next_run_at` 回拨。
+
+### 16.6 验收与证据
+
+- 集成（真实 PostgreSQL）：优先级压过到达顺序；`run_at` 未到不可认领、到期可认领；同租户积压时另一租户的任务先被认领；取消 PENDING 即终态且无残留 attempt；运行中取消停在 `CANCELING` 且租约仍有效；worker 观察到 `CANCELING` 后提交 `TASK_CANCELED` 且不再调用模型；审批挂起任务取消直接终态；interval 触发器同一槽位只建一个任务并推进；once 触发后禁用；触发器按租户与属主隔离，共 10 项。
+- API：创建/列表/删除往返，间隔下限 422，共 2 项。
+- 全量基线：`281 passed, 1 skipped`；ruff check/format 干净；迁移 `0011_schedule` 已应用到开发库。
+
+### 16.7 本阶段未做
+
+事件触发器（`kind=event`）没有实现，当前只有时间驱动；没有 misfire 策略（停机期间错过的槽位不会补跑）、没有时区/DST 语义、没有按触发器的重试与死信；取消不中断进行中的单次模型调用，只在提交边界生效；调度仍是单进程轮询，没有分布式租约。
+
+## 十七、可观测性：span、metrics 与 trace 关联（K3-1）
+
+第十三节把 trace_id 塞进了内核上下文和计量事件，但没人产生 span，也没人能从 trace_id 还原一条任务的因果链。这一节补上"可观测"竖线最小闭环：**任务/步骤/工具三层 span、四类指标、一个 trace 查询入口**，并把 benchmark 的 run_id 接到同一条链上。
+
+### 17.1 遥测对象
+
+`observability/telemetry.py` 定义 `Telemetry`，只从全局 tracer/meter 取仪表，不持有 exporter：
+
+| span | 父级 | 关键属性 |
+| --- | --- | --- |
+| `task.attempt` | 无（根） | task_id、attempt_id、tenant_id |
+| `agent.step` | `task.attempt` | task_id、tenant_id、trace_id、step_seq、action、command |
+| `tool.call` | `agent.step` | task_id、tenant_id、trace_id、step_seq、tool、outcome |
+
+步骤 span 在 `TaskRunner` 里包住"一次模型决策 + 解析命令"；工具 span 在 `ToolDispatcher.dispatch` 里包住网关调用。工具 span 通过 `ContextVar` 取当前步骤的 span context，所以即使两步之间跨了异步边界，父子关系也不会丢。
+
+未配置 provider 时，OpenTelemetry 的 ProxyTracer/ProxyMeter 让所有调用成为 no-op；测试可以注入 `InMemorySpanExporter` 与 `InMemoryMetricReader`，生产由 `configure_observability` 统一挂 OTLP。
+
+### 17.2 指标
+
+| 指标 | 类型 | 属性 |
+| --- | --- | --- |
+| `aegisloop.events` | counter | event_type |
+| `aegisloop.tasks.terminal` | counter | status（succeeded/failed/canceled） |
+| `aegisloop.model.calls` | counter | provider、outcome |
+| `aegisloop.model.tokens` | counter | direction（input/output） |
+| `aegisloop.model.latency` | histogram(ms) | provider |
+| `aegisloop.step.latency` | histogram(ms) | action |
+| `aegisloop.tool.calls` | counter | tool、outcome |
+
+指标属性刻意不带 tenant_id/user_id：基数不可控，会把指标后端打爆；租户维度留在 span 与事件里，用 trace 查。
+
+### 17.3 trace 关联
+
+- `TASK_CREATED` 记录 `trace_id`，Reducer 写入 `TaskState.trace_id`；后续模型/工具事件、计量事件、审批行、审计条目都复用它。
+- 新增 `GET /v1/tasks/{task_id}/trace`：返回 trace_id、状态、起止时间、耗时与按 `event_seq` 排好序的事件链。一个 trace_id 可还原"创建 → 模型决策 → 工具调用 → 终态"的完整因果。
+- benchmark 每个用例的 `trace_id = run_id`，并写进该用例的 `TASK_CREATED` payload；结果行的 `trace_id` 与原始 payload 对得上，报告里的失败用例可以直接回查事件链。
+
+### 17.4 配置
+
+`configure_observability` 在配置了 `otel_exporter_otlp_endpoint` 时同时挂 span 与 metric 的 OTLP exporter（metrics 走 `PeriodicExportingMetricReader`）。API 与 daemon 都调用它；daemon 构造一份 `Telemetry` 同时交给 runner 和 dispatcher，保证工具 span 与步骤 span 属于同一套仪表。
+
+### 17.5 新增不变量
+
+21. 任务、步骤、工具三层 span 的 task_id 必须一致，工具 span 必须是步骤 span 的后代。
+22. 同一任务的 trace_id 在事件、计量、审批、审计中必须相同。
+23. 指标属性不得包含 tenant_id、user_id、task_id 等高基数字段。
+24. trace 查询只返回事件链与时间，不重新推导状态；状态以投影为准。
+
+### 17.6 验收与证据
+
+- 单元：三层 span 的父子关系与属性；计数器/直方图落点与属性（含 token 方向、终态 status），共 2 项。
+- 集成（真实 PostgreSQL）：一次"工具 → 最终答案"的执行产生 2 个 `agent.step`、1 个 `tool.call`，工具 span 的父级是步骤 span，终态指标为 succeeded、模型调用计数为 1；失败任务用固定 trace_id 经 `TaskTraceResponse` 还原出 `TASK_CREATED … TASK_FAILED` 的连续事件链，共 2 项。
+- API：创建任务后 `GET /v1/tasks/{id}/trace` 返回非空 trace_id、首事件 payload 与响应一致。
+- benchmark：结果 `trace_id` 等于 `run_id` 且等于 `TASK_CREATED` payload 的 trace_id。
+- 全量基线：`286 passed, 1 skipped`；ruff check/format 干净。
+
+### 17.7 本阶段未做
+
+远程 MCP transport（仍是进程内 MCP 语义）与两机三 Worker 压测属于 K3 其余部分，未开始；日志与 trace 的关联（exemplars）、采样策略、指标看板、span 事件（exception/event）细化都未做。
+
+## 十八、远程 MCP 传输（K3-2）
+
+直到第十七节，MCP 只有进程内实现：`LocalMcpServer.handle` 直接调用本地 handler，没有网络、超时、鉴权，也没有"远端工具清单可能在注册后漂移"的问题。这一节把同一个 `handle` 契约搬到 HTTP JSON-RPC 上，让 registry、checksum、gateway、权限与幂等层原样复用。
+
+### 18.1 契约复用
+
+`registry` 的服务类型从 `LocalMcpServer` 放宽为 `McpServerLike`（`name`/`version`/`tools`/`descriptor`/`handle`）。`RemoteMcpServer` 实现同一组成员，因此：
+
+- 注册仍计算并校验 `tools_checksum`；
+- `gateway.invoke` 仍先解析固定版本、校验 scope 与参数 schema，再走 `ToolExecutor` 的幂等层；
+- `ToolDispatcher` 与 planner 看到的绑定不变。
+
+远端多出来的只有传输层：httpx 客户端、超时、Bearer token、幂等键。
+
+### 18.2 发现与字段映射
+
+`RemoteMcpServer.discover` 调 `tools/list` 取工具清单，把 MCP 的 camelCase 字段映射到内部描述符：
+
+| MCP 字段 | 内部字段 | 缺省 |
+| --- | --- | --- |
+| `name` / `description` | 同名 | 必填 / 空 |
+| `inputSchema` | `input_schema` | `{"type":"object"}` |
+| `requiredScope` | `required_scope` | `tools:call` |
+| `risk` | `risk` | `medium` |
+
+远端工具默认风险为 `medium` 而不是 `low`：网络边界外的实现不由本仓库审计，策略包可以再按全名覆盖。
+
+### 18.3 调用
+
+`tools/call` 发送标准 MCP 参数（`name`、`arguments`），另加 `_meta.idempotencyKey` 与 `Idempotency-Key` 请求头；有 token 时附加 `Authorization: Bearer`。返回结果按以下顺序归一：
+
+1. `structuredContent` 是对象 → 直接作为 observation；
+2. `content` 里第一项带 `json` 对象 → 取该对象（与本地 server 的返回形状一致）；
+3. 其它形状原样返回，交给模型读取。
+
+**每次调用前重新拉一次 `tools/list` 并比对 checksum**：远端清单在注册后变化时返回 `-32001`，gateway 将其转为工具调用失败，而不是悄悄执行一个没被审过的工具。代价是每次调用多一次 list 往返；这是正确性优先的明确取舍。
+
+### 18.4 失败语义
+
+| 场景 | 结果 |
+| --- | --- |
+| 连接失败 / 超时 / 非 2xx | `RemoteTransportError`，HTTP 层返回 `-32000`，工具调用失败 |
+| 响应不是合法 JSON-RPC | 同上，不把半截响应当成功 |
+| 远端 `tools/list` 为空 | 启动即失败，不注册空服务 |
+| 注册后清单漂移 | `-32001`，拒绝调用 |
+| 远端业务错误 | 原样透传 JSON-RPC error，gateway 转 `ToolInvocationError` |
+
+### 18.5 装配
+
+`REMOTE_MCP_SERVERS` 是 JSON 数组（`name`、`version`、`url`、可选 `token`），worker 启动时逐条 discover + register，失败即启动失败（fail closed）。daemon 持有一个 `httpx.AsyncClient`（`REMOTE_MCP_TIMEOUT_SECONDS`，默认 10 秒），关闭时一并释放。API 进程不挂远端工具，工具只在 worker 侧执行。
+
+### 18.6 新增不变量
+
+25. 远端工具与本地工具走同一条 registry → gateway → executor 路径，不得绕过 scope 或幂等。
+26. 远端清单 checksum 在注册后变化时，调用必须失败，不得使用漂移后的定义。
+27. 远端调用必须带超时；没有超时的网络调用不允许进入执行链。
+28. 远端 token 只从配置/环境读取，不写进工具描述、事件或日志。
+
+### 18.7 验收与证据
+
+- 单元（ASGI 上的真实 HTTP 序列化）：发现读取 camelCase 字段与默认风险；调用同时带 Bearer 与幂等头、归一 `content[].json`；注册后清单漂移返回 `-32001`；HTTP 503 抛 `RemoteTransportError`；`tools/list` 响应可 JSON 序列化；registry 校验 checksum 并拒绝错误 checksum；配置解析挂载成功且坏 JSON 报 `Conflict`，共 7 项。
+- 全量基线：`293 passed, 1 skipped`；ruff check/format 干净。
+
+### 18.8 本阶段未做
+
+没有实现 MCP 的 SSE / streamable-HTTP 会话、`initialize` 握手与 capability 协商、服务端推送、工具变更订阅；也没有 mTLS、重试/熔断与按租户的远端工具白名单。多机压测仍未开始。
+
+
+## 十九、本地两进程压测（K3-3）
+
+多机压测原本是 K3 的收尾项，但当前只有一台开发机。与其用"等第二台机器"把内核证据拖成口头承诺，不如先用同一台机器上的两个独立 worker 进程 + 真实 PostgreSQL 复现最关键的一层：**多个进程同时认领、执行、提交，副作用仍只发生一次**。这一节只证明进程级并发与数据库租约/幂等层的咬合，不等同于跨主机、网络分区或长时间压测。
+
+### 19.1 负载模型
+
+新增 `FakeToolCallingProvider`（`infrastructure/models/fake.py`），作为压测专用的确定性步进器，而不是质量基准：
+
+- 若 transcript 里还没有 `[result from `，返回一次 `runtime.echo` 调用，参数 `text=load:<task_id>`；
+- 若已经出现工具结果，返回 `final_answer`；
+- 决策只看已提交的事件重建出的 transcript，不保留本地状态。同一任务被重放、换进程或从 checkpoint 重启，都会做出相同决策。
+
+任务在 `model_config={"provider":"fake_tool"}` 中显式钉住该 provider；daemon 的 `build_model` 增加对应分支。每个任务因此固定为两步：一次模型决策 + 一次工具调用 + 一次最终答案。
+
+### 19.2 运行器
+
+`scripts/load_two_workers.py` 负责整条压测链路：
+
+1. 默认清空开发库（`--keep-data` 可关闭）；这是破坏性操作，只允许对开发库执行。
+2. 起 2 个 `aegisloop.execution.worker` 子进程，每个 `WORKER_CONCURRENCY=2`；环境为 `PERSISTENCE_BACKEND=postgres`、`LLM_PROVIDER=fake_tool`、`LEASE_SECONDS=10`、`HEARTBEAT_INTERVAL_SECONDS=3`、`STEP_TIMEOUT_SECONDS=5`、`WORKER_POLL_INTERVAL_SECONDS=0.2`、`TRIGGER_POLL_INTERVAL_SECONDS=60`。
+3. 先投 1 个 warmup 任务，等两个进程完成 import、连接与首轮认领，再清库；这样测到的排队延迟不把 Python 启动时间算进去。
+4. 投 40 个任务：两个租户交替、`tools:call` scope、`priority=i%3`、`trace_id` 与 `client_request_id` 均为 `load-<run>-<i>`，预算 `max_tokens=2000`/`max_tool_calls=2`。
+5. 轮询 `tasks` 终态；任一 worker 提前退出立即失败。完成后发 `SIGINT` 让两个进程优雅收尾，再从数据库汇总报告。
+
+报告写到 `docs/load-two-workers.json`，字段包括：终态分布、wall time 与吞吐、`TASK_CREATED → TASK_STARTED` 的排队延迟 p50/p95/max、每任务事件数下限、attempts 上限、各 `lease_owner` 的任务数、工具调用数/状态/最大 `attempt_count`。
+
+### 19.3 判定口径
+
+压测不是"跑完就算"，脚本内置断言，任一不满足即非零退出：
+
+- 40 个任务全部 `SUCCEEDED`，不允许把失败混进成功率；
+- 工具调用恰好 40 次、全部 `SUCCEEDED`，`attempt_count=1`；
+- 每任务至少 1 条 `TOOL_RESULT_COMMITTED`、恰好 2 条 `MODEL_RESULT_COMMITTED`、恰好 2 条 `PROMPT_RENDERED`（与模型调用一一对应）；
+- 每任务 attempts 上限为 1；
+- 至少两个不同的 `lease_owner` 实际认领到任务。
+
+这些断言把"两个进程并发"落到数据库可见的三件事：谁执行了、执行了几次、副作用发生了几次。
+
+### 19.4 实测结果
+
+2026-12-03，同一台开发机，嵌入式 PostgreSQL，2 worker × 2 并发，40 任务：
+
+| 指标 | 结果 |
+| --- | --- |
+| 终态 | `SUCCEEDED` 40 / 40 |
+| wall time / 吞吐 | 0.566s / 70.7 任务/秒 |
+| 排队延迟 | p50 232.47ms，p95 338.84ms，max 342.78ms |
+| 认领分布 | worker-0 20，worker-1 20 |
+| 工具调用 | 40 次，全部 `SUCCEEDED`，最大 `attempt_count=1` |
+| 每任务 attempts | 1 |
+
+排队延迟主要来自 200ms 的 worker 轮询间隔与 40 个任务的瞬时投递，不代表调度器本身的开销；吞吐只说明这条最小链路能跑通，不是容量数字。
+
+### 19.5 新增不变量
+
+29. 同一任务在多进程下只允许产生一次工具副作用；`tool_invocations.attempt_count` 必须为 1。
+30. 同一任务在无故障压测中只允许有一次 attempt；出现 takeover 即视为租约或 fencing 有问题。
+31. 每个任务必须有且只有一次工具结果、两次模型结果；少一条都说明循环没有走完。
+32. 压测报告必须来自数据库汇总，不得由客户端计数代替。
+
+### 19.6 验收与证据
+
+- 压测命令：`.venv/bin/python scripts/load_two_workers.py --database-url "$URL" --tasks 40 --report docs/load-two-workers.json`；退出码 0，报告落盘。
+- 报告断言全部通过；`docs/load-two-workers.json` 保留本次 run id 与时间戳。
+- 新增 4 项单元用例：报告汇总、重复工具执行被拒、单 owner 被拒、百分位取整；全量 `297 passed, 1 skipped`（原 293）；ruff check/format 干净。
+
+### 19.7 本阶段未做
+
+没有真的第二台主机，因此不覆盖跨机时钟、网络分区、连接池争用与跨机重试；没有在压测中注入 SIGKILL/暂停，因此崩溃接管下的"最多一次"仍由已有恢复测试单独证明；`FakeToolCallingProvider` 不评估模型质量、token 成本与真实延迟；40 个任务、1 秒级窗口也不构成容量结论。持续压测、混合负载、故障注入与两机三 Worker 仍属于后续工作。
+
+## 二十、类型化文件工具（A1-1）
+
+ADR 0003 拒绝 `bash` 作为工具：它把读、写、删、网络和执行混成一个无界能力，per-tool 策略无法落到具体动作。A1-1 用四个类型化工具替代最小文件面：`read_file`、`write_file`、`patch`、`search_files`。它们和 `echo`/`now` 注册在同一个本地 MCP server，走同一条 registry → gateway → idempotency → 事件回填路径。
+
+### 20.1 根约束
+
+`FileTools` 只接受相对路径，解析顺序是：
+
+1. 拒绝空路径与绝对路径；
+2. `(root / raw).resolve(strict=False)`，先展开 `..` 与所有已存在的 symlink；
+3. 结果必须 `relative_to(root)`，否则返回 `{"error":"path_out_of_root"}`。
+
+因此 `../../etc/passwd`、指向根外的 symlink、以及根内 symlink 再跳到根外，都在同一处被拒绝。错误是结构化结果而不是异常：模型能看到"越界"这个事实，但拿不到目标内容。
+
+### 20.2 大小与写入
+
+- 单文件上限 `file_tool_max_bytes`，默认 1 MiB；读写和 patch 都检查，超限返回 `file_too_large`，不截断。
+- `write_file` 先建父目录、再在同目录写临时文件并 `os.replace`，避免半截文件；返回路径、字节数、sha256 与 `created`。
+- `patch` 要求 `old_text` 精确匹配；多处匹配默认返回 `patch_ambiguous`，显式 `replace_all=true` 才全替换；替换后再次检查大小上限。
+- `search_files` 只遍历根内普通文件，跳过超限文件与非 UTF-8 内容，按 `路径:行号:内容` 返回，默认最多 20 条，可调到 100。
+
+### 20.3 治理位置
+
+- 四个工具都要求 `tools:call` scope；缺 scope 在 gateway 入口即 `Forbidden`，并写审计。
+- `read_file` 与 `search_files` 声明 `risk=low`，`write_file` 与 `patch` 声明 `risk=high`。默认策略阈值是 high，所以写类调用在 `ToolDispatcher.assess_for` 得到 `approve`，进入既有的 `WAITING_APPROVAL` → 批准 → 固化动作执行路径；读类调用不付审批成本。
+- 工具定义参与 server checksum；任何字段变化都会让已注册版本失效，而不是悄悄替换。
+
+### 20.4 配置
+
+| 配置 | 默认 | 含义 |
+| --- | --- | --- |
+| `FILE_TOOL_ROOT` | `.` | 所有文件工具的唯一根；daemon 启动时解析 |
+| `FILE_TOOL_MAX_BYTES` | `1048576` | 单文件读写上限 |
+
+### 20.5 新增不变量
+
+33. 文件工具的每个路径必须在 symlink 展开后仍位于配置根内；越界不得读取、写入或搜索。
+34. 单文件超过上限必须拒绝，不得截断后继续。
+35. 写类工具必须是 high risk，并复用现有审批与幂等路径；不得新增旁路。
+36. `search_files` 的结果只通过 `TOOL_RESULT_COMMITTED` 回填，不直接进入模型上下文。
+
+### 20.6 验收与证据
+
+- 新增 7 项单元用例：写入/读取与哈希、`../../` 越界、symlink 越界、1 MiB+1 拒绝、patch 歧义与 `replace_all`、搜索格式、写工具 high risk + 缺 scope 被拒。
+- 全量 `304 passed, 1 skipped`（原 297）；ruff check/format 干净。
+- 手工验收命令：`pytest tests/unit/test_file_tools.py -q`。
+
+### 20.7 本阶段未做
+
+没有做二进制/图片读取、分块流式读、文件锁、跨进程写串行化与目录删除；`search_files` 是逐文件线性扫描，不是倒排索引。A1-2 的准入背压由第二十一节补齐；A1-3 的 BM25 skill 选择由第二十二节补齐。
+
+## 二十一、准入与背压（A1-2）
+
+A1-1 解决了"工具能做什么"，A1-2 解决"系统接不接新任务"。目标不是加一个万能队列，而是在现有 `SKIP LOCKED` 认领与租户配额之上补三层闸：全局在飞上限、进程内模型/工具并发上限、可观测的队列深度。三层都默认关闭，打开后不改事件语义。
+
+### 21.1 全局在飞上限
+
+`TaskService.create_task` 在查重与租户配额之后、写任务之前检查全局上限：
+
+1. `count_active()` 统计 `PENDING`、`RUNNING`、`WAITING_APPROVAL`、`CANCELING` 四种非终态；
+2. 达到 `worker_max_inflight` 时抛 `QueueSaturated(limit, used)`，事务回滚，不写 `tasks`、不写 `TASK_CREATED`、不入 attempt 队列；
+3. API 把 `QueueSaturated` 映射为 HTTP 429，`admission.rejections` 计数加一，请求立即返回，不排队等待。
+
+PostgreSQL 实现先执行 `pg_advisory_xact_lock(hashtext('aegisloop:admission'))` 再计数。锁持有到创建事务提交，因此两个并发创建不会都看到"还剩一个槽位"；竞态下只有一个能写入。这把锁只覆盖准入事务，不进入执行路径，不会与 `SKIP LOCKED` 认领互相阻塞。InMemory 实现只做顺序计数，仅用于单进程测试。
+
+默认 `WORKER_MAX_INFLIGHT=0`，即不启用。原因是现有租户配额与 worker 并发已经提供基线保护，全局硬闸属于部署期容量决策；默认打开会让既有部署在无提示的情况下开始拒绝任务。生产建议按数据库连接数、模型配额与 worker 槽位显式设置。
+
+### 21.2 模型与工具并发
+
+`MODEL_CONCURRENCY` 与 `TOOL_CONCURRENCY` 在 daemon 启动时各建一个 `asyncio.Semaphore`，传给 `TaskRunner`：
+
+- 模型调用在 `self._model.invoke` 外层获取模型闸；
+- 工具派发在 `self._dispatcher.dispatch` 外层获取工具闸；
+- 两者互不共享，一个慢工具不会占满模型槽位，反之亦然；
+- 值为 0 时不建信号量，走原来的 `nullcontext()`，行为与 A1-1 完全一致。
+
+必须明确语义：这是**进程内**上限，不是跨进程全局上限。两个 worker 进程、各自 `TOOL_CONCURRENCY=2`，系统总工具并发是 4。跨进程全局闸需要 Redis/PostgreSQL 租约或集中调度器，本阶段不做，因为它会把一次本地信号量升级成新的分布式组件，超出 A1 的"只加闸、不改语义"边界。
+
+### 21.3 队列深度
+
+`QueueDepthMonitor` 从 PostgreSQL 按 `tenant_id,status` 聚合四种非终态，写入 gauge `aegisloop.queue.depth`（标签 `tenant`、`status`），`publish()` 返回总数。daemon 以 `QUEUE_DEPTH_INTERVAL_SECONDS`（默认 15 秒）周期采样。
+
+指标是进程内 OTel 传输，数值来自数据库真实计数，不是 worker 本地内存估算。状态转为终态后，对应序列在新样本中归零；不做主动删除旧标签，避免和 OTel 导出器生命周期耦合。
+
+### 21.4 配置
+
+| 配置 | 默认 | 含义 |
+| --- | --- | --- |
+| `WORKER_MAX_INFLIGHT` | `0` | 全局非终态任务上限；0 关闭 |
+| `MODEL_CONCURRENCY` | `0` | 每进程模型并发上限；0 表示按 worker 槽位 |
+| `TOOL_CONCURRENCY` | `0` | 每进程工具并发上限；0 表示按 worker 槽位 |
+| `QUEUE_DEPTH_INTERVAL_SECONDS` | `15` | 队列深度采样间隔，必须为正 |
+
+### 21.5 新增不变量
+
+37. 达到全局上限时必须拒绝创建，且不得留下任务行、事件或 attempt；不得静默排队。
+38. 准入计数与插入必须在同一事务内，并由跨进程锁串行化，否则上限可被并发穿透。
+39. 模型与工具并发闸必须彼此独立；工具慢不得阻塞模型调用。
+40. 队列深度必须来自数据库聚合，不得由 worker 本地计数推断。
+
+### 21.6 验收与证据
+
+- 新增 7 项用例：cap 拒绝且无副作用、0 表示无限、默认值保持基线、PostgreSQL 两个并发创建只成功一个、队列深度按租户/状态计数并 publish、HTTP 429、模型闸把两次并发调用压到峰值 1。
+- 全量 `311 passed, 1 skipped`（原 304）；ruff check/format 干净。
+- 前后压测：改动前 run `759b4a35`，40/40、70.7 任务/秒、p50 232.47ms、worker-0/1 各 20；改动后 run `e5ef4212`，40/40、70.7 任务/秒、p50 182.8ms、worker-0 19 / worker-1 21。默认关闭新闸，吞吐与认领分布无退化；延迟差异来自 200ms 轮询与瞬时投递，不作为改进结论。
+- 证据见 `evidence/A1-002.md`，报告 `load-two-workers.json` 与改动前副本 `load-two-workers-before-a1-002.json`。
+
+### 21.7 本阶段未做
+
+没有跨进程的全局模型/工具闸，没有按租户的公平准入，没有 `Retry-After` 与结构化错误码响应体，没有队列深度的历史窗口与告警规则，也没有在压测中主动触发 429 的端到端场景。`worker_max_inflight` 的 InMemory 实现无跨协程原子性，只用于测试。BM25 skill 选择（A1-3）由第二十二节补齐。
+
+## 二十二、BM25 skill 选择（A1-3）
+
+A1-3 把"技能匹配"从关键词交集换成 BM25，并把选择结果写成事件。目标仍是可重建：同一任务、同一 roster、同一查询得到同一短名单，选择一旦提交就不再随 roster 变化。
+
+### 22.1 索引与排序
+
+`skills/bm25.py` 只做一件事：给定查询和一组 skill 描述，返回 `(id, score, matched_terms)`。
+
+- 英文按小写词切分，过滤 `a/an/the/to/of/for/with` 等停用词；
+- 中文按连续汉字的字符二元组切分（`总结长文档` → `总结/结长/长文/文档`），不引入分词器；
+- 标准 BM25（`k1=1.5`、`b=0.75`），只保留得分大于 0 的文档；
+- 排序键是 `(-score, id)`：分数相同按 `id` 升序，不依赖 roster 顺序；
+- 空查询、空 roster、无词项命中都返回空列表。
+
+### 22.2 选择与事件
+
+`SkillSelector.select()` 返回 `SkillSelection`，包含 manifest（含 `checksum`）、`score`、`reason`、`ranker`、`matched`。`shortlist()` 保留原有的三项元数据视图，避免已有调用方被迫改协议。
+
+`TaskRunner` 在 `TASK_STARTED` 之后、第一次模型调用之前执行一次选择：
+
+1. 若任务已有 `SKILL_SELECTED` 事件，直接复用，不重选；
+2. 每个命中的 skill 提交一条 `SKILL_SELECTED`，字段为 `skill_id`、`version`、`score`、`reason`、`ranker`，并附带 `checksum`、`description`、`matched_terms`；
+3. 未命中不写事件，上下文注入一条 `[skills] 本回合无匹配 skill`；
+4. 命中时上下文只放短名单元数据，正文由 `SkillLoader.load` 按 `checksum` 校验后注入 `[skill id@version]` 段。
+
+event 是选择状态的唯一来源，`TaskState.selected_skills` 由 reducer 累积；重放或换 worker 不会重新排序，也不会把新发布的同名 skill 混进正在运行的任务。
+
+### 22.3 Roster 与正文
+
+`SKILL_ROSTER_PATH` 指向一个 JSON 数组，每项是 `SkillManifest` 字段。可选的 `instructions` 字段表示正文：
+
+- 全部条目都带 `instructions` 时，启动阶段构建 `InMemorySkillPublisher`，逐条 `publish` 并比对 manifest 的 `sha256`；任何一条不匹配、缺失或类型错误都让 daemon 启动失败；
+- 全部条目都不带 `instructions` 时只做选择，不注入正文；
+- 混用两种形态直接拒绝，避免"有的技能能加载、有的不能"的半可用状态。
+
+roster 在启动时读取一次，运行中不热更新；同名 skill 的新版本必须换 `version` 并重新发任务，正在运行的任务继续使用已提交的版本。
+
+### 22.4 外部 reranker（可选）
+
+外部 reranker 只在 `SKILL_RERANKER_ENABLED=true` 且同时提供 URL 与 key 时启用。`SkillSelector` 负责：
+
+- 3 秒 `asyncio.wait_for` 超时，不重试；
+- 任何异常或超时都回退到 BM25，并打开冷却窗口（默认 60 秒），窗口内的请求不再调用外部服务；
+- 缺 URL/key 时 `HttpSkillReranker.available=false`，选择器直接跳过；
+- 外部只返回 `{skill_id: score}`，选择器只对 BM25 候选重排，不允许外部服务新增候选或加载正文。
+
+HTTP 契约是 `POST {"query", "candidates":[{id,version,description,score}]}` → `{"ranking":[{"id","score"}]}`。这是本项目的适配层，不承诺与任何特定厂商的 reranker API 兼容。
+
+### 22.5 配置
+
+| 配置 | 默认 | 含义 |
+| --- | --- | --- |
+| `SKILL_ROSTER_PATH` | 空 | roster JSON 路径；空表示不启用选择 |
+| `SKILL_SHORTLIST_SIZE` | `3` | 每次最多注入的 skill 数 |
+| `SKILL_RERANKER_ENABLED` | `false` | 外部 reranker 总开关 |
+| `SKILL_RERANKER_URL` | 空 | reranker HTTP 端点 |
+| `SKILL_RERANKER_API_KEY` | 空 | Bearer key；建议从 shell 注入 |
+| `SKILL_RERANKER_TIMEOUT_SECONDS` | `3` | 单次调用超时 |
+| `SKILL_RERANKER_COOLDOWN_SECONDS` | `60` | 失败后的冷却窗口 |
+
+### 22.6 新增不变量
+
+41. 同一查询、同一 roster 的排序必须确定；同分必须按 `id` 升序，不得按插入顺序。
+42. 选择结果必须落成事件；重放、换 worker、审批后继续都不得重新选择。
+43. 未命中不得写 `SKILL_SELECTED`，但必须让模型看到"本回合无匹配 skill"。
+44. 正文只能经 `SkillLoader.load` 校验后注入；外部 reranker 不得新增候选、不得返回正文。
+45. 外部 reranker 失败必须回退 BM25 并进入冷却，不得重试或阻塞执行。
+
+### 22.7 验收与证据
+
+- 新增 20 项用例：BM25 中英文与同分排序、空结果、limit、reranker 重排/异常/超时/缺 key、roster 解析与 checksum、20 条查询的固定快照、runner 选择事件顺序、重放不重复、未命中说明、正文经 `SkillLoader` 注入。
+- `benchmark/cases/skill-selection.json` 固定 8 个 skill 与 20 条查询（含 2 条负例），单元测试逐条断言 top-1。
+- 全量 `331 passed, 1 skipped`（原 311）；ruff check/format 干净。
+
+### 22.8 本阶段未做
+
+没有向量召回或语义模型，没有中文分词器，只有字符二元组；没有技能市场、热更新、版本回滚与按租户的 roster；外部 reranker 只有通用 HTTP 适配层，没有对接具体厂商；没有在真实模型上评估短名单对任务成功率的影响。A1 的三项 P0 至此完成；P1 的 RBAC-lite 已在第二十五节完成，DeepEval、E2B 与 PTC 仍未开始。
+
+## 二十三、渲染输入落事件（A2-1）
+
+ADR 0003 的第一条不变量是"模型看到什么必须能从事件重建"。现状只做了一半：`MODEL_RESULT_COMMITTED` 记了输出，`ContextBuilder` 每步按 24k 字符重新拼输入，所以同一事件序列能重建出"同一意图"，但重建出的字节未经校验，也回答不了"当时为什么丢了 3 条"。A2-1 在调用前补一条只记账的事件，让输入成为可核对的事实。
+
+### 23.1 修订 14.2 的单步序列
+
+原第 3 步"调用模型并提交 `MODEL_RESULT_COMMITTED`"拆成四步：
+
+1. `ContextBuilder.build` 返回 `messages` 与 `omitted_steps`；`omitted_steps` 必须与写进 prompt 的 "omitted N" 同源，同一个变量算一次。
+2. 计算 `prompt_sha256` 与 `tools_fingerprint`，正文按 `PROMPT_RENDER_MODE` 外置或省略。
+3. 提交 `PROMPT_RENDERED`。
+4. 之后才 `model.invoke`；结果仍按原逻辑提交 `MODEL_RESULT_COMMITTED`。
+
+先记输入再调用是有意的：调用失败、超时、进程被杀时，事件里仍留有"这一次向模型发送了什么"。它是"尝试过的输入"，不是"完成的步"——因为它不进入 `TaskState`，重放不会把它当进度。
+
+### 23.2 事件负载
+
+| 字段 | 类型 | 含义 |
+| --- | --- | --- |
+| `prompt_sha256` | string | 对 `messages` 做规范化 JSON（`ensure_ascii=False`、`sort_keys=True`、`separators=(",", ":")`）后取 sha256 |
+| `prompt_chars` | int | 渲染后字符数，用于对照 `context_max_chars` |
+| `omitted_steps` | int | 被裁剪的历史条数，与 prompt 内提示一致 |
+| `tools_fingerprint` | string | 可见工具集合指纹：`server.tool@version#checksum#risk` 排序后 sha256 |
+| `tool_count` | int | 可见工具数 |
+| `skills` | list | `id`、`version`、`checksum`，取自 `state.selected_skills` |
+| `harness_version` | string | 与 `state.harness_version` 一致 |
+| `model` | string | 本次调用的 provider/model 标识 |
+| `step_seq` | int | `state.model_calls + 1` |
+| `prompt_body` | object 或 uri | `inline`（小 prompt）或 `artifact_uri`（默认外置），二选一 |
+
+正文外置复用现有 content-addressed Artifact：同一状态重复渲染自然去重，不额外占空间。
+
+### 23.3 不改状态
+
+- `EventType.PROMPT_RENDERED` 加入枚举；`reducer` 分支显式忽略，`state_hash` 的计算面不变。
+- `projection` 不更新 `tasks` 行：任务读模型与这条事件无关。
+- 计入 `events_per_task`，但**不得**计入 `model_calls`、步数上限与预算。
+
+### 23.4 配置
+
+| 配置 | 默认 | 含义 |
+| --- | --- | --- |
+| `PROMPT_RENDER_MODE` | `artifact` | `artifact` 正文外置；`inline` 小于 `inline_limit` 时内联；`hash` 只留哈希不落正文 |
+
+`hash` 是高吞吐部署的退出阀，代价是只能校验不能重建；基准与证据场景必须用 `artifact`。
+
+### 23.5 新增不变量
+
+46. 每次模型调用前必须有且只有一条 `PROMPT_RENDERED`，顺序在 `MODEL_RESULT_COMMITTED` 之前。
+47. 该事件不得改变 `TaskState`、`state_hash`、`model_calls` 与预算；重放不得把它当进度。
+48. 同一事件前缀 + 同一 `ContextBuilder` 重建出的 messages，规范化哈希必须等于事件里的 `prompt_sha256`；不等即回归。
+49. `omitted_steps` 必须与 prompt 内的省略提示同源，禁止"事件说丢 3 条、prompt 说丢 5 条"。
+50. 正文外置时事件只留 `artifact_uri` 与哈希；Artifact 读回字节必须与 `prompt_sha256` 的输入源一致。
+
+### 23.6 验收与证据
+
+- 新增用例：同状态两次渲染同哈希；改动任一 message 哈希即变；`omitted_steps` 与提示一致；Artifact 读回一致；`hash` 模式无正文；reducer 忽略后 `state_hash` 与不含该事件的基线相同。
+- 既有断言需同步：`demo` 五镜头的 `event_seqs` 与"每任务 2 条模型 + 1 条工具"事件数会因新增事件改变，属预期变更，必须连同 `docs/demo.md`、第十二节与 `benchmark` 固定夹具一起更新；`state_hash` 与 D9/D10 参考哈希必须保持不变。
+- 产出 `docs/evidence/A2-001.md`，追加 `verification-log.md`，把 roadmap 的 A2-001 改为 DONE。
+
+### 23.7 本阶段未做
+
+不做 prompt 与上一次的 diff 视图，不做精确 token 计数（仍按 4 字符/ token 估算），不做按租户的正文留存策略，不做 Artifact 生命周期与冷存储分层。
+
+### 23.8 实现注记（2026-12-03）
+
+A2-001 已实现。live 路径只有 `TaskRunner`：`ContextBuilder` 产出 `omitted_steps`/`render_hash`/`tools_fingerprint`，runner 先提交 `PROMPT_RENDERED` 再调用模型；`artifact` 为默认，`inline` 仅在小 prompt 且显式开启时使用，`hash` 不落正文。未配置 ArtifactStore 的单元/soak runner 退化为内联，避免丢唯一副本。
+
+为了让“只记账”的事件不改变状态哈希，`state_hash` 的语义面不再包含 `last_event_seq`；checkpoint 记录仍单独绑定并校验该位置。这样同一语义状态在有无 `PROMPT_RENDERED` 前缀时哈希一致，而重放仍靠连续 `event_seq` 检测缺口。历史证据如逐字节复算哈希，需按新定义重算。
+
+`execution/loop.py` 是仅测试使用的旧路径，不接入 `PROMPT_RENDERED`；不得在 live 路径恢复两套语义。
+
+## 二十四、harness 版本 fail-closed（A2-2）
+
+`harness_version` 目前贯穿 API、Task、事件与 checkpoint，但 `replay._verified` 只是"版本不一致就别用 checkpoint"，执行仍会用当前代码跑旧任务。A2-2 把版本从"标签"变成"执行许可"：不匹配就明确失败。
+
+### 24.1 判定位置与顺序
+
+`TaskRunner._handle` 在 `_load` 之后、任何状态提交之前判定：
+
+1. 读 `state.harness_version`；
+2. 不在 `registered_harness_versions` 时直接 `_fail(attempt, "HARNESS_VERSION_MISMATCH", ...)`；
+3. 在集合内则继续原来的 `PENDING → TASK_STARTED`、skill 选择与循环。
+
+顺序很重要：必须在 `TASK_STARTED` 之前，否则失败任务会留下"已开始"的假记录。
+
+### 24.2 与 checkpoint 的关系
+
+`replay._verified` 的版本比较保留，它回答"这个 checkpoint 还能不能用于加速"；A2-2 回答"这个任务还能不能执行"。前者失败退化为全量重放，后者失败直接终结任务，两者不得合并成一条判断。
+
+### 24.3 失败负载
+
+`TASK_FAILED` 的 `failure` 带 `code=HARNESS_VERSION_MISMATCH`，并附 `pinned` 与 `registered` 两个列表，便于直接区分"配置回滚"与"任务带错版本"。
+
+### 24.4 创建期校验（可选）
+
+API 与触发器在创建时对 `harness_version` 做一次白名单校验，不在集合内返回 400。这是友好提示，不是安全边界——已注册集合随部署变化，所以执行期判定不可省。
+
+### 24.5 配置
+
+| 配置 | 默认 | 含义 |
+| --- | --- | --- |
+| `REGISTERED_HARNESS_VERSIONS` | `h1-basic-v1` | 逗号分隔的已注册版本；空值视为配置错误，启动即失败 |
+
+### 24.6 新增不变量
+
+51. 版本不匹配必须在 `TASK_STARTED` 之前失败，不得先写开始再失败。
+52. 失败前不得调用模型、不得派发工具、不得消耗预算；`model_calls` 保持原值。
+53. 同一时刻只允许一个注册版本可执行；不得并行运行多版本（见 ADR 0003 拒绝项）。
+
+### 24.7 验收与证据
+
+- 新增用例：未注册版本恢复得 `TASK_FAILED` 与对应码值；不写 `TASK_STARTED`；预算与 `model_calls` 未变；注册表为空时启动失败；已注册任务行为不变。
+- 32 组确定性矩阵必须仍全绿，不得通过重跑基准掩盖回归。
+- 产出 `docs/evidence/A2-002.md`，追加 `verification-log.md`，把 roadmap 的 A2-002 改为 DONE。
+
+### 24.8 本阶段未做
+
+不做双版本并行执行，不做旧版本实现的保留与回滚，不做按租户的版本白名单。A2 至此结束；P1 的 RBAC-lite 见第二十五节，DeepEval、E2B 与 PTC 仍未开始。
+
+
+## 二十五、P1 RBAC-lite 收口（2026-12-03）
+
+`AUTHZ_DECISION` 任务事件、固定角色继承、`AUTHZ_TENANT_ROLE_MAP` 租户授权、OIDC group 映射、`/v1/authz/me` 与 `/v1/authz/roles` 已实现。成功读取不写任务事件，避免 SSE 轮询放大；`shadow` 放行但审计底层 deny；工具每次实际调用写 allow/deny 审计。角色 CRUD、持久化授权表与策略表达式仍不在 rbac-lite-v1 范围。

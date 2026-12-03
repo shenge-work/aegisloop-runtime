@@ -6,10 +6,11 @@ import hmac
 import json
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from aegisloop.domain.errors import DomainError
+from aegisloop.security.authz import Role, roles_from_claims, roles_from_groups
 from aegisloop.security.identity import IdentityContext
 
 
@@ -40,6 +41,8 @@ class JwtVerifier:
     audience: str
     tenant_map: dict[str, str]
     clock: Callable[[], float] = time.time
+    role_map: dict[str, frozenset[Role]] = field(default_factory=dict)
+    group_map: dict[str, frozenset[Role]] = field(default_factory=dict)
 
     def verify(self, token: str) -> IdentityContext:
         try:
@@ -79,6 +82,10 @@ class JwtVerifier:
         subject = payload.get("sub")
         if not subject:
             raise InvalidToken("missing subject")
+        token_roles = roles_from_claims(subject, payload.get("roles"), self.role_map)
+        group_roles = roles_from_groups(
+            payload.get("groups") or payload.get("cognito:groups"), self.group_map
+        )
         return IdentityContext(
             subject=subject,
             tenant_id=tenant_id,
@@ -86,4 +93,5 @@ class JwtVerifier:
             scopes=frozenset(scopes),
             session_id=payload.get("sid"),
             policy_version=str(payload.get("policy_version", "jwt-v1")),
+            roles=frozenset(role.value for role in token_roles | group_roles),
         )

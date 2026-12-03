@@ -1,18 +1,18 @@
-# ADR 0002: Evaluation platform
+# ADR 0002: 评测平台
 
-- Status: Accepted
-- Date: 2026-11-29
+- 状态：已采纳
+- 日期：2026-11-29
 
-## Context
+## 背景
 
-The project needs controlled model × harness experiments without turning an observability service into the runtime itself. Evaluation evidence must remain reproducible if a vendor or model alias changes.
+项目需要可控的「模型 × 脚手架」实验，同时不能把可观测服务变成运行时本身。当供应商或模型别名变更时，评测证据必须仍然可复现。
 
-## Decision
+## 决策
 
-Use Braintrust as the primary hosted experiment backend and OpenTelemetry as the trace protocol. Use Langfuse instead when self-hosting is mandatory. Keep the benchmark runner, deterministic scorers, raw JSON/events/traces and result storage independent.
+以 Braintrust 作为主要的托管实验后端，OpenTelemetry 作为 trace 协议；当必须自托管时改用 Langfuse。基准执行器、确定性评分器、原始 JSON/事件/trace 与结果存储保持独立。
 
-Record requested and resolved model versions. Compare H1/H2 with the same model, tools, dataset snapshot and budgets. Use fake models for runtime correctness and reserve real-model matrices for quality evaluation.
+记录**请求的**与**实际解析到的**模型版本。H1/H2 对照必须在同一模型、同一工具、同一数据集快照与同一预算下进行。运行时正确性用假模型验证，真实模型矩阵只用于质量评测。
 
-## Consequences
+## 后果
 
-The hosted option reduces evaluation infrastructure work. Raw evidence and platform-neutral contracts prevent lock-in. The team must still implement execution adapters and custom harness reports.
+托管方案减少了评测基础设施的投入。原始证据与平台中立契约避免了锁定。团队仍需自行实现执行适配器与自定义 harness 报告。

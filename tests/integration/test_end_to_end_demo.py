@@ -22,7 +22,7 @@ pytestmark = pytest.mark.skipif(
 async def test_normal_shot_commits_every_step(tmp_path):
     shot = await shot_normal(TEST_DATABASE_URL, tmp_path)
     assert shot["worker_exit"] == 0
-    assert shot["event_seqs"] == [1, 2, 3, 4, 5, 6]
+    assert shot["event_seqs"] == [1, 2, 3, 4, 5, 6, 7, 8]
     assert shot["model_calls"] == 3
     assert shot["tool_calls"] == 2
     assert shot["artifact_matches"] is True
@@ -30,8 +30,8 @@ async def test_normal_shot_commits_every_step(tmp_path):
 
 async def test_recovery_shot_reaches_the_same_state(tmp_path):
     shot = await shot_recovery(TEST_DATABASE_URL, tmp_path)
-    assert shot["crashed_after_events"] == 3
-    assert shot["final_events"] == 6
+    assert shot["crashed_after_events"] == 4
+    assert shot["final_events"] == 8
     assert shot["seqs_gap_free"] is True
     assert shot["state_hash_matches_reference"] is True
 

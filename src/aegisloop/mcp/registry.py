@@ -8,7 +8,7 @@ tool list is hashed at registration, and a later mutation of the list is refused
 import hashlib
 import json
 from collections.abc import Awaitable, Callable
-from typing import Any
+from typing import Any, Protocol
 
 import jsonschema
 from jsonschema import ValidationError
@@ -17,6 +17,16 @@ from aegisloop.domain.errors import Conflict, Forbidden, ResourceNotFound
 from aegisloop.mcp.protocol import JsonRpcError, JsonRpcRequest, JsonRpcResponse, ToolDescriptor
 
 ToolHandler = Callable[[dict[str, Any]], Awaitable[dict[str, Any]]]
+
+
+class McpServerLike(Protocol):
+    name: str
+    version: str
+    tools: list[ToolDescriptor]
+
+    def descriptor(self, tool_name: str) -> ToolDescriptor: ...
+
+    async def handle(self, request: JsonRpcRequest) -> JsonRpcResponse: ...
 
 
 def tools_checksum(tools: list[ToolDescriptor]) -> str:
@@ -89,11 +99,11 @@ class LocalMcpServer:
 
 class McpRegistry:
     def __init__(self) -> None:
-        self._servers: dict[tuple[str, str], LocalMcpServer] = {}
+        self._servers: dict[tuple[str, str], McpServerLike] = {}
         self._checksums: dict[tuple[str, str], str] = {}
         self._latest: dict[str, str] = {}
 
-    def register(self, server: LocalMcpServer, checksum: str | None = None) -> str:
+    def register(self, server: McpServerLike, checksum: str | None = None) -> str:
         key = (server.name, server.version)
         actual = tools_checksum(server.tools)
         if checksum is not None and checksum != actual:
@@ -107,7 +117,7 @@ class McpRegistry:
         key = (name, version or self._latest[name])
         return self._checksums[key]
 
-    def resolve(self, name: str, version: str | None = None) -> LocalMcpServer:
+    def resolve(self, name: str, version: str | None = None) -> McpServerLike:
         key = (name, version or self._latest.get(name, ""))
         server = self._servers.get(key)
         if server is None:
@@ -118,6 +128,15 @@ class McpRegistry:
 
     def versions(self, name: str) -> list[str]:
         return sorted(version for server, version in self._servers if server == name)
+
+    def latest_servers(self) -> list[McpServerLike]:
+        """Every registered name at its latest version, in registration order."""
+
+        return [
+            self._servers[(name, version)]
+            for name, version in self._latest.items()
+            if (name, version) in self._servers
+        ]
 
 
 def describe_visible(
@@ -131,6 +150,7 @@ __all__ = [
     "Forbidden",
     "LocalMcpServer",
     "McpRegistry",
+    "McpServerLike",
     "ToolDescriptor",
     "describe_visible",
     "tools_checksum",

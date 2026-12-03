@@ -34,12 +34,15 @@ async def test_invoke_maps_chat_completion_and_sends_bearer_token():
         base_url="https://relay.example/v1",
         api_key="test-key",
         model="deepseek-v4.1-flash-1017",
+        input_usd_per_million=3,
+        output_usd_per_million=15,
         transport=httpx.MockTransport(handler),
     )
     result = await provider.invoke({"goal": "ping", "step": 2, "harness_version": "h2"})
 
     assert result["content"] == "pong"
     assert result["usage"]["total_tokens"] == 7
+    assert result["usage"]["cost_micros"] == 45
     assert result["latency_ms"] >= 0
     assert str(seen["url"]).endswith("/v1/chat/completions")
     assert seen["auth"] == "Bearer test-key"

@@ -95,11 +95,11 @@ async def shot_recovery(url: str, base: Path) -> dict[str, Any]:
     expected_hash = normalized_hash(reference)
 
     task = await prepare_task(url, f"demo-crash-{uuid.uuid4().hex[:8]}")
-    crashed = _run_worker(url, task.id, artifacts, crash_after=2, lease_seconds=5)
+    crashed = _run_worker(url, task.id, artifacts, crash_after=3, lease_seconds=5)
     assert crashed.returncode == 137, crashed.stdout + crashed.stderr
     partial = await read_evidence(url, task.id)
-    # seq 1 is TASK_CREATED; the worker then committed two events before dying.
-    assert len(partial["seqs"]) == 3
+    # seq 1 is TASK_CREATED; the worker then committed TASK_STARTED plus two work events.
+    assert len(partial["seqs"]) == 4
 
     await asyncio.sleep(6)
     reaped = await reap(url)

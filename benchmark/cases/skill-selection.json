@@ -1,0 +1,142 @@
+{
+  "roster": [
+    {
+      "id": "summarize",
+      "version": "1.0.0",
+      "description": "总结 长文档 summary: summarize long documents into three bullets",
+      "checksum": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "entrypoint": "skills/summarize.md"
+    },
+    {
+      "id": "translation",
+      "version": "1.0.0",
+      "description": "翻译 translate 中文 英文 text between Chinese and English",
+      "checksum": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "entrypoint": "skills/translation.md"
+    },
+    {
+      "id": "research-report",
+      "version": "1.0.0",
+      "description": "调研报告 research and write a cited report with sources",
+      "checksum": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "entrypoint": "skills/research-report.md"
+    },
+    {
+      "id": "data-analysis",
+      "version": "1.0.0",
+      "description": "分析数据 analyze csv data and draw charts",
+      "checksum": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "entrypoint": "skills/data-analysis.md"
+    },
+    {
+      "id": "code-review",
+      "version": "1.0.0",
+      "description": "代码审查 review code changes for defects",
+      "checksum": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "entrypoint": "skills/code-review.md"
+    },
+    {
+      "id": "meeting-notes",
+      "version": "1.0.0",
+      "description": "会议记录 meeting transcript into action items and 待办",
+      "checksum": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "entrypoint": "skills/meeting-notes.md"
+    },
+    {
+      "id": "resume",
+      "version": "1.0.0",
+      "description": "简历 resume rewrite for ATS screening",
+      "checksum": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "entrypoint": "skills/resume.md"
+    },
+    {
+      "id": "travel-plan",
+      "version": "1.0.0",
+      "description": "旅行行程 plan a two day travel itinerary 两天行程",
+      "checksum": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "entrypoint": "skills/travel-plan.md"
+    }
+  ],
+  "queries": [
+    {
+      "query": "summarize this paper",
+      "top": "summarize"
+    },
+    {
+      "query": "turn the document into three bullets",
+      "top": "summarize"
+    },
+    {
+      "query": "总结这篇论文",
+      "top": "summarize"
+    },
+    {
+      "query": "把长文档压缩成摘要",
+      "top": "summarize"
+    },
+    {
+      "query": "translate this paragraph to english",
+      "top": "translation"
+    },
+    {
+      "query": "把这段中文翻译成英文",
+      "top": "translation"
+    },
+    {
+      "query": "research a competitor and cite sources",
+      "top": "research-report"
+    },
+    {
+      "query": "写一份带引用的调研报告",
+      "top": "research-report"
+    },
+    {
+      "query": "analyze the csv and draw a chart",
+      "top": "data-analysis"
+    },
+    {
+      "query": "分析销售数据并画图",
+      "top": "data-analysis"
+    },
+    {
+      "query": "review this pull request for bugs",
+      "top": "code-review"
+    },
+    {
+      "query": "审查代码改动",
+      "top": "code-review"
+    },
+    {
+      "query": "meeting transcript to action items",
+      "top": "meeting-notes"
+    },
+    {
+      "query": "把会议记录整理成待办",
+      "top": "meeting-notes"
+    },
+    {
+      "query": "rewrite resume for ats screening",
+      "top": "resume"
+    },
+    {
+      "query": "优化简历通过ats筛选",
+      "top": "resume"
+    },
+    {
+      "query": "plan a two day trip",
+      "top": "travel-plan"
+    },
+    {
+      "query": "惠州两天行程怎么安排",
+      "top": "travel-plan"
+    },
+    {
+      "query": "deploy a kubernetes cluster",
+      "top": null
+    },
+    {
+      "query": "帮我写一首诗",
+      "top": null
+    }
+  ]
+}

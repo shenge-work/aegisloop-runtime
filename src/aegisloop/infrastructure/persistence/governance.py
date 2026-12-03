@@ -7,7 +7,13 @@ import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from aegisloop.domain.approval import Approval, ApprovalStatus
-from aegisloop.domain.audit import AuditEntry
+from aegisloop.domain.audit import (
+    GENESIS_HASH,
+    AuditChainVerification,
+    AuditEntry,
+    seal_audit_entry,
+    verify_entries,
+)
 from aegisloop.infrastructure.persistence.tables import approvals, audit_log
 
 
@@ -97,9 +103,14 @@ class InMemoryAuditStore:
         self._rows: list[AuditEntry] = []
         self._lock = asyncio.Lock()
 
-    async def append(self, entry: AuditEntry) -> None:
+    async def append(self, entry: AuditEntry) -> AuditEntry:
         async with self._lock:
-            self._rows.append(entry)
+            chain = [row for row in self._rows if row.tenant_id == entry.tenant_id and row.chained]
+            seq = chain[-1].chain_seq + 1 if chain else 1
+            prev = chain[-1].entry_hash if chain else GENESIS_HASH
+            sealed = seal_audit_entry(entry, chain_seq=seq, prev_hash=prev)
+            self._rows.append(sealed)
+            return sealed
 
     async def list_for(self, tenant_id: str, user_id: str, *, limit: int = 50) -> list[AuditEntry]:
         return [
@@ -108,29 +119,70 @@ class InMemoryAuditStore:
             if entry.tenant_id == tenant_id and entry.user_id == user_id
         ][:limit]
 
+    async def list_for_tenant(
+        self, tenant_id: str, *, limit: int = 50, from_seq: int = 0
+    ) -> list[AuditEntry]:
+        rows = [row for row in self._rows if row.tenant_id == tenant_id]
+        rows.sort(key=lambda row: (row.chain_seq or 0, row.created_at))
+        start = next(
+            (index for index, row in enumerate(rows) if row.chain_seq > from_seq), len(rows)
+        )
+        return rows[start : start + limit]
+
+    async def verify_chain(self, tenant_id: str) -> AuditChainVerification:
+        rows = [row for row in self._rows if row.tenant_id == tenant_id]
+        return verify_entries(tenant_id, rows)
+
 
 class PostgresAuditStore:
     def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
         self._sessions = session_factory
 
-    async def append(self, entry: AuditEntry) -> None:
+    async def append(self, entry: AuditEntry) -> AuditEntry:
         async with self._sessions() as session, session.begin():
+            # Serialize chain growth per tenant without a table-level lock.
+            await session.execute(
+                sa.text("SELECT pg_advisory_xact_lock(CAST(hashtext(:tenant) AS bigint))"),
+                {"tenant": f"audit:{entry.tenant_id}"},
+            )
+            last = (
+                (
+                    await session.execute(
+                        sa.select(audit_log.c.chain_seq, audit_log.c.entry_hash)
+                        .where(
+                            audit_log.c.tenant_id == entry.tenant_id,
+                            audit_log.c.chain_seq.is_not(None),
+                        )
+                        .order_by(audit_log.c.chain_seq.desc())
+                        .limit(1)
+                    )
+                )
+                .mappings()
+                .first()
+            )
+            seq = int(last["chain_seq"]) + 1 if last is not None else 1
+            prev = last["entry_hash"] if last is not None else GENESIS_HASH
+            sealed = seal_audit_entry(entry, chain_seq=seq, prev_hash=prev)
             await session.execute(
                 sa.insert(audit_log).values(
-                    id=entry.id,
-                    tenant_id=entry.tenant_id,
-                    user_id=entry.user_id,
-                    actor_subject=entry.actor_subject,
-                    action=entry.action,
-                    resource_type=entry.resource_type,
-                    resource_id=entry.resource_id,
-                    decision=entry.decision,
-                    reason=entry.reason,
-                    policy_version=entry.policy_version,
-                    trace_id=entry.trace_id,
-                    created_at=entry.created_at,
+                    id=sealed.id,
+                    tenant_id=sealed.tenant_id,
+                    user_id=sealed.user_id,
+                    actor_subject=sealed.actor_subject,
+                    action=sealed.action,
+                    resource_type=sealed.resource_type,
+                    resource_id=sealed.resource_id,
+                    decision=sealed.decision,
+                    reason=sealed.reason,
+                    policy_version=sealed.policy_version,
+                    trace_id=sealed.trace_id,
+                    created_at=sealed.created_at,
+                    chain_seq=sealed.chain_seq,
+                    prev_hash=sealed.prev_hash,
+                    entry_hash=sealed.entry_hash,
                 )
             )
+            return sealed
 
     async def list_for(self, tenant_id: str, user_id: str, *, limit: int = 50) -> list[AuditEntry]:
         async with self._sessions() as session:
@@ -142,20 +194,49 @@ class PostgresAuditStore:
                     .limit(limit)
                 )
             ).mappings()
-            return [
-                AuditEntry(
-                    id=row["id"],
-                    tenant_id=row["tenant_id"],
-                    user_id=row["user_id"],
-                    actor_subject=row["actor_subject"],
-                    action=row["action"],
-                    resource_type=row["resource_type"],
-                    resource_id=row["resource_id"],
-                    decision=row["decision"],
-                    reason=row["reason"],
-                    policy_version=row["policy_version"],
-                    trace_id=row["trace_id"],
-                    created_at=row["created_at"],
+            return [_audit_entry(row) for row in rows]
+
+    async def list_for_tenant(
+        self, tenant_id: str, *, limit: int = 50, from_seq: int = 0
+    ) -> list[AuditEntry]:
+        async with self._sessions() as session:
+            rows = (
+                await session.execute(
+                    sa.select(audit_log)
+                    .where(audit_log.c.tenant_id == tenant_id, audit_log.c.chain_seq > from_seq)
+                    .order_by(audit_log.c.chain_seq)
+                    .limit(limit)
                 )
-                for row in rows
-            ]
+            ).mappings()
+            return [_audit_entry(row) for row in rows]
+
+    async def verify_chain(self, tenant_id: str) -> AuditChainVerification:
+        async with self._sessions() as session:
+            rows = (
+                await session.execute(
+                    sa.select(audit_log)
+                    .where(audit_log.c.tenant_id == tenant_id)
+                    .order_by(audit_log.c.chain_seq)
+                )
+            ).mappings()
+            return verify_entries(tenant_id, [_audit_entry(row) for row in rows])
+
+
+def _audit_entry(row: Any) -> AuditEntry:
+    return AuditEntry(
+        id=row["id"],
+        tenant_id=row["tenant_id"],
+        user_id=row["user_id"],
+        actor_subject=row["actor_subject"],
+        action=row["action"],
+        resource_type=row["resource_type"],
+        resource_id=row["resource_id"],
+        decision=row["decision"],
+        reason=row["reason"],
+        policy_version=row["policy_version"],
+        trace_id=row["trace_id"],
+        created_at=row["created_at"],
+        chain_seq=row["chain_seq"] or 0,
+        prev_hash=row["prev_hash"] or "",
+        entry_hash=row["entry_hash"] or "",
+    )

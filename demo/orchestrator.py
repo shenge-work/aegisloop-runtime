@@ -15,7 +15,13 @@ from aegisloop.infrastructure.persistence.postgres import PostgresDatabase, Post
 from demo.scenario import GOAL, HARNESS, analyst, reviewer
 
 
-async def prepare_task(url: str, client_request_id: str, *, approve_write: bool = True) -> Task:
+async def prepare_task(
+    url: str,
+    client_request_id: str,
+    *,
+    approve_write: bool = True,
+    budget: dict[str, int] | None = None,
+) -> Task:
     db = PostgresDatabase(url)
     try:
         service = TaskService(unit_of_work=db.unit_of_work, attempts=db.attempt_queue)
@@ -25,9 +31,8 @@ async def prepare_task(url: str, client_request_id: str, *, approve_write: bool 
             client_request_id=client_request_id,
             harness_version=HARNESS,
             model_config={"provider": "deterministic", "model": "demo-scripted-v1"},
-            budget={"max_tokens": 2_000, "max_tool_calls": 4},
+            budget=budget or {"max_tokens": 2_000, "max_tool_calls": 4},
         )
-        await db.attempt_queue.enqueue(task.id)
         if approve_write:
             approvals = ApprovalService(
                 PostgresApprovalStore(db.sessionmaker), PostgresAuditStore(db.sessionmaker)

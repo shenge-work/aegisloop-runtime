@@ -120,6 +120,7 @@ def scripted_step(step: int) -> dict[str, Any]:
             "tool": "search_documents",
             "arguments": {"query": GOAL},
             "milestones": ["sources_retrieved"],
+            "usage": {"input_tokens": 420, "output_tokens": 80},
         }
     if step == 2:
         return {
@@ -127,11 +128,13 @@ def scripted_step(step: int) -> dict[str, Any]:
             "tool": "write_report",
             "arguments": {"content": REPORT},
             "milestones": ["report_written"],
+            "usage": {"input_tokens": 460, "output_tokens": 120},
         }
     return {
         "type": "final_answer",
         "content": "Briefing written with two cited sources.",
         "milestones": ["claims_grounded"],
+        "usage": {"input_tokens": 380, "output_tokens": 60},
     }
 
 

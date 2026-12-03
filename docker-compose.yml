@@ -38,6 +38,20 @@ services:
       minio:
         condition: service_started
 
+  worker:
+    build: .
+    command: ["aegisloop-worker"]
+    environment:
+      PERSISTENCE_BACKEND: postgres
+      DATABASE_URL: postgresql+asyncpg://aegisloop:aegisloop@postgres:5432/aegisloop
+      LLM_PROVIDER: fake
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    restart: unless-stopped
+
 volumes:
   postgres-data:
   minio-data:

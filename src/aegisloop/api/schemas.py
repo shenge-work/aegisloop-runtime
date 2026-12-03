@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -108,4 +108,217 @@ class ApprovalResponse(BaseModel):
             required_scope=approval.required_scope,
             expires_at=approval.expires_at,
             trace_id=approval.trace_id,
+        )
+
+
+class QuotaPayload(BaseModel):
+    max_concurrent_tasks: int = Field(default=8, ge=0)
+    max_tasks_per_day: int = Field(default=500, ge=0)
+    max_tokens_per_month: int = Field(default=50_000_000, ge=0)
+    max_cost_micros_per_month: int = Field(default=50_000_000, ge=0)
+
+
+class TenantCreateRequest(BaseModel):
+    id: str = Field(min_length=1, max_length=100)
+    name: str = Field(min_length=1, max_length=200)
+    plan: str = Field(default="dev", max_length=50)
+    isolation_mode: str = Field(default="shared-schema", max_length=50)
+    quota: QuotaPayload = Field(default_factory=QuotaPayload)
+
+
+class QuotaUpdateRequest(BaseModel):
+    quota: QuotaPayload
+
+
+class TenantResponse(BaseModel):
+    id: str
+    name: str
+    plan: str
+    isolation_mode: str
+    status: str
+    quota: QuotaPayload
+
+    @classmethod
+    def from_domain(cls, tenant, quota) -> "TenantResponse":
+        return cls(
+            id=tenant.id,
+            name=tenant.name,
+            plan=tenant.plan,
+            isolation_mode=tenant.isolation_mode,
+            status=tenant.status,
+            quota=QuotaPayload(
+                max_concurrent_tasks=quota.max_concurrent_tasks,
+                max_tasks_per_day=quota.max_tasks_per_day,
+                max_tokens_per_month=quota.max_tokens_per_month,
+                max_cost_micros_per_month=quota.max_cost_micros_per_month,
+            ),
+        )
+
+
+class UsageResponse(BaseModel):
+    tenant_id: str
+    since: str
+    until: str | None
+    input_tokens: int
+    output_tokens: int
+    total_tokens: int
+    tool_calls: int
+    storage_bytes: int
+    wall_ms: int
+    cost_micros: int
+
+
+class AuditEntryResponse(BaseModel):
+    id: str
+    tenant_id: str
+    user_id: str
+    actor_subject: str
+    action: str
+    resource_type: str
+    resource_id: str
+    decision: str
+    reason: str
+    policy_version: str
+    trace_id: str
+    created_at: datetime
+    chain_seq: int
+    prev_hash: str
+    entry_hash: str
+
+    @classmethod
+    def from_domain(cls, entry) -> "AuditEntryResponse":
+        return cls(
+            id=entry.id,
+            tenant_id=entry.tenant_id,
+            user_id=entry.user_id,
+            actor_subject=entry.actor_subject,
+            action=entry.action,
+            resource_type=entry.resource_type,
+            resource_id=entry.resource_id,
+            decision=entry.decision,
+            reason=entry.reason,
+            policy_version=entry.policy_version,
+            trace_id=entry.trace_id,
+            created_at=entry.created_at,
+            chain_seq=entry.chain_seq,
+            prev_hash=entry.prev_hash,
+            entry_hash=entry.entry_hash,
+        )
+
+
+class AuditVerificationResponse(BaseModel):
+    tenant_id: str
+    checked: int
+    ok: bool
+    broken_at_seq: int | None
+    reason: str
+    unchained_entries: int
+
+
+class TriggerCreateRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    goal: str = Field(min_length=1, max_length=10_000)
+    kind: Literal["interval", "once"] = "interval"
+    interval_seconds: int = Field(default=3_600, ge=5)
+    start_at: datetime | None = None
+    harness_version: str = Field(default="h1-basic-v1", min_length=1, max_length=100)
+    model: dict[str, Any] = Field(
+        default_factory=lambda: {"provider": "fake"}, alias="model_config"
+    )
+    budget: dict[str, int] = Field(
+        default_factory=lambda: {"max_tokens": 60_000, "max_tool_calls": 20}
+    )
+
+
+class TriggerResponse(BaseModel):
+    id: str
+    tenant_id: str
+    user_id: str
+    goal: str
+    kind: str
+    interval_seconds: int
+    next_run_at: datetime
+    enabled: bool
+    created_at: datetime
+
+    @classmethod
+    def from_domain(cls, trigger) -> "TriggerResponse":
+        return cls(
+            id=trigger.id,
+            tenant_id=trigger.tenant_id,
+            user_id=trigger.user_id,
+            goal=trigger.goal,
+            kind=trigger.kind.value,
+            interval_seconds=trigger.interval_seconds,
+            next_run_at=trigger.next_run_at,
+            enabled=trigger.enabled,
+            created_at=trigger.created_at,
+        )
+
+
+class TraceEventResponse(BaseModel):
+    event_seq: int
+    event_type: EventType
+    at: datetime
+    payload: dict[str, Any]
+
+
+class TaskTraceResponse(BaseModel):
+    task_id: str
+    trace_id: str
+    status: TaskStatus
+    started_at: datetime
+    finished_at: datetime | None
+    duration_ms: int
+    events: list[TraceEventResponse]
+
+    @classmethod
+    def from_events(cls, task, events) -> "TaskTraceResponse":
+        trace_id = ""
+        for event in events:
+            value = (event.payload or {}).get("trace_id")
+            if value:
+                trace_id = value
+                break
+        started = events[0].created_at if events else task.created_at
+        terminal_events = {
+            EventType.TASK_SUCCEEDED,
+            EventType.TASK_FAILED,
+            EventType.TASK_CANCELED,
+            EventType.APPROVAL_EXPIRED,
+        }
+        terminal_statuses = {
+            TaskStatus.SUCCEEDED,
+            TaskStatus.FAILED,
+            TaskStatus.CANCELED,
+        }
+        finished_event = next(
+            (event for event in reversed(events) if event.event_type in terminal_events),
+            None,
+        )
+        finished = (
+            finished_event.created_at
+            if task.status in terminal_statuses and finished_event is not None
+            else None
+        )
+        duration_ms = (
+            int((finished - started).total_seconds() * 1000) if finished is not None else 0
+        )
+        return cls(
+            task_id=task.id,
+            trace_id=trace_id,
+            status=task.status,
+            started_at=started,
+            finished_at=finished,
+            duration_ms=duration_ms,
+            events=[
+                TraceEventResponse(
+                    event_seq=event.event_seq,
+                    event_type=event.event_type,
+                    at=event.created_at,
+                    payload=event.payload,
+                )
+                for event in events
+            ],
         )

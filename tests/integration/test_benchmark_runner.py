@@ -27,6 +27,7 @@ def test_runner_records_provenance_for_every_run():
         assert result["harness_version"] == "h1-basic-v1"
         assert result["score_reason"]
         assert result["trace_id"] == result["run_id"]
+        assert result["raw"]["payloads"][0]["trace_id"] == result["trace_id"]
         assert result["raw"]["responses"]
         assert result["event_count"] >= 3
         assert len(result["state_hash"]) == 64

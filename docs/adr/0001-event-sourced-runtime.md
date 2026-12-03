@@ -1,18 +1,18 @@
-# ADR 0001: Event-sourced runtime
+# ADR 0001: 事件溯源运行时
 
-- Status: Accepted
-- Date: 2026-11-29
+- 状态：已采纳
+- 日期：2026-11-29
 
-## Context
+## 背景
 
-Long-running agent tasks can outlive a worker process and include model calls, tools and approvals. In-memory graph state cannot provide a complete recovery or audit record.
+长时间运行的 Agent 任务可能超出单个 Worker 进程的寿命，且包含模型调用、工具与审批。放在内存里的图状态无法提供完整的恢复记录或审计记录。
 
-## Decision
+## 决策
 
-Use an append-only event log as the source of truth. Checkpoints are disposable acceleration snapshots. Separate Task, Attempt and Step state, and reject stale worker commits with fencing tokens.
+以只追加的事件日志作为唯一事实来源。Checkpoint 只是可丢弃的加速快照。Task、Attempt 与 Step 三层状态分离，并用 fencing token 拒绝过期 Worker 的提交。
 
-Use at-least-once execution with stable idempotency keys, request hashes and reconciliation. Do not describe persistence as exactly-once execution.
+执行语义采用 at-least-once，配合稳定幂等键、请求哈希与对账。不得把持久化描述为 exactly-once 执行。
 
-## Consequences
+## 后果
 
-Recovery and audit become explicit and testable. The cost is a reducer, versioned event schemas and more careful transaction boundaries. Arbitrary code DAG replay is deferred until the small command set is stable.
+恢复与审计变得显式且可测试。代价是需要 reducer、带版本的事件 schema 与更谨慎的事务边界。任意代码 DAG 的重放推迟到小命令集稳定之后再谈。

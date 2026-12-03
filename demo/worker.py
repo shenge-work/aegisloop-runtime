@@ -14,12 +14,15 @@ from typing import Any
 import sqlalchemy as sa
 
 from aegisloop.application.tool_executor import ToolExecutor
-from aegisloop.domain.enums import EventType
+from aegisloop.domain.budget import ensure_model_budget, ensure_tool_budget
+from aegisloop.domain.enums import EventType, TaskStatus
+from aegisloop.domain.errors import BudgetExhausted
 from aegisloop.domain.models import utc_now
 from aegisloop.domain.reducer import apply, empty_state
 from aegisloop.execution.fenced import FencedEventStore
 from aegisloop.infrastructure.artifacts import LocalArtifactStore
 from aegisloop.infrastructure.persistence.postgres import PostgresDatabase, PostgresEventStore
+from aegisloop.infrastructure.persistence.projection import PostgresTaskProjector
 from aegisloop.infrastructure.persistence.tool_calls import PostgresToolInvocationStore
 from demo.artifacts import FileScopedArtifactStore
 from demo.scenario import SERVER, analyst, build_gateway, build_server, digest, scripted_step
@@ -43,7 +46,13 @@ async def load_state(db: PostgresDatabase, task_id: str) -> Any:
 async def commit(db, attempt, event_type: EventType, payload: dict[str, Any]):
     async with db.sessionmaker() as session, session.begin():
         fenced = FencedEventStore(PostgresEventStore(session), db.attempt_queue)
-        return await fenced.append(attempt, event_type, payload, now=utc_now())
+        return await fenced.append(
+            attempt,
+            event_type,
+            payload,
+            now=utc_now(),
+            projector=PostgresTaskProjector(session),
+        )
 
 
 async def approved(db: PostgresDatabase, task_id: str, action: str) -> bool:
@@ -99,14 +108,34 @@ async def run(
 
     state = await load_state(db, task_id)
     committed = 0
+    if state.status is TaskStatus.PENDING:
+        event = await commit(db, attempt, EventType.TASK_STARTED, {"worker_id": worker_id})
+        state = apply(state, event)
+        committed += 1
+        if crash_after and committed >= crash_after:
+            os._exit(137)
     while state.model_calls < MAX_MODEL_STEPS:
         step = state.model_calls + 1
+        try:
+            ensure_model_budget(state)
+        except BudgetExhausted as exc:
+            await commit(
+                db,
+                attempt,
+                EventType.TASK_FAILED,
+                {
+                    "failure": {"code": exc.code, "message": str(exc)},
+                    "budget": state.budget,
+                },
+            )
+            await queue.complete(attempt.id, worker_id, attempt.fencing_token)
+            return 2
         response = scripted_step(step)
         event = await commit(
             db,
             attempt,
             EventType.MODEL_RESULT_COMMITTED,
-            {"inline": response, "sha256": digest(response)},
+            {"inline": response, "sha256": digest(response), "usage": response.get("usage")},
         )
         state = apply(state, event)
         committed += 1
@@ -116,6 +145,20 @@ async def run(
             await asyncio.sleep(600)
 
         if response["type"] == "tool_call":
+            try:
+                ensure_tool_budget(state)
+            except BudgetExhausted as exc:
+                await commit(
+                    db,
+                    attempt,
+                    EventType.TASK_FAILED,
+                    {
+                        "failure": {"code": exc.code, "message": str(exc)},
+                        "budget": state.budget,
+                    },
+                )
+                await queue.complete(attempt.id, worker_id, attempt.fencing_token)
+                return 2
             tool_name = response["tool"]
             if tool_name == "write_report" and not await approved(db, task_id, tool_name):
                 return 3
@@ -141,6 +184,14 @@ async def run(
                 os._exit(137)
             if pause_after and committed == pause_after:
                 await asyncio.sleep(600)
+
+    event = await commit(
+        db,
+        attempt,
+        EventType.TASK_SUCCEEDED,
+        {"model_calls": state.model_calls, "tool_calls": state.tool_calls},
+    )
+    state = apply(state, event)
 
     await queue.complete(attempt.id, worker_id, attempt.fencing_token)
     return 0

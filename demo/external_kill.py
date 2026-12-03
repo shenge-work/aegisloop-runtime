@@ -97,9 +97,9 @@ async def run(url: str, base: Path) -> dict[str, Any]:
     expected_hash = normalized_hash(await read_evidence(url, reference.id))
 
     task = await prepare_task(url, f"kill-{uuid.uuid4().hex[:8]}")
-    proc = _spawn_paused(url, task.id, artifacts, pause_after=2, lease_seconds=5)
+    proc = _spawn_paused(url, task.id, artifacts, pause_after=3, lease_seconds=5)
     try:
-        partial = await _wait_for_events(url, task.id, 3)
+        partial = await _wait_for_events(url, task.id, 4)
         os.kill(proc.pid, signal.SIGKILL)
         proc.wait(timeout=10)
     finally:
@@ -110,7 +110,7 @@ async def run(url: str, base: Path) -> dict[str, Any]:
     killed_code = proc.returncode
     assert killed_code == -signal.SIGKILL, killed_code
     partial = await read_evidence(url, task.id)
-    assert len(partial["seqs"]) == 3, partial["seqs"]
+    assert len(partial["seqs"]) == 4, partial["seqs"]
 
     await asyncio.sleep(7)
     reaped = await _reap(url)
@@ -119,7 +119,7 @@ async def run(url: str, base: Path) -> dict[str, Any]:
     restarted = _run_to_completion(url, task.id, artifacts)
     assert restarted.returncode == 0, restarted.stderr + restarted.stdout
     recovered = await read_evidence(url, task.id)
-    assert recovered["seqs"] == list(range(1, 7)), recovered["seqs"]
+    assert recovered["seqs"] == list(range(1, 9)), recovered["seqs"]
     assert normalized_hash(recovered) == expected_hash
 
     return {

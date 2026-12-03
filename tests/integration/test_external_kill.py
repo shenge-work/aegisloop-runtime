@@ -21,8 +21,8 @@ async def test_external_sigkill_is_reaped_and_resumed():
 
     assert result["external_signal"] == "SIGKILL"
     assert result["killed_returncode"] == -9
-    assert result["events_at_kill"] == 3
+    assert result["events_at_kill"] == 4
     assert result["reaped_attempts"] >= 1
-    assert result["final_events"] == 6
+    assert result["final_events"] == 8
     assert result["seqs_gap_free"] is True
     assert result["state_hash_matches_reference"] is True

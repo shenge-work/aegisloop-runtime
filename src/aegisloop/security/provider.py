@@ -3,6 +3,12 @@
 import secrets
 
 from aegisloop.core.config import Settings
+from aegisloop.security.authz import (
+    Role,
+    parse_group_role_map,
+    parse_role_map,
+    roles_from_claims,
+)
 from aegisloop.security.identity import IdentityContext
 from aegisloop.security.jwt import InvalidToken, JwtVerifier
 
@@ -24,6 +30,8 @@ def build_verifier(settings: Settings) -> JwtVerifier:
         issuer=settings.jwt_issuer,
         audience=settings.jwt_audience,
         tenant_map=parse_tenant_map(settings.jwt_tenant_map),
+        role_map=parse_role_map(settings.authz_role_map),
+        group_map=parse_group_role_map(settings.authz_group_role_map),
     )
 
 
@@ -31,7 +39,22 @@ def resolve_identity(settings: Settings, token: str | None) -> IdentityContext:
     if settings.app_env == "production":
         if token is None:
             raise InvalidToken("a bearer token is required")
-        return build_verifier(settings).verify(token)
+        identity = build_verifier(settings).verify(token)
+        if not identity.roles:
+            mapped = roles_from_claims(
+                identity.subject, None, parse_role_map(settings.authz_role_map)
+            )
+            if mapped:
+                identity = type(identity)(
+                    subject=identity.subject,
+                    tenant_id=identity.tenant_id,
+                    user_id=identity.user_id,
+                    scopes=identity.scopes,
+                    session_id=identity.session_id,
+                    policy_version=identity.policy_version,
+                    roles=frozenset(role.value for role in mapped),
+                )
+        return identity
 
     if not settings.allow_local_token:
         raise InvalidToken("local token is disabled")
@@ -41,7 +64,20 @@ def resolve_identity(settings: Settings, token: str | None) -> IdentityContext:
         subject="local-dev-subject",
         tenant_id=settings.local_tenant_id,
         user_id=settings.local_user_id,
-        scopes=frozenset({"tasks:read", "tasks:write", "benchmark:write"}),
+        scopes=frozenset(
+            {
+                "tasks:read",
+                "tasks:write",
+                "benchmark:write",
+                "usage:read",
+                "audit:read",
+                "tenants:read",
+                "tenants:admin",
+                "triggers:read",
+                "triggers:write",
+            }
+        ),
         session_id=None,
         policy_version="local-v1",
+        roles=frozenset({Role.OWNER.value}),
     )

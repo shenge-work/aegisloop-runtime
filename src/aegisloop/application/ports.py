@@ -1,10 +1,11 @@
 from collections.abc import AsyncIterator
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Protocol
 
 from aegisloop.domain.approval import Approval
-from aegisloop.domain.audit import AuditEntry
+from aegisloop.domain.audit import AuditChainVerification, AuditEntry
 from aegisloop.domain.enums import EventType
+from aegisloop.domain.metering import UsageSummary
 from aegisloop.domain.models import (
     ArtifactRef,
     Attempt,
@@ -13,6 +14,7 @@ from aegisloop.domain.models import (
     Task,
     TaskEvent,
 )
+from aegisloop.domain.tenancy import QuotaCounts, Tenant, TenantQuota
 from aegisloop.domain.tool import ToolInvocation
 from aegisloop.memory.store import MemoryQuery, MemoryRecord
 from aegisloop.security.identity import IdentityContext
@@ -28,6 +30,8 @@ class TaskRepository(Protocol):
     ) -> Task | None: ...
 
     async def save(self, task: Task, expected_version: int) -> Task: ...
+
+    async def count_active(self) -> int: ...
 
 
 class EventStore(Protocol):
@@ -50,10 +54,25 @@ class UnitOfWork(Protocol):
 
     tasks: "TaskRepository"
     events: "EventStore"
+    attempts: "AttemptStore"
+    outbox: "OutboxStore"
 
     async def __aenter__(self) -> "UnitOfWork": ...
 
     async def __aexit__(self, exc_type: object, exc: object, tb: object) -> bool: ...
+
+
+class TaskProjector(Protocol):
+    """Projects the task read model from a committed event, inside the same transaction."""
+
+    async def project(
+        self,
+        task_id: str,
+        event_type: EventType,
+        payload: dict[str, Any],
+        *,
+        now: datetime,
+    ) -> None: ...
 
 
 class AttemptStore(Protocol):
@@ -64,6 +83,10 @@ class AttemptStore(Protocol):
     async def claim(
         self, worker_id: str, *, now: datetime, lease_seconds: int
     ) -> Attempt | None: ...
+
+    async def mark_running(
+        self, attempt_id: str, worker_id: str, fencing_token: int, *, now: datetime
+    ) -> bool: ...
 
     async def heartbeat(
         self,
@@ -78,6 +101,8 @@ class AttemptStore(Protocol):
     async def complete(self, attempt_id: str, worker_id: str, fencing_token: int) -> bool: ...
 
     async def reap(self, *, now: datetime) -> int: ...
+
+    async def open_count(self, task_id: str) -> int: ...
 
     async def cancel_for_task(self, task_id: str) -> int: ...
 
@@ -151,11 +176,37 @@ class ApprovalStore(Protocol):
 
 
 class AuditStore(Protocol):
-    async def append(self, entry: AuditEntry) -> None: ...
+    async def append(self, entry: AuditEntry) -> AuditEntry: ...
 
     async def list_for(
         self, tenant_id: str, user_id: str, *, limit: int = 50
     ) -> list[AuditEntry]: ...
+
+    async def list_for_tenant(
+        self, tenant_id: str, *, limit: int = 50, from_seq: int = 0
+    ) -> list[AuditEntry]: ...
+
+    async def verify_chain(self, tenant_id: str) -> AuditChainVerification: ...
+
+
+class TenantStore(Protocol):
+    async def get_tenant(self, tenant_id: str) -> Tenant | None: ...
+
+    async def put_tenant(self, tenant: Tenant) -> None: ...
+
+    async def get_quota(self, tenant_id: str) -> TenantQuota | None: ...
+
+    async def put_quota(self, quota: TenantQuota) -> None: ...
+
+
+class QuotaCounter(Protocol):
+    async def counts(self, tenant_id: str, *, now: datetime) -> QuotaCounts: ...
+
+
+class UsageReader(Protocol):
+    async def summary(
+        self, tenant_id: str, *, since: date, until: date | None = None
+    ) -> UsageSummary: ...
 
 
 class MemoryStore(Protocol):

@@ -42,6 +42,8 @@ class OpenAICompatibleProvider:
         temperature: float = 0.2,
         max_tokens: int | None = None,
         proxy: str | None = None,
+        input_usd_per_million: float = 0.0,
+        output_usd_per_million: float = 0.0,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
@@ -52,6 +54,8 @@ class OpenAICompatibleProvider:
         self.temperature = temperature
         self.max_tokens = max_tokens
         self.proxy = proxy
+        self.input_rate = input_usd_per_million
+        self.output_rate = output_usd_per_million
         self._transport = transport
         self.last_usage: dict[str, Any] = {}
         self.calls = 0
@@ -153,7 +157,7 @@ class OpenAICompatibleProvider:
                 reasoning = message.get("reasoning_content") or ""
                 # Some relays put a thinking model's output only in reasoning_content.
                 text = content or reasoning
-                usage = data.get("usage") or {}
+                usage = _priced_usage(data.get("usage") or {}, self.input_rate, self.output_rate)
                 self.last_usage = usage
                 return {
                     "type": "final_answer",
@@ -166,3 +170,16 @@ class OpenAICompatibleProvider:
                 }
 
         raise ProviderError("retry loop exited without a response")
+
+
+def _priced_usage(raw: dict[str, Any], input_rate: float, output_rate: float) -> dict[str, Any]:
+    usage = dict(raw)
+    input_tokens = int(usage.get("prompt_tokens") or usage.get("input_tokens") or 0)
+    output_tokens = int(usage.get("completion_tokens") or usage.get("output_tokens") or 0)
+    if "total_tokens" not in usage:
+        usage["total_tokens"] = input_tokens + output_tokens
+    usage["input_tokens"] = input_tokens
+    usage["output_tokens"] = output_tokens
+    if input_rate or output_rate:
+        usage["cost_micros"] = round(input_tokens * input_rate + output_tokens * output_rate)
+    return usage

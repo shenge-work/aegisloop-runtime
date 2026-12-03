@@ -1,0 +1,31 @@
+{
+  "task_count": 40,
+  "wall_seconds": 0.566,
+  "throughput_per_second": 70.7,
+  "statuses": {
+    "SUCCEEDED": 40
+  },
+  "queue_latency_ms": {
+    "p50": 232.47,
+    "p95": 338.84,
+    "max": 342.78
+  },
+  "events_per_task": {
+    "model_results_min": 2,
+    "tool_results_min": 1
+  },
+  "attempts_per_task_max": 1,
+  "attempts_owners": {
+    "worker-1": 20,
+    "worker-0": 20
+  },
+  "tool_invocations": 40,
+  "tool_invocation_statuses": {
+    "SUCCEEDED": 40
+  },
+  "tool_invocation_attempts_max": 1,
+  "run_id": "759b4a35",
+  "workers": 2,
+  "concurrency_per_worker": 2,
+  "generated_at": "2026-12-03T10:25:52.797471+08:00"
+}

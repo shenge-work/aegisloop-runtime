@@ -23,7 +23,10 @@ async def test_health_and_task_api() -> None:
 
         events = await client.get(f"/v1/tasks/{task['id']}/events", headers=AUTH)
         assert events.status_code == 200
-        assert len(events.json()) == 1
+        assert [row["event_type"] for row in events.json()] == [
+            "TASK_CREATED",
+            "AUTHZ_DECISION",
+        ]
         assert events.json()[0]["event_seq"] == 1
 
         canceled = await client.post(f"/v1/tasks/{task['id']}/cancel", headers=AUTH)

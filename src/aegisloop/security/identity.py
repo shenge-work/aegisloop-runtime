@@ -9,6 +9,7 @@ class IdentityContext:
     scopes: frozenset[str]
     session_id: str | None
     policy_version: str
+    roles: frozenset[str] = frozenset()
 
     def owns(self, tenant_id: str, user_id: str) -> bool:
         return self.tenant_id == tenant_id and self.user_id == user_id

@@ -49,6 +49,7 @@ class Attempt:
     lease_expires_at: datetime | None = None
     fencing_token: int = 0
     retry_count: int = 0
+    priority: int = 0
     created_at: datetime = field(default_factory=utc_now)
 
 

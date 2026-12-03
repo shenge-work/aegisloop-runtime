@@ -41,3 +41,31 @@ def test_scope_check_is_default_deny() -> None:
     unknown = ToolDescriptor(name="shell", required_scope="")
     with pytest.raises(Forbidden):
         controller.authorize(_identity("docs:read"), unknown)
+
+
+def _role_identity(*roles: str) -> IdentityContext:
+    return IdentityContext(
+        "tenant-a/user-a",
+        "tenant-a",
+        "user-a",
+        frozenset({"docs:read"}),
+        None,
+        "v1",
+        frozenset(roles),
+    )
+
+
+def test_rbac_viewer_sees_and_calls_no_tools() -> None:
+    from aegisloop.security.authz import Authorizer
+
+    controller = ToolAccessController(DefaultPolicyEngine(), authorizer=Authorizer())
+    assert controller.visible(_role_identity("viewer"), TOOLS) == []
+    with pytest.raises(Forbidden, match="AUTHZ_DENIED"):
+        controller.authorize(_role_identity("viewer"), TOOLS[0])
+
+
+def test_rbac_owner_keeps_scope_based_visibility() -> None:
+    from aegisloop.security.authz import Authorizer
+
+    controller = ToolAccessController(DefaultPolicyEngine(), authorizer=Authorizer())
+    assert [tool.name for tool in controller.visible(_role_identity("owner"), TOOLS)] == ["search"]

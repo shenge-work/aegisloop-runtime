@@ -1,13 +1,14 @@
 """Approval flow: request, decide with separation of duties, consume exactly once."""
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import datetime, timedelta
 
 from aegisloop.application.ports import ApprovalStore, AuditStore
 from aegisloop.domain.approval import Approval, ApprovalRejected, ApprovalStatus
 from aegisloop.domain.audit import AuditEntry
-from aegisloop.domain.errors import ResourceNotFound
+from aegisloop.domain.errors import Forbidden, ResourceNotFound
 from aegisloop.domain.models import Task, utc_now
+from aegisloop.security.authz import Authorizer, AuthzAction
 from aegisloop.security.identity import IdentityContext
 
 DECIDE_SCOPE = "approvals:decide"
@@ -21,11 +22,15 @@ class ApprovalService:
         *,
         ttl_seconds: int = 900,
         clock: Callable[[], datetime] = utc_now,
+        resume: Callable[[Approval, bool, str], Awaitable[None]] | None = None,
+        authorizer: Authorizer | None = None,
     ) -> None:
         self._approvals = approvals
         self._audit = audit
         self._ttl = ttl_seconds
         self._clock = clock
+        self._resume = resume
+        self._authorizer = authorizer
 
     async def request(
         self,
@@ -36,18 +41,40 @@ class ApprovalService:
         required_scope: str,
         trace_id: str,
     ) -> Approval:
-        if not identity.owns(task.tenant_id, task.user_id):
-            raise ResourceNotFound("task")
-        if not action or not required_scope:
-            raise ApprovalRejected("an approval needs an action and a scope")
-        approval = Approval(
+        return await self.request_for_task(
+            identity,
             task_id=task.id,
             tenant_id=task.tenant_id,
             user_id=task.user_id,
             action=action,
             required_scope=required_scope,
+            trace_id=trace_id,
+        )
+
+    async def request_for_task(
+        self,
+        identity: IdentityContext,
+        *,
+        task_id: str,
+        tenant_id: str,
+        user_id: str,
+        action: str,
+        required_scope: str,
+        trace_id: str,
+        policy_version: str = "",
+    ) -> Approval:
+        if not identity.owns(tenant_id, user_id):
+            raise ResourceNotFound("task")
+        if not action or not required_scope:
+            raise ApprovalRejected("an approval needs an action and a scope")
+        approval = Approval(
+            task_id=task_id,
+            tenant_id=tenant_id,
+            user_id=user_id,
+            action=action,
+            required_scope=required_scope,
             expires_at=self._clock() + timedelta(seconds=self._ttl),
-            policy_version=identity.policy_version,
+            policy_version=policy_version or identity.policy_version,
             trace_id=trace_id,
         )
         await self._approvals.add(approval)
@@ -68,6 +95,22 @@ class ApprovalService:
             raise ResourceNotFound("approval")
         if DECIDE_SCOPE not in approver.scopes:
             raise ResourceNotFound("approval")
+        if self._authorizer is not None:
+            decision = self._authorizer.authorize(
+                approver,
+                AuthzAction.APPROVAL_DECIDE,
+                resource={
+                    "tenant_id": approval.tenant_id,
+                    "user_id": approval.user_id,
+                    "creator_id": approval.user_id,
+                    "id": approval.id,
+                },
+            )
+            if not decision.allowed:
+                await self._record(
+                    approver, approval, "decide", decision.audit_decision, decision.audit_reason
+                )
+                raise Forbidden("AUTHZ_DENIED")
         if approver.user_id == approval.user_id:
             raise ApprovalRejected("a request cannot approve itself")
 
@@ -90,6 +133,8 @@ class ApprovalService:
         await self._record(
             approver, decided, "decide", "allow" if approve else "deny", "separation of duties"
         )
+        if self._resume is not None:
+            await self._resume(decided, approve, "")
         return decided
 
     async def consume(

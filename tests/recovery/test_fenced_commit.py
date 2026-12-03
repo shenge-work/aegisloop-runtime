@@ -56,9 +56,8 @@ async def _task(service: TaskService, request_id: str = "fence-1"):
 
 async def test_lease_holder_can_commit_an_event(database: PostgresDatabase) -> None:
     service = TaskService(unit_of_work=database.unit_of_work, attempts=database.attempt_queue)
-    task = await _task(service)
+    await _task(service)
     queue = database.attempt_queue
-    await queue.enqueue(task.id)
 
     start = utc_now()
     attempt = await queue.claim("worker-a", now=start, lease_seconds=30)
@@ -78,7 +77,6 @@ async def test_canceled_task_rejects_late_commit(database: PostgresDatabase) -> 
     service = TaskService(unit_of_work=database.unit_of_work, attempts=database.attempt_queue)
     task = await _task(service, "fence-cancel")
     queue = database.attempt_queue
-    await queue.enqueue(task.id)
 
     start = utc_now()
     attempt = await queue.claim("worker-a", now=start, lease_seconds=60)
@@ -98,7 +96,6 @@ async def test_old_worker_loses_commit_rights_after_takeover(database: PostgresD
     service = TaskService(unit_of_work=database.unit_of_work, attempts=database.attempt_queue)
     task = await _task(service, "fence-takeover")
     queue = database.attempt_queue
-    await queue.enqueue(task.id)
 
     start = utc_now()
     old = await queue.claim("worker-a", now=start, lease_seconds=10)

@@ -26,15 +26,22 @@ AegisLoop Runtime 是一个独立设计的事件溯源 Agent Runtime 实现，�
 
 | 领域 | 已实现（有测试与证据） | 尚未实现 / 已知限制 |
 | --- | --- | --- |
-| Task API | 创建、幂等重试、查询、取消、增量事件读取；创建即在同一事务内入队；PostgreSQL 事务适配器 | 远程 worker 与 API 仍共用数据库，无跨区域调度 |
+| Task API | 创建、幂等重试、查询、取消、增量事件读取、SSE 断点续传（`/stream` + `Last-Event-ID`）；创建即在同一事务内入队；PostgreSQL 事务适配器 | 远程 worker 与 API 仍共用数据库，无跨区域调度；SSE 目前是数据库轮询 |
 | 领域模型 | 任务状态机、Reducer、Checkpoint、重放一致性 | Step 级独立状态机仍由事件序列表达 |
-| 恢复 | 租约、心跳、fencing token、reaper、崩溃后续跑；常驻 WorkerPool 与审批过期扫描 | 跨区域调度与优先级队列 |
-| 工具 | 稳定幂等键、请求哈希、UNKNOWN 对账、Outbox at-least-once | 远程 MCP 传输（当前为进程内 MCP 语义） |
-| 技能 | 版本化清单、checksum 校验、按需加载 | 无 |
+| 授权 | JWT scopes + 所有权；RBAC-lite 五角色 × 七动作，任务创建/读取/取消、工具、审批决定、Artifact、审计查询已强制；`AUTHZ_DECISION` 任务事件、角色继承、租户级授权、OIDC group 映射、工具逐调用审计已接 | 角色 CRUD、持久化授权表、策略表达式未做 |
+| 恢复 | 租约、心跳、fencing token、reaper、崩溃后续跑；常驻 WorkerPool 与审批过期扫描 | 跨区域调度 |
+| 工具 | 稳定幂等键、请求哈希、UNKNOWN 对账、Outbox at-least-once；本地工具与远端 HTTP JSON-RPC MCP 共用同一治理路径，调用前校验清单 checksum；类型化文件工具（read/write/patch/search）受根目录、symlink 与 1 MiB 上限约束，写操作走审批 | SSE/streamable MCP 会话、mTLS、重试与熔断；无文件锁与流式读 |
+| 技能 | BM25 短名单（英文词 + 中文二元组、同分按 id）、`skill_selected` 事件、正文经 `SkillLoader` 按 checksum 注入；可选外部 reranker（flag、3 秒超时、失败回退与冷却） | 向量召回、中文分词器、技能市场/热更新 |
 | 记忆 | pgvector 预过滤召回、冲突更新、遗忘墓碑 | 无 |
-| 安全 | JWT（HS256）、tenant 映射、四眼审批、只追加审计、Artifact 归属 | OIDC/RS256 与生产 RBAC 策略引擎 |
+| 安全 | JWT（HS256）、tenant 映射、四眼审批、只追加审计、Artifact 归属；策略包风险分级与审批挂起/唤醒 | OIDC/RS256、审批升级与通知渠道 |
+| 调度 | attempt 优先级、`run_at` 延迟执行、租户公平认领、协作式取消；interval/once 触发器按 CAS 推进且幂等建任务 | 事件触发器、misfire 补跑、分布式调度 |
+| 准入与背压 | 全局非终态任务上限（PostgreSQL advisory lock 串行化）、超限 429 `queue_saturated`、进程内模型/工具独立并发闸、按租户/状态队列深度 gauge | 跨进程全局闸、`Retry-After`、按租户公平准入与告警规则 |
+| 内核治理 | 租户注册与配额准入、同事务计量、usage ledger、审计哈希链与 verify API | 策略包与风险分级（K2）、账单导出与结算 |
+| 执行闭环 | 事件重建上下文、每次模型调用前记录 `PROMPT_RENDERED`（hash/artifact）、JSON 命令解析、按准入身份投影工具、网关派发、观察回灌、步数上限、高风险挂起审批并按批准动作续跑 | 记忆同步注入、并行工具 |
+| 观测 | 任务/步骤/工具三层 span、事件与 token/延迟指标、`GET /v1/tasks/{id}/trace` 单 id 还原因果链、benchmark trace 对齐 | 日志关联、采样与看板 |
+| 压测 | 本地两 worker 进程 × 2 并发 + 真实 PostgreSQL 的 40 任务压测；报告含吞吐、排队延迟、认领分布、工具调用次数与 attempt_count，脚本内置断言 | 真两机、网络分区、故障注入与持续压测 |
 | 基准测试 | 96 组计划、确定性执行器、评分器、溯源报告 | 真实模型执行、Braintrust 同步 |
-| 演示与长稳 | 五个可复跑镜头、外部 SIGKILL 恢复、30 分钟长稳（3050 任务 0 失败） | 未覆盖多机、跨区域与真实模型负载 |
+| 演示与长稳 | 五个可复跑镜头、外部 SIGKILL 恢复、30 分钟长稳（3050 任务 0 失败） | 未覆盖跨区域与真实模型负载 |
 
 ## 架构
 
@@ -235,6 +242,12 @@ aegisloop-runtime/
 | GET | `/v1/tasks/{id}` | 查询自己拥有的任务 |
 | GET | `/v1/tasks/{id}/events?after=seq` | 增量读取事件 |
 | POST | `/v1/tasks/{id}/cancel` | 取消任务或请求取消 |
+| GET | `/v1/usage` | 按租户与日期区间读取 token、工具调用与成本 |
+| GET | `/v1/tenants/{id}` | 读取本租户配置与配额 |
+| POST | `/v1/tenants` | 创建租户（需 `tenants:admin`） |
+| PUT | `/v1/tenants/{id}/quota` | 更新配额，变更入审计链 |
+| GET | `/v1/audit` | 读取本租户审计链 |
+| GET | `/v1/audit/verify` | 验证审计链完整性，返回首个断点 |
 | POST | `/v1/benchmark-runs` | 执行适配器未实现前返回 501 |
 
 ## 开发
@@ -274,6 +287,9 @@ make demo
 - [架构与执行语义](docs/architecture.md)
 - [ADR 0001：事件溯源运行时](docs/adr/0001-event-sourced-runtime.md)
 - [ADR 0002：评估平台](docs/adr/0002-evaluation-platform.md)
+- [ADR 0003：生态吸收边界](docs/adr/0003-ecosystem-adoption.md)
+- [ADR 0004：RBAC-lite 与授权裁决](docs/adr/0004-rbac-lite.md)
+- [ADR 0005：DeepEval 只作评分指标库](docs/adr/0005-deepeval-grader.md)
 - [实施路线图](docs/roadmap.md)
 
 ## 贡献与安全

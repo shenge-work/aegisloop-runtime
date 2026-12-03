@@ -143,3 +143,40 @@ async def test_denied_tool_call_is_audited_with_policy_version() -> None:
     assert entries[0].decision == "deny"
     assert entries[0].policy_version == "v1"
     assert entries[0].trace_id == key
+
+
+async def test_allowed_tool_call_is_audited() -> None:
+    audit = InMemoryAuditStore()
+    gateway = _gateway(_server(), audit)
+    key = build_idempotency_key("tenant-a", "task-1", 6, "search")
+
+    await gateway.invoke(_identity("docs:read"), "docs", "search", {"query": "audit"}, key)
+
+    entries = await audit.list_for("tenant-a", "user-a")
+    assert len(entries) == 1
+    assert entries[0].action == "tool:search"
+    assert entries[0].decision == "allow"
+    assert entries[0].trace_id == key
+
+
+async def test_shadow_mode_logs_the_denied_policy_result_but_runs_the_tool() -> None:
+    from aegisloop.security.authz import Authorizer
+
+    audit = InMemoryAuditStore()
+    registry = McpRegistry()
+    registry.register(_server())
+    gateway = McpGateway(
+        registry,
+        ToolAccessController(DefaultPolicyEngine(), authorizer=Authorizer("shadow")),
+        ToolExecutor(InMemoryToolInvocationStore()),
+        audit,
+    )
+    key = build_idempotency_key("tenant-a", "task-1", 7, "search")
+
+    result = await gateway.invoke(
+        _identity("docs:read"), "docs", "search", {"query": "shadow"}, key
+    )
+    assert result["content"][0]["json"]["arguments"] == {"query": "shadow"}
+    entries = await audit.list_for("tenant-a", "user-a")
+    assert entries[0].decision == "deny"
+    assert entries[0].reason == "no_role"

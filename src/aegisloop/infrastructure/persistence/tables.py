@@ -18,6 +18,9 @@ tasks = sa.Table(
     sa.Column("harness_version", sa.String(100), nullable=False),
     sa.Column("model_config", sa.JSON(), nullable=False),
     sa.Column("budget", sa.JSON(), nullable=False),
+    sa.Column("tokens_used", sa.BigInteger(), nullable=False, server_default="0"),
+    sa.Column("tool_calls_used", sa.Integer(), nullable=False, server_default="0"),
+    sa.Column("cost_micros", sa.BigInteger(), nullable=False, server_default="0"),
     sa.Column("version", sa.Integer(), nullable=False),
     sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
     sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
@@ -46,8 +49,10 @@ task_attempts = sa.Table(
     sa.Column("available_at", sa.DateTime(timezone=True), nullable=False),
     sa.Column("lease_owner", sa.String(100), nullable=True),
     sa.Column("lease_expires_at", sa.DateTime(timezone=True), nullable=True),
+    sa.Column("last_heartbeat_at", sa.DateTime(timezone=True), nullable=True),
     sa.Column("fencing_token", sa.BigInteger(), nullable=False),
     sa.Column("retry_count", sa.Integer(), nullable=False),
+    sa.Column("priority", sa.Integer(), nullable=False, server_default="0"),
     sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
 )
 
@@ -140,4 +145,79 @@ audit_log = sa.Table(
     sa.Column("policy_version", sa.String(50), nullable=False),
     sa.Column("trace_id", sa.String(64), nullable=False),
     sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("chain_seq", sa.BigInteger(), nullable=True),
+    sa.Column("prev_hash", sa.String(64), nullable=True),
+    sa.Column("entry_hash", sa.String(64), nullable=True),
+)
+
+tenants = sa.Table(
+    "tenants",
+    metadata,
+    sa.Column("id", sa.String(100), primary_key=True),
+    sa.Column("name", sa.String(200), nullable=False),
+    sa.Column("plan", sa.String(50), nullable=False),
+    sa.Column("isolation_mode", sa.String(50), nullable=False),
+    sa.Column("status", sa.String(30), nullable=False),
+    sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+)
+
+tenant_quotas = sa.Table(
+    "tenant_quotas",
+    metadata,
+    sa.Column("tenant_id", sa.String(100), primary_key=True),
+    sa.Column("max_concurrent_tasks", sa.Integer(), nullable=False),
+    sa.Column("max_tasks_per_day", sa.Integer(), nullable=False),
+    sa.Column("max_tokens_per_month", sa.BigInteger(), nullable=False),
+    sa.Column("max_cost_micros_per_month", sa.BigInteger(), nullable=False),
+    sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+)
+
+meter_events = sa.Table(
+    "meter_events",
+    metadata,
+    sa.Column("id", sa.String(36), primary_key=True),
+    sa.Column("tenant_id", sa.String(100), nullable=False),
+    sa.Column("task_id", sa.String(36), nullable=False),
+    sa.Column("step_seq", sa.BigInteger(), nullable=False),
+    sa.Column("unit", sa.String(30), nullable=False),
+    sa.Column("quantity", sa.BigInteger(), nullable=False),
+    sa.Column("unit_price_micros", sa.Numeric(18, 6), nullable=False),
+    sa.Column("price_version", sa.String(50), nullable=False),
+    sa.Column("source", sa.String(100), nullable=False),
+    sa.Column("trace_id", sa.String(64), nullable=False),
+    sa.Column("day", sa.Date(), nullable=False),
+    sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+)
+
+usage_ledger = sa.Table(
+    "usage_ledger",
+    metadata,
+    sa.Column("tenant_id", sa.String(100), primary_key=True),
+    sa.Column("day", sa.Date(), primary_key=True),
+    sa.Column("input_tokens", sa.BigInteger(), nullable=False),
+    sa.Column("output_tokens", sa.BigInteger(), nullable=False),
+    sa.Column("tool_calls", sa.BigInteger(), nullable=False),
+    sa.Column("storage_bytes", sa.BigInteger(), nullable=False),
+    sa.Column("wall_ms", sa.BigInteger(), nullable=False),
+    sa.Column("cost_micros", sa.BigInteger(), nullable=False),
+    sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+)
+
+task_triggers = sa.Table(
+    "task_triggers",
+    metadata,
+    sa.Column("id", sa.String(36), primary_key=True),
+    sa.Column("tenant_id", sa.String(100), nullable=False),
+    sa.Column("user_id", sa.String(100), nullable=False),
+    sa.Column("goal", sa.String(10000), nullable=False),
+    sa.Column("kind", sa.String(20), nullable=False),
+    sa.Column("interval_seconds", sa.Integer(), nullable=False),
+    sa.Column("next_run_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("enabled", sa.Boolean(), nullable=False),
+    sa.Column("harness_version", sa.String(100), nullable=False),
+    sa.Column("model_config", sa.JSON(), nullable=False),
+    sa.Column("budget", sa.JSON(), nullable=False),
+    sa.Column("scopes", sa.JSON(), nullable=False),
+    sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
 )

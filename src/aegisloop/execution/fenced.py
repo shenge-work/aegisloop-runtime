@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Any
 
-from aegisloop.application.ports import AttemptStore, EventStore
+from aegisloop.application.ports import AttemptStore, EventStore, TaskProjector
 from aegisloop.domain.enums import EventType
 from aegisloop.domain.errors import StaleFencingToken
 from aegisloop.domain.models import Attempt, TaskEvent, utc_now
@@ -24,6 +24,7 @@ class FencedEventStore:
         *,
         expected_seq: int | None = None,
         now: datetime | None = None,
+        projector: TaskProjector | None = None,
     ) -> TaskEvent:
         if attempt.lease_owner is None:
             raise StaleFencingToken("Attempt has no lease owner")
@@ -35,10 +36,13 @@ class FencedEventStore:
         seq = expected_seq
         if seq is None:
             seq = await self._events.latest_seq(attempt.task_id)
-        return await self._events.append(
+        event = await self._events.append(
             attempt.task_id,
             seq,
             event_type,
             payload,
             fencing_token=attempt.fencing_token,
         )
+        if projector is not None:
+            await projector.project(attempt.task_id, event_type, payload, now=moment)
+        return event

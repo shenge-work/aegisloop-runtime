@@ -53,15 +53,25 @@ class McpGateway:
     ) -> dict:
         server = self._registry.resolve(server_name, version)
         tool = server.descriptor(tool_name)
+        trace_id = getattr(identity, "trace_id", "") or str(idempotency_key)
         try:
-            self._access.authorize(identity, tool)
+            decision = self._access.authorize(identity, tool)
         except Forbidden as exc:
-            await self._record_denial(identity, tool_name, idempotency_key, str(exc))
+            await self._record_decision(identity, tool_name, trace_id, "deny", str(exc))
             raise
         try:
             jsonschema.validate(arguments, tool.input_schema)
         except ValidationError as exc:
             raise ToolInvocationError(f"invalid arguments for {tool_name}: {exc.message}") from exc
+
+        await self._record_decision(
+            identity,
+            tool_name,
+            trace_id,
+            decision.audit_decision if decision is not None else "allow",
+            decision.audit_reason if decision is not None else "scope_and_policy_allow",
+            policy_version=decision.policy_version if decision is not None else None,
+        )
 
         async def call(request: dict, key: str) -> dict:
             response = await server.handle(
@@ -83,8 +93,15 @@ class McpGateway:
         }
         return await self._executor.execute(idempotency_key, request, call)
 
-    async def _record_denial(
-        self, identity: IdentityContext, tool_name: str, trace_id: str, reason: str
+    async def _record_decision(
+        self,
+        identity: IdentityContext,
+        tool_name: str,
+        trace_id: str,
+        decision: str,
+        reason: str,
+        *,
+        policy_version: str | None = None,
     ) -> None:
         if self._audit is None:
             return
@@ -96,9 +113,9 @@ class McpGateway:
                 action=f"tool:{tool_name}",
                 resource_type="tool",
                 resource_id=tool_name,
-                decision="deny",
+                decision=decision,
                 reason=reason,
-                policy_version=identity.policy_version,
+                policy_version=policy_version or identity.policy_version,
                 trace_id=trace_id,
             )
         )

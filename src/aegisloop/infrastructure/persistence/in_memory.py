@@ -8,6 +8,7 @@ from typing import Any
 from aegisloop.domain.enums import AttemptStatus, EventType
 from aegisloop.domain.errors import Conflict, StaleFencingToken
 from aegisloop.domain.models import Attempt, Task, TaskEvent, utc_now
+from aegisloop.domain.redaction import sanitize_event_payload
 
 
 class InMemoryTaskRepository:
@@ -46,11 +47,25 @@ class InMemoryTaskRepository:
             self._tasks[task.id] = saved
             return deepcopy(saved)
 
+    async def count_active(self) -> int:
+        active = {"PENDING", "RUNNING", "WAITING_APPROVAL", "CANCELING"}
+        return sum(1 for task in self._tasks.values() if task.status.value in active)
+
+    async def count_for_tenant(self, tenant_id: str, *, day_start: datetime) -> tuple[int, int]:
+        """(open tasks, tasks created today). Used by the dev quota counter only."""
+
+        open_states = {"PENDING", "RUNNING", "WAITING_APPROVAL", "CANCELING"}
+        rows = [task for task in self._tasks.values() if task.tenant_id == tenant_id]
+        concurrent = sum(1 for task in rows if task.status.value in open_states)
+        today = sum(1 for task in rows if task.created_at >= day_start)
+        return concurrent, today
+
 
 class InMemoryEventStore:
-    def __init__(self) -> None:
+    def __init__(self, max_payload_bytes: int | None = None) -> None:
         self._events: dict[str, list[TaskEvent]] = defaultdict(list)
         self._locks: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
+        self._max_payload_bytes = max_payload_bytes
 
     async def append(
         self,
@@ -68,7 +83,7 @@ class InMemoryEventStore:
                 task_id=task_id,
                 event_seq=expected_seq + 1,
                 event_type=event_type,
-                payload=deepcopy(payload),
+                payload=sanitize_event_payload(payload, max_bytes=self._max_payload_bytes),
                 fencing_token=fencing_token,
             )
             events.append(event)
@@ -93,9 +108,24 @@ class InMemoryAttemptQueue:
         self._attempts: dict[str, Attempt] = {}
         self._lock = asyncio.Lock()
 
-    async def enqueue(self, task_id: str, available_at: datetime | None = None) -> Attempt:
+    async def enqueue(
+        self, task_id: str, available_at: datetime | None = None, priority: int = 0
+    ) -> Attempt:
+        open_statuses = {
+            AttemptStatus.QUEUED,
+            AttemptStatus.LEASED,
+            AttemptStatus.RUNNING,
+            AttemptStatus.RETRY_SCHEDULED,
+        }
         async with self._lock:
-            attempt = Attempt(task_id=task_id, available_at=available_at or utc_now())
+            if any(
+                item.task_id == task_id and item.status in open_statuses
+                for item in self._attempts.values()
+            ):
+                raise Conflict(f"task {task_id} already has an open attempt")
+            attempt = Attempt(
+                task_id=task_id, available_at=available_at or utc_now(), priority=priority
+            )
             self._attempts[attempt.id] = attempt
             return deepcopy(attempt)
 
@@ -110,7 +140,10 @@ class InMemoryAttemptQueue:
             ]
             if not candidates:
                 return None
-            attempt = min(candidates, key=lambda item: (item.available_at, item.created_at))
+            attempt = min(
+                candidates,
+                key=lambda item: (-item.priority, item.available_at, item.created_at),
+            )
             attempt.fencing_token = (
                 max(
                     (
@@ -126,6 +159,17 @@ class InMemoryAttemptQueue:
             attempt.lease_owner = worker_id
             attempt.lease_expires_at = now + timedelta(seconds=lease_seconds)
             return deepcopy(attempt)
+
+    async def mark_running(
+        self, attempt_id: str, worker_id: str, fencing_token: int, *, now: datetime
+    ) -> bool:
+        async with self._lock:
+            attempt = self._attempts.get(attempt_id)
+            if not _holds_lease(attempt, worker_id, fencing_token, now):
+                return False
+            assert attempt is not None
+            attempt.status = AttemptStatus.RUNNING
+            return True
 
     async def heartbeat(
         self,
@@ -173,6 +217,21 @@ class InMemoryAttemptQueue:
                     attempt.retry_count += 1
                     reclaimed += 1
             return reclaimed
+
+    async def open_count(self, task_id: str) -> int:
+        async with self._lock:
+            return sum(
+                1
+                for attempt in self._attempts.values()
+                if attempt.task_id == task_id
+                and attempt.status
+                in {
+                    AttemptStatus.QUEUED,
+                    AttemptStatus.RETRY_SCHEDULED,
+                    AttemptStatus.LEASED,
+                    AttemptStatus.RUNNING,
+                }
+            )
 
     async def cancel_for_task(self, task_id: str) -> int:
         async with self._lock:
