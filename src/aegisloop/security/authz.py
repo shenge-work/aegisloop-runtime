@@ -250,6 +250,19 @@ class Authorizer:
         self.policy_version = policy_version
         self._tenant_role_map = tenant_role_map or {}
 
+    def replace_tenant_role_map(
+        self, tenant_role_map: Mapping[str, Mapping[str, frozenset[Role]]]
+    ) -> None:
+        """Swap the tenant grant snapshot.
+
+        Authorization itself stays synchronous; callers refresh this map after a
+        durable grant write or at process start.
+        """
+
+        self._tenant_role_map = {
+            tenant: dict(subjects) for tenant, subjects in tenant_role_map.items()
+        }
+
     def effective_roles(self, identity: IdentityContext) -> frozenset[Role]:
         base = {Role(value) for value in identity.roles if value in {role.value for role in Role}}
         tenant = self._tenant_role_map.get(identity.tenant_id, {})

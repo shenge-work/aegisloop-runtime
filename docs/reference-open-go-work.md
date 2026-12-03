@@ -1,6 +1,6 @@
 # 参照评估：open-go-work 吸收清单
 
-- 状态：待落地（供后续会话逐项执行）
+- 状态：O-3 / O-1 / O-2 / O-4 已完成（2026-12-03）；O-5～O-8 待落地
 - 日期：2026-12-03
 - 参照对象：`nodetime/open-go-work`（本地快照 `~/Documents/open-go-work`）
 - 采集方式：`github.com:443` 在本机不可达，改由 `codeload.github.com` 下载快照后本地 `git init`，`origin` 已指向原地址但**无上游历史**；如需完整历史，网络通畅后 `git fetch origin` 补齐。
@@ -73,6 +73,7 @@
 
 ### O-1 投递回执作为一等事件（P0，1–2 人日）
 
+- **状态**：DONE（2026-12-03，证据 [evidence/O-001.md](evidence/O-001.md)）。
 - **它怎么做**：`message_delivery` 表给每条出站消息记送达时刻与状态（已送达 / 投递失败），与 `message_record` 通过 `in_reply_to` 外键闭环，形成双向审计。
 - **为什么吸收**：本仓有 outbox 与审计链，但「交付物有没有真的送到用户/下游」不是事件，长任务的外向通知（IM、webhook）失败后无法追责，也进不了哈希链。
 - **落点**：`application/outbox.py`、`infrastructure/persistence/outbox.py`；新增 `DELIVERY_ATTEMPTED` / `DELIVERY_FAILED` 事件类型进 `domain/enums.py` 与 reducer 分类（不改 `TaskState`）。
@@ -80,6 +81,7 @@
 
 ### O-2 计划级审批对象（P0，2–3 人日）
 
+- **状态**：DONE（2026-12-03，证据 [evidence/O-002.md](evidence/O-002.md)）。
 - **它怎么做**：`plan_request` 是独立对象——出方案 → 按钮批准（HTTP）→ 后台执行 → 结果回填 `result`，Web 轮询终态；另有「热审批」把执行中的权限请求/计划/提问实时递到审批卡，**110 秒无人应答自动拒绝**，超时或拒绝则降级为两段式挂起。
 - **为什么吸收**：本仓审批是**工具级**（策略风险 → `WAITING_APPROVAL` → 批准后按批准动作续跑），缺少**计划级**对象：用户批准的是「要做哪几件事」，不是「允许调这个工具」。两层审批同时存在才像企业级。
 - **落点**：`domain/approval.py`、`application/approvals.py`、`execution/approval_sweeper.py`、`api/routes/approvals.py`；`PlanProposal` 走事件（`PLAN_PROPOSED` / `PLAN_APPROVED` / `PLAN_REJECTED`），批准后由控制面派发 attempt。
@@ -95,6 +97,7 @@
 
 ### O-4 工作区三流目录约定（P0，1 人日）
 
+- **状态**：DONE（2026-12-03，证据 [evidence/O-004.md](evidence/O-004.md)）。
 - **它怎么做**：每个项目工作区固定四目录——`uploads/`（只读输入）、`deliver/`（交付物）、`tmp/`（草稿）、`repos/`（代码仓库），由 `project_layout` 统一创建，项目级 hooks 挂在目录语义上。
 - **为什么吸收**：本仓类型化文件工具已有根目录约束，但根内没有语义分区；有了分区，审计能一眼判断「这是用户给的输入还是模型写出的交付」，恢复时也能按语义裁剪。
 - **落点**：`infrastructure/tools/files.py` 的根解析加子目录白名单，`read_file/search_files` 默认限定 `uploads`（只读）、`write_file/patch` 限定 `deliver` 与 `tmp`；`demo/` 脚本按新布局准备素材。
@@ -144,9 +147,9 @@
 建议顺序（每项独立可交付，互不阻塞）：
 
 1. **O-3 脱敏截断** → 已完成（2026-12-03），见 `evidence/O-003.md`。
-2. **O-1 投递回执** → 复用 outbox，为后续长任务外向通知铺路。
-3. **O-4 目录约定** → 与文件工具既有用例耦合，改动小。
-4. **O-2 计划级审批** → 与 P0-3 的审批 sweeper 有交集，需先读 `docs/p0-hardening.md` 的 P0-3 现状再动手。
+2. **O-1 投递回执** → 已完成（2026-12-03），见 `evidence/O-001.md`。
+3. **O-4 目录约定** → 已完成（2026-12-03），见 `evidence/O-004.md`。
+4. **O-2 计划级审批** → 已完成（2026-12-03），见 `evidence/O-002.md`。
 5. **O-5 / O-6 / O-7** → 属能力增强，排在任何 P0 收口之后。
 6. **O-8** → 只在需要「执行后端对照」实验时启动。
 

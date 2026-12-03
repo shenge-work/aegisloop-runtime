@@ -104,6 +104,8 @@ class Settings(BaseSettings):
     # single file is capped. Writes are high risk and go through approval.
     file_tool_root: str = "."
     file_tool_max_bytes: int = 1_048_576
+    file_tool_workspace_layout: bool = True
+    plan_approval_ttl_seconds: int = 900
     # Every event payload is redacted and capped before it enters the append-only
     # log, so credentials can never become permanent and no single event can
     # dominate a row. 256 KiB is the default; the env override is name-compatible
@@ -154,6 +156,8 @@ class Settings(BaseSettings):
             raise ValueError("worker_max_steps must be at least 1")
         if self.file_tool_max_bytes < 1:
             raise ValueError("file_tool_max_bytes must be at least 1")
+        if self.plan_approval_ttl_seconds < 1:
+            raise ValueError("plan_approval_ttl_seconds must be at least 1")
         if self.event_payload_max_bytes < MIN_MAX_PAYLOAD_BYTES:
             raise ValueError(f"event_payload_max_bytes must be at least {MIN_MAX_PAYLOAD_BYTES}")
         if not self.harness_versions:

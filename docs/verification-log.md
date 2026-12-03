@@ -549,3 +549,22 @@
 - 边界：角色 CRUD 与持久化授权表未做；OIDC group 只在 token 验证时映射；策略表达式、审批升级链未做。
 
 结论：ADR 0004 列出的角色矩阵、五类判定点、`AUTHZ_DECISION`、shadow 审计与工具逐调用审计均已落地；RBAC-lite 可标记完成，剩余项属于完整 RBAC 范畴。
+
+### P1 RBAC 持久化授权与角色 CRUD
+
+日期：2026-12-03｜代码：`domain/roles.py`、`application/roles.py`、`infrastructure/persistence/grants.py`、`api/routes/authz.py`、`migrations/versions/0015_authz_grants.py`
+
+- 新增 `authz_grants` 表，PG upsert + 内存实现；`RoleGrantService` 只允许同租户 owner 且有 `audit:read` 写入，未知角色 409、撤销不存在 404。
+- `Authorizer.replace_tenant_role_map` 接受快照；服务 `refresh` 合并配置基线 + DB grants。API lifespan 启动刷新，写入后同进程刷新。
+- 新增 6 项用例（unit 3、API 2、PG 1）；全量 `459 passed, 1 skipped`；ruff check 干净。
+- 边界：多实例不自动感知 DB 变更；策略表达式与审批升级链未做。
+
+### 规模化项评估：E2B / PTC / K2 剩余 / K3 真多机
+
+日期：2026-12-03｜文档：`docs/evidence/scale-up-assessment.md`
+
+- E2B：无密钥、无出口策略、无 provider 接口，暂缓；先建能力协商协议，失败拒绝执行。
+- PTC：无沙箱时等于 RCE，继续排在 E2B 之后。
+- K2：事件触发器需持久化游标与 exactly-once 去重；审批升级需第二审批人、升级事件与通知 sink，均未实现。
+- K3：单机环境无法做真两机三 Worker，不伪造结果；保留 K3-003 本地两进程模拟作为替代证据。
+- 结论：本轮代码项以 O-1/O-2/O-4、DeepEval、RBAC 持久化收口；其余按门槛暂缓。

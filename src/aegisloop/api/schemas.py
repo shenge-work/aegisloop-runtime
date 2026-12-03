@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from aegisloop.domain.enums import EventType, TaskStatus
 from aegisloop.domain.models import Task, TaskEvent
+from aegisloop.domain.plan import PlanProposal, PlanStatus
 
 
 class TaskCreateRequest(BaseModel):
@@ -321,4 +322,91 @@ class TaskTraceResponse(BaseModel):
                 )
                 for event in events
             ],
+        )
+
+
+class PlanCreateRequest(BaseModel):
+    goal: str = Field(min_length=1, max_length=10_000)
+    steps: list[dict[str, Any]] = Field(min_length=1, max_length=20)
+    harness_version: str = Field(default="h1-basic-v1", min_length=1, max_length=100)
+    model_options: dict[str, Any] = Field(default_factory=lambda: {"provider": "fake"})
+    budget: dict[str, int] = Field(
+        default_factory=lambda: {"max_tokens": 60000, "max_tool_calls": 20}
+    )
+
+
+class PlanDecisionRequest(BaseModel):
+    approve: bool
+    message: str = ""
+
+
+class PlanResponse(BaseModel):
+    id: str
+    tenant_id: str
+    user_id: str
+    subject: str
+    scopes: list[str]
+    roles: list[str]
+    goal: str
+    steps: list[dict[str, Any]]
+    status: PlanStatus
+    expires_at: datetime
+    harness_version: str
+    model_options: dict[str, Any]
+    budget: dict[str, int]
+    task_id: str | None
+    result: dict[str, Any] | None
+    rejection_reason: str
+    decided_by: str | None
+    decided_at: datetime | None
+    created_at: datetime
+    updated_at: datetime
+
+    @classmethod
+    def from_domain(cls, plan: PlanProposal) -> "PlanResponse":
+        return cls(
+            id=plan.id,
+            tenant_id=plan.tenant_id,
+            user_id=plan.user_id,
+            subject=plan.subject,
+            scopes=list(plan.scopes),
+            roles=list(plan.roles),
+            goal=plan.goal,
+            steps=plan.steps,
+            status=plan.status,
+            expires_at=plan.expires_at,
+            harness_version=plan.harness_version,
+            model_options=plan.model_config,
+            budget=plan.budget,
+            task_id=plan.task_id,
+            result=plan.result,
+            rejection_reason=plan.rejection_reason,
+            decided_by=plan.decided_by,
+            decided_at=plan.decided_at,
+            created_at=plan.created_at,
+            updated_at=plan.updated_at,
+        )
+
+
+class RoleGrantRequest(BaseModel):
+    tenant_id: str = Field(min_length=1, max_length=100)
+    subject: str = Field(min_length=1, max_length=200)
+    role: Literal["owner", "operator", "approver", "viewer", "auditor"]
+
+
+class RoleGrantResponse(BaseModel):
+    tenant_id: str
+    subject: str
+    role: str
+    granted_by: str
+    created_at: datetime
+
+    @classmethod
+    def from_domain(cls, grant) -> "RoleGrantResponse":
+        return cls(
+            tenant_id=grant.tenant_id,
+            subject=grant.subject,
+            role=grant.role,
+            granted_by=grant.granted_by,
+            created_at=grant.created_at,
         )

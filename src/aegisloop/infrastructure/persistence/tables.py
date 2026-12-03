@@ -30,7 +30,7 @@ tasks = sa.Table(
 task_events = sa.Table(
     "task_events",
     metadata,
-    sa.Column("task_id", sa.String(36), primary_key=True),
+    sa.Column("task_id", sa.String(64), primary_key=True),
     sa.Column("event_seq", sa.BigInteger(), primary_key=True),
     sa.Column("event_id", sa.String(36), nullable=False),
     sa.Column("event_type", sa.String(50), nullable=False),
@@ -110,6 +110,50 @@ outbox = sa.Table(
     sa.Column("attempts", sa.Integer(), nullable=False),
     sa.Column("published_at", sa.DateTime(timezone=True), nullable=True),
     sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+)
+
+plan_requests = sa.Table(
+    "plan_requests",
+    metadata,
+    sa.Column("id", sa.String(36), primary_key=True),
+    sa.Column("tenant_id", sa.String(100), nullable=False),
+    sa.Column("user_id", sa.String(100), nullable=False),
+    sa.Column("subject", sa.String(100), nullable=False),
+    sa.Column("scopes", sa.JSON(), nullable=False),
+    sa.Column("roles", sa.JSON(), nullable=False),
+    sa.Column("goal", sa.Text(), nullable=False),
+    sa.Column("steps", sa.JSON(), nullable=False),
+    sa.Column("status", sa.String(20), nullable=False),
+    sa.Column("task_id", sa.String(36), nullable=True),
+    sa.Column("result", sa.JSON(), nullable=True),
+    sa.Column("rejection_reason", sa.Text(), nullable=False),
+    sa.Column("harness_version", sa.String(100), nullable=False),
+    sa.Column("model_config", sa.JSON(), nullable=False),
+    sa.Column("budget", sa.JSON(), nullable=False),
+    sa.Column("decided_by", sa.String(100), nullable=True),
+    sa.Column("decided_at", sa.DateTime(timezone=True), nullable=True),
+    sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+)
+
+message_delivery = sa.Table(
+    "message_delivery",
+    metadata,
+    sa.Column("id", sa.String(36), primary_key=True),
+    sa.Column("outbox_id", sa.String(36), nullable=False, unique=True),
+    sa.Column("topic", sa.String(100), nullable=False),
+    sa.Column("task_id", sa.String(36), nullable=True),
+    sa.Column("tenant_id", sa.String(100), nullable=False),
+    sa.Column("user_id", sa.String(100), nullable=False),
+    sa.Column("in_reply_to", sa.String(100), nullable=True),
+    sa.Column("status", sa.String(20), nullable=False),
+    sa.Column("attempts", sa.Integer(), nullable=False, default=0),
+    sa.Column("last_error", sa.Text(), nullable=False, default=""),
+    sa.Column("attempted_at", sa.DateTime(timezone=True), nullable=True),
+    sa.Column("delivered_at", sa.DateTime(timezone=True), nullable=True),
+    sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+    sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
 )
 
 approvals = sa.Table(
@@ -220,4 +264,14 @@ task_triggers = sa.Table(
     sa.Column("scopes", sa.JSON(), nullable=False),
     sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
     sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+)
+
+authz_grants = sa.Table(
+    "authz_grants",
+    metadata,
+    sa.Column("tenant_id", sa.String(100), primary_key=True),
+    sa.Column("subject", sa.String(200), primary_key=True),
+    sa.Column("role", sa.String(32), primary_key=True),
+    sa.Column("granted_by", sa.String(200), nullable=False),
+    sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
 )

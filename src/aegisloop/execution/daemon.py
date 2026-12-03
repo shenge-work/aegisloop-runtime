@@ -7,8 +7,10 @@ from pathlib import Path
 import httpx
 
 from aegisloop.application.approvals import ApprovalService
+from aegisloop.application.delivery import DeliveryRecorder
 from aegisloop.application.metering import MeteringService
 from aegisloop.application.outbox import OutboxDispatcher
+from aegisloop.application.plans import PlanService
 from aegisloop.application.tasks import TaskService
 from aegisloop.application.tenancy import QuotaService
 from aegisloop.application.tool_executor import ToolExecutor
@@ -25,6 +27,7 @@ from aegisloop.infrastructure.artifacts import LocalArtifactStore
 from aegisloop.infrastructure.models.fake import FakeModelProvider, FakeToolCallingProvider
 from aegisloop.infrastructure.models.openai_compat import OpenAICompatibleProvider
 from aegisloop.infrastructure.persistence.approval_resume import PostgresApprovalResumer
+from aegisloop.infrastructure.persistence.delivery import PostgresDeliveryStore
 from aegisloop.infrastructure.persistence.governance import (
     PostgresApprovalStore,
     PostgresAuditStore,
@@ -34,6 +37,7 @@ from aegisloop.infrastructure.persistence.kernel import (
     PostgresTenantStore,
 )
 from aegisloop.infrastructure.persistence.outbox import PostgresOutboxStore
+from aegisloop.infrastructure.persistence.plans import PostgresPlanStore
 from aegisloop.infrastructure.persistence.postgres import PostgresDatabase
 from aegisloop.infrastructure.persistence.tool_calls import PostgresToolInvocationStore
 from aegisloop.infrastructure.persistence.triggers import PostgresTriggerStore
@@ -116,11 +120,19 @@ async def run_daemon(settings: Settings, stop: asyncio.Event | None = None) -> N
     )
     trigger_store = PostgresTriggerStore(database.sessionmaker)
     scheduler = TriggerScheduler(trigger_store, tasks)
+    plan_service = PlanService(
+        PostgresPlanStore(database.sessionmaker),
+        tasks,
+        audit=audit_store,
+        authorizer=authorizer,
+        ttl_seconds=settings.plan_approval_ttl_seconds,
+    )
 
     bundle = build_policy_bundle(settings)
     registry = build_default_registry(
         file_root=Path(settings.file_tool_root),
         file_max_bytes=settings.file_tool_max_bytes,
+        workspace_layout=settings.file_tool_workspace_layout,
     )
     client = httpx.AsyncClient(timeout=settings.remote_mcp_timeout_seconds)
     mounted = await register_remote_servers(registry, settings.remote_mcp_servers, client)
@@ -197,7 +209,17 @@ async def run_daemon(settings: Settings, stop: asyncio.Event | None = None) -> N
     )
     reaper = Reaper(database.attempt_queue)
     sweeper = ApprovalSweeper(database.sessionmaker)
-    outbox = OutboxDispatcher(PostgresOutboxStore(database.sessionmaker), _drop_after_confirm)
+    delivery = DeliveryRecorder(
+        PostgresDeliveryStore(database.sessionmaker),
+        session_factory=database.sessionmaker,
+        audit=audit_store,
+    )
+    outbox = OutboxDispatcher(
+        PostgresOutboxStore(database.sessionmaker),
+        _drop_after_confirm,
+        delivery=delivery,
+        continue_on_error=True,
+    )
     queue_depth = QueueDepthMonitor(database.sessionmaker, telemetry)
 
     pool.start()
@@ -215,6 +237,13 @@ async def run_daemon(settings: Settings, stop: asyncio.Event | None = None) -> N
                 settings.approval_sweep_interval_seconds,
                 lambda: sweeper.sweep(utc_now()),
                 "approval-sweeper",
+            )
+        ),
+        asyncio.create_task(
+            _every(
+                settings.approval_sweep_interval_seconds,
+                plan_service.sweep,
+                "plan-sweeper",
             )
         ),
         asyncio.create_task(

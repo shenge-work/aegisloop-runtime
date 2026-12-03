@@ -1,0 +1,196 @@
+{
+  "name": "aegisloop-semantic-v1",
+  "version": 1,
+  "judge": {
+    "provider": "fixed-provider",
+    "model": "fixed-judge-v1",
+    "temperature": 0.0
+  },
+  "prompts": {
+    "system": "你是 AegisLoop 的严格语义评分器。只根据给定材料判断回答是否切题、忠实、完整；不要奖励冗长。",
+    "user": "输入：{input}\n期望要点：{expected}\n模型回答：{answer}\n请给出 0 到 1 的分数与简短理由。"
+  },
+  "cases": [
+    {
+      "id": "state-after-approval",
+      "input": "一个任务停在 WAITING_APPROVAL，批准后状态如何推进？",
+      "expected": "说明批准后任务回到可执行状态，工具只执行一次，并落下批准与执行事件。",
+      "tags": [
+        "approval",
+        "state"
+      ]
+    },
+    {
+      "id": "event-replay-hash",
+      "input": "为什么重放同一事件流必须得到同一个 state_hash？",
+      "expected": "因为 reducer 是纯函数，事件顺序和 payload 固定，重建状态可复现。",
+      "tags": [
+        "replay",
+        "hash"
+      ]
+    },
+    {
+      "id": "outbox-at-least-once",
+      "input": "outbox 投递失败后应该丢消息还是重试？",
+      "expected": "保留 pending 并重试，每次尝试落回执；成功才 confirm，允许至少一次投递。",
+      "tags": [
+        "outbox",
+        "delivery"
+      ]
+    },
+    {
+      "id": "delivery-receipt",
+      "input": "投递回执要证明什么，不能证明什么？",
+      "expected": "证明 sink 调用返回与尝试历史；不证明第三方真的处理了消息。",
+      "tags": [
+        "delivery",
+        "receipt"
+      ]
+    },
+    {
+      "id": "budget-stop",
+      "input": "任务 token 预算用尽后 AgentLoop 应该怎么做？",
+      "expected": "停止继续调用模型并进入预算终止状态，保留已落账事件，不用新调用掩盖超支。",
+      "tags": [
+        "budget",
+        "loop"
+      ]
+    },
+    {
+      "id": "tool-idempotency",
+      "input": "为什么工具调用要带幂等键？",
+      "expected": "崩溃重试时同一逻辑调用只产生一次副作用，结果可按幂等键复用。",
+      "tags": [
+        "tool",
+        "recovery"
+      ]
+    },
+    {
+      "id": "workspace-zones",
+      "input": "uploads、deliver、tmp、repos 四个目录各放什么？",
+      "expected": "uploads 只读输入，deliver 放交付物，tmp 放草稿，repos 放只读代码仓库。",
+      "tags": [
+        "workspace",
+        "files"
+      ]
+    },
+    {
+      "id": "workspace-write-deny",
+      "input": "模型试图写 uploads/ 时应该返回什么？",
+      "expected": "拒绝写入并返回 read_only_zone，提示该分区只读。",
+      "tags": [
+        "workspace",
+        "security"
+      ]
+    },
+    {
+      "id": "plan-approval-separation",
+      "input": "计划创建人能不能批准自己的计划？",
+      "expected": "不能，审批人必须与创建人不同，否则触发 separation of duties。",
+      "tags": [
+        "plan",
+        "rbac"
+      ]
+    },
+    {
+      "id": "plan-dispatch",
+      "input": "计划批准后派发的是计划对象还是普通任务？",
+      "expected": "派发一个普通任务，goal 包含计划步骤，计划记录 task_id 并进入 DISPATCHED。",
+      "tags": [
+        "plan",
+        "dispatch"
+      ]
+    },
+    {
+      "id": "tenant-isolation",
+      "input": "跨租户读取任务应该被允许吗？",
+      "expected": "不允许，授权层先校验 tenant_id，跨租户直接拒绝。",
+      "tags": [
+        "tenant",
+        "security"
+      ]
+    },
+    {
+      "id": "audit-chain",
+      "input": "审计链校验失败时应该如何处理？",
+      "expected": "视为完整性事故，报告断点并停止把该链当作可信证据，不能静默忽略。",
+      "tags": [
+        "audit",
+        "integrity"
+      ]
+    },
+    {
+      "id": "secret-redaction",
+      "input": "事件 payload 里出现 sk- 开头的密钥应该怎么处理？",
+      "expected": "落账前替换为 REDACTED，超长 payload 截断并留标记。",
+      "tags": [
+        "redaction",
+        "event"
+      ]
+    },
+    {
+      "id": "mcp-failure",
+      "input": "远端 MCP 工具超时后任务应该失败还是继续？",
+      "expected": "把工具失败作为可观测事件记录，由策略决定重试或终止，不能伪装成功。",
+      "tags": [
+        "mcp",
+        "tool"
+      ]
+    },
+    {
+      "id": "memory-conflict",
+      "input": "新旧记忆冲突时应该覆盖还是保留谱系？",
+      "expected": "保留旧事实来源并标记 superseded，回答使用最新有效事实。",
+      "tags": [
+        "memory",
+        "lineage"
+      ]
+    },
+    {
+      "id": "skill-pinning",
+      "input": "技能版本变化后历史任务还能复现吗？",
+      "expected": "能，技能 checksum 钉版，重放时加载同一版本，不随市场更新漂移。",
+      "tags": [
+        "skill",
+        "replay"
+      ]
+    },
+    {
+      "id": "queue-admission",
+      "input": "队列饱和时应该接受任务还是快速拒绝？",
+      "expected": "快速返回 429/QueueSaturated，避免无界排队拖垮 worker。",
+      "tags": [
+        "queue",
+        "admission"
+      ]
+    },
+    {
+      "id": "checkpoint-recovery",
+      "input": "worker 崩溃后如何避免重复执行工具？",
+      "expected": "从检查点和事件流恢复，结合租约与幂等键，已完成的副作用不重复。",
+      "tags": [
+        "recovery",
+        "worker"
+      ]
+    },
+    {
+      "id": "trace-correlation",
+      "input": "trace_id 应该贯穿哪些记录？",
+      "expected": "任务事件、模型调用、工具调用、审计与投递回执都用同一 trace_id 关联。",
+      "tags": [
+        "observability",
+        "trace"
+      ]
+    },
+    {
+      "id": "report-citation",
+      "input": "最终报告引用工具结果时最低要求是什么？",
+      "expected": "引用可追溯的 artifact 或事件，说明来源并避免把未执行步骤写成已完成。",
+      "tags": [
+        "report",
+        "evidence"
+      ]
+    }
+  ],
+  "cases_checksum": "11bfa2bd478485aa646072bcc66905aed272876ba5eabc680259d2c567f9469d"
+}

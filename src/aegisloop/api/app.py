@@ -5,8 +5,19 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 
 from aegisloop import __version__
-from aegisloop.api.routes import approvals, authz, benchmarks, governance, health, tasks, triggers
+from aegisloop.api.routes import (
+    approvals,
+    authz,
+    benchmarks,
+    governance,
+    health,
+    plans,
+    tasks,
+    triggers,
+)
 from aegisloop.application.approvals import ApprovalService
+from aegisloop.application.plans import PlanService
+from aegisloop.application.roles import RoleGrantService
 from aegisloop.application.tasks import TaskService
 from aegisloop.application.tenancy import QuotaService
 from aegisloop.application.triggers import TriggerService
@@ -27,6 +38,10 @@ from aegisloop.infrastructure.persistence.governance import (
     PostgresApprovalStore,
     PostgresAuditStore,
 )
+from aegisloop.infrastructure.persistence.grants import (
+    InMemoryRoleGrantStore,
+    PostgresRoleGrantStore,
+)
 from aegisloop.infrastructure.persistence.in_memory import (
     InMemoryAttemptQueue,
     InMemoryEventStore,
@@ -40,6 +55,7 @@ from aegisloop.infrastructure.persistence.kernel import (
     PostgresQuotaCounter,
     PostgresTenantStore,
 )
+from aegisloop.infrastructure.persistence.plans import InMemoryPlanStore, PostgresPlanStore
 from aegisloop.infrastructure.persistence.postgres import PostgresDatabase
 from aegisloop.infrastructure.persistence.triggers import (
     InMemoryTriggerStore,
@@ -59,6 +75,7 @@ def create_app() -> FastAPI:
     telemetry = Telemetry()
 
     database: PostgresDatabase | None = None
+    base_role_map = parse_tenant_role_map(settings.authz_tenant_role_map)
     if settings.persistence_backend == "postgres":
         database = PostgresDatabase(
             settings.database_url, max_payload_bytes=settings.event_payload_max_bytes
@@ -70,7 +87,10 @@ def create_app() -> FastAPI:
         authorizer = Authorizer(
             settings.authz_mode,
             policy_version=settings.authz_policy_version,
-            tenant_role_map=parse_tenant_role_map(settings.authz_tenant_role_map),
+            tenant_role_map=base_role_map,
+        )
+        role_grant_service = RoleGrantService(
+            PostgresRoleGrantStore(database.sessionmaker), base_map=base_role_map
         )
         task_service = TaskService(
             unit_of_work=database.unit_of_work,
@@ -87,6 +107,13 @@ def create_app() -> FastAPI:
             authorizer=authorizer,
         )
         trigger_service = TriggerService(PostgresTriggerStore(database.sessionmaker))
+        plan_service = PlanService(
+            PostgresPlanStore(database.sessionmaker),
+            task_service,
+            audit=audit_store,
+            authorizer=authorizer,
+            ttl_seconds=settings.plan_approval_ttl_seconds,
+        )
         persistence_name = "postgres"
     else:
         task_repository = InMemoryTaskRepository()
@@ -100,8 +127,9 @@ def create_app() -> FastAPI:
         authorizer = Authorizer(
             settings.authz_mode,
             policy_version=settings.authz_policy_version,
-            tenant_role_map=parse_tenant_role_map(settings.authz_tenant_role_map),
+            tenant_role_map=base_role_map,
         )
+        role_grant_service = RoleGrantService(InMemoryRoleGrantStore(), base_map=base_role_map)
         task_service = TaskService(
             task_repository,
             InMemoryEventStore(max_payload_bytes=settings.event_payload_max_bytes),
@@ -115,12 +143,20 @@ def create_app() -> FastAPI:
             InMemoryApprovalStore(), audit_store, authorizer=authorizer
         )
         trigger_service = TriggerService(InMemoryTriggerStore())
+        plan_service = PlanService(
+            InMemoryPlanStore(),
+            task_service,
+            audit=audit_store,
+            authorizer=authorizer,
+            ttl_seconds=settings.plan_approval_ttl_seconds,
+        )
         persistence_name = "in-memory"
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         if database is not None:
             await database.ping()
+        await role_grant_service.refresh(authorizer)
         yield
         if database is not None:
             await database.dispose()
@@ -134,6 +170,8 @@ def create_app() -> FastAPI:
     app.state.task_service = task_service
     app.state.approval_service = approval_service
     app.state.trigger_service = trigger_service
+    app.state.role_grant_service = role_grant_service
+    app.state.plan_service = plan_service
     app.state.database = database
     app.state.persistence_name = persistence_name
     app.state.quota_service = quota_service
@@ -179,6 +217,7 @@ def create_app() -> FastAPI:
     app.include_router(governance.router)
     app.include_router(benchmarks.router)
     app.include_router(triggers.router)
+    app.include_router(plans.router)
     app.include_router(authz.router)
     return app
 

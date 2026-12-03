@@ -16,6 +16,17 @@ from typing import Any
 
 DEFAULT_MAX_BYTES = 1024 * 1024
 DEFAULT_SEARCH_RESULTS = 20
+WORKSPACE_ZONES = ("uploads", "deliver", "tmp", "repos")
+READ_ZONES = frozenset(WORKSPACE_ZONES)
+WRITE_ZONES = frozenset({"deliver", "tmp"})
+
+
+def ensure_project_layout(root: Path) -> None:
+    """Create the four semantic zones once; never delete existing content."""
+
+    for zone in WORKSPACE_ZONES:
+        (root / zone).mkdir(parents=True, exist_ok=True)
+
 
 READ_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -62,11 +73,22 @@ SEARCH_SCHEMA: dict[str, Any] = {
 class FileTools:
     root: Path
     max_bytes: int = DEFAULT_MAX_BYTES
+    workspace_layout: bool = False
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "root", self.root.resolve())
+        root = self.root.resolve()
+        object.__setattr__(self, "root", root)
+        if self.workspace_layout:
+            ensure_project_layout(root)
 
-    def resolve(self, raw: str) -> Path | None:
+    def zone(self, path: Path) -> str | None:
+        try:
+            relative = path.relative_to(self.root)
+        except ValueError:
+            return None
+        return relative.parts[0] if relative.parts else None
+
+    def resolve(self, raw: str, *, zones: frozenset[str] | set[str] | None = None) -> Path | None:
         if not raw or Path(raw).is_absolute():
             return None
         try:
@@ -77,15 +99,21 @@ class FileTools:
             candidate.relative_to(self.root)
         except ValueError:
             return None
+        if self.workspace_layout:
+            zone = self.zone(candidate)
+            if zone not in WORKSPACE_ZONES:
+                return None
+            if zones is not None and zone not in zones:
+                return None
         return candidate
 
     def relative(self, path: Path) -> str:
         return path.relative_to(self.root).as_posix()
 
     def read(self, raw_path: str) -> dict[str, Any]:
-        path = self.resolve(raw_path)
+        path = self.resolve(raw_path, zones=READ_ZONES)
         if path is None:
-            return {"error": "path_out_of_root"}
+            return {"error": self._resolve_error(raw_path, READ_ZONES)}
         if not path.is_file():
             return {"error": "not_found"}
         if path.stat().st_size > self.max_bytes:
@@ -103,18 +131,18 @@ class FileTools:
         }
 
     def write(self, raw_path: str, content: str) -> dict[str, Any]:
-        path = self.resolve(raw_path)
+        path = self.resolve(raw_path, zones=WRITE_ZONES)
         if path is None:
-            return {"error": "path_out_of_root"}
+            return {"error": self._resolve_error(raw_path, WRITE_ZONES)}
         if path.is_dir():
             return {"error": "is_a_directory"}
         data = content.encode("utf-8")
         if len(data) > self.max_bytes:
             return {"error": "file_too_large", "max_bytes": self.max_bytes}
         path.parent.mkdir(parents=True, exist_ok=True)
-        path = self.resolve(self.relative(path))
+        path = self.resolve(self.relative(path), zones=WRITE_ZONES)
         if path is None:
-            return {"error": "path_out_of_root"}
+            return {"error": self._resolve_error(raw_path, WRITE_ZONES)}
         existed = path.exists()
         with tempfile.NamedTemporaryFile(
             "w", encoding="utf-8", dir=path.parent, prefix=f".{path.name}.", delete=False
@@ -137,9 +165,9 @@ class FileTools:
         *,
         replace_all: bool = False,
     ) -> dict[str, Any]:
-        path = self.resolve(raw_path)
+        path = self.resolve(raw_path, zones=WRITE_ZONES)
         if path is None:
-            return {"error": "path_out_of_root"}
+            return {"error": self._resolve_error(raw_path, WRITE_ZONES)}
         if not path.is_file():
             return {"error": "not_found"}
         if path.stat().st_size > self.max_bytes:
@@ -172,9 +200,12 @@ class FileTools:
         raw_path: str = ".",
         max_results: int = DEFAULT_SEARCH_RESULTS,
     ) -> dict[str, Any]:
-        directory = self.resolve(raw_path or ".")
+        raw_directory = raw_path or "."
+        if self.workspace_layout and raw_directory == ".":
+            raw_directory = "uploads"
+        directory = self.resolve(raw_directory, zones=READ_ZONES)
         if directory is None:
-            return {"error": "path_out_of_root"}
+            return {"error": self._resolve_error(raw_directory, READ_ZONES)}
         if not directory.is_dir():
             return {"error": "not_found"}
         matches: list[str] = []
@@ -183,7 +214,7 @@ class FileTools:
             if len(matches) >= max_results:
                 truncated = True
                 break
-            resolved = self.resolve(self.relative(candidate))
+            resolved = self.resolve(self.relative(candidate), zones=READ_ZONES)
             if resolved is None or not resolved.is_file():
                 continue
             if resolved.stat().st_size > self.max_bytes:
@@ -201,9 +232,25 @@ class FileTools:
                         break
         return {"matches": matches, "count": len(matches), "truncated": truncated}
 
+    def _resolve_error(self, raw: str, allowed: frozenset[str] | set[str]) -> str:
+        if not self.workspace_layout:
+            return "path_out_of_root"
+        candidate = (self.root / raw).resolve(strict=False) if raw else self.root
+        zone = self.zone(candidate)
+        if zone is not None and zone in WORKSPACE_ZONES and zone not in allowed:
+            return "read_only_zone" if zone in {"uploads", "repos"} else "write_zone_required"
+        if zone is None:
+            return "path_out_of_root"
+        return "zone_required"
 
-def build_file_tools(root: Path, max_bytes: int) -> tuple[FileTools, list[Any], dict[str, Any]]:
-    tools = FileTools(root, max_bytes)
+
+def build_file_tools(
+    root: Path,
+    max_bytes: int,
+    *,
+    workspace_layout: bool = False,
+) -> tuple[FileTools, list[Any], dict[str, Any]]:
+    tools = FileTools(root, max_bytes, workspace_layout=workspace_layout)
     descriptors = [
         {
             "name": "read_file",
@@ -267,6 +314,10 @@ __all__ = [
     "PATCH_SCHEMA",
     "READ_SCHEMA",
     "SEARCH_SCHEMA",
+    "READ_ZONES",
+    "WORKSPACE_ZONES",
     "WRITE_SCHEMA",
+    "WRITE_ZONES",
     "build_file_tools",
+    "ensure_project_layout",
 ]

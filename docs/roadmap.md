@@ -25,8 +25,8 @@
 | 阶段 | 交付 | 状态 | 下一步 |
 | --- | --- | --- | --- |
 | K1 | KernelContext、租户与配额准入、同事务计量、usage ledger、审计哈希链与 verify API | DONE（K1-001） | 策略包与风险分级进入 K2 |
-| K2 | PolicyBundle 与风险分级、审批升级、cron/event 触发器、priority/run_at、租户公平性、取消传播 | IN_PROGRESS（K2-001 策略包与审批；K2-002 调度与触发器已完成） | 剩余事件触发器、审批升级与通知，均后置 |
-| K3 | step 级 span、metrics、trace↔benchmark 关联、远程 MCP transport、多进程压测 | DONE（K3-001 可观测；K3-002 远程 MCP；K3-003 本地两进程模拟） | 真两机三 Worker、故障注入与持续压测后置 |
+| K2 | PolicyBundle 与风险分级、审批升级、cron/event 触发器、priority/run_at、租户公平性、取消传播 | IN_PROGRESS（K2-001 策略包与审批；K2-002 调度与触发器已完成；剩余项已评估） | 事件触发器、审批升级与通知按 [规模化评估](evidence/scale-up-assessment.md) 暂缓 |
+| K3 | step 级 span、metrics、trace↔benchmark 关联、远程 MCP transport、多进程压测 | DONE（K3-001 可观测；K3-002 远程 MCP；K3-003 本地两进程模拟） | 真两机三 Worker、故障注入与持续压测需第二台主机，见 [规模化评估](evidence/scale-up-assessment.md) |
 | L2 | Harness 接线：Planner、ContextBuilder、ToolDispatcher、Observer、Terminator | DONE（L2-001；审批分支由 K2-001 补齐，Observer 留 K3） | 记忆 provider 注入 |
 
 ## 生态吸收（A1）
@@ -43,7 +43,10 @@
 
 | 阶段 | 交付 | 状态 | 下一步 |
 | --- | --- | --- | --- |
-| O-3 | 事件 payload 落账前脱敏与截断 | DONE（O-003，2026-12-03） | 证据 `evidence/O-003.md`；接续 O-1 投递回执、O-4 分区目录、O-2 计划级审批 |
+| O-3 | 事件 payload 落账前脱敏与截断 | DONE（O-003，2026-12-03） | 证据 `evidence/O-003.md` |
+| O-1 | 投递回执作为一等事件 | DONE（O-001，2026-12-03） | 证据 `evidence/O-001.md`；回执查询 API 未做 |
+| O-4 | 工作区三流目录约定 | DONE（O-004，2026-12-03） | 证据 `evidence/O-004.md` |
+| O-2 | 计划级审批对象 | DONE（O-002，2026-12-03） | 证据 `evidence/O-002.md`；热审批 110s 预设未做 |
 
 ### A1-001 类型化文件工具（DONE）
 
@@ -138,6 +141,6 @@
 
 ### P1 生态吸收与评估
 
-RBAC-lite（`security/policy.py` 加 PDP 与 `authz_decision` 事件）、DeepEval 评分器（`benchmark/graders/`）、E2B `ExecutionProvider`、PTC harness 变体。四项都在 ADR 0003 的采纳或条件采纳清单内，动工前各补一篇 ADR。RBAC-lite 的 ADR 已完成（[0004](adr/0004-rbac-lite.md)），任务创建/读取/取消与审计已落地（[P1-RBAC 证据](evidence/P1-RBAC.md)）；工具、审批决定、Artifact、审计查询均已接；`AUTHZ_DECISION` 任务事件、角色继承、租户级动态授权、OIDC group 映射、角色目录/有效角色查询、工具逐调用审计与 shadow 审计均已完成。角色 CRUD、持久化授权表、策略表达式仍待做。DeepEval 评分器的 ADR 已完成（[0005](adr/0005-deepeval-grader.md)），实现待排期。
+RBAC-lite（`security/authz.py` 的 PDP 与 `AUTHZ_DECISION` 事件）已完成角色矩阵、五类判定点、shadow 审计、角色继承、租户动态授权、OIDC group 映射与角色目录；本轮补齐持久化 `authz_grants` 表与角色 CRUD（[P1-RBAC 证据](evidence/P1-RBAC.md)，[持久化证据](evidence/P1-RBAC-PERSISTENCE.md)）。DeepEval 评分器已落地 `benchmark/graders/`：20 case fixture、固定 judge 版本、graders 三态与 checksum（[P1-DEEPEVAL 证据](evidence/P1-DEEPEVAL.md)）。E2B `ExecutionProvider` 与 PTC harness 变体仍在 ADR 0003 的条件采纳清单内，评估结论与前置门槛见 [规模化评估](evidence/scale-up-assessment.md)：暂缓，不以无沙箱的 stub 冒充完成。
 
-当前基线：Python 3.12.14，嵌入式 PostgreSQL 16.2 + pgvector 0.6.2，迁移链 `0001`–`0011`；Ruff 通过；真实 PostgreSQL 上 `434 passed, 1 skipped`（跳过项是内存后端并发用例）；CI 使用 pgvector 服务跑同一套集成测试；96 组矩阵中 32 组确定性执行，其余依赖真实模型凭据。
+当前基线：Python 3.12.14，嵌入式 PostgreSQL 16.2 + pgvector 0.6.2，迁移链 `0001`–`0015`；Ruff 通过；真实 PostgreSQL 上 `459 passed, 1 skipped`（跳过项是内存后端并发用例）；CI 使用 pgvector 服务跑同一套集成测试；96 组矩阵中 32 组确定性执行，其余依赖真实模型凭据。

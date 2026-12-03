@@ -39,6 +39,11 @@ dev = [
   "mypy>=1.13,<2",
 ]
 
+grader = [
+  # Optional semantic scoring only; the runtime never imports it.
+  "deepeval>=2.0,<4",
+]
+
 local-db = [
   # Embedded PostgreSQL 16 + pgvector for machines without Docker or Homebrew.
   # Wheel availability is limited to CPython 3.9-3.12, hence the marker.

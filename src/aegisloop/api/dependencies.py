@@ -4,6 +4,7 @@ from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from aegisloop.application.approvals import ApprovalService
+from aegisloop.application.roles import RoleGrantService
 from aegisloop.application.tasks import TaskService
 from aegisloop.application.tenancy import QuotaService
 from aegisloop.application.triggers import TriggerService
@@ -25,8 +26,16 @@ def get_task_service(request: Request) -> TaskService:
     return request.app.state.task_service
 
 
+def get_plan_service(request: Request):
+    return request.app.state.plan_service
+
+
 def get_trigger_service(request: Request) -> TriggerService:
     return request.app.state.trigger_service
+
+
+def get_role_grant_service(request: Request) -> RoleGrantService:
+    return request.app.state.role_grant_service
 
 
 def get_quota_service(request: Request) -> QuotaService:

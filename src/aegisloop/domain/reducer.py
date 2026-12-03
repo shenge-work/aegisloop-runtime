@@ -245,6 +245,11 @@ def apply(state: TaskState, event: TaskEvent) -> TaskState:
         EventType.CHECKPOINT_WRITTEN,
         EventType.PROMPT_RENDERED,
         EventType.AUTHZ_DECISION,
+        EventType.DELIVERY_ATTEMPTED,
+        EventType.DELIVERY_FAILED,
+        EventType.PLAN_PROPOSED,
+        EventType.PLAN_APPROVED,
+        EventType.PLAN_REJECTED,
     ):
         # Position advances, semantic state does not. PROMPT_RENDERED records an
         # attempted input, AUTHZ_DECISION records an access decision; neither is a

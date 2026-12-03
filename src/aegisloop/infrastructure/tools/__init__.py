@@ -31,10 +31,12 @@ NOW_SCHEMA: dict[str, Any] = {
 def build_default_registry(
     file_root: Path | None = None,
     file_max_bytes: int = DEFAULT_MAX_BYTES,
+    *,
+    workspace_layout: bool = False,
 ) -> McpRegistry:
     registry = McpRegistry()
     file_tools, file_descriptors, file_handlers = build_file_tools(
-        file_root or Path.cwd(), file_max_bytes
+        file_root or Path.cwd(), file_max_bytes, workspace_layout=workspace_layout
     )
     server = LocalMcpServer(
         "runtime",

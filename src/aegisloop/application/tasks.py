@@ -222,10 +222,21 @@ class TaskService:
             if outbox is not None:
                 await outbox.enqueue(
                     "task.created",
-                    {"task_id": task.id, "status": task.status.value},
+                    {
+                        "task_id": task.id,
+                        "tenant_id": task.tenant_id,
+                        "user_id": task.user_id,
+                        "status": task.status.value,
+                    },
                     now=utc_now(),
                 )
             return task
+
+    async def peek_task(self, task_id: str) -> Task | None:
+        """Internal control-plane read; never expose this through an API route."""
+
+        async with self._uow() as uow:
+            return await uow.tasks.get(task_id)
 
     async def get_task(self, identity: IdentityContext, task_id: str) -> Task:
         async with self._uow() as uow:
