@@ -105,3 +105,42 @@ async def test_list_models_returns_ids():
         transport=httpx.MockTransport(handler),
     )
     assert await provider.list_models() == ["a", "b"]
+
+
+def _handler_returning(payload: dict) -> httpx.MockTransport:
+    return httpx.MockTransport(lambda request: httpx.Response(200, json=payload))
+
+
+@pytest.mark.asyncio
+async def test_reasoning_content_is_used_when_content_is_empty():
+    payload = {
+        "model": "thinker",
+        "choices": [
+            {
+                "message": {"content": "", "reasoning_content": "final answer here"},
+                "finish_reason": "stop",
+            }
+        ],
+        "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+    }
+    provider = OpenAICompatibleProvider(
+        base_url="https://relay.example/v1",
+        api_key="k",
+        model="thinker",
+        transport=_handler_returning(payload),
+    )
+    result = await provider.invoke({"goal": "g"})
+    assert result["content"] == "final answer here"
+    assert result["reasoning_only"] is True
+
+
+@pytest.mark.asyncio
+async def test_response_without_choices_is_an_error_not_an_empty_answer():
+    provider = OpenAICompatibleProvider(
+        base_url="https://relay.example/v1",
+        api_key="k",
+        model="m",
+        transport=_handler_returning({"model": "m", "choices": []}),
+    )
+    with pytest.raises(ProviderError, match="no choices"):
+        await provider.invoke({"goal": "g"})
