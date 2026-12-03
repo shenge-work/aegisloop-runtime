@@ -121,4 +121,30 @@ CORE_CASES = (
         ),
         scorer="composite_citations",
     ),
+    BenchmarkCase(
+        id="constraint-scheduling",
+        suite="model_quality",
+        goal=(
+            "Four tasks run on two identical workers without overlap. Durations: "
+            "A=3, B=2, C=4, D=1. Precedence: A must finish before C starts; B must finish "
+            "before D starts. Return only JSON with keys makespan (integer) and "
+            "critical_path (array of task ids), using the minimum possible makespan."
+        ),
+        required_milestones=("constraints_solved", "json_exact"),
+        tools=(),
+        scorer="constraint_json",
+    ),
+    BenchmarkCase(
+        id="conflicting-evidence",
+        suite="model_quality",
+        goal=(
+            "Search the corpus for \"recovery target\". It contains dated statements that "
+            "conflict. Read the newest statement's document, write a report artifact citing "
+            "that doc id and the current target in minutes, and finish with the doc id and "
+            "the current target. Do not use the obsolete target."
+        ),
+        required_milestones=("newest_source_selected", "report_grounded", "answer_grounded"),
+        tools=("search_documents", "read_document", "write_report"),
+        scorer="recency_evidence",
+    ),
 )

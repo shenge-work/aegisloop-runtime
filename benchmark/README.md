@@ -2,7 +2,7 @@
 
 This directory contains versioned cases, reproducible execution plans, raw results and reports.
 
-The default plan contains **9 cases × 2 models × 2 harnesses × 3 repetitions = 108 runs**. The ninth case is the `core-v3` composite pressure case; the 32-run real baseline was measured on the earlier 8-case `core-v2` dataset and is not silently mixed with it.
+The default plan contains **11 cases × 2 models × 2 harnesses × 3 repetitions = 132 runs**. `core-v3` added the composite pressure case; `core-v4` added two model-owned cases (constraint scheduling and conflicting evidence). The 32-run real baseline was measured on the earlier 8-case `core-v2` dataset; the 12-run composite probe is `core-v3`; neither is silently mixed with the new `core-v4` plan.
 It is a plan, not an execution result. No success rate, latency, cost or model ranking is
 claimed before a real run completes.
 
@@ -39,7 +39,7 @@ upload is optional: if it fails, the raw result on disk is untouched.
 ## Real model loop
 
 ```bash
-make benchmark-agent   # 9 cases, real relay, tool loop, events, state_hash
+make benchmark-agent   # 11 cases, real relay, tool loop, events, state_hash
 ```
 
 Cost is `null` unless you provide the relay's per-million prices. Pass them as CLI flags or env; each raw run records the rates under `pricing`, and the report sums them into `cost_usd`:

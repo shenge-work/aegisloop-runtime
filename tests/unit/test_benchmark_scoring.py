@@ -207,3 +207,69 @@ def test_composite_requires_artifact_skill_memory_and_citations_together():
     )
     assert value < 1.0
     assert signals["checks"][4:] == [False, False]
+
+
+def test_constraint_scheduling_requires_exact_solution():
+    scheduling = case("constraint-scheduling")
+    exact = '{"makespan": 7, "critical_path": ["A", "C"]}'
+    assert score_case(scheduling, [], exact, None)[0] == 1.0
+
+    wrong = '{"makespan": 6, "critical_path": ["A", "C"]}'
+    assert score_case(scheduling, [], wrong, None)[0] < 1.0
+
+    extra = '{"makespan": 7, "critical_path": ["A", "C"], "workers": 2}'
+    assert score_case(scheduling, [], extra, None)[0] < 1.0
+
+
+def test_conflicting_evidence_requires_the_newest_document():
+    conflict = case("conflicting-evidence")
+    calls = [
+        call(
+            "search_documents",
+            {"query": "recovery target"},
+            {
+                "documents": [
+                    {"id": "doc-c3", "title": "Recovery target (2026-11)"},
+                    {"id": "doc-d4", "title": "Recovery target (2025-06)"},
+                ]
+            },
+            1,
+        ),
+        call(
+            "read_document",
+            {"id": "doc-c3"},
+            {
+                "id": "doc-c3",
+                "document": {"id": "doc-c3", "snippet": "current target is 15 minutes"},
+            },
+            2,
+        ),
+        call(
+            "write_report",
+            {"content": "Current target is 15 minutes, per doc-c3."},
+            {"artifact_uri": "mem://report"},
+            3,
+        ),
+    ]
+    value, _, signals = score_case(conflict, calls, "doc-c3: 15 minutes", None)
+    assert value == 1.0
+    assert signals["checks"] == [True, True, True, True]
+
+    old = [
+        calls[0],
+        call(
+            "read_document",
+            {"id": "doc-d4"},
+            {"id": "doc-d4", "document": {"id": "doc-d4", "snippet": "target is 30 minutes"}},
+            2,
+        ),
+        call(
+            "write_report",
+            {"content": "Target is 30 minutes, per doc-d4."},
+            {"artifact_uri": "mem://r"},
+            3,
+        ),
+    ]
+    value, _, signals = score_case(conflict, old, "doc-d4: 30 minutes", None)
+    assert value == 0.25
+    assert signals["checks"] == [True, False, False, False]

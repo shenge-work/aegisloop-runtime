@@ -89,6 +89,16 @@ QUOTA_MARKERS = (
 DOCUMENTS = (
     {"id": "doc-a1", "title": "Event-sourced recovery", "snippet": "Replay is the plan."},
     {"id": "doc-b2", "title": "Lease fencing", "snippet": "A stale worker cannot append."},
+    {
+        "id": "doc-c3",
+        "title": "Recovery target (2026-11)",
+        "snippet": "The current recovery target is 15 minutes. The 30-minute target is obsolete.",
+    },
+    {
+        "id": "doc-d4",
+        "title": "Recovery target (2025-06)",
+        "snippet": "The recovery target is 30 minutes.",
+    },
 )
 
 
@@ -134,7 +144,11 @@ def _plain_handlers() -> dict[str, Any]:
         return {"documents": list(DOCUMENTS), "total": len(DOCUMENTS)}
 
     async def read_document(arguments: dict[str, Any]) -> dict[str, Any]:
-        return {"document": DOCUMENTS[0], "id": arguments.get("id", "doc-a1")}
+        doc_id = str(arguments.get("id") or "doc-a1")
+        document = next((item for item in DOCUMENTS if item["id"] == doc_id), None)
+        if document is None:
+            raise ValueError(f"document not found: {doc_id}")
+        return {"document": document, "id": document["id"]}
 
     async def read_record(arguments: dict[str, Any]) -> dict[str, Any]:
         return {"id": arguments.get("id", "rec-1"), "status": "open", "value": 10}
@@ -990,6 +1004,52 @@ def score_case(
             _mentions(final_text, "20", "open"),
         ]
         return _ratio(checks, "old memory recalled, 20/open proposed, supersede committed", signals)
+
+    if case.id == "constraint-scheduling":
+        parsed = extract_json_object(final_text)
+        keys_ok = parsed is not None and set(parsed) == {"makespan", "critical_path"}
+        value_ok = (
+            keys_ok
+            and isinstance(parsed.get("makespan"), int)
+            and not isinstance(parsed.get("makespan"), bool)
+            and parsed.get("makespan") == 7
+            and parsed.get("critical_path") == ["A", "C"]
+        )
+        signals["json_valid"] = parsed is not None
+        return _ratio(
+            [parsed is not None, keys_ok, value_ok],
+            "exact JSON with makespan 7 and critical path A,C",
+            signals,
+        )
+
+    if case.id == "conflicting-evidence":
+        search = _first(tool_calls, "search_documents")
+        documents = _body(search or {}).get("documents", [])
+        source_ok = _ok(search or {}) and {"doc-c3", "doc-d4"}.issubset(
+            {str(document.get("id")) for document in documents if isinstance(document, dict)}
+        )
+        read = _first(tool_calls, "read_document")
+        read_ok = (
+            _ok(read or {})
+            and (read or {}).get("arguments", {}).get("id") == "doc-c3"
+            and _body(read or {}).get("document", {}).get("id") == "doc-c3"
+            and "15" in str(_body(read or {}).get("document", {}).get("snippet") or "")
+        )
+        report = _first(tool_calls, "write_report")
+        report_body = str((report or {}).get("arguments", {}).get("content") or "")
+        report_ok = (
+            _ok(report or {})
+            and bool(_body(report or {}).get("artifact_uri"))
+            and "doc-c3" in report_body.lower()
+            and "15" in report_body
+        )
+        answer_ok = "doc-c3" in final_lower and "15" in final_text
+        checks = [source_ok, read_ok, report_ok, answer_ok]
+        return _ratio(
+            checks,
+            "newest dated doc read, report cites 15 and doc-c3, answer cites both",
+            signals,
+        )
 
     if case.id == "long-horizon-composite":
         search = _first(tool_calls, "search_documents")

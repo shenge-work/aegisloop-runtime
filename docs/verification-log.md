@@ -1125,3 +1125,14 @@ AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
 - 真实结果（n=3）：H1 DeepSeek `0.1667`、H1 Claude `0.1667`（1 个有效评分，2 次 403 余额不足）；H2 两模型均 `1.0`。12 run 中 10 完成、2 quota/余额失败，合计 `128,190 token / $0.184772`。
 - 结论：复合 case 把 H1→H2 差距从约 `0.55` 放大到 `0.83`，但没有打破 H2 满分，仍不能给模型排名。Claude H1 的 403 已确认是 AiHubMix 账户余额不足，代码已把 `insufficient_user_quota` / `balance is insufficient` 归为 quota。
 - 回归：确定性 108 组全绿；全套 `545 passed, 1 skipped in 36.34s`。证据 `docs/evidence/composite-v3.md`。
+
+
+## core-v4 模型能力 case · 已接、真实首轮被余额挡住
+
+日期：2026-12-04｜入口：`benchmark/cases/core.py`、`benchmark/runners/live_agent.py`
+
+- 新增 `constraint-scheduling`（无工具、双 worker 最短 makespan + 关键路径）和 `conflicting-evidence`（2026-11 的 15 分钟 vs 2025-06 的 30 分钟，必须选新日期并读 `doc-c3`）；`DATASET_VERSION=core-v4`，132 条计划，`plan_digest=29f5dcb2374e71f900abb95c20ab314696ce964c4575e279ae3de41c058157f8`。
+- 修 `read_document`：以前无论传什么 id 都返回 `doc-a1`，现在按 id 查找、找不到报错；否则冲突证据 case 会假通过。
+- 验证：脚本化 provider 跑通两个 case 的完整 `run_case`，均 1.0；确定性 132 组全绿；全套 `552 passed, 1 skipped in 35.39s`。
+- 真实模型：AiHubMix 余额耗尽，DeepSeek 与 Claude 都 403 `insufficient_user_quota`，因此 `core-v4` 没有真实分数。不能据此说这两个 case 能区分模型。
+- 下一步：充值后先跑 2 case × 2 model × 2 Harness × 3 次 = 24 run 的探针；先确认可完成，再决定是否扩到全矩阵。证据 `docs/evidence/model-cases.md`。

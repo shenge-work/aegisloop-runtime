@@ -31,3 +31,15 @@ def test_composite_names_every_required_citation() -> None:
     goal = _goal("long-horizon-composite")
     for token in ("doc-a1", "report-writer", "2.1.0", "artifact URI", "conclusion"):
         assert token in goal
+
+
+def test_constraint_case_names_the_expected_outputs() -> None:
+    goal = _goal("constraint-scheduling")
+    for token in ("makespan", "critical_path", "minimum"):
+        assert token in goal
+
+
+def test_conflicting_evidence_names_the_recency_rule() -> None:
+    goal = _goal("conflicting-evidence")
+    for token in ("newest", "doc id", "current target", "obsolete"):
+        assert token in goal

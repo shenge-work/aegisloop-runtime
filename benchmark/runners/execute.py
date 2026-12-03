@@ -39,6 +39,9 @@ def script_for(case: BenchmarkCase) -> list[dict[str, Any]]:
     if case.scorer == "artifact_reference":
         body = "evidence-block " * 600
         return [plan, {"type": "final_answer", "content": body, "milestones": milestones}]
+    if case.scorer == "constraint_json":
+        content = json.dumps({"makespan": 7, "critical_path": ["A", "C"]})
+        return [plan, {"type": "final_answer", "content": content, "milestones": milestones}]
     if case.scorer == "json_schema":
         content = json.dumps(
             {"title": "Quarterly report", "summary": "All checks passed.", "status": "complete"}
@@ -66,6 +69,15 @@ def score_case(
     reason = f"{len(required) - len(missing)}/{len(required)} milestones claimed"
     if missing:
         reason += "; missing: " + ", ".join(sorted(missing))
+    if case.scorer == "constraint_json":
+        try:
+            parsed = json.loads(responses[-1].get("content", ""))
+        except json.JSONDecodeError:
+            return 0.0, "final answer is not valid json"
+        if set(parsed) != {"makespan", "critical_path"}:
+            return 0.0, "json keys do not match makespan/critical_path"
+        if parsed.get("makespan") != 7 or parsed.get("critical_path") != ["A", "C"]:
+            return 0.0, "makespan must be 7 and critical path A,C"
     if case.scorer == "json_schema":
         try:
             parsed = json.loads(responses[-1].get("content", ""))

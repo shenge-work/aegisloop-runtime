@@ -29,6 +29,6 @@ def test_matrix_is_reproducible() -> None:
     assert build_matrix() == build_matrix()
 
 
-def test_plan_declares_the_v3_case_dataset(tmp_path) -> None:
+def test_plan_declares_the_v4_case_dataset(tmp_path) -> None:
     payload = write_plan(tmp_path / "plan.json")
-    assert payload["dataset_version"] == "core-v3"
+    assert payload["dataset_version"] == "core-v4"

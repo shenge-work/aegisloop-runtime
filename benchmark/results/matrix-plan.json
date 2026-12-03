@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "dataset_version": "core-v3",
+  "dataset_version": "core-v4",
   "harness": {
     "h1-basic-v1": {
       "digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
@@ -19,7 +19,7 @@
       }
     }
   },
-  "run_count": 108,
+  "run_count": 132,
   "metrics": {
     "cache_hit_rate": {
       "source": "provider usage prompt_tokens_details.cached_tokens / input_tokens",
@@ -36,9 +36,9 @@
   },
   "runs": [
     {
-      "run_id": "44a79c5640b07a2fd650",
+      "run_id": "8ff70411eca12b7d5984",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -61,9 +61,9 @@
       }
     },
     {
-      "run_id": "cd37d9e1c183e0fca211",
+      "run_id": "db93c768726334e5a1d5",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -86,9 +86,9 @@
       }
     },
     {
-      "run_id": "84531a7d9aab0d8503e0",
+      "run_id": "ea10cda8f39eaeac3aeb",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -111,9 +111,9 @@
       }
     },
     {
-      "run_id": "525f589a45635559c4f7",
+      "run_id": "80561457d05649ac3fcc",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -136,9 +136,9 @@
       }
     },
     {
-      "run_id": "e1627aa3fca5c40e5a1d",
+      "run_id": "1cc58c6b445fb8bbfd68",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -161,9 +161,9 @@
       }
     },
     {
-      "run_id": "371542c4c99f56886ba5",
+      "run_id": "fd06930def39100040e6",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -186,9 +186,9 @@
       }
     },
     {
-      "run_id": "0cf43612d5993c5946d8",
+      "run_id": "15212e81ea44fdc8de8e",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -211,9 +211,9 @@
       }
     },
     {
-      "run_id": "a0a05cd74aab9b86381e",
+      "run_id": "28cbf7daa10dea432ddf",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -236,9 +236,9 @@
       }
     },
     {
-      "run_id": "f3a4e77ed9a4af8a389b",
+      "run_id": "c65402048c31da144779",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -261,9 +261,9 @@
       }
     },
     {
-      "run_id": "47d1cbf3c0656303c86e",
+      "run_id": "513c36bdf64f887fad4c",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -286,9 +286,9 @@
       }
     },
     {
-      "run_id": "d32fc939dd1cdc49fecb",
+      "run_id": "537395e93bc098373bd0",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -311,9 +311,9 @@
       }
     },
     {
-      "run_id": "97a8c8a9d9bfeb2493bb",
+      "run_id": "5ef0f5fa7f472e9e86aa",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -336,9 +336,9 @@
       }
     },
     {
-      "run_id": "6bcef5826606fa7e13df",
+      "run_id": "ad39ec3b769df3a97161",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -361,9 +361,9 @@
       }
     },
     {
-      "run_id": "2ced74a4f7c6b652d760",
+      "run_id": "c5a9c606dd7febdb0c93",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -386,9 +386,9 @@
       }
     },
     {
-      "run_id": "d4e1567fe926da6ec664",
+      "run_id": "e5833a656467e14289ec",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -411,9 +411,9 @@
       }
     },
     {
-      "run_id": "6c608c447d12eb9df99c",
+      "run_id": "c1d62893629f482c877e",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -436,9 +436,9 @@
       }
     },
     {
-      "run_id": "17b44545bfd145907b0a",
+      "run_id": "d0ac46c2650349584e48",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -461,9 +461,9 @@
       }
     },
     {
-      "run_id": "99e7d547837e8f75bd38",
+      "run_id": "06aa600db40d1646aba2",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -486,9 +486,9 @@
       }
     },
     {
-      "run_id": "7b4fe95b3e5a203daa9a",
+      "run_id": "f13a31e71c261e168434",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -511,9 +511,9 @@
       }
     },
     {
-      "run_id": "032de6a905c3cd058058",
+      "run_id": "73efb7bd7a44c5cb636c",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -536,9 +536,9 @@
       }
     },
     {
-      "run_id": "ff046fac496e9ca36fff",
+      "run_id": "3463af148fdd601db3e5",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -561,9 +561,9 @@
       }
     },
     {
-      "run_id": "0a07f5bb870ec8864271",
+      "run_id": "0956e150889fff097897",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -586,9 +586,9 @@
       }
     },
     {
-      "run_id": "0f5a6207d937b56d087f",
+      "run_id": "faadc6453f37515082fe",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -611,9 +611,9 @@
       }
     },
     {
-      "run_id": "271c32b6e0b179de2185",
+      "run_id": "2d17f90d080e437cfd1b",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -636,9 +636,9 @@
       }
     },
     {
-      "run_id": "039a64c7e54c18d9c50e",
+      "run_id": "77f733614c240b9e80c4",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -661,9 +661,9 @@
       }
     },
     {
-      "run_id": "a4f200551f2b7c4c759f",
+      "run_id": "23e3772b88a89dc918fb",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -686,9 +686,9 @@
       }
     },
     {
-      "run_id": "2bc2e6f0b413354a8ac4",
+      "run_id": "369dcfc77710dd9dddc9",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -711,9 +711,9 @@
       }
     },
     {
-      "run_id": "14fe2e55c3ac4212632d",
+      "run_id": "a9f1bfef87e7c3bfd6ec",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -736,9 +736,9 @@
       }
     },
     {
-      "run_id": "b3375e6489b6a5e6024c",
+      "run_id": "e8bdb361cddd007671ca",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -761,9 +761,9 @@
       }
     },
     {
-      "run_id": "0816600a18b7cf5a9b06",
+      "run_id": "06f75ded8619963d0f88",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -786,9 +786,9 @@
       }
     },
     {
-      "run_id": "967e3b953387e1ecbe08",
+      "run_id": "7c475467239ad3b32cdc",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -811,9 +811,9 @@
       }
     },
     {
-      "run_id": "8433261316cca305c90a",
+      "run_id": "ff2e4e1bd048387583e9",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -836,9 +836,9 @@
       }
     },
     {
-      "run_id": "18dd442c53207bab5796",
+      "run_id": "ecbd14ad0edc20724f70",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -861,9 +861,9 @@
       }
     },
     {
-      "run_id": "9672f236ee8b189a6966",
+      "run_id": "3bd85375eccb20499a78",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -886,9 +886,9 @@
       }
     },
     {
-      "run_id": "09fc4319a266e5fb075e",
+      "run_id": "5ada5e47c7dea965fd95",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -911,9 +911,9 @@
       }
     },
     {
-      "run_id": "15b6aedb2473d5617890",
+      "run_id": "4dc473bdb284cd1811d0",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -936,9 +936,9 @@
       }
     },
     {
-      "run_id": "2c50379d2d1f70425654",
+      "run_id": "3ae4843361fecafa75f8",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 1,
@@ -961,9 +961,9 @@
       }
     },
     {
-      "run_id": "894f8bb4ac83e7212fd6",
+      "run_id": "0e75f488740495f90fb1",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 2,
@@ -986,9 +986,9 @@
       }
     },
     {
-      "run_id": "6333ba77128ae152855e",
+      "run_id": "6efb58faf64d047e867a",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 3,
@@ -1011,9 +1011,9 @@
       }
     },
     {
-      "run_id": "4869ed49c65e127b32d2",
+      "run_id": "fbba335daf2fb743cf3f",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 1,
@@ -1036,9 +1036,9 @@
       }
     },
     {
-      "run_id": "18fb434429a7f08ca2b3",
+      "run_id": "1adb4cde5dc5c2ef0538",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 2,
@@ -1061,9 +1061,9 @@
       }
     },
     {
-      "run_id": "ef886d5ce09440ba75f3",
+      "run_id": "03c8ad51e4c184898b28",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 3,
@@ -1086,9 +1086,9 @@
       }
     },
     {
-      "run_id": "d433cc6d410461a27617",
+      "run_id": "6ee15b8c03d94a5b6d2f",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 1,
@@ -1111,9 +1111,9 @@
       }
     },
     {
-      "run_id": "0a35014295af979a641a",
+      "run_id": "2c2ae5d3e98a5bada882",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 2,
@@ -1136,9 +1136,9 @@
       }
     },
     {
-      "run_id": "bcdf0ff9fbb2fea31409",
+      "run_id": "47b2bfab23bb7e7784ac",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 3,
@@ -1161,9 +1161,9 @@
       }
     },
     {
-      "run_id": "f23bfdbe61f1388b5851",
+      "run_id": "fcdc19caf1f7de48067e",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 1,
@@ -1186,9 +1186,9 @@
       }
     },
     {
-      "run_id": "941173fa5194576b62a3",
+      "run_id": "cbea725bb8bf2f267c64",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 2,
@@ -1211,9 +1211,9 @@
       }
     },
     {
-      "run_id": "78f49b01e792ac45f9d3",
+      "run_id": "c3bc0a1e7aa9f73af1fa",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 3,
@@ -1236,9 +1236,9 @@
       }
     },
     {
-      "run_id": "ec8269e247e0a8b60d0a",
+      "run_id": "24863d0f19a59dc2e89a",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 1,
@@ -1261,9 +1261,9 @@
       }
     },
     {
-      "run_id": "38cf119d51f04d1729b3",
+      "run_id": "2d432084cabea7371189",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 2,
@@ -1286,9 +1286,9 @@
       }
     },
     {
-      "run_id": "81ebd83f67c99f3d5f9a",
+      "run_id": "4465829a8b69490afb0e",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 3,
@@ -1311,9 +1311,9 @@
       }
     },
     {
-      "run_id": "23f9e40b307b5afc7f63",
+      "run_id": "cf51ee1f5d6f6e76d385",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 1,
@@ -1336,9 +1336,9 @@
       }
     },
     {
-      "run_id": "7bc9d55f95c7bdc67703",
+      "run_id": "43eb9e3b1fc4bcc04b8a",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 2,
@@ -1361,9 +1361,9 @@
       }
     },
     {
-      "run_id": "b06a0ba82b4dfc55e755",
+      "run_id": "0d881f78197f70beded7",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 3,
@@ -1386,9 +1386,9 @@
       }
     },
     {
-      "run_id": "324bc76415ad9244a63a",
+      "run_id": "15d964d27068988ab7b0",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 1,
@@ -1411,9 +1411,9 @@
       }
     },
     {
-      "run_id": "a76ba8493662fbdd5f2d",
+      "run_id": "9146d19f7809c4a9b4c4",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 2,
@@ -1436,9 +1436,9 @@
       }
     },
     {
-      "run_id": "168c9c9a57b1c6b0a527",
+      "run_id": "a00f725212fd1b0d55eb",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 3,
@@ -1461,9 +1461,9 @@
       }
     },
     {
-      "run_id": "0711c0116dbee6023df0",
+      "run_id": "60606eddd1202fac9dd7",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 1,
@@ -1486,9 +1486,9 @@
       }
     },
     {
-      "run_id": "aebb1aafe91fe7a7ba2b",
+      "run_id": "3d7d47273579fb43ec0f",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 2,
@@ -1511,9 +1511,9 @@
       }
     },
     {
-      "run_id": "05fe557459ebbc2fa12c",
+      "run_id": "600e4fdba3333216d78c",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 3,
@@ -1536,9 +1536,9 @@
       }
     },
     {
-      "run_id": "47c32b9ae83ef3f674ba",
+      "run_id": "5d8fea75539358f390d7",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 1,
@@ -1561,9 +1561,9 @@
       }
     },
     {
-      "run_id": "d40c618c4d0c365bbed7",
+      "run_id": "d2c12fefa3254b209740",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 2,
@@ -1586,9 +1586,9 @@
       }
     },
     {
-      "run_id": "6016b352b948c31e7d22",
+      "run_id": "7d0fc3dd57ee8c3e8ccd",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 3,
@@ -1611,9 +1611,9 @@
       }
     },
     {
-      "run_id": "1b7c8be15942c3766ee4",
+      "run_id": "814decf2dde87ade355a",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 1,
@@ -1636,9 +1636,9 @@
       }
     },
     {
-      "run_id": "c09427e84147ade1a07f",
+      "run_id": "65a0932cd4c3ad16d518",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 2,
@@ -1661,9 +1661,9 @@
       }
     },
     {
-      "run_id": "eaf706119d26257c427d",
+      "run_id": "b656b6560e96e5270277",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 3,
@@ -1686,9 +1686,9 @@
       }
     },
     {
-      "run_id": "cb8080c510973214d348",
+      "run_id": "7a1ba111df2b80094285",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 1,
@@ -1711,9 +1711,9 @@
       }
     },
     {
-      "run_id": "c80bcc78e4010f90205a",
+      "run_id": "3be6a5b61b652cd0fd9c",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 2,
@@ -1736,9 +1736,9 @@
       }
     },
     {
-      "run_id": "514691590664a450b847",
+      "run_id": "80af319a6ab5320cf872",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 3,
@@ -1761,9 +1761,9 @@
       }
     },
     {
-      "run_id": "a26755805a2271dd6685",
+      "run_id": "f2c0374b47d8b837c977",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 1,
@@ -1786,9 +1786,9 @@
       }
     },
     {
-      "run_id": "0992829573d172568e02",
+      "run_id": "5e4dfd645d4188628376",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 2,
@@ -1811,9 +1811,9 @@
       }
     },
     {
-      "run_id": "4372e6970ab3e7a9b82f",
+      "run_id": "adfc36add2ef729c31ce",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 3,
@@ -1836,9 +1836,9 @@
       }
     },
     {
-      "run_id": "6513800d9c231c841714",
+      "run_id": "d176383813fe828ed3be",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 1,
@@ -1861,9 +1861,9 @@
       }
     },
     {
-      "run_id": "f2d0c115a1c5c4db7575",
+      "run_id": "08307e2db450531e0d75",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 2,
@@ -1886,9 +1886,9 @@
       }
     },
     {
-      "run_id": "de0232799ddff14ce316",
+      "run_id": "f0b25c62c519e39c9ce7",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 3,
@@ -1911,9 +1911,9 @@
       }
     },
     {
-      "run_id": "c1201e1e75f4ff085a90",
+      "run_id": "ad38e2d8825c00824a7f",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 1,
@@ -1936,9 +1936,9 @@
       }
     },
     {
-      "run_id": "caae6dd7f753c4e4bbc6",
+      "run_id": "994397669810ee0de337",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 2,
@@ -1961,9 +1961,9 @@
       }
     },
     {
-      "run_id": "173f8fb1e144e6b340b3",
+      "run_id": "903fdfc969489e07f97f",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 3,
@@ -1986,9 +1986,9 @@
       }
     },
     {
-      "run_id": "8268d87ed986660a8681",
+      "run_id": "bccff2037e9e9178fda0",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 1,
@@ -2011,9 +2011,9 @@
       }
     },
     {
-      "run_id": "d2b70a2cd2f39f6b83f3",
+      "run_id": "8d77bc8cd6b97e2875f7",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 2,
@@ -2036,9 +2036,9 @@
       }
     },
     {
-      "run_id": "e7c91ee002bcf2e4ec8d",
+      "run_id": "6645872dce67da82346a",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 3,
@@ -2061,9 +2061,9 @@
       }
     },
     {
-      "run_id": "08af0c8c5e1d61c4861a",
+      "run_id": "85fe7b756f3032466df8",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 1,
@@ -2086,9 +2086,9 @@
       }
     },
     {
-      "run_id": "06c95b3abf574c61c596",
+      "run_id": "c0e241a041c9e374e619",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 2,
@@ -2111,9 +2111,9 @@
       }
     },
     {
-      "run_id": "77425b4963b1914876a9",
+      "run_id": "5b2f6fd1951ae5ef5d53",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 3,
@@ -2136,9 +2136,9 @@
       }
     },
     {
-      "run_id": "04a893731238e711efe8",
+      "run_id": "5f971c4ab972ae66d34e",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "approval-resume",
       "suite": "orchestration",
       "repeat_index": 1,
@@ -2161,9 +2161,9 @@
       }
     },
     {
-      "run_id": "02a5ac7663a201d9c5ca",
+      "run_id": "ec261b22662fe8ab530f",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "approval-resume",
       "suite": "orchestration",
       "repeat_index": 2,
@@ -2186,310 +2186,10 @@
       }
     },
     {
-      "run_id": "f965964a16857a5e679b",
+      "run_id": "293b068c83cb46f51480",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "approval-resume",
-      "suite": "orchestration",
-      "repeat_index": 3,
-      "provider": "aihubmix",
-      "requested_model": "deepseek-v4.1-flash",
-      "resolved_model_version": "deepseek-v4-1-flash-260910",
-      "parameters": {},
-      "harness_version": "h1-basic-v1",
-      "features": {
-        "memory": false,
-        "skills": false,
-        "artifact_offload": false
-      },
-      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
-      "provider_native_tools": false,
-      "tool_gateway": "default",
-      "budget": {
-        "max_tokens": 60000,
-        "max_tool_calls": 20
-      }
-    },
-    {
-      "run_id": "9e101974d0804972cf67",
-      "status": "PLANNED",
-      "dataset_version": "core-v3",
-      "case_id": "approval-resume",
-      "suite": "orchestration",
-      "repeat_index": 1,
-      "provider": "aihubmix",
-      "requested_model": "deepseek-v4.1-flash",
-      "resolved_model_version": "deepseek-v4-1-flash-260910",
-      "parameters": {},
-      "harness_version": "h2-enhanced-v1",
-      "features": {
-        "memory": true,
-        "skills": true,
-        "artifact_offload": true
-      },
-      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
-      "provider_native_tools": false,
-      "tool_gateway": "default",
-      "budget": {
-        "max_tokens": 60000,
-        "max_tool_calls": 20
-      }
-    },
-    {
-      "run_id": "fdff9f39cd1ace3d4e1d",
-      "status": "PLANNED",
-      "dataset_version": "core-v3",
-      "case_id": "approval-resume",
-      "suite": "orchestration",
-      "repeat_index": 2,
-      "provider": "aihubmix",
-      "requested_model": "deepseek-v4.1-flash",
-      "resolved_model_version": "deepseek-v4-1-flash-260910",
-      "parameters": {},
-      "harness_version": "h2-enhanced-v1",
-      "features": {
-        "memory": true,
-        "skills": true,
-        "artifact_offload": true
-      },
-      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
-      "provider_native_tools": false,
-      "tool_gateway": "default",
-      "budget": {
-        "max_tokens": 60000,
-        "max_tool_calls": 20
-      }
-    },
-    {
-      "run_id": "267cae6dde4a026c1eca",
-      "status": "PLANNED",
-      "dataset_version": "core-v3",
-      "case_id": "approval-resume",
-      "suite": "orchestration",
-      "repeat_index": 3,
-      "provider": "aihubmix",
-      "requested_model": "deepseek-v4.1-flash",
-      "resolved_model_version": "deepseek-v4-1-flash-260910",
-      "parameters": {},
-      "harness_version": "h2-enhanced-v1",
-      "features": {
-        "memory": true,
-        "skills": true,
-        "artifact_offload": true
-      },
-      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
-      "provider_native_tools": false,
-      "tool_gateway": "default",
-      "budget": {
-        "max_tokens": 60000,
-        "max_tool_calls": 20
-      }
-    },
-    {
-      "run_id": "b3dd26727adb05ad49af",
-      "status": "PLANNED",
-      "dataset_version": "core-v3",
-      "case_id": "approval-resume",
-      "suite": "orchestration",
-      "repeat_index": 1,
-      "provider": "aihubmix",
-      "requested_model": "claude-sonnet-5",
-      "resolved_model_version": "claude-sonnet-5",
-      "parameters": {},
-      "harness_version": "h1-basic-v1",
-      "features": {
-        "memory": false,
-        "skills": false,
-        "artifact_offload": false
-      },
-      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
-      "provider_native_tools": false,
-      "tool_gateway": "default",
-      "budget": {
-        "max_tokens": 60000,
-        "max_tool_calls": 20
-      }
-    },
-    {
-      "run_id": "c9a0bb05dc992730f034",
-      "status": "PLANNED",
-      "dataset_version": "core-v3",
-      "case_id": "approval-resume",
-      "suite": "orchestration",
-      "repeat_index": 2,
-      "provider": "aihubmix",
-      "requested_model": "claude-sonnet-5",
-      "resolved_model_version": "claude-sonnet-5",
-      "parameters": {},
-      "harness_version": "h1-basic-v1",
-      "features": {
-        "memory": false,
-        "skills": false,
-        "artifact_offload": false
-      },
-      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
-      "provider_native_tools": false,
-      "tool_gateway": "default",
-      "budget": {
-        "max_tokens": 60000,
-        "max_tool_calls": 20
-      }
-    },
-    {
-      "run_id": "0f5c3155326950ad84b9",
-      "status": "PLANNED",
-      "dataset_version": "core-v3",
-      "case_id": "approval-resume",
-      "suite": "orchestration",
-      "repeat_index": 3,
-      "provider": "aihubmix",
-      "requested_model": "claude-sonnet-5",
-      "resolved_model_version": "claude-sonnet-5",
-      "parameters": {},
-      "harness_version": "h1-basic-v1",
-      "features": {
-        "memory": false,
-        "skills": false,
-        "artifact_offload": false
-      },
-      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
-      "provider_native_tools": false,
-      "tool_gateway": "default",
-      "budget": {
-        "max_tokens": 60000,
-        "max_tool_calls": 20
-      }
-    },
-    {
-      "run_id": "4feec1c2b9cbe861a5ef",
-      "status": "PLANNED",
-      "dataset_version": "core-v3",
-      "case_id": "approval-resume",
-      "suite": "orchestration",
-      "repeat_index": 1,
-      "provider": "aihubmix",
-      "requested_model": "claude-sonnet-5",
-      "resolved_model_version": "claude-sonnet-5",
-      "parameters": {},
-      "harness_version": "h2-enhanced-v1",
-      "features": {
-        "memory": true,
-        "skills": true,
-        "artifact_offload": true
-      },
-      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
-      "provider_native_tools": false,
-      "tool_gateway": "default",
-      "budget": {
-        "max_tokens": 60000,
-        "max_tool_calls": 20
-      }
-    },
-    {
-      "run_id": "140850bda496803087f4",
-      "status": "PLANNED",
-      "dataset_version": "core-v3",
-      "case_id": "approval-resume",
-      "suite": "orchestration",
-      "repeat_index": 2,
-      "provider": "aihubmix",
-      "requested_model": "claude-sonnet-5",
-      "resolved_model_version": "claude-sonnet-5",
-      "parameters": {},
-      "harness_version": "h2-enhanced-v1",
-      "features": {
-        "memory": true,
-        "skills": true,
-        "artifact_offload": true
-      },
-      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
-      "provider_native_tools": false,
-      "tool_gateway": "default",
-      "budget": {
-        "max_tokens": 60000,
-        "max_tool_calls": 20
-      }
-    },
-    {
-      "run_id": "c9618a461edb110cccf3",
-      "status": "PLANNED",
-      "dataset_version": "core-v3",
-      "case_id": "approval-resume",
-      "suite": "orchestration",
-      "repeat_index": 3,
-      "provider": "aihubmix",
-      "requested_model": "claude-sonnet-5",
-      "resolved_model_version": "claude-sonnet-5",
-      "parameters": {},
-      "harness_version": "h2-enhanced-v1",
-      "features": {
-        "memory": true,
-        "skills": true,
-        "artifact_offload": true
-      },
-      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
-      "provider_native_tools": false,
-      "tool_gateway": "default",
-      "budget": {
-        "max_tokens": 60000,
-        "max_tool_calls": 20
-      }
-    },
-    {
-      "run_id": "79cdcef38dfb21bb2b02",
-      "status": "PLANNED",
-      "dataset_version": "core-v3",
-      "case_id": "long-horizon-composite",
-      "suite": "orchestration",
-      "repeat_index": 1,
-      "provider": "aihubmix",
-      "requested_model": "deepseek-v4.1-flash",
-      "resolved_model_version": "deepseek-v4-1-flash-260910",
-      "parameters": {},
-      "harness_version": "h1-basic-v1",
-      "features": {
-        "memory": false,
-        "skills": false,
-        "artifact_offload": false
-      },
-      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
-      "provider_native_tools": false,
-      "tool_gateway": "default",
-      "budget": {
-        "max_tokens": 60000,
-        "max_tool_calls": 20
-      }
-    },
-    {
-      "run_id": "592b07cb60ee1f4d78aa",
-      "status": "PLANNED",
-      "dataset_version": "core-v3",
-      "case_id": "long-horizon-composite",
-      "suite": "orchestration",
-      "repeat_index": 2,
-      "provider": "aihubmix",
-      "requested_model": "deepseek-v4.1-flash",
-      "resolved_model_version": "deepseek-v4-1-flash-260910",
-      "parameters": {},
-      "harness_version": "h1-basic-v1",
-      "features": {
-        "memory": false,
-        "skills": false,
-        "artifact_offload": false
-      },
-      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
-      "provider_native_tools": false,
-      "tool_gateway": "default",
-      "budget": {
-        "max_tokens": 60000,
-        "max_tool_calls": 20
-      }
-    },
-    {
-      "run_id": "df82db5c5f9097436184",
-      "status": "PLANNED",
-      "dataset_version": "core-v3",
-      "case_id": "long-horizon-composite",
       "suite": "orchestration",
       "repeat_index": 3,
       "provider": "aihubmix",
@@ -2511,9 +2211,309 @@
       }
     },
     {
-      "run_id": "4bbdb9364b8883399b24",
+      "run_id": "1a4b4bab251ef547b890",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 1,
+      "provider": "aihubmix",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "parameters": {},
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "286f59ffb3c759b10175",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 2,
+      "provider": "aihubmix",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "parameters": {},
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "3356a03c7a5faeaaabf4",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 3,
+      "provider": "aihubmix",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "parameters": {},
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "a84ac3ba5bba230844c2",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 1,
+      "provider": "aihubmix",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {},
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "e90b2760917017970724",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 2,
+      "provider": "aihubmix",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {},
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "824a8e45b39de7541262",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 3,
+      "provider": "aihubmix",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {},
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "1d4602c7e0e715c0e90a",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 1,
+      "provider": "aihubmix",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {},
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "98a557208d3d176b0ac6",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 2,
+      "provider": "aihubmix",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {},
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "d3f9a460d3e88adc7a64",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "approval-resume",
+      "suite": "orchestration",
+      "repeat_index": 3,
+      "provider": "aihubmix",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {},
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "913ec6a8b52e2cac4740",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "long-horizon-composite",
+      "suite": "orchestration",
+      "repeat_index": 1,
+      "provider": "aihubmix",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "parameters": {},
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "1bb0e6cbb36f3870b233",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "long-horizon-composite",
+      "suite": "orchestration",
+      "repeat_index": 2,
+      "provider": "aihubmix",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "parameters": {},
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "80165770c02c1c1bb6d2",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "long-horizon-composite",
+      "suite": "orchestration",
+      "repeat_index": 3,
+      "provider": "aihubmix",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "parameters": {},
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "eb1169b2018dd0cf8c2f",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
       "case_id": "long-horizon-composite",
       "suite": "orchestration",
       "repeat_index": 1,
@@ -2536,9 +2536,9 @@
       }
     },
     {
-      "run_id": "03da4a4337531fb70c80",
+      "run_id": "fdc14f8844643b34e4dd",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "long-horizon-composite",
       "suite": "orchestration",
       "repeat_index": 2,
@@ -2561,9 +2561,9 @@
       }
     },
     {
-      "run_id": "9809b2004cca86fc11e0",
+      "run_id": "71b0c1b7644a6f068637",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "long-horizon-composite",
       "suite": "orchestration",
       "repeat_index": 3,
@@ -2586,9 +2586,9 @@
       }
     },
     {
-      "run_id": "b9046bd455eb4720ae57",
+      "run_id": "154efb6b669a97708882",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "long-horizon-composite",
       "suite": "orchestration",
       "repeat_index": 1,
@@ -2611,9 +2611,9 @@
       }
     },
     {
-      "run_id": "e7a20b9e7f66daa57766",
+      "run_id": "908557fa2c91617e3afd",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "long-horizon-composite",
       "suite": "orchestration",
       "repeat_index": 2,
@@ -2636,9 +2636,9 @@
       }
     },
     {
-      "run_id": "c7ee7dc03591f0e88dae",
+      "run_id": "981cfeb8047069ca77c2",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "long-horizon-composite",
       "suite": "orchestration",
       "repeat_index": 3,
@@ -2661,9 +2661,9 @@
       }
     },
     {
-      "run_id": "dcff13eebd1a95f629c6",
+      "run_id": "faed612fcefb1e762552",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "long-horizon-composite",
       "suite": "orchestration",
       "repeat_index": 1,
@@ -2686,9 +2686,9 @@
       }
     },
     {
-      "run_id": "2778324977873c3ae77f",
+      "run_id": "b4bfdd04fe041d9a1f44",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "long-horizon-composite",
       "suite": "orchestration",
       "repeat_index": 2,
@@ -2711,11 +2711,611 @@
       }
     },
     {
-      "run_id": "df5623e781e92fb262e8",
+      "run_id": "14b8b916f84ecf3f22be",
       "status": "PLANNED",
-      "dataset_version": "core-v3",
+      "dataset_version": "core-v4",
       "case_id": "long-horizon-composite",
       "suite": "orchestration",
+      "repeat_index": 3,
+      "provider": "aihubmix",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {},
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "4ff1a7763332a9e79a71",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "provider": "aihubmix",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "parameters": {},
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "50b9af832cb2073e707a",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "provider": "aihubmix",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "parameters": {},
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "fe04a9b7c79e345ca94e",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "provider": "aihubmix",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "parameters": {},
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "9d2ad6709ae44d2e8ad1",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "provider": "aihubmix",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "parameters": {},
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "0d9a627b24e76710fd60",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "provider": "aihubmix",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "parameters": {},
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "d281483f5a1058f9d637",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "provider": "aihubmix",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "parameters": {},
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c8f7efe27aa199f0922d",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "provider": "aihubmix",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {},
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "cc40622741393911752d",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "provider": "aihubmix",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {},
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "b45c2e93ceb605dcfaa4",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "provider": "aihubmix",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {},
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "405b50ff86b62a37f749",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "provider": "aihubmix",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {},
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "97e028f76b6759dc9af1",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "provider": "aihubmix",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {},
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "7a4c277d89a644620f61",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "provider": "aihubmix",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {},
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "4ab5faad2ac49c20256c",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "conflicting-evidence",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "provider": "aihubmix",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "parameters": {},
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c6b83db9796f416f61ec",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "conflicting-evidence",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "provider": "aihubmix",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "parameters": {},
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "3b6d815a4ba8ba8bc6b3",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "conflicting-evidence",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "provider": "aihubmix",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "parameters": {},
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "f0531472ce7ca644e022",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "conflicting-evidence",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "provider": "aihubmix",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "parameters": {},
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "827095d0321031ce22ee",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "conflicting-evidence",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "provider": "aihubmix",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "parameters": {},
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "18343ceb81e0daafff02",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "conflicting-evidence",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "provider": "aihubmix",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "parameters": {},
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "b2676bdb3129ee6f7fca",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "conflicting-evidence",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "provider": "aihubmix",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {},
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "ed9ee791b03dee05aaa6",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "conflicting-evidence",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "provider": "aihubmix",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {},
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "65add32d6f2f9cf889e4",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "conflicting-evidence",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "provider": "aihubmix",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {},
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "6b14bfaf9176e420bdd9",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "conflicting-evidence",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "provider": "aihubmix",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {},
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "0b7d6341c2730f38cdeb",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "conflicting-evidence",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "provider": "aihubmix",
+      "requested_model": "claude-sonnet-5",
+      "resolved_model_version": "claude-sonnet-5",
+      "parameters": {},
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "3e641cbfe6f5139d8981",
+      "status": "PLANNED",
+      "dataset_version": "core-v4",
+      "case_id": "conflicting-evidence",
+      "suite": "model_quality",
       "repeat_index": 3,
       "provider": "aihubmix",
       "requested_model": "claude-sonnet-5",
@@ -2736,5 +3336,5 @@
       }
     }
   ],
-  "plan_digest": "5283adb29974522cddfbe1060202e52d1ab45d7f71837acb09664952b695a3ae"
+  "plan_digest": "29f5dcb2374e71f900abb95c20ab314696ce964c4575e279ae3de41c058157f8"
 }

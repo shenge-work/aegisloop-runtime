@@ -3,7 +3,7 @@ import json
 import pytest
 
 from benchmark.cases.core import CORE_CASES
-from benchmark.runners.live_agent import parse_response, run_case
+from benchmark.runners.live_agent import _plain_handlers, parse_response, run_case
 
 
 def case(case_id: str):
@@ -100,3 +100,14 @@ def test_protocol_parser_rejects_plain_prose():
         "type": "final_answer",
         "content": "ok",
     }
+
+
+@pytest.mark.asyncio
+async def test_read_document_returns_the_requested_id():
+    handlers = _plain_handlers()
+    result = await handlers["read_document"]({"id": "doc-c3"})
+    assert result["id"] == "doc-c3"
+    assert "15 minutes" in result["document"]["snippet"]
+
+    with pytest.raises(ValueError):
+        await handlers["read_document"]({"id": "missing"})

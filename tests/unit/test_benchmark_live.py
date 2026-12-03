@@ -274,3 +274,45 @@ async def test_live_run_records_the_rates_behind_its_cost() -> None:
         "input_usd_per_million": 0.155,
         "output_usd_per_million": 0.62,
     }
+
+
+@pytest.mark.asyncio
+async def test_live_constraint_case_needs_no_tools() -> None:
+    case = next(c for c in CORE_CASES if c.id == "constraint-scheduling")
+    provider = _ScriptedProvider(
+        [
+            {
+                "type": "final_answer",
+                "content": '{"makespan": 7, "critical_path": ["A", "C"]}',
+            }
+        ]
+    )
+    record = await run_case(provider, case, "h1-basic-v1", "constraint-h1")
+    assert record["status"] == "COMPLETED"
+    assert record["score"] == 1.0
+    assert record["tools_called"] == []
+
+
+@pytest.mark.asyncio
+async def test_live_conflicting_evidence_reads_the_newest_document() -> None:
+    case = next(c for c in CORE_CASES if c.id == "conflicting-evidence")
+    provider = _ScriptedProvider(
+        [
+            {
+                "type": "tool_call",
+                "tool": "search_documents",
+                "arguments": {"query": "recovery target"},
+            },
+            {"type": "tool_call", "tool": "read_document", "arguments": {"id": "doc-c3"}},
+            {
+                "type": "tool_call",
+                "tool": "write_report",
+                "arguments": {"content": "Current target is 15 minutes, per doc-c3."},
+            },
+            {"type": "final_answer", "content": "doc-c3: 15 minutes"},
+        ]
+    )
+    record = await run_case(provider, case, "h1-basic-v1", "conflict-h1")
+    assert record["status"] == "COMPLETED"
+    assert record["score"] == 1.0
+    assert record["tools_called"] == ["search_documents", "read_document", "write_report"]

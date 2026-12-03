@@ -10,7 +10,7 @@ from aegisloop.harness.digest import (
 )
 from benchmark.cases.core import CORE_CASES
 
-DATASET_VERSION = "core-v3"
+DATASET_VERSION = "core-v4"
 MODELS = (
     {
         "provider": "aihubmix",
