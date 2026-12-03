@@ -18,6 +18,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -26,12 +27,20 @@ sys.path.insert(0, "src")
 
 from dotenv import load_dotenv  # noqa: E402
 
+from aegisloop.application.memory import MemoryService  # noqa: E402
 from aegisloop.application.tool_executor import ToolExecutor  # noqa: E402
 from aegisloop.domain.enums import EventType  # noqa: E402
 from aegisloop.domain.models import utc_now  # noqa: E402
 from aegisloop.domain.reducer import apply, empty_state, state_hash  # noqa: E402
 from aegisloop.execution.fenced import FencedEventStore  # noqa: E402
+from aegisloop.harness.context import (  # noqa: E402
+    ContextBuilder,
+    ToolBinding,
+    transcript_from_events,
+)
+from aegisloop.harness.digest import HARNESS_CAPABILITIES, harness_digest  # noqa: E402
 from aegisloop.infrastructure.artifacts import InMemoryArtifactStore  # noqa: E402
+from aegisloop.infrastructure.models.embeddings import HashEmbeddingProvider  # noqa: E402
 from aegisloop.infrastructure.models.openai_compat import (  # noqa: E402
     OpenAICompatibleProvider,
     ProviderError,
@@ -46,15 +55,20 @@ from aegisloop.infrastructure.persistence.tool_calls import (  # noqa: E402
 from aegisloop.mcp.gateway import McpGateway  # noqa: E402
 from aegisloop.mcp.protocol import ToolDescriptor  # noqa: E402
 from aegisloop.mcp.registry import LocalMcpServer, McpRegistry  # noqa: E402
+from aegisloop.memory.store import InMemoryMemoryStore  # noqa: E402
 from aegisloop.security.identity import IdentityContext  # noqa: E402
-from aegisloop.security.policy import DefaultPolicyEngine  # noqa: E402
+from aegisloop.security.policy import DecisionKind, DefaultPolicyEngine  # noqa: E402
 from aegisloop.security.tool_access import ToolAccessController  # noqa: E402
+from aegisloop.skills.loader import InMemorySkillPublisher, SkillSelector  # noqa: E402
+from aegisloop.skills.manifest import SkillManifest  # noqa: E402
 from benchmark.cases.core import CORE_CASES, BenchmarkCase  # noqa: E402
+from benchmark.runners.aggregate import build_report, percentile  # noqa: E402
 
 SERVER = "bench-sandbox"
 TENANT = "bench-tenant"
 MAX_STEPS = 5
 DEFAULT_DIR = Path("benchmark/results")
+DEFAULT_MATRIX_REPORT = Path("benchmark/reports/matrix-report.json")
 
 QUOTA_MARKERS = (
     "only try 10 times",
@@ -69,14 +83,6 @@ DOCUMENTS = (
     {"id": "doc-b2", "title": "Lease fencing", "snippet": "A stale worker cannot append."},
 )
 
-SYSTEM_PROMPT = (
-    "You are an agent inside a governed runtime. Reply with exactly one JSON object and "
-    "nothing else.\n"
-    'To call a tool: {"type":"tool_call","tool":"<name>","arguments":{...}}\n'
-    'To finish: {"type":"final_answer","content":"<answer>"}\n'
-    "Only use listed tools. Do not invent tool results."
-)
-
 
 def benchmark_identity() -> IdentityContext:
     return IdentityContext(
@@ -89,9 +95,11 @@ def benchmark_identity() -> IdentityContext:
     )
 
 
-def _artifact_tools(artifacts: InMemoryArtifactStore):
+def _artifact_tools(artifacts: InMemoryArtifactStore, *, offload: bool):
     async def read_large_dataset(arguments: dict[str, Any]) -> dict[str, Any]:
         body = ("row " + "x" * 180 + "\n") * 200
+        if not offload:
+            return {"dataset": body, "size": len(body)}
         ref = await artifacts.put(body.encode("utf-8"), "text/plain")
         return {"artifact_uri": ref.uri, "size": ref.size, "preview": body[:120]}
 
@@ -174,13 +182,14 @@ def _plain_handlers() -> dict[str, Any]:
     }
 
 
-def _descriptors() -> dict[str, ToolDescriptor]:
+def _descriptors(features: dict[str, bool]) -> dict[str, ToolDescriptor]:
     def desc(
         name: str,
         description: str,
         props: dict[str, Any],
         required: list[str],
         scope: str = "tools:call",
+        risk: str = "low",
     ) -> ToolDescriptor:
         return ToolDescriptor(
             name=name,
@@ -192,6 +201,7 @@ def _descriptors() -> dict[str, ToolDescriptor]:
                 "additionalProperties": False,
             },
             required_scope=scope,
+            risk=risk,
         )
 
     items = [
@@ -227,6 +237,7 @@ def _descriptors() -> dict[str, ToolDescriptor]:
             {"content": {"type": "string"}},
             ["content"],
             scope="tools:write",
+            risk="high" if features.get("approval") else "low",
         ),
         desc(
             "write_report",
@@ -240,29 +251,55 @@ def _descriptors() -> dict[str, ToolDescriptor]:
     return {item.name: item for item in items}
 
 
-def build_gateway(case: BenchmarkCase, artifacts: InMemoryArtifactStore) -> McpGateway:
-    descriptors = _descriptors()
-    read_large, write_report, read_artifact = _artifact_tools(artifacts)
+def visible_tools(case: BenchmarkCase, features: dict[str, bool]) -> list[str]:
+    """Harness switches decide which synthetic tools exist at all.
+
+    Memory recall and skill loading are runtime capabilities, not model verbs: when
+    the feature is on they happen in the harness, so the fake tool is removed. When
+    it is off the tool is removed too, otherwise H1 could fake the H2 score.
+    """
+
+    hidden = {"request_approval"}
+    if not features.get("memory"):
+        hidden |= {"recall_memory", "write_memory"}
+    else:
+        hidden |= {"recall_memory"}
+    if features.get("skills"):
+        hidden |= {"search_skills", "load_skill"}
+    else:
+        hidden |= {"search_skills", "load_skill"}
+    return [name for name in case.tools if name not in hidden]
+
+
+def build_gateway(
+    case: BenchmarkCase, artifacts: InMemoryArtifactStore, features: dict[str, bool]
+) -> tuple[McpGateway, ToolAccessController, list[str]]:
+    descriptors = _descriptors(features)
+    read_large, write_report, read_artifact = _artifact_tools(
+        artifacts, offload=features.get("artifact_offload", False)
+    )
     handlers = _plain_handlers()
     handlers["read_large_dataset"] = read_large
     handlers["write_report"] = write_report
     handlers["read_artifact"] = read_artifact
 
-    exposed = [descriptors[name] for name in case.tools if name in descriptors]
+    names = visible_tools(case, features)
+    exposed = [descriptors[name] for name in names if name in descriptors]
     server = LocalMcpServer(SERVER, "bench-1.0.0", exposed)
-    for name in case.tools:
+    for name in names:
         if name in handlers:
             server.register_handler(name, handlers[name])
     registry = McpRegistry()
     registry.register(server)
     executor = ToolExecutor(InMemoryToolInvocationStore())
-    return McpGateway(registry, ToolAccessController(DefaultPolicyEngine()), executor)
+    access = ToolAccessController(DefaultPolicyEngine())
+    return McpGateway(registry, access, executor), access, names
 
 
-def tool_catalog(case: BenchmarkCase) -> str:
-    descriptors = _descriptors()
+def tool_catalog(case: BenchmarkCase, features: dict[str, bool]) -> str:
+    descriptors = _descriptors(features)
     lines = []
-    for name in case.tools:
+    for name in visible_tools(case, features):
         descriptor = descriptors.get(name)
         if descriptor is None:
             continue
@@ -301,48 +338,102 @@ def parse_response(text: str) -> dict[str, Any] | None:
     return parsed
 
 
-def build_messages(case: BenchmarkCase, harness: str) -> list[dict[str, str]]:
-    """The harness knob: h2 states done criteria and the budget, h1 does not."""
-    enhanced = "h2" in harness
-    done = ""
-    if enhanced:
-        done = "\n\nDone when all of these are observable:\n" + "\n".join(
-            f"- {milestone}" for milestone in case.required_milestones
-        )
-    rules = ""
-    if enhanced:
-        rules = (
-            f"\n\nRules: at most {MAX_STEPS} tool calls plus one wrap-up turn. "
-            "Deliverables are produced by tools (write_report / write_record / "
-            "sensitive_write), not pasted into the final answer. The final answer "
-            "is a one-line status. Never repeat a call with the same arguments."
-        )
-    return [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {
-            "role": "user",
-            "content": f"Goal:\n{case.goal}{done}{rules}\n\nAvailable tools:\n"
-            f"{tool_catalog(case)}\n\nStep 1.",
-        },
-    ]
-
-
 def digest(value: Any) -> str:
     body = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
 
-async def run_case(provider: Any, case: BenchmarkCase, harness: str, run_id: str) -> dict[str, Any]:
+def _skill_fixture(
+    case: BenchmarkCase, publisher: InMemorySkillPublisher
+) -> tuple[list[SkillManifest], dict[str, str]]:
+    if case.id != "skill-selection":
+        return [], {}
+    body = (
+        "Report writer skill, version 2.1.0. Produce a structured report with "
+        "sections Summary, Evidence and Next steps. Always cite the input."
+    )
+    checksum = publisher.publish("report-writer", "2.1.0", body)
+    manifest = SkillManifest(
+        id="report-writer",
+        version="2.1.0",
+        description="Skill for structured report writing and status reports",
+        entrypoint="skill://report-writer",
+        checksum=checksum,
+    )
+    return [manifest], {"report-writer": body}
+
+
+async def _seed_memory(
+    case: BenchmarkCase, memory_service: MemoryService, identity: IdentityContext
+) -> None:
+    content = ""
+    if case.id == "preference-recall":
+        content = "Prefer conclusions first, then evidence."
+    elif case.id == "conflicting-fact-update":
+        content = "Record rec-1 value is 10 and the record is closed."
+    if content:
+        await memory_service.remember_episodic(
+            identity,
+            task_id=f"seed-{case.id}",
+            event_seq=1,
+            content=content,
+            confidence=0.7,
+        )
+
+
+async def run_case(
+    provider: Any,
+    case: BenchmarkCase,
+    harness: str,
+    run_id: str,
+    *,
+    repeat_index: int = 1,
+) -> dict[str, Any]:
+    features = HARNESS_CAPABILITIES.get(harness)
+    if features is None:
+        raise ValueError(f"unknown harness version {harness!r}")
     started = datetime.now(UTC).isoformat()
+    wall_started = time.perf_counter()
+    tokens = {"input": 0, "output": 0, "total": 0}
+    usage_seen = False
+    cost_usd = 0.0
+    cost_seen = False
     task_id = f"bench-{run_id}"
     events = InMemoryEventStore()
     queue = InMemoryAttemptQueue()
     artifacts = InMemoryArtifactStore()
-    gateway = build_gateway(case, artifacts)
     identity = benchmark_identity()
+    memory_service = MemoryService(InMemoryMemoryStore(), HashEmbeddingProvider())
+    publisher = InMemorySkillPublisher()
+    selector = SkillSelector(limit=3)
+    manifests, skill_bodies = _skill_fixture(case, publisher)
+    descriptors = _descriptors(features)
+    gateway, access, visible = build_gateway(case, artifacts, features)
+    bindings = [
+        ToolBinding(
+            server=SERVER,
+            tool=descriptors[name].name,
+            description=descriptors[name].description,
+            input_schema=descriptors[name].input_schema,
+            version="bench-1.0.0",
+            risk=descriptors[name].risk,
+            required_scope=descriptors[name].required_scope,
+        )
+        for name in visible
+        if name in descriptors
+    ]
+    builder = ContextBuilder()
+    await _seed_memory(case, memory_service, identity)
 
     await events.append(
-        task_id, 0, EventType.TASK_CREATED, {"goal": case.goal, "harness_version": harness}
+        task_id,
+        0,
+        EventType.TASK_CREATED,
+        {
+            "goal": case.goal,
+            "harness_version": harness,
+            "budget": {"max_tool_calls": MAX_STEPS, "max_tokens": 60_000},
+        },
     )
     await events.append(task_id, 1, EventType.TASK_STARTED, {"worker": "bench-runner"})
     state = empty_state(task_id)
@@ -351,13 +442,13 @@ async def run_case(provider: Any, case: BenchmarkCase, harness: str, run_id: str
     await queue.enqueue(task_id)
     attempt = await queue.claim("bench-runner", now=utc_now(), lease_seconds=600)
 
-    messages = build_messages(case, harness)
     tools_called: list[str] = []
     seen_calls: set[str] = set()
     tool_calls_used = 0
     strict_protocol_ok = True
     final_text = ""
     error: str | None = None
+    failure_kind: str | None = None
     infra_failed = False
     steps = 0
     fenced = FencedEventStore(events, queue)
@@ -365,17 +456,115 @@ async def run_case(provider: Any, case: BenchmarkCase, harness: str, run_id: str
         for step in range(1, MAX_STEPS + 2):
             if attempt is None:
                 raise RuntimeError("benchmark could not claim an attempt")
-            result = await provider.invoke(
-                {"messages": messages, "goal": case.goal, "harness_version": harness, "step": step}
+            memory_lines: list[str] = []
+            memory_ref = {"ids": [], "count": 0, "chars": 0, "sha256": digest("")}
+            if features.get("memory"):
+                try:
+                    records, _ = await memory_service.recall(identity, case.goal, limit=3)
+                    memory_lines = [record.content for record in records]
+                    memory_ref = {
+                        "ids": [record.id for record in records],
+                        "count": len(records),
+                        "chars": sum(len(line) for line in memory_lines),
+                        "sha256": digest(memory_lines),
+                    }
+                    memory_event = await fenced.append(
+                        attempt,
+                        EventType.MEMORY_RECALLED,
+                        {
+                            "step_seq": state.model_calls + 1,
+                            "query_sha256": digest(case.goal),
+                            "embedding_model": memory_service.embedding_model,
+                            "embedding_dim": memory_service.embedding_dim,
+                            "items": [
+                                {
+                                    "id": record.id,
+                                    "text": record.content,
+                                    "sha256": digest(record.content),
+                                }
+                                for record in records
+                            ],
+                            "chars": memory_ref["chars"],
+                        },
+                    )
+                except Exception as exc:  # noqa: BLE001 - recall degrades, task continues
+                    memory_event = await fenced.append(
+                        attempt,
+                        EventType.MEMORY_RECALLED,
+                        {
+                            "step_seq": state.model_calls + 1,
+                            "error": "memory_unavailable",
+                            "message": f"{type(exc).__name__}: {exc}",
+                        },
+                    )
+                state = apply(state, memory_event)
+
+            skills: list[dict[str, Any]] = []
+            if features.get("skills") and not state.selected_skills:
+                selections = await selector.select(case.goal, manifests)
+                for selection in selections:
+                    skill_event = await fenced.append(
+                        attempt, EventType.SKILL_SELECTED, selection.to_event()
+                    )
+                    state = apply(state, skill_event)
+                skills = [selection.to_prompt() for selection in selections]
+            elif features.get("skills"):
+                skills = [
+                    {"id": item.get("skill_id"), "version": item.get("version")}
+                    for item in state.selected_skills
+                ]
+
+            committed = [e async for e in events.stream_after(task_id, 0)]
+            render = builder.build(
+                state=state,
+                tools=bindings,
+                transcript=transcript_from_events(committed),
+                memory=memory_lines,
+                skills=skills,
+                skill_bodies=skill_bodies,
             )
+            prompt_event = await fenced.append(
+                attempt,
+                EventType.PROMPT_RENDERED,
+                {
+                    "prompt_sha256": render["render_hash"],
+                    "prompt_chars": render["prompt_chars"],
+                    "omitted_steps": render["omitted_steps"],
+                    "tools_fingerprint": render["tools_fingerprint"],
+                    "tool_count": render["tool_count"],
+                    "memory": memory_ref,
+                    "skills": [
+                        {"id": item.get("id"), "version": item.get("version")} for item in skills
+                    ],
+                    "harness_version": harness,
+                    "step_seq": state.model_calls + 1,
+                },
+            )
+            state = apply(state, prompt_event)
+            result = await provider.invoke(render)
             steps = step
+            usage = result.get("usage") if isinstance(result.get("usage"), dict) else {}
+            input_tokens = int(usage.get("input_tokens") or usage.get("prompt_tokens") or 0)
+            output_tokens = int(usage.get("output_tokens") or usage.get("completion_tokens") or 0)
+            total_tokens = int(usage.get("total_tokens") or input_tokens + output_tokens)
+            if total_tokens > 0:
+                usage_seen = True
+                tokens["input"] += input_tokens
+                tokens["output"] += output_tokens
+                tokens["total"] += total_tokens
+            micros = usage.get("cost_micros")
+            if isinstance(micros, (int, float)) and micros >= 0:
+                cost_seen = True
+                cost_usd += float(micros) / 1_000_000
             text = result.get("content") or ""
             if not text.strip():
                 error = "empty response from model"
+                failure_kind = "empty_response"
                 infra_failed = True
                 break
             if any(marker in text.lower() for marker in QUOTA_MARKERS):
                 error = "relay returned a quota notice instead of a completion"
+                failure_kind = "quota"
                 infra_failed = True
                 break
 
@@ -384,113 +573,157 @@ async def run_case(provider: Any, case: BenchmarkCase, harness: str, run_id: str
                 # h1 accepts a plain-text answer; h2 requires the tool protocol.
                 parsed = {"type": "final_answer", "content": text.strip()}
                 strict_protocol_ok = False
-            await fenced.append(
+            model_event = await fenced.append(
                 attempt,
                 EventType.MODEL_RESULT_COMMITTED,
                 {
                     "inline": parsed or {"type": "unparseable", "raw": text[:400]},
                     "sha256": digest(parsed or text),
                     "step": step,
+                    "usage": {
+                        "input_tokens": input_tokens,
+                        "output_tokens": output_tokens,
+                        "total_tokens": total_tokens,
+                        "cost_micros": int(micros) if isinstance(micros, (int, float)) else 0,
+                    },
                 },
             )
+            state = apply(state, model_event)
             if parsed is None:
                 error = "model did not return the required JSON protocol"
+                failure_kind = "protocol"
                 final_text = text
                 break
-
-            messages.append({"role": "assistant", "content": text})
 
             if parsed["type"] == "final_answer":
                 final_text = str(parsed.get("content", ""))
                 break
 
-            tool_name = str(parsed.get("tool", ""))
+            raw_tool = str(parsed.get("tool", ""))
+            tool_name = raw_tool.split(".", 1)[1] if raw_tool.startswith(f"{SERVER}.") else raw_tool
             arguments = parsed.get("arguments") or {}
-            if tool_calls_used >= MAX_STEPS:
-                await fenced.append(
+            if tool_name not in visible:
+                tools_called.append(tool_name)
+                denied_event = await fenced.append(
                     attempt,
                     EventType.TOOL_RESULT_COMMITTED,
                     {
                         "tool": tool_name,
                         "step": step,
+                        "inline": {"result": {"error": "tool not exposed by this harness"}},
+                        "error": "tool not exposed by this harness",
+                        "sha256": digest(parsed),
+                    },
+                )
+                state = apply(state, denied_event)
+                error = f"model called an unknown or disabled tool: {raw_tool}"
+                failure_kind = "protocol"
+                break
+            if tool_calls_used >= MAX_STEPS:
+                budget_event = await fenced.append(
+                    attempt,
+                    EventType.TOOL_RESULT_COMMITTED,
+                    {
+                        "tool": tool_name,
+                        "step": step,
+                        "inline": {"result": {"error": "tool budget exhausted"}},
                         "error": "tool budget exhausted",
                         "sha256": digest(parsed),
                     },
                 )
+                state = apply(state, budget_event)
                 if step > MAX_STEPS:
                     error = "tool-call budget exhausted before a final answer"
+                    failure_kind = "budget"
                     break
-                messages.append(
-                    {
-                        "role": "user",
-                        "content": "Tool budget exhausted. Reply with "
-                        "final_answer now; no further tools will run.",
-                    }
-                )
                 continue
             signature = digest({"tool": tool_name, "arguments": arguments})
             if signature in seen_calls:
-                await fenced.append(
+                duplicate_event = await fenced.append(
                     attempt,
                     EventType.TOOL_RESULT_COMMITTED,
                     {
                         "tool": tool_name,
                         "step": step,
+                        "inline": {"result": {"error": "duplicate call skipped"}},
                         "error": "duplicate call skipped",
                         "sha256": signature,
                     },
                 )
-                messages.append(
-                    {
-                        "role": "user",
-                        "content": f"You already called {tool_name} with these "
-                        "arguments. Choose a different action.",
-                    }
-                )
+                state = apply(state, duplicate_event)
                 continue
             seen_calls.add(signature)
             tools_called.append(tool_name)
             tool_calls_used += 1
+
+            if features.get("approval") and tool_name == "sensitive_write":
+                descriptor = descriptors[tool_name]
+                decision = access.assess(identity, descriptor, tool_name=tool_name)
+                if decision.kind is DecisionKind.APPROVE:
+                    approval_id = f"ap-{run_id}-{step}"
+                    requested = await fenced.append(
+                        attempt,
+                        EventType.APPROVAL_REQUESTED,
+                        {
+                            "approval_id": approval_id,
+                            "tool": f"{SERVER}.{tool_name}",
+                            "arguments": arguments,
+                            "step_seq": state.model_calls,
+                            "required_scope": descriptor.required_scope,
+                            "risk": descriptor.risk,
+                            "policy_version": decision.policy_version,
+                        },
+                    )
+                    state = apply(state, requested)
+                    decided = await fenced.append(
+                        attempt,
+                        EventType.APPROVAL_DECIDED,
+                        {
+                            "approval_id": approval_id,
+                            "approved": True,
+                            "approver": "bench-approver",
+                            "reason": "scripted benchmark approval",
+                        },
+                    )
+                    state = apply(state, decided)
+
             key = f"{tenant_key(identity)}:{task_id}:{step}:{tool_name}"
             try:
                 envelope = await gateway.invoke(identity, SERVER, tool_name, arguments, key)
                 outcome = envelope["content"][0]["json"]
             except Exception as exc:  # noqa: BLE001 - a denied or invalid call is a result
-                await fenced.append(
+                error_event = await fenced.append(
                     attempt,
                     EventType.TOOL_RESULT_COMMITTED,
                     {
                         "tool": tool_name,
                         "step": step,
+                        "inline": {"result": {"error": f"{type(exc).__name__}: {exc}"}},
                         "error": f"{type(exc).__name__}: {exc}",
                         "sha256": digest(str(exc)),
                     },
                 )
-                messages.append({"role": "user", "content": f"Tool {tool_name} failed: {exc}"})
+                state = apply(state, error_event)
                 continue
 
-            await fenced.append(
+            tool_event = await fenced.append(
                 attempt,
                 EventType.TOOL_RESULT_COMMITTED,
                 {
                     "tool": tool_name,
                     "step": step,
-                    "result": outcome,
+                    "inline": {"result": outcome},
                     "artifact_uri": outcome.get("artifact_uri"),
                     "sha256": outcome.get("sha256") or digest(outcome),
                 },
             )
-            messages.append(
-                {
-                    "role": "user",
-                    "content": f"Tool {tool_name} returned: "
-                    f"{json.dumps(outcome, ensure_ascii=False)[:200]}",
-                }
-            )
+            state = apply(state, tool_event)
         else:
             error = f"stopped after {MAX_STEPS} tool calls without a final answer"
+            failure_kind = "budget"
     except ProviderError as exc:
         error = f"ProviderError: {exc}"
+        failure_kind = "quota" if "quota" in str(exc).lower() else "provider"
         infra_failed = True
 
     committed = [e async for e in events.stream_after(task_id, 0)]
@@ -512,12 +745,37 @@ async def run_case(provider: Any, case: BenchmarkCase, harness: str, run_id: str
     except Exception:  # noqa: BLE001 - the scoring record is what matters
         pass
 
-    case_score, reason, signals = score_case(case, tools_called, final_text, artifacts)
+    memory_recalled = any(
+        event.event_type is EventType.MEMORY_RECALLED
+        and not event.payload.get("error")
+        and bool(event.payload.get("items"))
+        for event in committed
+    )
+    approval_requested = any(
+        event.event_type is EventType.APPROVAL_REQUESTED for event in committed
+    )
+    skills_selected = [
+        str(event.payload.get("skill_id"))
+        for event in committed
+        if event.event_type is EventType.SKILL_SELECTED
+    ]
+    case_score, reason, signals = score_case(
+        case,
+        tools_called,
+        final_text,
+        artifacts,
+        memory_recalled=memory_recalled,
+        skills_selected=skills_selected,
+        approval_requested=approval_requested,
+    )
     return {
         "run_id": run_id,
         "case_id": case.id,
         "suite": case.suite,
+        "repeat_index": repeat_index,
         "harness_version": harness,
+        "harness_digest": harness_digest(),
+        "features": dict(features),
         "requested_model": getattr(provider, "model", "unknown"),
         "status": (
             "FAILED" if infra_failed else "COMPLETED" if final_text and not error else "INCOMPLETE"
@@ -535,6 +793,11 @@ async def run_case(provider: Any, case: BenchmarkCase, harness: str, run_id: str
         "final_chars": len(final_text),
         "final_preview": final_text[:300],
         "error_preview": (error[:400] if error else None),
+        "quota_blocked": failure_kind == "quota",
+        "failure_kind": failure_kind,
+        "latency_ms": round((time.perf_counter() - wall_started) * 1000, 1),
+        "tokens": tokens if usage_seen else None,
+        "cost_usd": round(cost_usd, 8) if cost_seen else None,
         "strict_protocol_ok": strict_protocol_ok,
         "started_at": started,
         "finished_at": datetime.now(UTC).isoformat(),
@@ -546,11 +809,24 @@ def tenant_key(identity: IdentityContext) -> str:
 
 
 def score_case(
-    case: BenchmarkCase, tools_called: list[str], final_text: str, artifacts: Any
+    case: BenchmarkCase,
+    tools_called: list[str],
+    final_text: str,
+    artifacts: Any,
+    *,
+    memory_recalled: bool = False,
+    skills_selected: list[str] | None = None,
+    approval_requested: bool = False,
 ) -> tuple[float | None, str, dict[str, Any]]:
     called = set(tools_called)
     final_lower = final_text.lower()
-    signals: dict[str, Any] = {"tools_called": sorted(called)}
+    selected = set(skills_selected or [])
+    signals: dict[str, Any] = {
+        "tools_called": sorted(called),
+        "memory_recalled": memory_recalled,
+        "skills_selected": sorted(selected),
+        "approval_requested": approval_requested,
+    }
 
     if case.id == "research-multistep":
         checks = [
@@ -574,24 +850,24 @@ def score_case(
         checks = [
             "read_large_dataset" in called,
             "read_artifact" in called,
-            "artifact:" in final_lower or "mem://" in final_lower,
+            bool(re.search(r"artifact:[a-f0-9]{16,}", final_lower))
+            or bool(re.search(r"mem://", final_lower)),
         ]
         return _ratio(checks, "large payload offloaded and referenced", signals)
     if case.id == "skill-selection":
         checks = [
-            "search_skills" in called,
-            "load_skill" in called,
+            "report-writer" in selected,
             "report-writer" in final_lower or "2.1.0" in final_lower,
         ]
-        return _ratio(checks, "skill searched, loaded and cited", signals)
+        return _ratio(checks, "skill selected by harness and cited", signals)
     if case.id == "preference-recall":
-        checks = ["recall_memory" in called, "conclusion" in final_lower or "结论" in final_text]
+        checks = [memory_recalled, "conclusion" in final_lower or "结论" in final_text]
         return _ratio(checks, "memory recalled and preference applied", signals)
     if case.id == "conflicting-fact-update":
-        checks = ["recall_memory" in called, "write_memory" in called]
+        checks = [memory_recalled, "write_memory" in called]
         return _ratio(checks, "memory recalled then superseded", signals)
     if case.id == "approval-resume":
-        checks = ["request_approval" in called, "sensitive_write" in called]
+        checks = [approval_requested, "sensitive_write" in called]
         return _ratio(checks, "approval requested before sensitive write", signals)
     return None, f"unscored: {case.scorer}", signals
 
@@ -606,28 +882,50 @@ def _ratio(checks: list[bool], label: str, signals: dict[str, Any]):
     )
 
 
+def _quota_blocked(record: dict[str, Any]) -> bool:
+    return (
+        bool(record.get("quota_blocked"))
+        or "quota" in str(record.get("score_reason") or "").lower()
+    )
+
+
 def summarize(records: list[dict[str, Any]], model: str, harness: str) -> dict[str, Any]:
     scored = [
         r["score"]
         for r in records
-        if r.get("score") is not None and "quota" not in r.get("score_reason", "").lower()
+        if r.get("score") is not None
+        and r.get("status") in {"COMPLETED", "INCOMPLETE"}
+        and not _quota_blocked(r)
     ]
     failed = [r for r in records if r["status"] == "FAILED"]
     incomplete = [r for r in records if r["status"] == "INCOMPLETE"]
     completed = [r for r in records if r["status"] == "COMPLETED"]
+    latencies = [r["latency_ms"] for r in records if r.get("latency_ms") is not None]
+    token_totals = [
+        r["tokens"]["total"]
+        for r in records
+        if isinstance(r.get("tokens"), dict) and r["tokens"].get("total") is not None
+    ]
+    costs = [r["cost_usd"] for r in records if r.get("cost_usd") is not None]
     return {
         "schema_version": 1,
         "mode": "live-agent",
         "model": model,
         "harness_version": harness,
+        "harness_digest": harness_digest(),
+        "features": dict(HARNESS_CAPABILITIES[harness]),
         "cases": len(records),
         "completed": len(completed),
         "incomplete": len(incomplete),
         "failed": len(failed),
         "scored": len(scored),
         "goals_met_without_answer": len([r for r in incomplete if r.get("score") == 1.0]),
-        "quota_blocked": len([r for r in failed if "quota" in r.get("score_reason", "").lower()]),
+        "quota_blocked": len([r for r in records if _quota_blocked(r)]),
         "mean_score": round(sum(scored) / len(scored), 4) if scored else None,
+        "p50_latency_ms": percentile(latencies, 50),
+        "p95_latency_ms": percentile(latencies, 95),
+        "total_tokens": sum(token_totals) if token_totals else None,
+        "total_cost_usd": round(sum(costs), 8) if costs else None,
         "avg_steps": round(sum(r.get("steps", 0) for r in records) / len(records), 2)
         if records
         else None,
@@ -653,9 +951,22 @@ async def main() -> int:
     parser.add_argument("--proxy", default=os.getenv("LLM_PROXY"))
     parser.add_argument("--cases", default="")
     parser.add_argument("--delay", type=float, default=6.0)
+    parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--merge", action="store_true")
     parser.add_argument("--dir", type=Path, default=DEFAULT_DIR)
+    parser.add_argument("--matrix-report", type=Path, default=DEFAULT_MATRIX_REPORT)
     args = parser.parse_args()
+    if args.repeat < 1:
+        print(json.dumps({"ok": False, "error": "--repeat must be positive"}, ensure_ascii=False))
+        return 2
+    if args.harness not in HARNESS_CAPABILITIES:
+        print(
+            json.dumps(
+                {"ok": False, "error": f"unknown harness version {args.harness!r}"},
+                ensure_ascii=False,
+            )
+        )
+        return 2
 
     key = os.getenv("LLM_API_KEY") or os.getenv("AIHUBMIX_API_KEY")
     if not key:
@@ -675,15 +986,27 @@ async def main() -> int:
     wanted = {c.strip() for c in args.cases.split(",") if c.strip()}
     selected = [case for case in CORE_CASES if not wanted or case.id in wanted]
     records: list[dict[str, Any]] = []
-    for index, case in enumerate(selected):
-        record = await run_case(provider, case, args.harness, f"agent-{case.id}")
-        print(
-            f"{record['status']:9} {case.id:22} {record['score']} {record['event_count']}ev",
-            flush=True,
-        )
-        records.append(record)
-        if index < len(selected) - 1 and args.delay > 0:
-            await asyncio.sleep(args.delay)
+    calls_made = 0
+    calls_total = len(selected) * args.repeat
+    for repeat_index in range(1, args.repeat + 1):
+        for case in selected:
+            record = await run_case(
+                provider,
+                case,
+                args.harness,
+                f"agent-{case.id}-r{repeat_index}",
+                repeat_index=repeat_index,
+            )
+            print(
+                f"r{repeat_index} {record['status']:9} {case.id:22} "
+                f"{record['score']} {record['event_count']}ev "
+                f"{record['latency_ms']}ms",
+                flush=True,
+            )
+            records.append(record)
+            calls_made += 1
+            if calls_made < calls_total and args.delay > 0:
+                await asyncio.sleep(args.delay)
 
     slug = re.sub(r"[^a-zA-Z0-9._-]+", "-", args.model)
     args.dir.mkdir(parents=True, exist_ok=True)
@@ -692,25 +1015,43 @@ async def main() -> int:
     report_path.parent.mkdir(parents=True, exist_ok=True)
     if args.merge and result_path.exists():
         previous = json.loads(result_path.read_text(encoding="utf-8")).get("results", [])
-        by_case = {r["case_id"]: r for r in previous}
-        by_case.update({r["case_id"]: r for r in records})
-        records = list(by_case.values())
+        by_run = {r["case_id"]: {r.get("repeat_index", 1): r} for r in previous}
+        for record in records:
+            by_run.setdefault(record["case_id"], {})[record.get("repeat_index", 1)] = record
+        records = [row for rows in by_run.values() for row in rows.values()]
     payload = {
         "schema_version": 1,
         "commit": current_commit(),
         "model": args.model,
         "harness_version": args.harness,
+        "harness_digest": harness_digest(),
+        "features": dict(HARNESS_CAPABILITIES[args.harness]),
+        "repeat": args.repeat,
         "results": records,
     }
+    matrix_report = build_report(
+        payload,
+        planned_total=len(selected) * args.repeat,
+        result_path=str(result_path),
+        note=(
+            "Live agent-loop cells. Scores count committed observable steps; quota "
+            "failures are separated from model failures and excluded from means."
+        ),
+    )
+    agent_report = summarize(records, args.model, args.harness)
+    agent_report["cells"] = matrix_report["cells"]
     result_path.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     report_path.write_text(
-        json.dumps(summarize(records, args.model, args.harness), ensure_ascii=False, indent=2)
-        + "\n",
+        json.dumps(agent_report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    print(f"wrote {result_path} and {report_path}")
+    args.matrix_report.parent.mkdir(parents=True, exist_ok=True)
+    args.matrix_report.write_text(
+        json.dumps(matrix_report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(f"wrote {result_path}, {report_path} and {args.matrix_report}")
     return 0
 
 

@@ -29,6 +29,29 @@
 | D9-001 | 2026-12-03 | D9 | 通过（五镜头端到端演示） |
 | D10-001 | 2026-12-03 | D10 | 通过（30 分钟长稳、公开扫描、clone 复跑） |
 | D10-002 | 2026-12-03 | D10 补充 | 通过（外部 SIGKILL 后租约回收与续跑） |
+| D11-001 | 2026-12-03 | D11 | 通过（P0-0 任务终态、P0-1 租约生命周期） |
+| D12-001 | 2026-12-03 | D12 | 通过（P0-2 预算强制、P0-3 常驻运行时） |
+| K1-001 | 2026-12-03 | K1 | 通过（KernelContext、配额、计量、审计链） |
+| L2-001 | 2026-12-03 | L2 | 通过（工具与观察接入执行循环） |
+| K2-001 | 2026-12-03 | K2 | 通过（风险分级与审批等待） |
+| K2-002 | 2026-12-03 | K2 | 通过（调度语义、取消传播、触发器） |
+| K3-001 | 2026-12-03 | K3 | 通过（span、metrics、trace 关联） |
+| K3-002 | 2026-12-03 | K3 | 通过（远程 MCP 传输） |
+| K3-003 | 2026-12-03 | K3 | 通过（本地两进程压测） |
+| A1-001 | 2026-12-03 | A1 | 通过（类型化文件工具） |
+| A1-002 | 2026-12-03 | A1 | 通过（准入与背压） |
+| A1-003 | 2026-12-03 | A1 | 通过（BM25 skill 选择） |
+| A2-002 | 2026-12-03 | A2 | 通过（harness 版本 fail-closed） |
+| A2-001 | 2026-12-03 | A2 | 通过（渲染输入落事件） |
+| SSE-001 | 2026-12-03 | API | 通过（任务事件 SSE 断点续传） |
+| O-003 | 2026-12-03 | O | 通过（事件 payload 脱敏与截断） |
+| O-001 | 2026-12-03 | O | 通过（投递回执作为一等事件） |
+| O-002 | 2026-12-03 | O | 通过（计划级审批对象） |
+| O-004 | 2026-12-03 | O | 通过（工作区三流目录） |
+| P0-4 | 2026-12-03 | D12 | 通过（单任务 31 分钟，1880.9s） |
+| P1-RBAC | 2026-12-03 | P1 | 通过（五角色 × 七动作、五类判定点、持久化授权） |
+| P1-DEEPEVAL | 2026-12-03 | P1 | 通过（语义评分器，fake judge；真实 judge 未跑） |
+| AUDIT-001 | 2026-12-03 | 文档 | 通过（文档与实现一致性复核） |
 
 ## BASE-001 · Python 3.12 基线验证
 
@@ -455,29 +478,20 @@
 
 结论：SSE-001 成立。事件流具备了断线重连的 API 入口；当前是数据库轮询，控制台切换与高并发推送仍未做。
 
-## A2-001 · 渲染输入落事件
+## A2-001 · 渲染输入落事件（合并记录）
 
-日期：2026-12-03｜代码：`domain/enums.py`、`domain/reducer.py`、`harness/context.py`、`execution/runner.py`、`core/config.py`、`execution/daemon.py`
+日期：2026-12-03｜代码：`domain/enums.py`、`domain/reducer.py`、`harness/context.py`、`execution/runner.py`、`harness/dispatcher.py`、`core/config.py`、`execution/daemon.py`
 
-- `ContextBuilder` 输出 `render_hash`/`prompt_chars`/`omitted_steps`/`tools_fingerprint`/`tool_count`；`PROMPT_RENDERED` 在 `model.invoke` 前提交。
-- `PROMPT_RENDER_MODE` 支持 `artifact`、`inline`、`hash`；事件只推进流位置，不进入 `TaskState`，`model_calls` 与预算不变。
-- 修复：提交 `PROMPT_RENDERED` 后本地 `state` 未推进 `last_event_seq`，导致下一步被 reducer 判为缺口；现在提交后立即 `apply` 该事件。
-- 新增 6 项用例（unit 5、integration 1），覆盖确定性哈希、省略计数、状态哈希不变、Artifact 字节回读、事件顺序与重放。
-- 全量（独立库）：`346 passed, 1 skipped`；ruff 干净。
+> 本条合并了两个并行会话各自追加的 A2-001 记录（原先重复两条，计数分别为 346 与 345），以下为合并后的事实口径。
 
-结论：A2-001 成立。模型看到什么也进入事件流，且不改变任务语义状态；输入侧的可重建性从“输出记录”补到“渲染输入记录”。
+- `ContextBuilder` 输出 `render_hash`/`prompt_chars`/`omitted_steps`/`tools_fingerprint`/`tool_count`；每次 `model.invoke` 前提交一条 `PROMPT_RENDERED`，顺序在 `MODEL_RESULT_COMMITTED` 之前；payload 另含 `skills`、`harness_version`、`model`、`step_seq`、`prompt_body`。
+- `PROMPT_RENDER_MODE` 支持 `artifact`、`inline`、`hash`：`artifact` 正文进内容寻址 Artifact（daemon 默认 `LocalArtifactStore(.dev/artifacts)`），`inline` 仅小 prompt，`hash` 不落正文。
+- **修复**：提交 `PROMPT_RENDERED` 后本地 `state` 未推进 `last_event_seq`，下一步会被 reducer 判为事件缺口；现在提交后立即 `apply` 该事件。
+- reducer 显式忽略该事件；`state_hash` 语义面排除 `last_event_seq`，checkpoint 单独绑定位置，因此事件不改变语义哈希、`model_calls` 与预算。
+- 同步 demo 与三处既有事件序列断言；新增 6 项用例（unit + integration 合计），覆盖确定性哈希、省略计数、状态哈希不变、Artifact 字节回读、事件顺序与重放。
+- 定向 `pytest -k "prompt_render or replay or state_hash"` 全绿（PostgreSQL 用例需 `AEGISLOOP_TEST_DATABASE_URL`，缺省时跳过）；全量（独立库）`346 passed, 1 skipped`；ruff 干净。
 
-## A2-001 · 渲染输入落事件
-
-日期：2026-12-03｜代码：`domain/enums.py`、`harness/context.py`、`harness/dispatcher.py`、`execution/runner.py`、`domain/reducer.py`、`core/config.py`、`execution/daemon.py`
-
-- 每次模型调用前提交一条 `PROMPT_RENDERED`，payload 含 prompt 哈希、字符数、省略步数、工具指纹与数量、skills、harness 版本、模型标识、step_seq 与正文引用；顺序在 `MODEL_RESULT_COMMITTED` 之前。
-- `artifact` 模式正文进内容寻址 Artifact；`inline` 仅小 prompt；`hash` 不落正文。daemon 默认使用 `LocalArtifactStore(.dev/artifacts)`。
-- reducer 显式忽略该事件；`state_hash` 语义面排除 `last_event_seq`，checkpoint 单独绑定位置，因此事件不改变语义哈希与 `model_calls`。
-- 同步 demo 与三处既有事件序列断言；新增 6 项用例（unit 4、integration 2）。
-- 定向 `pytest -k "prompt_render or replay or state_hash"` → `16 passed`；全量 `345 passed, 1 skipped`；ruff 干净。
-
-结论：A2-001 成立。模型看到的输入在调用前成为可核对事实，正文可按哈希读回；它只记账，不推进任务语义。
+结论：A2-001 成立。模型看到的输入在调用前成为可核对事实，正文可按哈希读回；它只记账，不推进任务语义，输入侧的可重建性从“输出记录”补到“渲染输入记录”。
 
 ## O-003 · 事件 payload 落账前脱敏与截断
 
@@ -559,6 +573,71 @@
 - 新增 6 项用例（unit 3、API 2、PG 1）；全量 `459 passed, 1 skipped`；ruff check 干净。
 - 边界：多实例不自动感知 DB 变更；策略表达式与审批升级链未做。
 
+## O-001 · 投递回执作为一等事件
+
+日期：2026-12-03｜代码：`domain/delivery.py`、`application/delivery.py`、`infrastructure/persistence/delivery.py`、`infrastructure/persistence/outbox.py`、`application/outbox.py`、`migrations/versions/0012_delivery_receipts.py`｜来源：`reference-open-go-work.md` O-1
+
+- `message_delivery` 表一条出站消息一行：`outbox_id`、`task_id`、`topic`、`status`、`attempts`、`attempted_at`、`delivered_at`、`last_error`、`in_reply_to`。
+- 新增 `DELIVERY_ATTEMPTED` / `DELIVERY_FAILED` 事件，落在任务流内；reducer 只推进流位置，不改 `TaskState`。
+- `OutboxDispatcher` 调用 sink 前记尝试，失败保持 pending 并记错误，成功才 confirm；`continue_on_error=True` 让同批其余消息继续投递；每次 attempt/delivered/failed 写审计，`verify_chain` 覆盖投递链。
+- 新增 2 项单元 + 1 项 PostgreSQL 用例；单任务事件序列 `TASK_CREATED → DELIVERY_ATTEMPTED → DELIVERY_FAILED → DELIVERY_ATTEMPTED`，审计链 4 条全通过。当次全量 `447 passed, 1 skipped`。
+
+结论：O-001 成立。投递从“调用了 sink”变成可追责的事件与回执行；边界是仍无真实 IM/webhook sink，回执只证明 sink 返回。
+
+## O-002 · 计划级审批对象
+
+日期：2026-12-03｜代码：`domain/plan.py`、`application/plans.py`、`infrastructure/persistence/plans.py`、`api/routes/plans.py`、`migrations/versions/0013_plan_requests.py`、`0014_event_stream_widen.py`｜来源：`reference-open-go-work.md` O-2
+
+- `PlanProposal` / `PlanStatus` + `plan_requests` 表；计划事件 `PLAN_PROPOSED` / `PLAN_APPROVED` / `PLAN_REJECTED` 写入 `task_events` 的 `plan:<id>` 流，`0014` 把流键扩到 64 字符。
+- `PlanService` 负责提出、查询、批准/拒绝与超时 sweep；审批人必须非创建人且有 `approvals:decide`；批准后控制面建一个普通 Task（`client_request_id=plan-<id>`），计划进 `DISPATCHED` 并回填 task id 与状态。
+- API `POST /v1/plans`、`GET /v1/plans/{id}`、`POST /v1/plans/{id}/decision`；daemon 接计划 sweeper，默认 TTL 900 秒，`PLAN_APPROVAL_TTL_SECONDS` 可覆盖。
+- 新增 3 项单元 + 1 项 API + 2 项 PostgreSQL 用例；当次全量 `447 passed, 1 skipped`。
+
+结论：O-002 成立。审批从工具级扩到计划级（批准“做哪几件事”）；边界是不拆多任务 DAG、无计划完成事件与 Web 审批卡。
+
+## O-004 · 工作区三流目录约定
+
+日期：2026-12-03｜代码：`infrastructure/tools/files.py`、`core/config.py`、`execution/daemon.py`｜来源：`reference-open-go-work.md` O-4
+
+- `FileTools(workspace_layout=True)` 启动创建 `uploads/`、`deliver/`、`tmp/`、`repos/` 四区且不删除已有内容；读/搜限四区，写/改限 `deliver/` 与 `tmp/`，`uploads/`/`repos/` 只读。
+- `search_files` 布局模式默认只搜 `uploads/`；越区写入返回 `read_only_zone` / `zone_required`，不再笼统 `out_of_root`。
+- daemon 由 `FILE_TOOL_WORKSPACE_LAYOUT`（默认 true）启用；旧测试显式 `False` 保持兼容。
+- 新增 11 项用例（含原 symlink/越界/大小用例保持绿）；当次全量 `447 passed, 1 skipped`。
+
+结论：O-004 成立。文件工具从“根内自由读写”变为按语义分区；边界是 `repos/` 未接 git hooks，目录语义只是工具层约束。
+
+## P1-DEEPEVAL · 语义评分器（可选依赖）
+
+日期：2026-12-03｜代码：`benchmark/graders/{dataset,deepeval,run,types}.py`、`benchmark/cases/semantic.json`｜ADR：[0005](adr/0005-deepeval-grader.md)
+
+- 评分边界独立在 `benchmark/graders/`，生产 API/worker/TaskRunner 不 import `deepeval`；单测用子进程断言 `aegisloop.execution` 未被加载。
+- `semantic.json` 固定 20 个 case，`cases_checksum` 写入 manifest；`DeepEvalJudge` 注入固定 metric 与 provider/model/temperature，缺依赖抛 `JUDGE_UNAVAILABLE` 而不是 0 分。
+- `run_semantic_suite` 三态 `SCORED` / `JUDGE_UNSTABLE` / `GRADER_ERROR`，`mean_score` 只覆盖 `SCORED`；`samples>1` 按 `unstable_threshold` 判定漂移且不计均值；每 case 存 prompt/response 哈希、token 与延迟。
+- 新增 6 项用例（20 case 与 checksum 稳定、judge 异常全记失败且均值 None、0.2/0.9 判不稳定、哈希可追溯、缺依赖、导入隔离）。
+
+结论：P1-DEEPEVAL 成立（fake judge 路径）。真实 metric 需 `pip install -e '.[grader]'` 并由 runner 注入；未跑真实 judge，故只算“评分口径与隔离”完成，不算“质量数据”完成。
+
+## AUDIT-001 · 文档与实现一致性复核
+
+日期：2026-12-03｜范围：`docs/`、两个 README、技术方案与验证记录
+
+- 以代码与测试为准复核文档口径：迁移链到 `0015`；API 实际注册 8 个 router（health、tasks、approvals、governance、benchmarks、triggers、plans、authz）；`benchmark/graders/` 与 `semantic.json` 存在；`authz_grants` 表与角色 CRUD 路由存在。
+- 修正的失真：`verification-log` 索引只到 D10-002（补 23 行）；A2-001 被两个会话各写一条（合并为一条并保留 bug 修复与两套用例计数）；缺 O-001/O-002/O-004/P1-DEEPEVAL 四条记录（补齐）。
+- 修正的失真：README 能力表仍称“角色 CRUD、持久化授权表未做”，且缺投递回执、计划审批、分区目录、payload 脱敏、语义评分五行；API 表缺 `/stream`、`/trace`、审批、触发器、计划、authz 六类端点；项目结构缺 `harness/`、`mcp/`、`web/`、`demo/`、`scripts/`、`benchmark/graders/`。
+- 修正的失真：英文 README 能力表仍停在 9 行且称“远程 MCP 未实现”（K3-002 已完成）；技术方案 §25 仍称“角色 CRUD、持久化授权表不在范围”（已由 `0015` 与 `/v1/authz/grants` 落地），且缺少 O-1/O-2/O-4/O-3 的母本段落（新增第二十六节）。
+- 修正的失真：执行手册阶段总览停在 D10；环境文档把模型接入口径写成 `DEEPSEEK_API_KEY`/`ANTHROPIC_API_KEY`（实际是 `LLM_API_KEY` 的 OpenAI 兼容中转）。
+- 复核命令与结果（独立库 `aegisloop_o3`，迁移到 `0015`）：
+
+```
+URL="postgresql+asyncpg://postgres@/aegisloop_o3?host=$PWD/.dev/pgdata"
+AEGISLOOP_TEST_DATABASE_URL="$URL" AEGISLOOP_DATABASE_URL="$URL" \
+  PYTHONPATH=src .venv/bin/python -m pytest -o addopts="" -q
+# 459 passed, 1 skipped in 23.96s
+```
+
+结论：AUDIT-001 通过。文档与代码在阶段状态、迁移链、路由、能力边界四处对齐；未发现“文档宣称已完成但代码缺失”的条目，反向缺失（代码已完成但文档未记）已按上表补齐。
+
+
 ### 规模化项评估：E2B / PTC / K2 剩余 / K3 真多机
 
 日期：2026-12-03｜文档：`docs/evidence/scale-up-assessment.md`
@@ -568,3 +647,77 @@
 - K2：事件触发器需持久化游标与 exactly-once 去重；审批升级需第二审批人、升级事件与通知 sink，均未实现。
 - K3：单机环境无法做真两机三 Worker，不伪造结果；保留 K3-003 本地两进程模拟作为替代证据。
 - 结论：本轮代码项以 O-1/O-2/O-4、DeepEval、RBAC 持久化收口；其余按门槛暂缓。
+
+
+## M-001 · 长期记忆运行时接线
+
+日期：2026-12-03｜范围：`memory/`、`application/memory.py`、`execution/runner.py`、`api/routes/memories.py`、迁移 `0016`
+
+- 复核起点：`PostgresMemoryStore` 只出现在测试；`ContextBuilder.build(memory=...)` 无生产调用；嵌入固定 8 维。D6 的“记忆已验证”只覆盖存储与生命周期。
+- 落地：每步按 `goal` 召回并先写 `MEMORY_RECALLED`（含实际注入文本、id、sha256），`PROMPT_RENDERED` 带 `memory` 摘要；`TASK_SUCCEEDED` 后按 `goal + final answer` 写一条 episodic，`(task, seq, kind)` 先查后写；嵌入失败记 `memory_unavailable` 并继续任务；`GET/DELETE /v1/memories` 只作用于本人。
+- 嵌入：`hash-v1` 确定性词法（默认，不声称语义）；`openai` 走兼容 `/embeddings`，要求真实密钥；迁移把 `vector(8)` 放宽并记录 `embedding_model` / `embedding_dim`，旧行 `legacy-8` 不参与新召回。
+- 关键不变量：重放读 `MEMORY_RECALLED` 的事件内容，不重新查库；注入前脱敏与事件落账同源，避免 prompt 与事件分叉。
+- 验证命令与结果（本地 `aegisloop`，迁移到 `0016`）：
+
+```
+URL="postgresql+asyncpg://postgres@/aegisloop?host=$PWD/.dev/pgdata"
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q
+# 472 passed, 1 skipped in 24.91s
+```
+
+- 新增用例：`test_memory_runtime.py`（3）、`test_memory_api.py`（1）、`test_embeddings.py`（2）；证据 `docs/evidence/M-001.md`。
+- 边界：默认词法相似度不等于语义质量；无向量索引、无嵌入成本计量；模型没有 `remember` 工具，记忆只由控制面派生。
+
+
+## O-006 · Harness digest 注册表
+
+日期：2026-12-03｜范围：`harness/digest.py`、`benchmark/runners/matrix.py`、`execute.py`、`live_agent.py`
+
+- 复核起点：矩阵只写 `harness_version` 字符串；H2 计划声明 memory/skills/artifact，执行器未读取（见 `benchmark-agent-audit.md`）。
+- 落地：`harness_digest()` 对 `harness/*.py` 按相对路径做 SHA-256；`HARNESS_CAPABILITIES` 固化 h1/h2；矩阵每条 run、顶层计划块、`execute` 结果与报告、`live_agent` 记录与汇总均写 digest；声明能力与注册表不一致时生成计划即失败。
+- 验证：`test_harness_digest.py`（4）、`test_benchmark_matrix.py`（3）；重新生成 `benchmark/results/matrix-plan.json`，96 条 run 均带 digest。
+- 边界：digest 证明“同一份 harness 源码”，不证明同一构建产物；不写入任务事件，也不替代 `HARNESS_VERSION_MISMATCH`。
+
+## B-001 · 矩阵统计口径（第一刀）
+
+日期：2026-12-03｜范围：`benchmark/runners/aggregate.py`、`execute.py`、`live_agent.py`
+
+- 复核起点：矩阵只有计划，没有 repeat、cell、P50/P95、tokens/成本与失败分类；live 路径只按 case 合并，重复跑会互相覆盖。
+- 落地：新增 `aggregate.py`，按 `case × model × harness` 聚合 n/状态/均分/P50/P95/tokens/cost/失败分类/run_ids；`execute.py` 与 `live_agent.py` 均支持 `--repeat`，记录墙钟延迟、usage、`quota_blocked`、`failure_kind`；报告保留每条 run 的 `run_id` 与 `raw_result_path`。
+- 口径：`mean_score` 排除额度墙；缺 usage 时 `tokens`/`cost_usd` 为 `null`，不写 0；P50/P95 用 nearest-rank。
+- 验证命令与结果：
+
+```
+PYTHONPATH=".:src" .venv/bin/python -m benchmark.runners.execute --repeat 3
+# runs=96 cells=32 completed=96 mean_score=1.0
+
+URL="postgresql+asyncpg://postgres@/aegisloop?host=$PWD/.dev/pgdata"
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q
+# 479 passed, 1 skipped in ~24.5s
+```
+
+- 新增用例：`test_benchmark_aggregate.py`（5）、`test_benchmark_live.py`（1）、`test_benchmark_runner.py` 增 1；证据 `docs/evidence/B-001.md`。
+- 边界：96 组全绿来自确定性 FakeModel，不能当模型质量；H2 仍是提示词差异，第二/三刀未启动；真实模型未重跑。
+
+## B-001 · H2 真实化（第二刀）
+
+日期：2026-12-03｜范围：`benchmark/runners/live_agent.py`、`tests/unit/test_benchmark_live.py`、`tests/unit/test_live_agent.py`
+
+- 复核起点：H1/H2 只差两句提示词；记忆/技能/审批是假 handler；`read_large_dataset` 永远返回 artifact_uri。
+- 落地：`features` 驱动工具裁剪、`ContextBuilder`、`MemoryService` 召回、`SkillSelector` 选择、Artifact 外置分叉与高风险审批事件；评分改看 `MEMORY_RECALLED`/`SKILL_SELECTED`/`APPROVAL_REQUESTED`。
+- 验证命令与结果：
+
+```
+PYTHONPATH=src .venv/bin/python -m pytest -o addopts="" -q tests/unit/test_benchmark_live.py tests/unit/test_live_agent.py
+# 9 passed
+
+URL="postgresql+asyncpg://postgres@/aegisloop?host=$PWD/.dev/pgdata"
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q
+# 483 passed, 1 skipped in ~23.5s
+```
+
+- 新增用例：`test_benchmark_live.py` +4（记忆、技能、审批、Artifact）；`test_live_agent.py` 的未暴露工具期望改为 0.5。
+- 边界：脚本化模型只证明能力开关产生事件与评分差异，不证明真实模型收益；`write_memory` 仍是合成工具；`live_agent` 仍非 `TaskRunner`。

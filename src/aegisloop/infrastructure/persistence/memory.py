@@ -22,7 +22,8 @@ def from_vector(text: str) -> tuple[float, ...]:
 _COLUMNS = """
     id, tenant_id, user_id, kind, content, visibility, memory_scope,
     source_task_id, source_event_seq, confidence, created_at,
-    supersedes, superseded_by, deleted_at, embedding::text AS embedding_text
+    supersedes, superseded_by, deleted_at, embedding_model, embedding_dim,
+    embedding::text AS embedding_text
 """
 
 
@@ -41,6 +42,8 @@ def _to_record(row: Any) -> MemoryRecord:
         created_at=row["created_at"],
         supersedes=row["supersedes"],
         embedding=from_vector(row["embedding_text"]),
+        embedding_model=row["embedding_model"],
+        embedding_dim=int(row["embedding_dim"]),
         superseded_by=row["superseded_by"],
         deleted_at=row["deleted_at"],
     )
@@ -74,11 +77,11 @@ class PostgresMemoryStore:
                     INSERT INTO memory_records
                         (id, tenant_id, user_id, kind, content, visibility, memory_scope,
                          source_task_id, source_event_seq, confidence, supersedes, created_at,
-                         embedding)
+                         embedding, embedding_model, embedding_dim)
                     VALUES
                         (:id, :tenant, :user, :kind, :content, :visibility, :scope,
                          :task, :seq, :confidence, :supersedes, :created_at,
-                         CAST(:embedding AS vector))
+                         CAST(:embedding AS vector), :embedding_model, :embedding_dim)
                     """
                 ),
                 {
@@ -95,6 +98,8 @@ class PostgresMemoryStore:
                     "supersedes": record.supersedes,
                     "created_at": record.created_at,
                     "embedding": to_vector(record.embedding),
+                    "embedding_model": record.embedding_model,
+                    "embedding_dim": record.embedding_dim,
                 },
             )
         return record
@@ -106,6 +111,8 @@ class PostgresMemoryStore:
             "AND deleted_at IS NULL AND superseded_by IS NULL "
             "AND (:kind = '' OR kind = :kind) "
             "AND (:scope = '' OR memory_scope = :scope) "
+            "AND (:model = '' OR embedding_model = :model) "
+            "AND (:dim = 0 OR embedding_dim = :dim) "
             "ORDER BY embedding <-> CAST(:query AS vector) "
             "LIMIT :limit"
         )
@@ -118,6 +125,8 @@ class PostgresMemoryStore:
                         "user": identity.user_id,
                         "kind": query.kind or "",
                         "scope": query.memory_scope or "",
+                        "model": query.embedding_model or "",
+                        "dim": query.embedding_dim or 0,
                         "query": to_vector(query.embedding),
                         "limit": query.limit,
                     },
@@ -136,6 +145,59 @@ class PostgresMemoryStore:
                             "AND deleted_at IS NULL"
                         ),
                         {"id": memory_id, "tenant": identity.tenant_id, "user": identity.user_id},
+                    )
+                )
+                .mappings()
+                .first()
+            )
+            return None if row is None else _to_record(row)
+
+    async def list_for(self, identity: IdentityContext, *, limit: int = 50) -> list[MemoryRecord]:
+        sql = sa.text(
+            f"SELECT {_COLUMNS} FROM memory_records "
+            "WHERE tenant_id = :tenant AND user_id = :user "
+            "AND deleted_at IS NULL AND superseded_by IS NULL "
+            "ORDER BY created_at DESC LIMIT :limit"
+        )
+        async with self._sessions() as session:
+            rows = (
+                await session.execute(
+                    sql,
+                    {
+                        "tenant": identity.tenant_id,
+                        "user": identity.user_id,
+                        "limit": limit,
+                    },
+                )
+            ).mappings()
+            return [_to_record(row) for row in rows]
+
+    async def find_by_source(
+        self,
+        identity: IdentityContext,
+        *,
+        task_id: str,
+        event_seq: int,
+        kind: str,
+    ) -> MemoryRecord | None:
+        sql = sa.text(
+            f"SELECT {_COLUMNS} FROM memory_records "
+            "WHERE tenant_id = :tenant AND user_id = :user "
+            "AND source_task_id = :task AND source_event_seq = :seq "
+            "AND kind = :kind AND deleted_at IS NULL AND superseded_by IS NULL LIMIT 1"
+        )
+        async with self._sessions() as session:
+            row = (
+                (
+                    await session.execute(
+                        sql,
+                        {
+                            "tenant": identity.tenant_id,
+                            "user": identity.user_id,
+                            "task": task_id,
+                            "seq": event_seq,
+                            "kind": kind,
+                        },
                     )
                 )
                 .mappings()

@@ -27,7 +27,19 @@
 | D7 | 权限、审批与安全审计 | VERIFIED | D7-001 |
 | D8 | Benchmark 与可观测 | VERIFIED | D8-001 |
 | D9 | 通用端到端演示 | VERIFIED | D9-001 |
-| D10 | 30min+ 长稳与公开发布门禁 | VERIFIED | D10-001 |
+| D10 | 30min+ 长稳与公开发布门禁 | VERIFIED | D10-001、D10-002 |
+| D11–D12 | P0 加固与单任务 30 分钟 | VERIFIED | D11-001、D12-001、P0-4 |
+| K1 | 内核地基：租户、配额、计量、审计链 | DONE | K1-001 |
+| K2 | 风险分级、审批等待、调度与触发器 | DONE（事件触发器、审批升级暂缓） | K2-001、K2-002 |
+| K3 | 可观测、远程 MCP、本地两进程压测 | DONE | K3-001～K3-003 |
+| L2 | Harness 接线 | DONE | L2-001 |
+| A1 | 文件工具、准入背压、BM25 选择 | DONE | A1-001～A1-003 |
+| A2 | 渲染输入落事件、harness 版本 fail-closed | DONE | A2-001、A2-002 |
+| O | 投递回执、计划审批、payload 脱敏、分区目录 | DONE（O-1～O-4） | O-001～O-004 |
+| P1 | RBAC-lite 与 DeepEval 评分器 | DONE（RBAC 含持久化授权；DeepEval 仅 fake judge） | P1-RBAC、P1-DEEPEVAL |
+| API | SSE 断点续传 | DONE | SSE-001 |
+
+> D10 之后的阶段不再“逐阶段推进”，而是按 roadmap 的四个方向收口：长任务证据、输入/输出可重建、授权与治理、评测与规模化评估。改代码前先看 roadmap 与 `reference-open-go-work.md` 的状态列，避免重复实现已完成项。
 
 ## E0 · 环境与基线
 

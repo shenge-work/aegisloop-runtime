@@ -43,6 +43,18 @@ def test_report_never_counts_planned_as_success():
     assert "PLANNED" not in str(report)
 
 
+def test_repeat_is_aggregated_into_case_cells():
+    runs = _plan(repetitions=2)
+    payload = asyncio.run(execute_plan(runs, commit="test-commit"))
+    report = build_report(payload, planned_total=len(build_matrix(repetitions=3)))
+
+    assert len(payload["results"]) == len(CORE_CASES) * 2
+    assert len(report["cells"]) == len(CORE_CASES)
+    assert all(cell["n"] == 2 for cell in report["cells"])
+    assert all(cell["mean_score"] is not None for cell in report["cells"])
+    assert all(len(cell["run_ids"]) == 2 for cell in report["cells"])
+
+
 def test_platform_failure_keeps_raw_results():
     payload = asyncio.run(execute_plan(_plan(repetitions=1), commit="test-commit"))
     before = payload["results"][0]["raw"]

@@ -169,6 +169,34 @@ class UsageResponse(BaseModel):
     cost_micros: int
 
 
+class MemoryResponse(BaseModel):
+    id: str
+    kind: str
+    content: str
+    visibility: str
+    memory_scope: str
+    source_task_id: str
+    source_event_seq: int
+    confidence: float
+    created_at: datetime
+    superseded_by: str | None
+
+    @classmethod
+    def from_domain(cls, record) -> "MemoryResponse":
+        return cls(
+            id=record.id,
+            kind=record.kind,
+            content=record.content,
+            visibility=record.visibility,
+            memory_scope=record.memory_scope,
+            source_task_id=record.source_task_id,
+            source_event_seq=record.source_event_seq,
+            confidence=record.confidence,
+            created_at=record.created_at,
+            superseded_by=record.superseded_by,
+        )
+
+
 class AuditEntryResponse(BaseModel):
     id: str
     tenant_id: str

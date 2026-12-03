@@ -8,6 +8,7 @@ import httpx
 
 from aegisloop.application.approvals import ApprovalService
 from aegisloop.application.delivery import DeliveryRecorder
+from aegisloop.application.memory import MemoryService
 from aegisloop.application.metering import MeteringService
 from aegisloop.application.outbox import OutboxDispatcher
 from aegisloop.application.plans import PlanService
@@ -24,6 +25,7 @@ from aegisloop.execution.runner import TaskRunner
 from aegisloop.execution.trigger_scheduler import TriggerScheduler
 from aegisloop.harness.dispatcher import ToolDispatcher
 from aegisloop.infrastructure.artifacts import LocalArtifactStore
+from aegisloop.infrastructure.models.embeddings import build_embedding_provider
 from aegisloop.infrastructure.models.fake import FakeModelProvider, FakeToolCallingProvider
 from aegisloop.infrastructure.models.openai_compat import OpenAICompatibleProvider
 from aegisloop.infrastructure.persistence.approval_resume import PostgresApprovalResumer
@@ -36,6 +38,7 @@ from aegisloop.infrastructure.persistence.kernel import (
     PostgresQuotaCounter,
     PostgresTenantStore,
 )
+from aegisloop.infrastructure.persistence.memory import PostgresMemoryStore
 from aegisloop.infrastructure.persistence.outbox import PostgresOutboxStore
 from aegisloop.infrastructure.persistence.plans import PostgresPlanStore
 from aegisloop.infrastructure.persistence.postgres import PostgresDatabase
@@ -153,6 +156,18 @@ async def run_daemon(settings: Settings, stop: asyncio.Event | None = None) -> N
         ToolExecutor(PostgresToolInvocationStore(database.sessionmaker)),
         audit,
     )
+    memory = MemoryService(
+        PostgresMemoryStore(database.sessionmaker),
+        build_embedding_provider(
+            provider=settings.embedding_provider,
+            model=settings.embedding_model,
+            dim=settings.embedding_dim,
+            base_url=settings.embedding_base_url,
+            api_key=settings.embedding_api_key,
+            timeout_seconds=settings.embedding_timeout_seconds,
+            proxy=settings.llm_proxy,
+        ),
+    )
     dispatcher = ToolDispatcher(gateway, registry=registry, access=access, telemetry=telemetry)
     model_gate = (
         asyncio.Semaphore(settings.model_concurrency) if settings.model_concurrency else None
@@ -194,6 +209,9 @@ async def run_daemon(settings: Settings, stop: asyncio.Event | None = None) -> N
         skill_selector=skill_selector,
         skill_manifests=list(skill_manifests),
         skill_publisher=skill_catalog.publisher,
+        memory=memory,
+        memory_limit=settings.memory_recall_limit,
+        memory_context_max_chars=settings.memory_context_max_chars,
         registered_harness_versions=list(settings.harness_versions),
         artifacts=LocalArtifactStore(Path(settings.artifact_dir)),
         prompt_render_mode=settings.prompt_render_mode,

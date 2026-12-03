@@ -244,6 +244,7 @@ def apply(state: TaskState, event: TaskEvent) -> TaskState:
     if event.event_type in (
         EventType.CHECKPOINT_WRITTEN,
         EventType.PROMPT_RENDERED,
+        EventType.MEMORY_RECALLED,
         EventType.AUTHZ_DECISION,
         EventType.DELIVERY_ATTEMPTED,
         EventType.DELIVERY_FAILED,

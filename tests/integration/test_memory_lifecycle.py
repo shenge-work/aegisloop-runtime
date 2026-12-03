@@ -1,6 +1,7 @@
 """Memory lifecycle: recall, supersede and forget across two backends."""
 
 import os
+from dataclasses import replace
 from uuid import uuid4
 
 import pytest
@@ -151,6 +152,17 @@ async def test_gate_rejects_low_confidence_and_missing_source(store) -> None:
             ),
             identity,
         )
+
+
+async def test_gate_enforces_the_records_own_dimension() -> None:
+    identity = _identity()
+    GATE.check(_record(), identity)
+
+    wide = replace(_record(), embedding=_vector(0, dim=16), embedding_dim=16)
+    GATE.check(wide, identity)
+
+    with pytest.raises(MemoryRejected):
+        GATE.check(replace(wide, embedding=_vector(0, dim=8)), identity)
 
 
 async def test_supersede_of_another_users_memory_is_refused(store) -> None:

@@ -24,7 +24,7 @@ matrix:
 
 # Deterministic calibration run: proves the pipeline, not model quality.
 benchmark:
-	PYTHONPATH=src:. $(PY) -m benchmark.runners.execute --repetitions 1
+	PYTHONPATH=src:. $(PY) -m benchmark.runners.execute --repeat 3
 
 # Real model through an OpenAI-compatible relay. Needs LLM_API_KEY.
 check-provider:

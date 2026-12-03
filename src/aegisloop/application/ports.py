@@ -216,6 +216,19 @@ class MemoryStore(Protocol):
 
     async def get(self, memory_id: str, identity: IdentityContext) -> MemoryRecord | None: ...
 
+    async def list_for(
+        self, identity: IdentityContext, *, limit: int = 50
+    ) -> list[MemoryRecord]: ...
+
+    async def find_by_source(
+        self,
+        identity: IdentityContext,
+        *,
+        task_id: str,
+        event_seq: int,
+        kind: str,
+    ) -> MemoryRecord | None: ...
+
     async def forget(
         self, memory_id: str, identity: IdentityContext, *, now: datetime | None = None
     ) -> None: ...

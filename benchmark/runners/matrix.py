@@ -3,6 +3,11 @@ import hashlib
 import json
 from pathlib import Path
 
+from aegisloop.harness.digest import (
+    HARNESS_CAPABILITIES,
+    capabilities_match,
+    harness_digest,
+)
 from benchmark.cases.core import CORE_CASES
 
 DATASET_VERSION = "core-v1"
@@ -35,6 +40,13 @@ HARNESSES = (
 def build_matrix(repetitions: int = 3) -> list[dict]:
     if repetitions < 1:
         raise ValueError("repetitions must be positive")
+    digest = harness_digest()
+    for harness in HARNESSES:
+        version = harness["harness_version"]
+        if version not in HARNESS_CAPABILITIES:
+            raise ValueError(f"unknown harness version {version!r}")
+        if not capabilities_match(version, harness["features"]):
+            raise ValueError(f"declared features for {version} do not match the harness registry")
     runs = []
     for case in CORE_CASES:
         for model in MODELS:
@@ -55,6 +67,7 @@ def build_matrix(repetitions: int = 3) -> list[dict]:
                             "repeat_index": repeat_index,
                             **model,
                             **harness,
+                            "harness_digest": digest,
                             "provider_native_tools": False,
                             "tool_gateway": "default",
                             "budget": {"max_tokens": 60_000, "max_tool_calls": 20},
@@ -68,6 +81,13 @@ def write_plan(output: Path, repetitions: int = 3) -> dict:
     payload = {
         "schema_version": 1,
         "dataset_version": DATASET_VERSION,
+        "harness": {
+            harness["harness_version"]: {
+                "digest": harness_digest(),
+                "capabilities": harness["features"],
+            }
+            for harness in HARNESSES
+        },
         "run_count": len(runs),
         "runs": runs,
     }

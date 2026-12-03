@@ -2,7 +2,7 @@
 
 > 文档角色：项目唯一技术方案母本。自主设计文档为唯一主线，历史开源改造方案不再指导实现。
 >
-> 同步基线：自主设计文档 revision 37；2026-12-03 纳入内核校准（第十三节）、执行内核接线（第十四节）、风险分级审批（第十五节）、调度/触发器（第十六节）、可观测性（第十七节）、远程 MCP 传输（第十八节）、本地两进程压测（第十九节）、类型化文件工具（第二十节）、准入背压（第二十一节）、BM25 skill 选择（第二十二节）、渲染输入落事件（第二十三节）与 harness 版本 fail-closed（第二十四节）。后续涉及架构语义、范围或验收标准的变化，必须同步更新本文、执行手册与验证记录。
+> 同步基线：自主设计文档 revision 38；2026-12-03 纳入内核校准（第十三节）、执行内核接线（第十四节）、风险分级审批（第十五节）、调度/触发器（第十六节）、可观测性（第十七节）、远程 MCP 传输（第十八节）、本地两进程压测（第十九节）、类型化文件工具（第二十节）、准入背压（第二十一节）、BM25 skill 选择（第二十二节）、渲染输入落事件（第二十三节）、harness 版本 fail-closed（第二十四节）、RBAC-lite 收口（第二十五节）与生态吸收 P0 落地（第二十六节）。后续涉及架构语义、范围或验收标准的变化，必须同步更新本文、执行手册与验证记录。
 >
 > 定位：不把 Agno、LangGraph、Temporal 等框架作为 Runtime 代码底座，自主实现任务调度、状态持久化、故障恢复、工具治理、长期记忆、权限隔离与 Benchmark；仅使用 PostgreSQL、对象存储、向量索引、MCP SDK 和模型 SDK 等通用基础设施。
 
@@ -1371,4 +1371,103 @@ API 与触发器在创建时对 `harness_version` 做一次白名单校验，不
 
 ## 二十五、P1 RBAC-lite 收口（2026-12-03）
 
-`AUTHZ_DECISION` 任务事件、固定角色继承、`AUTHZ_TENANT_ROLE_MAP` 租户授权、OIDC group 映射、`/v1/authz/me` 与 `/v1/authz/roles` 已实现。成功读取不写任务事件，避免 SSE 轮询放大；`shadow` 放行但审计底层 deny；工具每次实际调用写 allow/deny 审计。角色 CRUD、持久化授权表与策略表达式仍不在 rbac-lite-v1 范围。
+`AUTHZ_DECISION` 任务事件、固定角色继承、`AUTHZ_TENANT_ROLE_MAP` 租户授权、OIDC group 映射、`/v1/authz/me` 与 `/v1/authz/roles` 已实现。成功读取不写任务事件，避免 SSE 轮询放大；`shadow` 放行但审计底层 deny；工具每次实际调用写 allow/deny 审计。
+
+2026-12-03 追补：原先排除在 rbac-lite-v1 之外的**角色 CRUD 与持久化授权表已落地**——`authz_grants` 表（迁移 `0015_authz_grants`）、`RoleGrantService`（同租户 owner + `audit:read` 才能写入，未知角色 409、撤销不存在 404）、`GET/POST/DELETE /v1/authz/grants`，以及启动与写入后的快照刷新。仍不做策略表达式、审批升级链与多实例授权变更的自动感知。
+
+## 二十六、生态吸收 P0 落地（O-1/O-2/O-3/O-4，2026-12-03）
+
+依据 [ADR 0003](adr/0003-ecosystem-adoption.md) 与 [reference-open-go-work.md](reference-open-go-work.md)。四条都只加记账与边界，不改任务语义：任何新增事件都不进 `TaskState`，`state_hash` 与既有基线哈希不变。
+
+### 26.1 投递回执（O-1）
+
+`message_delivery` 表一条出站消息一行（`outbox_id`、`task_id`、`topic`、`status`、`attempts`、`attempted_at`、`delivered_at`、`last_error`、`in_reply_to`），迁移 `0012_delivery_receipts`。`OutboxDispatcher` 在调用 sink 前写 `DELIVERY_ATTEMPTED`，失败写 `DELIVERY_FAILED` 并保持 pending，成功才 confirm 并转 `DELIVERED`；每次尝试都写审计，`verify_chain` 覆盖投递链。`continue_on_error=True` 让同批其余消息继续投递。设计取舍：回执证明的是“sink 返回”，不是第三方真正送达；没有消息流水表，`in_reply_to` 只保字段。
+
+### 26.2 计划级审批（O-2）
+
+`PlanProposal` / `PlanStatus` + `plan_requests` 表（迁移 `0013_plans`）。计划事件 `PLAN_PROPOSED` / `PLAN_APPROVED` / `PLAN_REJECTED` 写入同一个 `task_events` 表的 `plan:<id>` 流，因此 `0014_event_stream_widen` 把流键放宽到 64 字符——事件存储仍只有一个，不为计划再开一张表。审批人与创建人必须不同且持 `approvals:decide`；批准后由控制面创建一个普通 Task（`client_request_id=plan-<id>`），计划转 `DISPATCHED` 并回填 task id 与状态；未处理计划由 sweeper 按 `PLAN_APPROVAL_TTL_SECONDS`（默认 900 秒）过期。不拆多任务 DAG，不新增“计划完成”事件：完成度从被派发任务的状态读取。
+
+### 26.3 事件 payload 脱敏与截断（O-3）
+
+`domain/redaction.py` 在 `EventStore.append` 构造 `TaskEvent` 之前清洗，写入方返回、状态机消费与重放读回的是同一份 payload，因此运行态与重放态不会分叉。规则覆盖私钥整段、`sk-*`、`gh[pousr]_*`、`xox[abprs]-*`、`AKIA/ASIA*`、`LTAI*`、`Bearer <token>`、`*_API_KEY/*_SECRET/*_TOKEN/password` 键值与 `postgres|mysql|mongo|redis` 连接串口令，命中替换为 `***REDACTED***`。单条上限 `EVENT_PAYLOAD_MAX_BYTES`（默认 262144，最小 1024）；超限时截断最长字符串叶子并写 `...[truncated: original N chars]`，字典键与列表长度保留。清洗确定性且幂等。取舍：审计表与 OTel span 属性未纳入；不做历史事件回填，因为 append-only 不允许原地改写。
+
+### 26.4 工作区三流目录（O-4）
+
+`FileTools(workspace_layout=True)` 启动时创建 `uploads/`（只读输入）、`deliver/`（交付物）、`tmp/`（草稿）、`repos/`（只读仓库）四区且不删除已有内容。读/搜限四区内，写/改只允许 `deliver` 与 `tmp`；越区返回 `read_only_zone` 或 `zone_required`，不再用笼统的 `out_of_root`。`search_files` 默认只搜 `uploads/`。生产 daemon 由 `FILE_TOOL_WORKSPACE_LAYOUT`（默认 true）启用。取舍：分区是工具层约束，不是操作系统级隔离；`repos/` 未接 git 初始化与 hooks。
+
+### 26.5 验收与证据
+
+`tests` 新增 O-1（2 unit + 1 PG）、O-2（3 unit + 1 API + 2 PG）、O-3（23 unit + 1 PG）、O-4（11 unit）用例；每条的证据分别在 `docs/evidence/O-001.md`～`O-004.md`，`verification-log.md` 有对应记录与 `AUDIT-001` 复核结论。
+
+## 二十七、长期记忆接线（M-001，2026-12-03）
+
+背景：记忆的存储、写入门槛、冲突更新与遗忘墓碑在 D6 已完成，但生产路径没有调用者——`PostgresMemoryStore` 只出现在测试里，`ContextBuilder.build(memory=...)` 是死参数，嵌入向量固定 8 维。本节把记忆变成运行时能力，同时保持三条不变量。
+
+### 27.1 写入：控制面派生，不给模型记忆动词
+
+模型不获得 `remember` 工具。唯一的写入来源是任务终态：`TASK_SUCCEEDED` 提交后，runner 用 `goal + final answer` 生成一条 `kind=episodic`、`confidence=0.6` 的记忆，`source_task_id` 与 `source_event_seq` 指向成功事件。写失败只记日志，不回头改写任务状态；同一 `(tenant, user, task, seq, kind)` 先查后写，重复执行返回既有记录。这样记忆是“事件的可重建投影”，而不是模型的一次副作用。
+
+### 27.2 召回：每步一次，先预过滤再排序
+
+每次模型调用前按 `goal` 生成查询向量，`PostgresMemoryStore` 先按 `tenant_id + user_id + embedding_model` 过滤，再按距离排序取前 `MEMORY_RECALL_LIMIT`（默认 3）。注入内容按 `MEMORY_CONTEXT_MAX_CHARS`（默认 2000）截断，截断发生在“进入事件”之前，因此事件与 prompt 永远是同一份字节。嵌入失败（超时、维度不符、无密钥）走 `MemoryUnavailable`：任务继续，事件记 `error=memory_unavailable`，不把记忆故障当成任务失败。
+
+### 27.3 钉版：`MEMORY_RECALLED` 先于 `PROMPT_RENDERED`
+
+新增 `MEMORY_RECALLED` 事件（决策见 [ADR 0006](adr/0006-memory-recall.md)），payload 含 `step_seq`、`query_sha256`、`embedding_model`、`embedding_dim`、`items[]`（id、内容 sha256、实际注入文本）与 `chars`。它只推进流位置，不进 `TaskState`，与 `PROMPT_RENDERED` 同类。`PROMPT_RENDERED` 的 payload 增加 `memory` 摘要（ids、count、chars、`sha256`）。重放时读取事件里的文本，不重新查库；否则同一前缀会因记忆库变化渲染出不同哈希，A2 的契约当场失效。内容在注入前过 `redact_text`，事件落账前还会经过 payload 脱敏，二者作用于同一字符串，不会出现“prompt 有密钥、事件被替换”的分叉。
+
+### 27.4 嵌入：模型名与维度随行
+
+`memory_records` 迁移 `0016_memory_embedding` 把 `vector(8)` 放宽为无维度 `vector`，新增 `embedding_model`、`embedding_dim`；旧行保留 `legacy-8`，新查询按模型名过滤，因此切换嵌入模型不会把两个向量空间混在一起。默认 `hash-v1` 是确定性词法嵌入（英文词 + 中文单字/二元组哈希到桶），只用于测试与本地演示，不声称语义质量；`EMBEDDING_PROVIDER=openai` 走兼容 `/embeddings`，要求真实密钥。API 只提供 `GET /v1/memories` 与 `DELETE /v1/memories/{id}`，写入仍归控制面。
+
+### 27.5 验收与证据
+
+- `tests/integration/test_memory_runtime.py`：召回事件先于渲染事件、`PROMPT_RENDERED.memory.ids` 与召回项一致、按事件重建的渲染哈希等于记录哈希、终态写入一条 episodic、跨租户召回为空、遗忘后列表消失。
+- `tests/integration/test_memory_api.py`：未认证 401、列表只含本人、删除 204、重复删除 404。
+- `tests/unit/test_embeddings.py`：确定性、归一化、共享词相似度高于无关文本。
+- 既有 459 条用例全绿；新增 13 条后 `472 passed, 1 skipped`。证据 `docs/evidence/M-001.md`。
+
+### 27.6 本阶段未做
+
+不做模型主动 `remember` 工具（需要把身份传进 MCP handler，另开一项）；不做向量索引与嵌入成本核算；不做记忆抽取模型与冲突合并策略；不做跨租户共享记忆。检索质量只在词法层面验证，真实语义召回需 `openai` 模式与人工抽样。
+
+## 二十八、Harness digest（O-6，2026-12-03）
+
+`harness_version` 字符串无法证明两次跑批用了同一份代码。`harness/digest.py` 定义“版本 → 源码树哈希 → 能力声明”：`harness_digest()` 对 `harness/` 下所有 `*.py` 按相对路径排序后做 SHA-256；`HARNESS_CAPABILITIES` 固化 `h1-basic-v1`（无记忆/技能/外置/审批）与 `h2-enhanced-v1`（全开）。矩阵生成时校验声明特性必须在注册表中且一致——H2 再声明 `memory=true` 而执行器不读，会在生成计划时直接报错，而不是跑完才被发现。
+
+`benchmark/runners/matrix.py` 的每条 run 与顶层 `harness` 块写入 digest；`execute.py` 的结果与报告、`live_agent.py` 的单用例与汇总也带 digest。运行时 `HARNESS_VERSION_MISMATCH` 的 fail-closed 行为不变；digest 只回答“可比性”，不替代版本注册。
+
+验收：`tests/unit/test_harness_digest.py` 覆盖稳定性、源码变化、未知版本与特性漂移；`test_benchmark_matrix.py` 断言 96 条 run 的 digest 一致且计划块含能力声明。证据 `docs/evidence/O-006.md`。本阶段不做 digest 签名、不做跨机器构建复现，也不把 digest 写进任务事件。
+
+## 二十九、基准矩阵统计（B-001 第一刀，2026-12-03）
+
+矩阵此前只有计划：`live_agent` 按 case 覆盖结果，没有重复、cell、P50/P95、tokens/成本与失败分类。本轮先把统计口径做对，避免把“提示词差异”当成“Harness 收益”。
+
+`benchmark/runners/aggregate.py` 以 `case × requested_model × harness_version` 为 cell，输出 `n`、`completed/incomplete/failed`、`scored`、`quota_blocked`、`mean_score`、nearest-rank `P50/P95` 墙钟延迟、`tokens`/`cost_usd`、`failure_kinds` 与 `run_ids`。`mean_score` 只统计有分数且未被额度墙阻塞的 run；没有 usage 的 provider 写 `null`，不写 0。报告 `runs[]` 保留每条 `run_id`、状态、得分、延迟、tokens、成本与 `raw_result_path`，报告本身写 `result_path`。
+
+`execute.py` 与 `live_agent.py` 都支持 `--repeat`；`live_agent` 还累计每次模型调用的 usage/`cost_micros`，并给每条结果写 `quota_blocked`、`failure_kind`、`latency_ms`。`--merge` 以 `(case_id, repeat_index)` 为键，重复跑不再互相覆盖。`execute.py` 额外写 `benchmark/reports/matrix-report.json`。
+
+验收：`test_benchmark_aggregate.py`（5）、`test_benchmark_live.py`（1）、`test_benchmark_runner.py` 增 1；确定性 FakeModel `--repeat 3` 跑出 96 runs / 32 cells，全部 cell n=3、均分 1.0；全量 `479 passed, 1 skipped`。证据 `docs/evidence/B-001.md`。边界：FakeModel 全绿不是模型质量；H2 真实化（第二刀）与单一路径（第三刀）未启动；真实模型未重跑。
+
+## 三十、H2 真实化（B-001 第二刀，2026-12-03）
+
+第二刀解决的是“H1/H2 只有提示词差异”：`live_agent.py` 从 `features` 读开关，H1/H2 的工具集、上下文、记忆、技能、Artifact 与审批路径都不同。
+
+### 30.1 工具集由 features 裁剪
+
+`visible_tools(case, features)` 不再原样使用 `case.tools`。记忆与技能在 H2 是 harness 能力，因此 `recall_memory`、`search_skills`、`load_skill`、`request_approval` 不再作为模型动词暴露；`write_memory` 只在 H2 的冲突用例保留为合成工具。H1 关闭记忆时，`recall_memory`/`write_memory` 一并消失。这样 H1 不能靠“模型自己调记忆工具”追上 H2，评分也不再数这些工具调用。
+
+### 30.2 真实 ContextBuilder 与运行时能力
+
+每次模型调用前：H2 用 `MemoryService.recall(goal)` 召回，提交 `MEMORY_RECALLED`（含实际注入文本、id、sha256、模型/维度），再把记忆文本传给 `ContextBuilder.build(...)`；技能由 `SkillSelector.select(goal, manifests)` 选一次，提交 `SKILL_SELECTED`，技能正文由 `ContextBuilder` 注入；所以 `PROMPT_RENDERED` 同时带 `prompt_sha256`、`tool_count`、`memory` 摘要与 `skills` 列表。H1 不产生这些事件，`tool_count` 也因工具裁剪而更少。
+
+`read_large_dataset` 的 handler 按 `artifact_offload` 开关分叉：H2 返回 preview + `mem://`，H1 返回全文、不产生 URI。`sensitive_write` 的 descriptor 在 H2 标为 high，`ToolAccessController.assess` 返回 `APPROVE` 后提交 `APPROVAL_REQUESTED`，脚本化审批人提交 `APPROVAL_DECIDED(approved=true)`，状态回到 `RUNNING` 后执行；H1 的同一工具标为 low，直接执行、没有审批事件。
+
+### 30.3 评分改为看事件
+
+`preference-recall` 看 `MEMORY_RECALLED`（有 items）与最终答案是否含结论；`skill-selection` 看 `SKILL_SELECTED` 是否含 `report-writer`；`approval-resume` 看 `APPROVAL_REQUESTED` 与 `sensitive_write` 是否执行；`large-tool-result` 的引用检查接受 `artifact:<16+ hex>` 或 `mem://`，不再被 `artifact:none` 蒙混。所有 event 都从已提交的流里重新读取，不从 worker 内存推断。
+
+### 30.4 验收与边界
+
+- `test_benchmark_live.py` 新增 4 条 H1/H2 差异用例；`test_live_agent.py` 的未暴露工具用例按新评分改为 0.5。全量 `483 passed, 1 skipped`。
+- 脚本化对照：preference/skill/approval/large 四例 H1 分别为 0.5/0.5/0.5/0.667，H2 均为 1.0；conflicting H1 0、H2 1.0。
+- 边界：`write_memory` 仍未接真实写入；审批人是脚本化的；`live_agent` 仍是平行循环，第三刀才收口。真实模型未重跑，以上分数不构成能力结论。

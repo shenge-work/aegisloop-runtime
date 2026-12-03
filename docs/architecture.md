@@ -8,6 +8,8 @@ AegisLoop Runtime 为独立实现。Agno、LangGraph 与 Temporal 只是设计�
 
 规划器必须先记录新命令，然后才能执行。否则，在决定调用工具与记录该调用之间发生崩溃，可能让恢复选择另一条执行轨迹。
 
+新增的记账类事件遵守同一条边界：`PROMPT_RENDERED`、`DELIVERY_ATTEMPTED`/`DELIVERY_FAILED`、`AUTHZ_DECISION` 与计划事件只推进流位置，不进入 `TaskState`，因此不改变 `state_hash`。计划使用 `plan:<id>` 独立流，与任务流共用同一张事件表。事件 payload 在写入前统一脱敏并截断，凭据不进入唯一事实来源。
+
 ## 状态分离
 
 - **Task：** 用户可见的长期目标及其最终状态。

@@ -105,7 +105,10 @@ class ContextBuilder:
         skill_bodies: dict[str, str] | None = None,
     ) -> dict[str, Any]:
         system = self._system(state, tools)
-        items, omitted = self._trim(transcript, reserved=len(system) + len(state.goal))
+        memory_block = "[memory]\n" + "\n".join(memory) if memory else ""
+        items, omitted = self._trim(
+            transcript, reserved=len(system) + len(state.goal) + len(memory_block)
+        )
         messages: list[dict[str, str]] = [
             {"role": "system", "content": system},
             {"role": "user", "content": f"Goal:\n{state.goal}"},
@@ -136,7 +139,7 @@ class ContextBuilder:
         elif skill_note:
             messages.append({"role": "user", "content": f"[skills] {skill_note}"})
         if memory:
-            messages.append({"role": "user", "content": "[memory]\n" + "\n".join(memory)})
+            messages.append({"role": "user", "content": memory_block})
         for item in items:
             if item.kind == "model":
                 messages.append({"role": "assistant", "content": item.text})
@@ -161,6 +164,8 @@ class ContextBuilder:
             "omitted_steps": omitted,
             "render_hash": hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
             "prompt_chars": sum(len(message["content"]) for message in messages),
+            "memory_count": len(memory or []),
+            "memory_chars": len(memory_block),
             "tools_fingerprint": _tools_fingerprint(tools),
             "tool_count": len(tools),
         }

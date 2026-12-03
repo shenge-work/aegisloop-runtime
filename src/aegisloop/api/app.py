@@ -11,11 +11,13 @@ from aegisloop.api.routes import (
     benchmarks,
     governance,
     health,
+    memories,
     plans,
     tasks,
     triggers,
 )
 from aegisloop.application.approvals import ApprovalService
+from aegisloop.application.memory import MemoryService
 from aegisloop.application.plans import PlanService
 from aegisloop.application.roles import RoleGrantService
 from aegisloop.application.tasks import TaskService
@@ -31,6 +33,7 @@ from aegisloop.domain.errors import (
     ResourceNotFound,
 )
 from aegisloop.domain.tenancy import QuotaExceeded
+from aegisloop.infrastructure.models.embeddings import build_embedding_provider
 from aegisloop.infrastructure.persistence.approval_resume import PostgresApprovalResumer
 from aegisloop.infrastructure.persistence.governance import (
     InMemoryApprovalStore,
@@ -55,12 +58,14 @@ from aegisloop.infrastructure.persistence.kernel import (
     PostgresQuotaCounter,
     PostgresTenantStore,
 )
+from aegisloop.infrastructure.persistence.memory import PostgresMemoryStore
 from aegisloop.infrastructure.persistence.plans import InMemoryPlanStore, PostgresPlanStore
 from aegisloop.infrastructure.persistence.postgres import PostgresDatabase
 from aegisloop.infrastructure.persistence.triggers import (
     InMemoryTriggerStore,
     PostgresTriggerStore,
 )
+from aegisloop.memory.store import InMemoryMemoryStore
 from aegisloop.observability.telemetry import Telemetry
 from aegisloop.observability.tracing import configure_observability
 from aegisloop.security.authz import Authorizer, parse_tenant_role_map
@@ -84,6 +89,18 @@ def create_app() -> FastAPI:
         quota_service = QuotaService(tenant_store, PostgresQuotaCounter(database.sessionmaker))
         meter_reader = PostgresMeterReader(database.sessionmaker)
         audit_store = PostgresAuditStore(database.sessionmaker)
+        memory_service = MemoryService(
+            PostgresMemoryStore(database.sessionmaker),
+            build_embedding_provider(
+                provider=settings.embedding_provider,
+                model=settings.embedding_model,
+                dim=settings.embedding_dim,
+                base_url=settings.embedding_base_url,
+                api_key=settings.embedding_api_key,
+                timeout_seconds=settings.embedding_timeout_seconds,
+                proxy=settings.llm_proxy,
+            ),
+        )
         authorizer = Authorizer(
             settings.authz_mode,
             policy_version=settings.authz_policy_version,
@@ -124,6 +141,18 @@ def create_app() -> FastAPI:
         )
         meter_reader = meter_store
         audit_store = InMemoryAuditStore()
+        memory_service = MemoryService(
+            InMemoryMemoryStore(),
+            build_embedding_provider(
+                provider=settings.embedding_provider,
+                model=settings.embedding_model,
+                dim=settings.embedding_dim,
+                base_url=settings.embedding_base_url,
+                api_key=settings.embedding_api_key,
+                timeout_seconds=settings.embedding_timeout_seconds,
+                proxy=settings.llm_proxy,
+            ),
+        )
         authorizer = Authorizer(
             settings.authz_mode,
             policy_version=settings.authz_policy_version,
@@ -178,6 +207,7 @@ def create_app() -> FastAPI:
     app.state.tenant_store = tenant_store
     app.state.meter_reader = meter_reader
     app.state.audit_store = audit_store
+    app.state.memory_service = memory_service
     app.state.authorizer = authorizer
     app.state.telemetry = telemetry
 
@@ -218,6 +248,7 @@ def create_app() -> FastAPI:
     app.include_router(benchmarks.router)
     app.include_router(triggers.router)
     app.include_router(plans.router)
+    app.include_router(memories.router)
     app.include_router(authz.router)
     return app
 

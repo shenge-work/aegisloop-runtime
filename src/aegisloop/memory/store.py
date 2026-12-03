@@ -12,10 +12,15 @@ from aegisloop.security.identity import IdentityContext
 EMBEDDING_DIM = 8
 MIN_CONFIDENCE = 0.5
 MAX_CONTENT = 2000
+DEFAULT_EMBEDDING_MODEL = "legacy-8"
 
 
 class MemoryRejected(DomainError):
     pass
+
+
+class MemoryUnavailable(DomainError):
+    """The embedding or storage path is down; callers degrade instead of failing the task."""
 
 
 class Visibility(StrEnum):
@@ -39,6 +44,8 @@ class MemoryRecord:
     created_at: datetime
     supersedes: str | None = None
     embedding: tuple[float, ...] = ()
+    embedding_model: str = DEFAULT_EMBEDDING_MODEL
+    embedding_dim: int = EMBEDDING_DIM
     superseded_by: str | None = None
     deleted_at: datetime | None = None
 
@@ -48,6 +55,8 @@ class MemoryQuery:
     embedding: tuple[float, ...]
     kind: str | None = None
     memory_scope: str | None = None
+    embedding_model: str | None = None
+    embedding_dim: int | None = None
     limit: int = 5
 
 
@@ -71,8 +80,13 @@ class MemoryWriteGate:
             raise MemoryRejected("confidence below the write threshold")
         if not record.source_task_id or record.source_event_seq < 1:
             raise MemoryRejected("a memory must point at the event that produced it")
-        if len(record.embedding) != EMBEDDING_DIM:
-            raise MemoryRejected(f"embedding must have {EMBEDDING_DIM} dimensions")
+        if not record.embedding_model:
+            raise MemoryRejected("embedding model is required")
+        if record.embedding_dim < 1 or len(record.embedding) != record.embedding_dim:
+            raise MemoryRejected(
+                f"embedding must have {record.embedding_dim} dimensions, "
+                f"got {len(record.embedding)}"
+            )
 
 
 def _distance(left: tuple[float, ...], right: tuple[float, ...]) -> float:
@@ -85,6 +99,10 @@ def _visible(record: MemoryRecord, identity: IdentityContext, query: MemoryQuery
     if not identity.owns(record.tenant_id, record.user_id):
         return False
     if query.kind is not None and record.kind != query.kind:
+        return False
+    if query.embedding_model is not None and record.embedding_model != query.embedding_model:
+        return False
+    if query.embedding_dim is not None and record.embedding_dim != query.embedding_dim:
         return False
     return not (query.memory_scope is not None and record.memory_scope != query.memory_scope)
 
@@ -116,6 +134,37 @@ class InMemoryMemoryStore:
         if not identity.owns(record.tenant_id, record.user_id):
             return None
         return record
+
+    async def list_for(self, identity: IdentityContext, *, limit: int = 50) -> list[MemoryRecord]:
+        rows = [
+            record
+            for record in self._records.values()
+            if record.deleted_at is None
+            and record.superseded_by is None
+            and identity.owns(record.tenant_id, record.user_id)
+        ]
+        return sorted(rows, key=lambda record: record.created_at, reverse=True)[:limit]
+
+    async def find_by_source(
+        self,
+        identity: IdentityContext,
+        *,
+        task_id: str,
+        event_seq: int,
+        kind: str,
+    ) -> MemoryRecord | None:
+        for record in self._records.values():
+            if (
+                record.deleted_at is None
+                and record.superseded_by is None
+                and record.tenant_id == identity.tenant_id
+                and record.user_id == identity.user_id
+                and record.source_task_id == task_id
+                and record.source_event_seq == event_seq
+                and record.kind == kind
+            ):
+                return record
+        return None
 
     async def forget(
         self, memory_id: str, identity: IdentityContext, *, now: datetime | None = None

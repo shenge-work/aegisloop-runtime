@@ -10,7 +10,7 @@
 
 AegisLoop Runtime is an independently designed implementation of an event-sourced Agent Runtime. It focuses on durable execution, explicit recovery semantics, governed tools and skills, long-term memory isolation, and reproducible model × harness benchmarks.
 
-> **Project status: runnable implementation, calibration path verified.** D1–D10 cover event storage, leases and fencing, idempotent tools, MCP and skill governance, pgvector memory, JWT identity with approvals and audit, benchmark execution, a real-worker demo, a 30-minute soak, and a public-content scan, each with tests and evidence. **Real model quality, cost and latency have not been evaluated**: the repository ships no model credentials and the 96-case matrix is still a plan.
+> **Project status: runnable implementation, calibration path verified.** D1–D10 cover event storage, leases and fencing, idempotent tools, MCP and skill governance, pgvector memory, JWT identity with approvals and audit, benchmark execution, a real-worker demo, a 30-minute soak, and a public-content scan, each with tests and evidence. **Real model quality, cost and latency have not been evaluated**: the repository ships no model credentials; the 96-case matrix now runs end-to-end on a deterministic FakeModel with per-cell aggregation, while real-model execution remains quota-limited.
 
 ## Why AegisLoop?
 
@@ -26,15 +26,24 @@ Long-running agents need more than a prompt loop. A worker can crash after a too
 
 | Area | Implemented (tests and evidence) | Not implemented yet / known limits |
 | --- | --- | --- |
-| Task API | Create, idempotent retry, query, cancel, incremental event reads; PostgreSQL transactional adapter | None |
+| Task API | Create, idempotent retry, query, cancel, incremental event reads, SSE resume (`/stream` + `Last-Event-ID`); task and attempt enqueued in one transaction | Remote workers share the API database; SSE is database polling |
 | Domain | Task state machine, reducer, checkpoint, replay consistency | Step-level state machines still expressed through the event sequence |
-| Recovery | Lease, heartbeat, fencing token, reaper, resume after a crash | Cross-region scheduling and priority queues |
-| Tools | Stable idempotency key, request hash, UNKNOWN reconciliation, at-least-once outbox | Remote MCP transport (currently in-process MCP semantics) |
-| Skills | Versioned manifest, checksum validation, on-demand loading | None |
-| Memory | pgvector pre-filtered recall, conflict update, forgetting tombstones | None |
-| Security | JWT (HS256), tenant mapping, four-eyes approval, append-only audit, artifact ownership | OIDC/RS256 and a production RBAC policy engine |
-| Benchmark | 96-case plan, deterministic runner, scorer, provenance report | Real-model execution, Braintrust sync |
-| Demo and soak | Five reproducible shots, external SIGKILL recovery, 30-minute soak (3050 tasks, 0 failures) | No multi-host, cross-region or real-model load |
+| Authorization | JWT scopes + ownership; RBAC-lite matrix of five roles × seven actions enforced on create/read/cancel, tools, approval decisions, artifacts and audit reads; `AUTHZ_DECISION` events, role inheritance, tenant grants, OIDC group mapping, per-call tool audit, role CRUD and persisted `authz_grants` | Policy expressions and approval escalation chains; instances do not watch grant changes in the database |
+| Recovery | Lease, heartbeat, fencing token, reaper, resume after a crash; resident worker pool and approval sweeper | Cross-region scheduling |
+| Tools | Stable idempotency key, request hash, UNKNOWN reconciliation, at-least-once outbox; local and remote HTTP JSON-RPC MCP share one governed path with manifest checksum; typed file tools constrained by root, symlink and 1 MiB cap, writes approval-gated; workspace split into `uploads/deliver/tmp/repos` with writes limited to `deliver` and `tmp` | SSE/streamable MCP sessions, mTLS, retries and circuit breakers; no file locks or streaming reads; `repos/` has no git hooks |
+| Delivery receipts | Every outbox attempt, failure and delivery writes `DELIVERY_ATTEMPTED`/`DELIVERY_FAILED` plus audit; one `message_delivery` row per outbound message | No real IM/webhook sink; a receipt proves the sink returned, not third-party delivery |
+| Plan approval | `PlanProposal` object with propose, query, approve/reject and timeout sweep; approval dispatches a regular task and backfills the result | No multi-task DAG; no web approval card or dedicated completion event |
+| Skills | BM25 shortlist (English terms + CJK bigrams, ties by id), `skill_selected` event, body injected through `SkillLoader` with checksum; optional external reranker (flag, 3s timeout, fallback and cooldown) | Vector recall, CJK tokenizer, skill marketplace/hot reload |
+| Memory | pgvector pre-filtered recall (model + dimension isolation), per-step recall pinned in `MEMORY_RECALLED`, idempotent episodic write on success, forgetting tombstones, `GET/DELETE /v1/memories` | Default `hash-v1` is lexical, not semantic; the model has no write verb; no vector index or embedding cost accounting |
+| Security | JWT (HS256), tenant mapping, four-eyes approval, append-only audit, artifact ownership; risk-graded policy bundle with approval suspend/resume; event payloads redacted (9 credential shapes) and capped at 256 KiB before they are stored | OIDC/RS256, approval escalation and notification channels; audit table and OTel span attributes are not redacted yet |
+| Scheduling | Attempt priority, `run_at` delays, tenant-fair claiming, cooperative cancellation; interval/once triggers advance by CAS and enqueue idempotently | Event triggers, misfire catch-up, distributed scheduling |
+| Admission and backpressure | Global non-terminal task cap (PostgreSQL advisory lock), 429 `queue_saturated`, per-process model/tool semaphores, per-tenant/status queue-depth gauge | Cross-process global gate, `Retry-After`, fair admission per tenant, alerting rules |
+| Kernel governance | Tenant registry and quota admission, in-transaction metering, usage ledger, audit hash chain and verify API; risk-graded policy bundle (K2-001) | Billing export and settlement; policy expressions, approval escalation chains |
+| Execution loop | Event-rebuilt context, `PROMPT_RENDERED` before every model call (hash/artifact), per-step memory recall pinned in `MEMORY_RECALLED`, JSON command parsing, identity-projected tools, gateway dispatch, observation feedback, step cap, high-risk approval suspend and resume | Parallel tools |
+| Observability | Task/step/tool spans, event and token/latency metrics, `GET /v1/tasks/{id}/trace`, benchmark trace alignment | Log correlation, sampling and dashboards |
+| Load tests | Two local worker processes × 2 concurrency against real PostgreSQL, 40-task report with throughput, queue latency, claim distribution and attempt counts, asserted in the script | Two hosts, network partitions, fault injection, sustained load |
+| Benchmark | 96 deterministic runs aggregated by `case × model × harness` cell (n / mean / P50 / P95 / tokens / cost / failure kinds), scorer, provenance report; every plan/result carries a `harness_digest` (source-tree hash plus capability declaration); optional DeepEval semantic grader (20-case fixture, dataset checksum, `SCORED`/`JUDGE_UNSTABLE`/`GRADER_ERROR`) | Real-model execution and a real judge, Braintrust sync; semantic scores are fake-judge only |
+| Demo and soak | Five reproducible shots, external SIGKILL recovery, 30-minute soak (3050 tasks, 0 failures), single 31-minute task evidence | No cross-region or real-model load |
 
 ## Architecture
 
@@ -43,14 +52,15 @@ API / Web Console
   │ verified identity → policy and ownership checks
   ▼
 Task Service ───────────── Control Plane
-  ├─ Task state machine / budget / cancellation
-  ├─ Event Store (source of truth)
+  ├─ Task state machine / budget / cancellation / plan approval
+  ├─ Event Store (source of truth, redacted and capped on write)
   ├─ Queue + Lease + Fencing Token
-  └─ Outbox / Reaper
+  └─ Outbox / delivery receipts / Reaper
   ▼
 Agent Worker ───────────── Data Plane
   ├─ Planner / Model Provider / Context Builder
   ├─ Tool Gateway → MCP Registry
+  ├─ File tools (uploads / deliver / tmp / repos zones)
   ├─ Skill Registry / Loader
   ├─ Memory Service → PostgreSQL + pgvector
   └─ Artifact Store → S3 / MinIO
@@ -158,7 +168,7 @@ make matrix
 The generator writes `benchmark/results/matrix-plan.json` with deterministic run IDs and a plan digest. `PLANNED` is the only initial status. No success rate, latency, cost or ranking is fabricated.
 
 - **H1:** basic agent loop, fixed tools, no long-term memory, no skill disclosure or artifact offload.
-- **H2:** same tools plus memory, skill retrieval, artifact offload, context compression, budgets and approvals.
+- **H2:** the benchmark runner now drives real `ContextBuilder`, memory recall, skill selection, artifact offload and approval suspend/resume from `features`; H1 keeps memory/skills/offload/approval off. The two tiers now differ by events and tool sets, not prompt text. The benchmark still runs its own loop; the third cut will fold it into a single `TaskRunner` path, and real-model runs are still pending.
 - Provider-hosted web search and code execution are disabled in comparisons; external actions use the same Tool Gateway.
 - Recovery, security and duplicate-side-effect tests use `FakeModelProvider` and controlled tool doubles, not the real-model matrix.
 - Braintrust is the primary experiment backend; Langfuse is the self-hosted alternative. Raw JSON, events and traces remain the evidence source.
@@ -233,7 +243,24 @@ aegisloop-runtime/
 | POST | `/v1/tasks` | Create or idempotently return a task |
 | GET | `/v1/tasks/{id}` | Query an owned task |
 | GET | `/v1/tasks/{id}/events?after=seq` | Incrementally read events |
+| GET | `/v1/tasks/{id}/stream` | SSE stream with `after` and `Last-Event-ID` resume |
+| GET | `/v1/tasks/{id}/trace` | Span causal chain for one task |
+| GET | `/v1/memories?limit=n` | Read the caller's memories (`tasks:read`) |
+| DELETE | `/v1/memories/{id}` | Forget one of the caller's memories, keeping a text-free tombstone (`tasks:write`) |
 | POST | `/v1/tasks/{id}/cancel` | Cancel or request cancellation |
+| POST | `/v1/tasks/{id}/approvals` | Open an approval for a suspended task |
+| POST | `/v1/approvals/{id}/decision` | Approve or reject; the creator cannot self-approve |
+| POST | `/v1/approvals/{id}/consume` | Consume an approval and resume the approved action |
+| POST | `/v1/plans` | Propose a plan-level approval object |
+| GET | `/v1/plans/{id}` | Read plan status and backfilled result |
+| POST | `/v1/plans/{id}/decision` | Approve or reject a plan |
+| POST/GET/DELETE | `/v1/triggers` | Create, list and delete interval/once triggers |
+| GET | `/v1/authz/me` | Effective roles and actions for the caller |
+| GET | `/v1/authz/roles` | Role catalogue (owner/auditor with `audit:read`) |
+| GET/POST/DELETE | `/v1/authz/grants` | Read, write and revoke tenant role grants |
+| GET | `/v1/usage` | Token, tool-call and cost usage by tenant and period |
+| GET/POST/PUT | `/v1/tenants`, `/v1/tenants/{id}`, `/v1/tenants/{id}/quota` | Tenant config, creation and quota updates |
+| GET | `/v1/audit`, `/v1/audit/verify` | Read the audit chain and verify its integrity |
 | POST | `/v1/benchmark-runs` | Returns 501 until the execution adapter is implemented |
 
 ## Development
@@ -242,7 +269,7 @@ aegisloop-runtime/
 make test          # pytest
 make lint          # Ruff lint and format checks
 make matrix        # Generate a deterministic benchmark plan
-make benchmark     # Deterministic calibration: 32 runs with provenance
+make benchmark     # Deterministic calibration: 96 runs (3 repeats) with provenance and per-cell aggregation
 make demo          # Five real-worker shots: normal, recovery, cross-tenant, duplicate, approval
 make kill-demo     # SIGKILL a worker from outside, then reap and resume it
 make soak          # 30 minutes with periodic crashes, races and duplicate deliveries
@@ -257,7 +284,7 @@ make migrate       # terminal 2
 make demo
 ```
 
-The schema includes `tasks`, `task_events`, `task_attempts`, `tool_invocations`, `checkpoints`, `outbox`, `memories`, `approvals`, `audit_log`. Production adapters must make event append, state update and outbox write transactional; the in-memory adapter intentionally does not claim those guarantees.
+The schema includes `tasks`, `task_events`, `task_attempts`, `tool_invocations`, `checkpoints`, `outbox`, `memories`, `approvals`, `audit_log`, tenant/quota/metering tables, `message_delivery`, `plan_requests` and `authz_grants` (migrations `0001`–`0015`). Production adapters must make event append, state update and outbox write transactional; the in-memory adapter intentionally does not claim those guarantees.
 
 ## Design documents
 
@@ -270,7 +297,11 @@ The schema includes `tasks`, `task_events`, `task_attempts`, `tool_invocations`,
 - [Architecture and execution semantics](docs/architecture.md)
 - [ADR 0001: Event-sourced runtime](docs/adr/0001-event-sourced-runtime.md)
 - [ADR 0002: Evaluation platform](docs/adr/0002-evaluation-platform.md)
-- [Implementation roadmap](docs/roadmap.md)
+- [ADR 0003: Ecosystem adoption boundary](docs/adr/0003-ecosystem-adoption.md)
+- [ADR 0004: RBAC-lite and authorization decisions](docs/adr/0004-rbac-lite.md)
+- [ADR 0005: DeepEval as a metric library only](docs/adr/0005-deepeval-grader.md)
+- [Third-party reference and absorption list (open-go-work)](docs/reference-open-go-work.md)
+- [Scale-up assessment and deferred items](docs/evidence/scale-up-assessment.md)
 
 ## Contributing and security
 

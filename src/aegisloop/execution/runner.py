@@ -12,12 +12,14 @@ the tool layer returns the cached outcome instead of repeating the side effect.
 import asyncio
 import hashlib
 import json
+import logging
 from contextlib import nullcontext
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from aegisloop.application.approvals import ApprovalService
+from aegisloop.application.memory import MemoryService
 from aegisloop.application.metering import MeteringService
 from aegisloop.application.ports import ArtifactStore, ModelProvider
 from aegisloop.domain.approval import ApprovalRejected
@@ -32,6 +34,7 @@ from aegisloop.domain.errors import (
 )
 from aegisloop.domain.metering import MeterEvent, MeterUnit
 from aegisloop.domain.models import Attempt, TaskEvent, utc_now
+from aegisloop.domain.redaction import redact_text
 from aegisloop.domain.reducer import TaskState, apply, empty_state
 from aegisloop.domain.usage import normalize_usage
 from aegisloop.execution.fenced import FencedEventStore
@@ -49,6 +52,7 @@ from aegisloop.infrastructure.persistence.postgres import (
     PostgresEventStore,
 )
 from aegisloop.infrastructure.persistence.projection import PostgresTaskProjector
+from aegisloop.memory.store import MemoryUnavailable
 from aegisloop.observability.telemetry import Telemetry, timed
 from aegisloop.security.kernel import KernelContext
 from aegisloop.security.policy import DecisionKind
@@ -61,6 +65,7 @@ from aegisloop.skills.loader import (
 from aegisloop.skills.manifest import SkillManifest
 
 TERMINAL = {TaskStatus.SUCCEEDED, TaskStatus.FAILED, TaskStatus.CANCELED}
+logger = logging.getLogger(__name__)
 
 
 class TaskRunner:
@@ -81,6 +86,9 @@ class TaskRunner:
         skill_selector: SkillSelector | None = None,
         skill_manifests: list[SkillManifest] | None = None,
         skill_publisher: SkillPublisher | None = None,
+        memory: MemoryService | None = None,
+        memory_limit: int = 3,
+        memory_context_max_chars: int = 2000,
         registered_harness_versions: list[str] | None = None,
         artifacts: ArtifactStore | None = None,
         prompt_render_mode: str = "artifact",
@@ -100,6 +108,9 @@ class TaskRunner:
         self._skill_selector = skill_selector
         self._skill_manifests = tuple(skill_manifests or ())
         self._skill_publisher = skill_publisher
+        self._memory = memory
+        self._memory_limit = max(1, memory_limit)
+        self._memory_context_max_chars = max(1, memory_context_max_chars)
         self._registered_harness_versions = (
             frozenset(registered_harness_versions)
             if registered_harness_versions is not None
@@ -188,6 +199,7 @@ class TaskRunner:
         transcript: list[TranscriptItem],
         identity: KernelContext,
         skill_bodies: dict[str, str] | None = None,
+        memory: list[str] | None = None,
     ) -> dict[str, Any]:
         tools: list[ToolBinding] = (
             self._dispatcher.bindings_for(identity) if self._dispatcher else []
@@ -206,9 +218,99 @@ class TaskRunner:
             state=state,
             tools=tools,
             transcript=transcript,
+            memory=memory,
             skills=skills,
             skill_note=note,
             skill_bodies=skill_bodies,
+        )
+
+    async def _recall_memory(
+        self, attempt: Attempt, state: TaskState, identity: KernelContext
+    ) -> tuple[list[str], dict[str, Any] | None, TaskState]:
+        """Recall before every model call and pin the exact bytes in an event.
+
+        Replay must not re-query the store: the same event prefix has to rebuild
+        the same prompt. The event keeps the injected lines, their ids and a hash.
+        """
+
+        if self._memory is None:
+            return [], None, state
+        step_seq = state.model_calls + 1
+        try:
+            records, _vector = await self._memory.recall(
+                identity, state.goal, limit=self._memory_limit
+            )
+        except MemoryUnavailable as exc:
+            event = await self._commit(
+                attempt,
+                EventType.MEMORY_RECALLED,
+                {
+                    "step_seq": step_seq,
+                    "items": [],
+                    "chars": 0,
+                    "embedding_model": self._memory.embedding_model,
+                    "embedding_dim": self._memory.embedding_dim,
+                    "error": "memory_unavailable",
+                    "message": str(exc)[:200],
+                },
+            )
+            state = apply(state, event)
+            return (
+                [],
+                {
+                    "ids": [],
+                    "count": 0,
+                    "chars": 0,
+                    "sha256": _memory_digest([]),
+                    "error": "memory_unavailable",
+                },
+                state,
+            )
+
+        items: list[dict[str, Any]] = []
+        lines: list[str] = []
+        used = 0
+        for record in records:
+            text, _redactions = redact_text(record.content.replace("\n", " ").strip())
+            if not text:
+                continue
+            line = f"- {text}"
+            if items and used + len(line) + 1 > self._memory_context_max_chars:
+                break
+            if len(line) > self._memory_context_max_chars:
+                line = line[: self._memory_context_max_chars - 1] + "…"
+            items.append(
+                {
+                    "id": record.id,
+                    "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                    "content": text,
+                }
+            )
+            lines.append(line)
+            used += len(line) + 1
+
+        block_chars = len("[memory]\n" + "\n".join(lines)) if lines else 0
+        event = await self._commit(
+            attempt,
+            EventType.MEMORY_RECALLED,
+            {
+                "step_seq": step_seq,
+                "query_sha256": hashlib.sha256(state.goal.encode("utf-8")).hexdigest(),
+                "embedding_model": self._memory.embedding_model,
+                "embedding_dim": self._memory.embedding_dim,
+                "items": items,
+                "chars": block_chars,
+            },
+        )
+        return (
+            lines,
+            {
+                "ids": [item["id"] for item in items],
+                "count": len(items),
+                "chars": block_chars,
+                "sha256": _memory_digest(items),
+            },
+            apply(state, event),
         )
 
     def _model_meter(self, state: TaskState, usage: dict[str, int]) -> tuple[MeterEvent, ...]:
@@ -239,13 +341,19 @@ class TaskRunner:
             ),
         )
 
-    async def _render_prompt(self, request: dict[str, Any], state: TaskState) -> dict[str, Any]:
+    async def _render_prompt(
+        self,
+        request: dict[str, Any],
+        state: TaskState,
+        memory_ref: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         body = {
             "prompt_sha256": request["render_hash"],
             "prompt_chars": request["prompt_chars"],
             "omitted_steps": request["omitted_steps"],
             "tools_fingerprint": request["tools_fingerprint"],
             "tool_count": request["tool_count"],
+            "memory": memory_ref or {"ids": [], "count": 0, "chars": 0},
             "skills": [
                 {
                     "id": item.get("skill_id"),
@@ -335,11 +443,12 @@ class TaskRunner:
                 return
 
             identity = _identity_for(state)
-            request = self._request(state, transcript, identity, skill_bodies)
+            memory_lines, memory_ref, state = await self._recall_memory(attempt, state, identity)
+            request = self._request(state, transcript, identity, skill_bodies, memory_lines)
             started = timed()
             step_seq = state.model_calls + 1
             with self._telemetry.step_span(state, step_seq, "decide") as step_span:
-                render = await self._render_prompt(request, state)
+                render = await self._render_prompt(request, state, memory_ref)
                 render_event = await self._commit(attempt, EventType.PROMPT_RENDERED, render)
                 state = apply(state, render_event)
                 async with self._model_gate or nullcontext():
@@ -368,7 +477,7 @@ class TaskRunner:
             if command.kind == CONTINUE:
                 continue
             if command.kind == FINAL:
-                await self._commit(
+                success = await self._commit(
                     attempt,
                     EventType.TASK_SUCCEEDED,
                     {
@@ -377,6 +486,7 @@ class TaskRunner:
                         "trace_id": state.trace_id,
                     },
                 )
+                await self._write_episodic(state, success.event_seq, command.content)
                 return
             if command.kind == INVALID:
                 await self._fail(attempt, "UNKNOWN_ACTION", command.error)
@@ -393,6 +503,27 @@ class TaskRunner:
             "STEP_LIMIT_REACHED",
             f"task did not finish within {self._max_steps} steps",
         )
+
+    async def _write_episodic(self, state: TaskState, event_seq: int, answer: str) -> None:
+        """Derive one memory from the committed outcome; best effort, never fatal.
+
+        The source event makes the write replayable and idempotent: re-running the
+        same task returns the existing record instead of duplicating it.
+        """
+
+        if self._memory is None:
+            return
+        body = state.goal if not answer.strip() else f"{state.goal}\n{answer.strip()}"
+        try:
+            await self._memory.remember_episodic(
+                _identity_for(state),
+                task_id=state.task_id,
+                event_seq=event_seq,
+                content=body,
+                confidence=0.6,
+            )
+        except Exception:  # memory is derived data; a failure must not rewrite task state
+            logger.exception("episodic memory write failed for task %s", state.task_id)
 
     async def _run_tool(
         self,
@@ -597,6 +728,16 @@ def _identity_for(state: TaskState) -> KernelContext:
         policy_version="runtime",
         trace_id=state.trace_id,
     )
+
+
+def _memory_digest(items: list[dict[str, Any]]) -> str:
+    canonical = json.dumps(
+        [{"id": item["id"], "sha256": item["sha256"]} for item in items],
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 def _model_item(event: TaskEvent) -> TranscriptItem:

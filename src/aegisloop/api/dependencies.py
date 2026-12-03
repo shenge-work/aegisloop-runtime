@@ -4,6 +4,7 @@ from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from aegisloop.application.approvals import ApprovalService
+from aegisloop.application.memory import MemoryService
 from aegisloop.application.roles import RoleGrantService
 from aegisloop.application.tasks import TaskService
 from aegisloop.application.tenancy import QuotaService
@@ -20,6 +21,10 @@ bearer = HTTPBearer(auto_error=False)
 
 def get_approval_service(request: Request) -> ApprovalService:
     return request.app.state.approval_service
+
+
+def get_memory_service(request: Request) -> MemoryService:
+    return request.app.state.memory_service
 
 
 def get_task_service(request: Request) -> TaskService:

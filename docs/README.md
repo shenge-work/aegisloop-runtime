@@ -12,7 +12,9 @@
 8. [soak.md](soak.md)：长稳注入、公开扫描与全新环境复跑。
 9. [roadmap.md](roadmap.md)：阶段状态和下一次动作摘要。
 10. [p0-hardening.md](p0-hardening.md)：P0 加固清单，按工作包列出改动、表、测试与验收命令。
-11. [reference-open-go-work.md](reference-open-go-work.md)：第三方参照（数字员工平台）的吸收清单，含来源事实、许可证红线、P0/P1/P2 条目与逐项验收。
+11. [reference-open-go-work.md](reference-open-go-work.md)：第三方参照（数字员工平台）的吸收清单，含来源事实、许可证红线、O-1～O-8 的落地状态与逐项验收。
+12. [benchmark-agent-audit.md](benchmark-agent-audit.md)：真实模型 agent loop 的审计与评分口径问题清单，属评测侧参考。
+13. [iteration-plan.md](iteration-plan.md)：下一轮迭代的优先级、工作量与验收口径；改代码前先看这里排期。
 
 ## 架构决策
 
@@ -21,6 +23,7 @@
 - [ADR-0003](adr/0003-ecosystem-adoption.md)：生态吸收边界，采纳 / 条件采纳 / 拒绝清单与反转条件。
 - [ADR-0004](adr/0004-rbac-lite.md)：RBAC-lite 角色、动作矩阵、判定顺序与授权审计。
 - [ADR-0005](adr/0005-deepeval-grader.md)：DeepEval 只作评分指标库，judge 钉版本、数据集固定、评分与运行时隔离。
+- [ADR-0006](adr/0006-memory-recall.md)：记忆召回钉版事件，`MEMORY_RECALLED` 只记账、不进状态，重放不重查库。
 
 ## 文档同步规则
 

@@ -4,15 +4,15 @@
 
 | 阶段 | 交付 | 状态 | 下一步 / 阻塞 |
 | --- | --- | --- | --- |
-| E0 | Python、PostgreSQL、干净基线 | IN_PROGRESS | 环境 READY，真实迁移与自检通过；Docker/MinIO 与模型密钥未配置，属可选 |
+| E0 | Python、PostgreSQL、干净基线 | IN_PROGRESS | 环境 READY，真实迁移与自检通过；Docker/MinIO 未配置（可选）；模型走 OpenAI 兼容中转，免费额度有限 |
 | D1 | 领域模型、PostgreSQL Repository/EventStore、迁移 | VERIFIED | 契约测试双后端通过；进入 D2 队列与租约 |
 | D2 | 队列、Worker、租约、fencing、取消 | VERIFIED | 两进程竞争与迟交被拒已验证；进入 D3 |
 | D3 | Agent、Reducer、Checkpoint、Artifact | VERIFIED | 重放一致性已验证；进入 D4 工具幂等 |
 | D4 | 工具幂等、副作用恢复、Outbox | VERIFIED | 幂等与对账已验证；进入 D5 MCP 与 Skills |
 | D5 | MCP、Skills、权限前过滤 | VERIFIED | 注册表与按需加载已验证；进入 D6 记忆 |
-| D6 | 长期记忆与遗忘 | VERIFIED | pgvector 预过滤与遗忘墓碑已验证；进入 D7 |
+| D6 | 长期记忆与遗忘 | VERIFIED（存储 + 运行时 M-001） | pgvector 预过滤、召回钉版与情节记忆写入已验证；语义嵌入需 `openai` 模式 |
 | D7 | OIDC、ABAC、审批与审计 | VERIFIED | 生产身份、四眼审批、审计已验证；进入 D8 |
-| D8 | Provider、Harness、报告与溯源 | VERIFIED（校准路径） | 32 组确定性执行完成；真实模型另需凭据 |
+| D8 | Provider、Harness、报告与溯源 | VERIFIED（校准路径） | 96 组确定性执行（3 次重复）完成；真实模型另需凭据 |
 | D9 | 通用端到端演示 | VERIFIED | 五镜头可复跑，恢复哈希一致；进入 D10 |
 | D10 | 30min+ 长稳与发布门禁 | VERIFIED | 30 分钟长稳 0 失败；外部 SIGKILL 恢复通过；公开扫描 0 命中；clone 复跑通过；发布 v0.1.0 |
 
@@ -27,7 +27,7 @@
 | K1 | KernelContext、租户与配额准入、同事务计量、usage ledger、审计哈希链与 verify API | DONE（K1-001） | 策略包与风险分级进入 K2 |
 | K2 | PolicyBundle 与风险分级、审批升级、cron/event 触发器、priority/run_at、租户公平性、取消传播 | IN_PROGRESS（K2-001 策略包与审批；K2-002 调度与触发器已完成；剩余项已评估） | 事件触发器、审批升级与通知按 [规模化评估](evidence/scale-up-assessment.md) 暂缓 |
 | K3 | step 级 span、metrics、trace↔benchmark 关联、远程 MCP transport、多进程压测 | DONE（K3-001 可观测；K3-002 远程 MCP；K3-003 本地两进程模拟） | 真两机三 Worker、故障注入与持续压测需第二台主机，见 [规模化评估](evidence/scale-up-assessment.md) |
-| L2 | Harness 接线：Planner、ContextBuilder、ToolDispatcher、Observer、Terminator | DONE（L2-001；审批分支由 K2-001 补齐，Observer 留 K3） | 记忆 provider 注入 |
+| L2 | Harness 接线：Planner、ContextBuilder、ToolDispatcher、Observer、Terminator | DONE（L2-001；审批分支由 K2-001 补齐，Observer 留 K3） | 记忆注入已由 M-001 完成 |
 
 ## 生态吸收（A1）
 
@@ -47,6 +47,8 @@
 | O-1 | 投递回执作为一等事件 | DONE（O-001，2026-12-03） | 证据 `evidence/O-001.md`；回执查询 API 未做 |
 | O-4 | 工作区三流目录约定 | DONE（O-004，2026-12-03） | 证据 `evidence/O-004.md` |
 | O-2 | 计划级审批对象 | DONE（O-002，2026-12-03） | 证据 `evidence/O-002.md`；热审批 110s 预设未做 |
+| O-6 | Harness digest 注册表 | DONE（O-006，2026-12-03） | 证据 `evidence/O-006.md`；矩阵计划与报告均带 digest |
+| M-001 | 长期记忆运行时接线：召回、钉版、终态写入、API | DONE（M-001，2026-12-03） | 证据 `evidence/M-001.md`；默认词法嵌入，语义模式待真实密钥 |
 
 ### A1-001 类型化文件工具（DONE）
 
@@ -143,4 +145,18 @@
 
 RBAC-lite（`security/authz.py` 的 PDP 与 `AUTHZ_DECISION` 事件）已完成角色矩阵、五类判定点、shadow 审计、角色继承、租户动态授权、OIDC group 映射与角色目录；本轮补齐持久化 `authz_grants` 表与角色 CRUD（[P1-RBAC 证据](evidence/P1-RBAC.md)，[持久化证据](evidence/P1-RBAC-PERSISTENCE.md)）。DeepEval 评分器已落地 `benchmark/graders/`：20 case fixture、固定 judge 版本、graders 三态与 checksum（[P1-DEEPEVAL 证据](evidence/P1-DEEPEVAL.md)）。E2B `ExecutionProvider` 与 PTC harness 变体仍在 ADR 0003 的条件采纳清单内，评估结论与前置门槛见 [规模化评估](evidence/scale-up-assessment.md)：暂缓，不以无沙箱的 stub 冒充完成。
 
-当前基线：Python 3.12.14，嵌入式 PostgreSQL 16.2 + pgvector 0.6.2，迁移链 `0001`–`0015`；Ruff 通过；真实 PostgreSQL 上 `459 passed, 1 skipped`（跳过项是内存后端并发用例）；CI 使用 pgvector 服务跑同一套集成测试；96 组矩阵中 32 组确定性执行，其余依赖真实模型凭据。
+当前基线：Python 3.12.14，嵌入式 PostgreSQL 16.2 + pgvector 0.6.2，迁移链 `0001`–`0016`；Ruff 通过；真实 PostgreSQL 上 `479 passed, 1 skipped`（跳过项是内存后端并发用例）；CI 使用 pgvector 服务跑同一套集成测试；96 组矩阵已用确定性 FakeModel 全量跑通并按 cell 聚合，真实模型执行仍受额度限制。
+
+## 下一轮迭代（进行中）
+
+详细拆解、工作量与验收见 [iteration-plan.md](iteration-plan.md)。判断是控制面已可信，缺口集中在“能力兑现”与“评测可信度”：记忆已接入运行时；H2 已由 `features` 驱动真实上下文、记忆召回、技能选择、Artifact 外置与审批挂起，剩余缺口是基准仍走平行循环（第三刀）。
+
+| 优先级 | 编号 | 事项 | 状态 |
+| --- | --- | --- | --- |
+| P0 | DOC-002 | README/roadmap 口径校准（记忆、H1/H2、96 组） | DONE（随 M-001 同步） |
+| P0 | M-001 | 长期记忆写入、召回、重放钉版与隔离 | DONE（2026-12-03） |
+| P0 | O-6 | Harness digest 注册表 | DONE（2026-12-03） |
+| P0 | B-001 | H2 真实化、矩阵重复与聚合、单一路径 | IN_PROGRESS（第一、二刀完成；第三刀未启动） |
+| P1 | O-7 / K2-3 / S-001 / A-003 / U-001 / O-5 | 成本维度、审批升级与通知、审计脱敏、`Retry-After`、推送与控制台、技能三态路由 | NOT_STARTED |
+
+P2 暂缓项不变：事件触发器、跨进程全局闸、E2B/PTC、真两机三 Worker、O-8、MinIO/Docker；反转条件见 [scale-up-assessment.md](evidence/scale-up-assessment.md)。

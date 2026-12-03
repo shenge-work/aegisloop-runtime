@@ -13,7 +13,7 @@
 | pgvector | 0.6.2 | 已随嵌入式 PostgreSQL 启用 |
 | Docker | CLI 存在，守护进程不可用 | 不依赖 Docker 也能开发 |
 | Homebrew / Lima | 未安装 | 因此不走 Colima 路线 |
-| 模型密钥 | 未配置 | 真实模型评测暂不执行 |
+| 模型接入口径 | OpenAI 兼容中转（`LLM_API_KEY` 在本地 `.env`，不入库） | 免费额度有限，额度耗尽时基准会记录 quota 并按设计部分重跑 |
 
 ## 两条启动路线
 
@@ -64,7 +64,20 @@ scripts/check-env.sh
 - `pgserver` 只提供 CPython 3.9–3.12 的 wheel，因此放在独立 `local-db` extra，`dev` extra 不引入它，避免影响 CI 与其他 Python 版本。
 - 嵌入式数据库是本地开发便利方案，不是生产部署方式；生产仍使用独立 PostgreSQL 16 + pgvector。
 - API 默认仍使用内存适配器，启动数据库不等于持久化执行已完成；持久化适配器属于 D1 范围。
-- 真实模型评测需要 `DEEPSEEK_API_KEY` 与 `ANTHROPIC_API_KEY`，未配置时只跑确定性桩。
+- 真实模型评测走 OpenAI 兼容中转（`LLM_BASE_URL` + `LLM_MODEL` + `LLM_API_KEY`，默认 AiHubMix），没有 `DEEPSEEK_API_KEY` / `ANTHROPIC_API_KEY` 这条路径了；缺键时只跑确定性桩，`make check-provider` 可在花钱前先验通。
+
+## 关键配置项（2026-12-03 增补）
+
+| 变量 | 默认 | 作用 |
+|---|---|---|
+| `PERSISTENCE_BACKEND` | `memory` | `postgres` 才启用事务、租约与常驻 worker |
+| `REGISTERED_HARNESS_VERSIONS` | `h1-basic-v1` | 允许执行的 harness 版本清单，空值启动即失败 |
+| `EVENT_PAYLOAD_MAX_BYTES` | `262144` | 事件 payload 上限；超限截断并留标记，最小 1024 |
+| `FILE_TOOL_WORKSPACE_LAYOUT` | `true` | 文件工具四区（uploads/deliver/tmp/repos）约束开关 |
+| `AUTHZ_MODE` | `enforce` | RBAC 判定模式：`shadow` 只审计不放行拦截，生产不允许 shadow |
+| `AUTHZ_TENANT_ROLE_MAP` | 空 | 租户/主体 → 角色的配置基线，可被 `authz_grants` 表覆盖 |
+| `PLAN_APPROVAL_TTL_SECONDS` | `900` | 计划审批超时，过期的计划由 sweeper 处理 |
+| `PROMPT_RENDER_MODE` | `artifact` | `PROMPT_RENDERED` 正文口径：artifact / inline / hash |
 
 ## 常见故障
 

@@ -69,6 +69,24 @@ class Settings(BaseSettings):
     llm_input_usd_per_million: float = 0.0
     llm_output_usd_per_million: float = 0.0
 
+    # Long-term memory embeddings. ``hash`` is deterministic and lexical; it is
+    # the default so local runs and tests never depend on a network call. Only
+    # ``openai`` may claim semantic recall, and it needs a real key.
+    embedding_provider: str = "hash"
+    embedding_model: str = "hash-v1"
+    embedding_dim: int = 64
+    embedding_base_url: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("EMBEDDING_BASE_URL", "LLM_BASE_URL"),
+    )
+    embedding_api_key: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("EMBEDDING_API_KEY", "LLM_API_KEY"),
+    )
+    embedding_timeout_seconds: float = 30.0
+    memory_recall_limit: int = 3
+    memory_context_max_chars: int = 2000
+
     # Lease lifecycle. A heartbeat shorter than half the lease leaves room for one
     # missed beat; a step timeout shorter than the lease keeps commits inside it.
     lease_seconds: int = 60
@@ -149,9 +167,22 @@ class Settings(BaseSettings):
             "skill_shortlist_size",
             "skill_reranker_timeout_seconds",
             "skill_reranker_cooldown_seconds",
+            "memory_recall_limit",
+            "memory_context_max_chars",
+            "embedding_timeout_seconds",
         ):
             if getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be positive")
+        if self.embedding_dim < 8:
+            raise ValueError("embedding_dim must be at least 8")
+        if self.embedding_provider not in {"hash", "openai"}:
+            raise ValueError("embedding_provider must be hash or openai")
+        if self.embedding_provider == "openai" and not self.embedding_api_key:
+            raise ValueError("embedding_provider=openai requires EMBEDDING_API_KEY")
+        if self.embedding_provider == "openai" and self.embedding_model == "hash-v1":
+            raise ValueError(
+                "embedding_provider=openai requires EMBEDDING_MODEL and a matching EMBEDDING_DIM"
+            )
         if self.worker_max_steps < 1:
             raise ValueError("worker_max_steps must be at least 1")
         if self.file_tool_max_bytes < 1:

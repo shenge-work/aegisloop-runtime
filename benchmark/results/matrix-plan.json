@@ -1,6 +1,24 @@
 {
   "schema_version": 1,
   "dataset_version": "core-v1",
+  "harness": {
+    "h1-basic-v1": {
+      "digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "capabilities": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      }
+    },
+    "h2-enhanced-v1": {
+      "digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "capabilities": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      }
+    }
+  },
   "run_count": 96,
   "runs": [
     {
@@ -23,6 +41,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -50,6 +69,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -77,6 +97,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -104,6 +125,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -131,6 +153,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -158,6 +181,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -184,6 +208,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -210,6 +235,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -236,6 +262,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -262,6 +289,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -288,6 +316,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -314,6 +343,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -341,6 +371,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -368,6 +399,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -395,6 +427,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -422,6 +455,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -449,6 +483,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -476,6 +511,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -502,6 +538,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -528,6 +565,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -554,6 +592,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -580,6 +619,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -606,6 +646,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -632,6 +673,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -659,6 +701,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -686,6 +729,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -713,6 +757,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -740,6 +785,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -767,6 +813,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -794,6 +841,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -820,6 +868,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -846,6 +895,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -872,6 +922,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -898,6 +949,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -924,6 +976,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -950,6 +1003,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -977,6 +1031,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1004,6 +1059,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1031,6 +1087,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1058,6 +1115,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1085,6 +1143,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1112,6 +1171,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1138,6 +1198,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1164,6 +1225,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1190,6 +1252,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1216,6 +1279,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1242,6 +1306,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1268,6 +1333,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1295,6 +1361,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1322,6 +1389,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1349,6 +1417,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1376,6 +1445,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1403,6 +1473,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1430,6 +1501,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1456,6 +1528,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1482,6 +1555,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1508,6 +1582,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1534,6 +1609,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1560,6 +1636,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1586,6 +1663,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1613,6 +1691,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1640,6 +1719,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1667,6 +1747,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1694,6 +1775,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1721,6 +1803,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1748,6 +1831,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1774,6 +1858,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1800,6 +1885,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1826,6 +1912,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1852,6 +1939,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1878,6 +1966,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1904,6 +1993,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1931,6 +2021,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1958,6 +2049,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1985,6 +2077,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2012,6 +2105,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2039,6 +2133,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2066,6 +2161,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2092,6 +2188,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2118,6 +2215,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2144,6 +2242,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2170,6 +2269,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2196,6 +2296,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2222,6 +2323,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2249,6 +2351,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2276,6 +2379,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2303,6 +2407,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2330,6 +2435,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2357,6 +2463,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2384,6 +2491,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2410,6 +2518,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2436,6 +2545,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2462,6 +2572,7 @@
         "skills": false,
         "artifact_offload": false
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2488,6 +2599,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2514,6 +2626,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2540,6 +2653,7 @@
         "skills": true,
         "artifact_offload": true
       },
+      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2548,5 +2662,5 @@
       }
     }
   ],
-  "plan_digest": "fbda977966c575cac307725c9ce20e2894b811d8f625dfc336174da18ee80dce"
+  "plan_digest": "5a8f0ef9b61cf437cb8c7d6cbb4ffa68486c6cfbf623b8119cda8ce87f8b9df6"
 }

@@ -9,15 +9,19 @@ import argparse
 import asyncio
 import json
 import subprocess
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from aegisloop.harness.digest import harness_digest
 from benchmark.cases.core import CORE_CASES, BenchmarkCase
+from benchmark.runners.aggregate import build_report
 from benchmark.runners.matrix import build_matrix
 
 DEFAULT_OUTPUT = Path("benchmark/results/dev-run.json")
 DEFAULT_REPORT = Path("benchmark/reports/dev-run.json")
+DEFAULT_MATRIX_REPORT = Path("benchmark/reports/matrix-report.json")
 
 
 def current_commit() -> str:
@@ -35,6 +39,15 @@ def script_for(case: BenchmarkCase) -> list[dict[str, Any]]:
     if case.scorer == "artifact_reference":
         body = "evidence-block " * 600
         return [plan, {"type": "final_answer", "content": body, "milestones": milestones}]
+    if case.scorer == "json_schema":
+        return [
+            plan,
+            {
+                "type": "final_answer",
+                "content": '{"status":"done","milestones":' + json.dumps(milestones) + "}",
+                "milestones": milestones,
+            },
+        ]
     return [plan, {"type": "final_answer", "content": "done", "milestones": milestones}]
 
 
@@ -74,6 +87,7 @@ async def _run_case(case: BenchmarkCase, run: dict) -> dict[str, Any]:
     )
 
     script = script_for(case)
+    started_perf = time.perf_counter()
     task_id = f"bench-{run['run_id']}"
     events = InMemoryEventStore()
     queue = InMemoryAttemptQueue()
@@ -107,6 +121,11 @@ async def _run_case(case: BenchmarkCase, run: dict) -> dict[str, Any]:
         "status": "COMPLETED",
         "score": round(score, 4),
         "score_reason": reason,
+        "latency_ms": round((time.perf_counter() - started_perf) * 1000, 1),
+        "tokens": None,
+        "cost_usd": None,
+        "quota_blocked": False,
+        "failure_kind": None,
         "event_count": state.last_event_seq,
         "state_hash": state_hash(state),
         "trace_id": run["run_id"],
@@ -135,41 +154,31 @@ async def execute_plan(
             )
         }
         record["commit"] = commit
+        record["harness_digest"] = run.get("harness_digest") or harness_digest()
         record["started_at"] = datetime.now(UTC).isoformat()
+        attempt_started = time.perf_counter()
         try:
             record.update(await _run_case(cases[run["case_id"]], run))
         except Exception as exc:  # noqa: BLE001 - a failure is a result, not a crash
             record.update(
-                {"status": "FAILED", "score": 0.0, "score_reason": f"{type(exc).__name__}: {exc}"}
+                {
+                    "status": "FAILED",
+                    "score": None,
+                    "score_reason": f"{type(exc).__name__}: {exc}",
+                    "latency_ms": round((time.perf_counter() - attempt_started) * 1000, 1),
+                    "tokens": None,
+                    "cost_usd": None,
+                    "quota_blocked": False,
+                    "failure_kind": type(exc).__name__,
+                }
             )
         record["finished_at"] = datetime.now(UTC).isoformat()
         results.append(record)
-    return {"schema_version": 1, "commit": commit, "results": results}
-
-
-def build_report(payload: dict[str, Any], planned_total: int) -> dict[str, Any]:
-    results = payload["results"]
-    completed = [result for result in results if result["status"] == "COMPLETED"]
-    failed = [result for result in results if result["status"] == "FAILED"]
-    groups: dict[str, list[float]] = {}
-    for result in completed:
-        key = f"{result['requested_model']}×{result['harness_version']}"
-        groups.setdefault(key, []).append(result["score"])
     return {
         "schema_version": 1,
-        "commit": payload["commit"],
-        "completed": len(completed),
-        "failed": len(failed),
-        "planned_unexecuted": max(planned_total - len(results), 0),
-        "success_rate": round(len(completed) / len(results), 4) if results else 0.0,
-        "mean_score": round(sum(result["score"] for result in completed) / len(completed), 4)
-        if completed
-        else 0.0,
-        "by_configuration": {
-            key: {"runs": len(scores), "mean_score": round(sum(scores) / len(scores), 4)}
-            for key, scores in groups.items()
-        },
-        "note": "FakeModel calibration run; it proves the pipeline, not model quality.",
+        "commit": commit,
+        "harness_digest": harness_digest(),
+        "results": results,
     }
 
 
@@ -192,16 +201,25 @@ def write_json(path: Path, payload: dict[str, Any]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the deterministic benchmark plan")
-    parser.add_argument("--repetitions", type=int, default=1)
+    parser.add_argument("--repeat", "--repetitions", dest="repetitions", type=int, default=1)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT)
+    parser.add_argument("--matrix-report", type=Path, default=DEFAULT_MATRIX_REPORT)
     args = parser.parse_args()
 
     plan = build_matrix(repetitions=args.repetitions)
     payload = asyncio.run(execute_plan(plan, commit=current_commit()))
     write_json(args.output, payload)
-    write_json(args.report, build_report(payload, planned_total=len(build_matrix(repetitions=3))))
-    print(f"wrote {args.output} and {args.report}")
+    planned_total = len(build_matrix(repetitions=max(3, args.repetitions)))
+    report = build_report(
+        payload,
+        planned_total=planned_total,
+        result_path=str(args.output),
+        note="FakeModel calibration run; it proves the aggregation pipeline, not model quality.",
+    )
+    write_json(args.report, report)
+    write_json(args.matrix_report, report)
+    print(f"wrote {args.output}, {args.report} and {args.matrix_report}")
 
 
 if __name__ == "__main__":

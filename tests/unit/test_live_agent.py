@@ -85,7 +85,7 @@ async def test_denied_tool_is_recorded_not_swallowed():
     record = await run_case(provider, case("skill-selection"), "h2-enhanced-v1", "t4")
     # http_fetch is not exposed for this case; the failed call is committed as a signal.
     assert "http_fetch" in record["tools_called"]
-    assert record["score"] == 0.0
+    assert record["score"] == 0.5
 
 
 def test_protocol_parser_rejects_plain_prose():

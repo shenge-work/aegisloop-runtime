@@ -1,0 +1,198 @@
+"""Aggregate benchmark runs into reproducible case × model × harness cells.
+
+The unit of comparison is a cell, not a single run. A cell keeps n, status counts,
+mean score, P50/P95 wall latency, tokens, cost and the raw run ids. Missing
+measurements stay ``None``; zero is a real value and must not hide a missing one.
+"""
+
+from __future__ import annotations
+
+import math
+from collections import defaultdict
+from datetime import UTC, datetime
+from typing import Any
+
+
+def percentile(values: list[float], p: float) -> float | None:
+    """Nearest-rank percentile; small samples return a real observation, not a fit."""
+
+    if not values:
+        return None
+    if not 0 < p <= 100:
+        raise ValueError("percentile must be in (0, 100]")
+    ordered = sorted(values)
+    rank = max(math.ceil(p / 100 * len(ordered)) - 1, 0)
+    return round(ordered[min(rank, len(ordered) - 1)], 3)
+
+
+def _number(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value)
+
+
+def _sum_optional(values: list[float | None]) -> float | None:
+    present = [value for value in values if value is not None]
+    if not present:
+        return None
+    return round(sum(present), 6)
+
+
+def _tokens_of(record: dict[str, Any]) -> dict[str, float | None]:
+    raw = record.get("tokens")
+    if not isinstance(raw, dict):
+        return {"input": None, "output": None, "total": None}
+    return {
+        key: _number(raw.get(key) or raw.get(f"{key}_tokens"))
+        for key in ("input", "output", "total")
+    }
+
+
+def _cost_of(record: dict[str, Any]) -> float | None:
+    if "cost_usd" in record:
+        return _number(record.get("cost_usd"))
+    micros = _number(record.get("cost_micros"))
+    return None if micros is None else round(micros / 1_000_000, 8)
+
+
+def _status(record: dict[str, Any]) -> str:
+    return str(record.get("status") or "FAILED").upper()
+
+
+def _quota_blocked(record: dict[str, Any]) -> bool:
+    return bool(record.get("quota_blocked")) or record.get("failure_kind") == "quota"
+
+
+def _run_summary(record: dict[str, Any], result_path: str | None) -> dict[str, Any]:
+    tokens = _tokens_of(record)
+    return {
+        "run_id": record.get("run_id"),
+        "case_id": record.get("case_id"),
+        "requested_model": record.get("requested_model") or record.get("model"),
+        "harness_version": record.get("harness_version"),
+        "repeat_index": record.get("repeat_index", 1),
+        "status": _status(record),
+        "score": record.get("score"),
+        "quota_blocked": _quota_blocked(record),
+        "failure_kind": record.get("failure_kind"),
+        "latency_ms": _number(record.get("latency_ms")),
+        "tokens": tokens,
+        "cost_usd": _cost_of(record),
+        "raw_result_path": result_path,
+    }
+
+
+def aggregate_cells(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    groups: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
+    for record in records:
+        key = (
+            str(record.get("case_id") or "unknown"),
+            str(record.get("requested_model") or record.get("model") or "unknown"),
+            str(record.get("harness_version") or "unknown"),
+        )
+        groups[key].append(record)
+
+    cells: list[dict[str, Any]] = []
+    for (case_id, model, harness), rows in sorted(groups.items()):
+        statuses = [_status(row) for row in rows]
+        scores = [
+            float(row["score"])
+            for row in rows
+            if row.get("score") is not None
+            and _status(row) in {"COMPLETED", "INCOMPLETE"}
+            and not _quota_blocked(row)
+        ]
+        latencies = [value for row in rows if (value := _number(row.get("latency_ms"))) is not None]
+        token_rows = [_tokens_of(row) for row in rows]
+        costs = [_cost_of(row) for row in rows]
+        failures = [
+            str(row.get("failure_kind") or "unknown") for row in rows if _status(row) == "FAILED"
+        ]
+        failure_counts: dict[str, int] = defaultdict(int)
+        for kind in failures:
+            failure_counts[kind] += 1
+
+        cells.append(
+            {
+                "case_id": case_id,
+                "requested_model": model,
+                "harness_version": harness,
+                "n": len(rows),
+                "completed": statuses.count("COMPLETED"),
+                "incomplete": statuses.count("INCOMPLETE"),
+                "failed": statuses.count("FAILED"),
+                "scored": len(scores),
+                "quota_blocked": sum(1 for row in rows if _quota_blocked(row)),
+                "mean_score": round(sum(scores) / len(scores), 4) if scores else None,
+                "p50_latency_ms": percentile(latencies, 50),
+                "p95_latency_ms": percentile(latencies, 95),
+                "tokens": {
+                    key: _sum_optional([row[key] for row in token_rows])
+                    for key in ("input", "output", "total")
+                },
+                "cost_usd": _sum_optional(costs),
+                "failure_kinds": dict(sorted(failure_counts.items())),
+                "run_ids": [row.get("run_id") for row in rows],
+            }
+        )
+    return cells
+
+
+def build_report(
+    payload: dict[str, Any],
+    planned_total: int,
+    *,
+    result_path: str | None = None,
+    note: str | None = None,
+    generated_at: str | None = None,
+) -> dict[str, Any]:
+    results = payload.get("results") or []
+    cells = aggregate_cells(results)
+    statuses = [_status(result) for result in results]
+    completed = statuses.count("COMPLETED")
+    failed = statuses.count("FAILED")
+    incomplete = statuses.count("INCOMPLETE")
+    scores = [
+        float(result["score"])
+        for result in results
+        if result.get("score") is not None
+        and _status(result) in {"COMPLETED", "INCOMPLETE"}
+        and not _quota_blocked(result)
+    ]
+
+    configurations: dict[str, list[float]] = defaultdict(list)
+    for result in results:
+        if _status(result) != "COMPLETED":
+            continue
+        model = result.get("requested_model") or result.get("model") or "unknown"
+        harness = result.get("harness_version") or "unknown"
+        configurations[f"{model}×{harness}"].append(float(result["score"]))
+
+    return {
+        "schema_version": 1,
+        "generated_at": generated_at or datetime.now(UTC).isoformat(),
+        "commit": payload.get("commit"),
+        "harness_digest": payload.get("harness_digest"),
+        "result_path": result_path,
+        "runs_total": len(results),
+        "planned_total": planned_total,
+        "planned_unexecuted": max(planned_total - len(results), 0),
+        "completed": completed,
+        "incomplete": incomplete,
+        "failed": failed,
+        "quota_blocked": sum(1 for result in results if _quota_blocked(result)),
+        "scored": len(scores),
+        "success_rate": round(completed / len(results), 4) if results else 0.0,
+        "mean_score": round(sum(scores) / len(scores), 4) if scores else 0.0,
+        "by_configuration": {
+            key: {"runs": len(values), "mean_score": round(sum(values) / len(values), 4)}
+            for key, values in sorted(configurations.items())
+        },
+        "cells": cells,
+        "runs": [_run_summary(result, result_path) for result in results],
+        "note": note
+        or (
+            "Each cell is case×model×harness. P50/P95 use nearest-rank on case wall "
+            "latency. Tokens/cost are null when the provider returned no usage, never zero."
+        ),
+    }
