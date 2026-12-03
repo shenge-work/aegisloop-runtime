@@ -898,8 +898,33 @@ PYTHONPATH=src .venv/bin/python -m pytest -o addopts="" -q \
 URL="postgresql+asyncpg://postgres@/aegisloop?host=$PWD/.dev/pgdata"
 AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
   .venv/bin/python -m pytest -o addopts="" -q
-# 515 passed, 1 skipped in 25.44s
+# 517 passed, 1 skipped in 26.06s
 ```
 
 - 证据 `docs/evidence/O-005.md`；技术方案第三十七节。
 - 边界：四类资产只有 `kind` 元数据，斜杠命令与 hooks 未做；token 是估算；只认 `#id`，未知点名让任务失败。
+
+## U-001 加固 · 独立 SSE 订阅与 LISTEN 重连
+
+日期：2026-12-03｜范围：`infrastructure/streaming.py`、`api/routes/tasks.py`
+
+- 起点：同一任务的多个 SSE watcher 共享一个 `asyncio.Event`，先醒者 `clear` 会让另一个饿死；LISTEN 连接断开后没有重建。
+- 落地：每个 watcher 调 `subscribe(task_id)` 拿到独立 `StreamSubscription`；SSE 在首次读事件前订阅，退出时 `close`。PostgreSQL supervisor 每 0.5 秒检查连接，断线后指数退避重连（0.5→8 秒），重连成功唤醒全部订阅，流从 `task_events` 重读游标，不依赖丢失的 NOTIFY。
+- 验证命令与结果：
+
+```
+PYTHONPATH=src .venv/bin/python -m pytest -o addopts="" -q tests/unit/test_sse_stream.py
+# 5 passed
+
+URL="postgresql+asyncpg://postgres@/aegisloop?host=$PWD/.dev/pgdata"
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q tests/integration/test_event_notify_pg.py
+# 2 passed (含手动关闭 LISTEN 连接后的自动重连)
+
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q
+# 517 passed, 1 skipped in 26.06s
+```
+
+- 真实服务复跑任务 `0a35c51d-01ae-43de-baa3-2f9352e1caca`：开流后 0.4 秒取消，收到 4 帧。
+- 边界：断线窗口内的 NOTIFY 仍会丢，靠重读兜底；重连检测是 0.5 秒轮询，非零延迟。

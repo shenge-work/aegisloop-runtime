@@ -1649,10 +1649,11 @@ candidate = \min \{ subject \mid grant.subject \ne applicant,\ approval:decide \
 
 - 内存后端在 `append` 成功提交后 `publish(task_id)`，同一进程内的 watcher 立即被唤醒；
 - PostgreSQL 在迁移 `0018` 中给 `task_events` 建 `AFTER INSERT` 触发器，执行 `pg_notify('aegisloop_events', NEW.task_id)`；
+- 每个 SSE watcher 调用 `subscribe(task_id)` 拿到独立订阅；事件提交后唤醒所有订阅，不再共享一个会被先醒者 `clear` 的 `Event`；
 - `_event_stream` 持有可选 listener：有通知就醒来读新事件，无 listener 时保留 0.5 秒轮询作为单测回退；
 - 15 秒无事件发一次 keep-alive，客户端断开由请求生命周期收尾。
 
-等待发生在“读游标之后”，所以通知早于游标更新不会丢事件；最坏情况仍可退回下一次轮询，不是严格零延迟。迁移已应用到 `aegisloop` 与隔离库 `aegisloop_a003`。
+订阅在首次读事件之前建立，通知落在“读之后、等待之前”也能被捕获。`PostgresEventListener` 由 supervisor 每 0.5 秒检查 LISTEN 连接，断线后指数退避重连（上限 8 秒）并唤醒所有流重读游标；断线窗口内的 NOTIFY 会丢，但事件本身仍在 `task_events`，重读可恢复。迁移已应用到 `aegisloop` 与隔离库 `aegisloop_a003`。
 
 ### 36.2 计划列表
 
@@ -1691,13 +1692,15 @@ candidate = \min \{ subject \mid grant.subject \ne applicant,\ approval:decide \
 - `test_benchmark_reports.py`：列表排序、坏 JSON 跳过、路径穿越与未知 id 拒绝。
 - `test_console_data_api.py`：`/v1/plans`、`/v1/usage`、`/v1/benchmark-runs` 列表与详情。
 - 真实联调：任务 `4b14c780-f194-4e5e-ad9c-42ec7fdd36f2` 在 0.5 秒内收到 4 个 SSE 帧（`TASK_CREATED`、两条 `AUTHZ_DECISION`、`TASK_CANCELED`）；计划页、用量页、基准页截图均来自 PostgreSQL 真实数据。
-- 全量 `509 passed, 1 skipped`。
+- `test_sse_stream.py`：两个 watcher 各自收到同一通知，不再互相清除。
+- `test_event_notify_pg.py`：真实连接关闭后 supervisor 自动重连。
+- 全量 `517 passed, 1 skipped`。
 
 ### 36.6 边界
 
-- `PostgresEventListener` 断线后不自动重建 LISTEN 连接；重连要重建连接并重放游标。
-- per-task `asyncio.Event` 由多个 watcher 共享，同一任务并发订阅时存在 `clear` 竞争；当前控制台单 watcher，未扩大。
-- 通知丢失时 SSE 最坏等 15 秒 keep-alive 再重读，不是严格 0.5 秒。
+- 断线窗口内的 NOTIFY 会丢；supervisor 重连后唤醒重读，不保证通知零丢失，只保证已提交事件最终可见。
+- 重连检测是 0.5 秒轮询，退避上限 8 秒；连接长期不可用时最坏等一次 15 秒 keep-alive。
+- 每个订阅在断开时移除；异常路径若生成器未正常收尾，订阅会留到进程结束，当前由请求生命周期兜底。
 - 基准页只展示最新一份报告；`BENCHMARK_REPORT_DIR` 相对进程 cwd，换目录启动会读不到。
 - 计划页只读，不提供审批操作；本地 token 无 `approvals:decide`，只看到本人计划。
 
@@ -1736,7 +1739,7 @@ candidate = \min \{ subject \mid grant.subject \ne applicant,\ approval:decide \
 
 - `test_skill_routing.py`：点名选中不相关键词的 pinned 技能；只有 keyword 进 BM25；`always_on` 按预算截断；未知 `#id` 抛 `SkillNotFound`；`shortlist` 仍只返回元数据。
 - `test_skill_roster.py`：`routing/kind` 保留，正文 token 成本入 catalog。
-- 全量 `515 passed, 1 skipped`。
+- 全量 `517 passed, 1 skipped`。
 
 ### 37.5 边界
 

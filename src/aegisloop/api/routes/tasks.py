@@ -50,34 +50,39 @@ async def _event_stream(
 ) -> AsyncIterator[str]:
     cursor = after
     last_write = time.monotonic()
-    yield "retry: 1000\n\n"
-    while True:
-        if await request.is_disconnected():
-            return
-        events = await service.list_events(identity, task_id, cursor)
-        for event in events:
-            cursor = event.event_seq
-            last_write = time.monotonic()
-            yield _sse_frame(event)
-        task = await service.get_task(identity, task_id)
-        if task.status in TERMINAL_STATUSES:
-            # Re-read once: the terminal event may have committed after the first query.
-            tail = await service.list_events(identity, task_id, cursor)
-            for event in tail:
-                cursor = event.event_seq
-                yield _sse_frame(event)
-            if not tail:
+    subscription = listener.subscribe(task_id) if listener is not None else None  # type: ignore[attr-defined]
+    try:
+        yield "retry: 1000\n\n"
+        while True:
+            if await request.is_disconnected():
                 return
-        notified = False
-        if listener is not None:
-            notified = await listener.wait(task_id, SSE_KEEPALIVE_SECONDS)  # type: ignore[attr-defined]
-        else:
-            await asyncio.sleep(SSE_POLL_SECONDS)
-        if notified:
-            last_write = time.monotonic()
-        elif time.monotonic() - last_write >= SSE_KEEPALIVE_SECONDS:
-            last_write = time.monotonic()
-            yield ": keep-alive\n\n"
+            events = await service.list_events(identity, task_id, cursor)
+            for event in events:
+                cursor = event.event_seq
+                last_write = time.monotonic()
+                yield _sse_frame(event)
+            task = await service.get_task(identity, task_id)
+            if task.status in TERMINAL_STATUSES:
+                # Re-read once: the terminal event may have committed after the first query.
+                tail = await service.list_events(identity, task_id, cursor)
+                for event in tail:
+                    cursor = event.event_seq
+                    yield _sse_frame(event)
+                if not tail:
+                    return
+            notified = False
+            if subscription is not None:
+                notified = await subscription.wait(SSE_KEEPALIVE_SECONDS)
+            else:
+                await asyncio.sleep(SSE_POLL_SECONDS)
+            if notified:
+                last_write = time.monotonic()
+            elif time.monotonic() - last_write >= SSE_KEEPALIVE_SECONDS:
+                last_write = time.monotonic()
+                yield ": keep-alive\n\n"
+    finally:
+        if subscription is not None:
+            subscription.close()
 
 
 @router.post("", response_model=TaskResponse, status_code=status.HTTP_201_CREATED)

@@ -444,7 +444,7 @@ input[type=radio]:checked::after{content:"";position:absolute;inset:3px;border-r
       <div class="side-foot-row"><span>PostgreSQL</span><b>16.2</b></div>
       <div class="side-foot-row"><span>pgvector</span><b>0.6.2</b></div>
       <div class="side-foot-row"><span>迁移链</span><b>0001–0018</b></div>
-      <div class="side-foot-row"><span>测试</span><b>515 ✓ / 1 skip</b></div>
+      <div class="side-foot-row"><span>测试</span><b>517 ✓ / 1 skip</b></div>
       <div class="side-foot-row"><span>长稳</span><b>3050 · 0 失败</b></div>
     </div>
   </aside>
@@ -1140,7 +1140,7 @@ function viewOverview() {
           <div class="kv"><span>持久化适配器</span><b>${live ? esc(S.api.health?.persistence || "—") : "postgres · 嵌入式 16.2"}</b></div>
           <div class="kv"><span>pgvector</span><b>${liveMem ? "不适用（内存适配器）" : "0.6.2 · dim=8"}</b></div>
           <div class="kv"><span>迁移链</span><b>${liveMem ? "不适用（内存适配器）" : "0001 → 0006（head）"}</b></div>
-          <div class="kv"><span>测试套件</span><b>515 passed · 1 skipped</b></div>
+          <div class="kv"><span>测试套件</span><b>517 passed · 1 skipped</b></div>
           <div class="kv"><span>公开内容扫描</span><b>0 命中（树 + 历史）</b></div>
           <div class="kv"><span>真实模型凭据</span><b style="color:var(--warn)">未配置</b></div>
           <div class="kv"><span>API 端点</span><b>${esc(S.api.base)}</b></div>

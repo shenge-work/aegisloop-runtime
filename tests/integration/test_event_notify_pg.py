@@ -44,3 +44,22 @@ async def test_commit_notifies_the_task_channel() -> None:
     finally:
         await listener.close()
         await database.dispose()
+
+
+@pytest.mark.skipif(not TEST_DATABASE_URL, reason="AEGISLOOP_TEST_DATABASE_URL is not set")
+async def test_listener_reconnects_after_the_listen_connection_drops() -> None:
+    listener = PostgresEventListener(TEST_DATABASE_URL)
+    try:
+        await listener._ensure_connected()
+        first = listener._connection
+        assert first is not None
+        await first.close()
+        for _ in range(20):
+            await asyncio.sleep(0.2)
+            if listener._connection is not None and not listener._connection.is_closed():
+                break
+        assert listener._connection is not None
+        assert listener._connection is not first
+        assert not listener._connection.is_closed()
+    finally:
+        await listener.close()

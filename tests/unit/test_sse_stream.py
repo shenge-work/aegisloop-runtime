@@ -55,7 +55,24 @@ async def test_event_store_publishes_and_listener_wakes() -> None:
 
     listener = MemoryEventListener()
     store = InMemoryEventStore(signal=listener)
+    subscription = listener.subscribe("task-1")
     await store.append("task-1", 0, EventType.TASK_CREATED, {})
 
-    assert await listener.wait("task-1", 0.01) is True
+    assert await subscription.wait(0.01) is True
+    subscription.close()
     assert await listener.wait("task-1", 0.01) is False
+
+
+async def test_two_watchers_both_wake_without_clearing_each_other() -> None:
+    from aegisloop.infrastructure.streaming import MemoryEventListener
+
+    listener = MemoryEventListener()
+    first = listener.subscribe("task-1")
+    second = listener.subscribe("task-1")
+    listener.publish("task-1")
+
+    assert await first.wait(0.01) is True
+    assert await second.wait(0.01) is True
+    assert await first.wait(0.01) is False
+    first.close()
+    second.close()
