@@ -58,8 +58,9 @@ BENCH_PRICING_SOURCE="https://aihubmix.com/model/deepseek-v4.1-flash?lang=zh-CN"
   as a failed tool event, not swallowed.
 - Every model message and tool result is appended as an event through `FencedEventStore`,
   so the run ends with a replayable log and a `state_hash`.
-- Scoring reads the committed events: the fraction of observable checks that passed
-  (tool called, artifact produced, answer cites it, approval precedes the sensitive write).
+- Scoring reads the committed events and verifies effects, not tool names: exact record
+  values, artifact URI round-trip, skill version, approval decision plus one write,
+  memory supersede, and JSON fields. Partial runs get a ratio, never a fabricated pass.
   It is evidence of steps taken, not a human quality rating.
 
 `h1-basic-v1` accepts a plain-text final answer and states nothing extra; `h2-enhanced-v1`

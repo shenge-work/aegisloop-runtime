@@ -1080,3 +1080,14 @@ AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
 - 真实复跑：`deepseek-v4.1-flash` 的 `cross-tool-chain` H1/H2 均从 `0.0` 变为 `1.0`，都完成 `read_record → transform_record → write_record`；成本约 `$0.0004/次`。
 - 回归：新增 schema 可见性、case 具体输入、core-v2 计划断言；全套 `534 passed, 1 skipped in 34.34s`。证据见 `docs/evidence/case-clarity.md`。
 - 边界：只复跑 1 个 case；评分器未改，其他 case 的里程碑严格性未审计。
+
+## Benchmark 评分器审计 · 从工具名到真实效果
+
+日期：2026-12-03｜提交：`4db15c9`｜范围：`benchmark/runners/live_agent.py`、`live.py`、`execute.py`
+
+- 原评分器只查工具名和 JSON 能否解析；`cross-tool-chain` 写回错误值、`approval-resume` 未校验审批决策、`large-tool-result` 接受任意 `mem://` 都能高分。
+- 现在逐 case 校验参数、返回值、artifact URI 往返、skill 版本、审批决策与唯一写入、memory supersede、JSON 精确字段；部分完成按比例计分。
+- 旁路同步：`live.py` 的 `structured-report` 校验精确字段，artifact 改为 `unscored`；`execute.py` 的确定性校准也校验同样字段。
+- 真实模型 `deepseek-v4.1-flash` 跑完 8 case × 2 Harness：H2 全 1.0；H1 均值 0.4479（`large/skill/preference/conflict/approval` 明显掉分）。H1 `14,548 token / $0.004210`，H2 `9,900 token / $0.002917`。
+- 审计中发现 `read_artifact` 描述会让模型把 `doc-a1` 当 artifact；已澄清为“只接受 artifact URI”，`research-multistep` 两套 Harness 复跑均 1.0。
+- 回归：新增精确字段、错误写回、artifact 往返、审批决策/唯一执行等用例；全套 `543 passed, 1 skipped in 33.70s`。证据见 `docs/evidence/scoring-audit.md`。
