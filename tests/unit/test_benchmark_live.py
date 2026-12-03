@@ -245,3 +245,32 @@ async def test_live_run_reports_cache_and_context_metrics() -> None:
     assert summary["cache_hit_rate"] == 0.4
     assert summary["context_occupancy"] == record["context_occupancy"]
     assert summary["probe"]["run_id"] == "metrics-h2"
+
+
+class _PricedProvider:
+    model = "priced-model"
+    input_rate = 0.155
+    output_rate = 0.62
+
+    async def invoke(self, request: dict) -> dict:
+        return {
+            "content": json.dumps({"type": "final_answer", "content": "Conclusion: done."}),
+            "usage": {
+                "prompt_tokens": 100,
+                "completion_tokens": 20,
+                "total_tokens": 120,
+                "cost_micros": 123,
+            },
+        }
+
+
+@pytest.mark.asyncio
+async def test_live_run_records_the_rates_behind_its_cost() -> None:
+    case = next(c for c in CORE_CASES if c.id == "preference-recall")
+    record = await run_case(_PricedProvider(), case, "h2-enhanced-v1", "priced-h2")
+
+    assert record["cost_usd"] == 0.000123
+    assert record["pricing"] == {
+        "input_usd_per_million": 0.155,
+        "output_usd_per_million": 0.62,
+    }

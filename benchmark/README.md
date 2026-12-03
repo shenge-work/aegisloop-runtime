@@ -39,6 +39,15 @@ upload is optional: if it fails, the raw result on disk is untouched.
 make benchmark-agent   # 8 cases, real relay, tool loop, events, state_hash
 ```
 
+Cost is `null` unless you provide the relay's per-million prices. Pass them as CLI flags or env; each raw run records the rates under `pricing`, and the report sums them into `cost_usd`:
+
+```bash
+BENCH_INPUT_USD_PER_MILLION=0.155 \
+BENCH_OUTPUT_USD_PER_MILLION=0.62 \
+BENCH_PRICING_SOURCE="https://aihubmix.com/model/deepseek-v4.1-flash?lang=zh-CN" \
+  make benchmark-agent
+```
+
 `runners/live_agent.py` differs from the single-turn `runners/live.py` in three ways:
 
 - Each case exposes only the tools it declares, through `LocalMcpServer` + `McpGateway`

@@ -753,6 +753,10 @@ async def run_case(
         "latency_ms": round((time.perf_counter() - wall_started) * 1000, 1),
         "tokens": tokens if usage_seen else None,
         "cost_usd": round(cost_usd, 8) if cost_seen else None,
+        "pricing": {
+            "input_usd_per_million": getattr(provider, "input_rate", 0.0),
+            "output_usd_per_million": getattr(provider, "output_rate", 0.0),
+        },
         "cached_input_tokens": cached_total if cache_reported else None,
         "cache_hit_rate": cache_hit_rate,
         "prompt_chars": prompt_chars,
@@ -952,6 +956,16 @@ async def main() -> int:
     parser.add_argument("--cases", default="")
     parser.add_argument("--delay", type=float, default=6.0)
     parser.add_argument("--repeat", type=int, default=1)
+    parser.add_argument(
+        "--input-usd-per-million",
+        type=float,
+        default=float(os.getenv("BENCH_INPUT_USD_PER_MILLION", "0")),
+    )
+    parser.add_argument(
+        "--output-usd-per-million",
+        type=float,
+        default=float(os.getenv("BENCH_OUTPUT_USD_PER_MILLION", "0")),
+    )
     parser.add_argument("--merge", action="store_true")
     parser.add_argument("--dir", type=Path, default=DEFAULT_DIR)
     parser.add_argument("--matrix-report", type=Path, default=DEFAULT_MATRIX_REPORT)
@@ -981,6 +995,8 @@ async def main() -> int:
         timeout=120.0,
         max_retries=2,
         max_tokens=1200,
+        input_usd_per_million=args.input_usd_per_million,
+        output_usd_per_million=args.output_usd_per_million,
     )
 
     wanted = {c.strip() for c in args.cases.split(",") if c.strip()}
@@ -1037,6 +1053,11 @@ async def main() -> int:
         "features": dict(HARNESS_CAPABILITIES[args.harness]),
         "repeat": args.repeat,
         "aborted_reason": aborted_reason,
+        "pricing": {
+            "input_usd_per_million": args.input_usd_per_million,
+            "output_usd_per_million": args.output_usd_per_million,
+            "source": os.getenv("BENCH_PRICING_SOURCE", ""),
+        },
         "results": records,
     }
     matrix_report = build_report(

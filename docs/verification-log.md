@@ -1059,3 +1059,14 @@ AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
 - `GET /v1/models` 可用（658 个模型），说明网络和密钥有效；阻塞在免费额度，不在连通性。
 - 本机没有 Ollama / llama-server，也没有本地模型可替代。
 - 结论：真实模型的质量/成本/延迟数据仍无法产生；96 组矩阵继续只作为 FakeModel 校准数据，不能对外宣称模型排名。需要充值、切付费模型或换一个可用 provider 才能继续。
+
+## 付费模型探针 · 通道可用但 case 失败
+
+日期：2026-12-03｜入口：`make check-provider`、`benchmark/runners/live_agent.py`
+
+- `LLM_MODEL=deepseek-v4.1-flash make check-provider` 返回 `ok=true`，实际模型 `deepseek-v4-1-flash-260910`，138 token，2409.9ms。账户级免费额度墙已被付费路由绕开。
+- 只跑 `cross-tool-chain` 一个 case：H1 与 H2 均 FAILED，分数 0.0，原因都是 `read_record` 缺必填 `id`；同一天更早的 H2 曾得到 0.3333，说明单次结果不稳定。
+- 两条计费 run token 为 365 / 454，按 AIHubMix 空闲时段 `$0.155/M` 输入、`$0.62/M` 输出计，成本 `$0.000143` / `$0.000194`，合计 `$0.000337`。
+- `cost_usd` 之前为 `null`：`live_agent` 没把单价传给 provider。已补 `--input-usd-per-million` / `--output-usd-per-million`，结果内记录 `pricing`（含来源）。
+- 结论：付费通道和成本记录成立；单个弱模型 case 不能证明模型或 Harness 优劣，全量矩阵需另定模型与预算。证据见 `docs/evidence/paid-probe.md`。
+- 回归：新增成本记录用例；全套 `528 passed, 1 skipped in 35.85s`。
