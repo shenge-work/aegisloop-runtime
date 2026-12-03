@@ -119,6 +119,15 @@ class OpenAICompatibleProvider:
                     raise ProviderError(f"transport error: {type(exc).__name__}: {exc}") from exc
 
                 if response.status_code in RETRY_STATUS and attempt < self.max_retries:
+                    # "free model quota reached" is an exhausted allowance, not a
+                    # per-minute burst: retrying only burns time inside the window.
+                    body_lower = response.text.lower()
+                    if "free model quota" in body_lower or "insufficient_user_quota" in body_lower:
+                        raise ProviderError(
+                            "free quota exhausted",
+                            status=response.status_code,
+                            body=response.text,
+                        )
                     # Free tiers rate-limit by the minute; a short backoff would just
                     # burn the remaining retries inside the same window.
                     backoff = 10 if response.status_code == 429 else 2**attempt
@@ -133,14 +142,23 @@ class OpenAICompatibleProvider:
 
                 data = response.json()
                 self.calls += 1
-                choice = (data.get("choices") or [{}])[0]
+                choices = data.get("choices") or []
+                if not choices:
+                    raise ProviderError(
+                        "response has no choices", status=200, body=response.text[:200]
+                    )
+                choice = choices[0]
                 message = choice.get("message") or {}
-                text = message.get("content") or ""
+                content = message.get("content") or ""
+                reasoning = message.get("reasoning_content") or ""
+                # Some relays put a thinking model's output only in reasoning_content.
+                text = content or reasoning
                 usage = data.get("usage") or {}
                 self.last_usage = usage
                 return {
                     "type": "final_answer",
                     "content": text,
+                    "reasoning_only": bool(not content and reasoning),
                     "model": data.get("model", self.model),
                     "finish_reason": choice.get("finish_reason"),
                     "usage": usage,
