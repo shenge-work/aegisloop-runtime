@@ -59,6 +59,7 @@ from aegisloop.infrastructure.persistence.kernel import (
     PostgresTenantStore,
 )
 from aegisloop.infrastructure.persistence.memory import PostgresMemoryStore
+from aegisloop.infrastructure.persistence.outbox import PostgresOutboxStore
 from aegisloop.infrastructure.persistence.plans import InMemoryPlanStore, PostgresPlanStore
 from aegisloop.infrastructure.persistence.postgres import PostgresDatabase
 from aegisloop.infrastructure.persistence.triggers import (
@@ -122,6 +123,7 @@ def create_app() -> FastAPI:
             audit_store,
             resume=PostgresApprovalResumer(database.sessionmaker).resume,
             authorizer=authorizer,
+            outbox=PostgresOutboxStore(database.sessionmaker),
         )
         trigger_service = TriggerService(PostgresTriggerStore(database.sessionmaker))
         plan_service = PlanService(

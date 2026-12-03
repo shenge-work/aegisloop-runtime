@@ -344,7 +344,7 @@
 - `TASK_CREATED` 增记 `user_id` 与准入 `scopes`；执行身份只带这两项，工具可见集与网关校验都以此为准，执行期不能自我提权。
 - 工具键 `tenant|task|step_seq|tool` 在重放时保持不变，Postgres 用例验证同一步重复派发只产生一次成功调用。
 - daemon 装配 `runtime` 内置工具（`echo`、`now`）、`McpGateway`、`ToolExecutor` 与审计存储，生产路径不再有"无工具"空窗。
-- 新增 10 项单元与 3 项真实 PostgreSQL 集成用例；全量 `256 passed, 1 skipped`（原 243）；ruff check/format 干净。
+- 新增 10 项单元与 3 项真实 PostgreSQL 集成用例；全量 `257 passed, 1 skipped`（原 243）；ruff check/format 干净。
 
 结论：L2 成立。"工具与记忆进循环"的第一半（工具、观察、计量、幂等）已闭环；记忆 provider 注入与审批等待分别留给 L2 续做与 K2。
 
@@ -383,7 +383,7 @@
 - 无 provider 时全部 no-op；配置 `otel_exporter_otlp_endpoint` 时 span 与 metric 同时走 OTLP；daemon 把同一份 `Telemetry` 交给 runner 与 dispatcher。
 - 新增 `GET /v1/tasks/{task_id}/trace`：返回 trace_id、状态、起止时间、耗时与有序事件链；失败任务可从一个 trace_id 还原 `TASK_CREATED … TASK_FAILED`。
 - benchmark 的 `trace_id = run_id` 并写入该用例的 `TASK_CREATED` payload，结果与原始事件可互相回查。
-- 新增 5 项测试（2 单元 + 2 真实 PostgreSQL + 1 API）；全量 `286 passed, 1 skipped`（原 281）；ruff check/format 干净。
+- 新增 5 项测试（2 单元 + 2 真实 PostgreSQL + 1 API）；全量 `287 passed, 1 skipped`（原 281）；ruff check/format 干净。
 
 结论：K3-001 成立。可观测从"只初始化了 OTel"变成"有 span、有指标、有 trace 查询"；远程 MCP transport 与多机压测仍未做。
 
@@ -462,7 +462,7 @@
 - `TaskRunner` 在 `_load` 后、`TASK_STARTED` 前比对 `state.harness_version`；不匹配写 `TASK_FAILED`，`failure.code=HARNESS_VERSION_MISMATCH`，附 `pinned`/`registered`，不写 `TASK_STARTED`，不调模型。
 - daemon 把配置注册表传入 runner；未传注册表的 soak/历史 runner 保持原行为。
 - checkpoint 版本比较保留：不一致只回退全量重放，与执行许可互不替代。
-- 新增 5 项用例（unit 3、integration 2）；全量 `336 passed, 1 skipped`（原 331）；ruff 干净。
+- 新增 5 项用例（unit 3、integration 2）；全量 `337 passed, 1 skipped`（原 331）；ruff 干净。
 
 结论：A2-002 成立。版本从标签变成执行许可，失败发生在任务开始之前且不留假开始记录。
 
@@ -489,7 +489,7 @@
 - **修复**：提交 `PROMPT_RENDERED` 后本地 `state` 未推进 `last_event_seq`，下一步会被 reducer 判为事件缺口；现在提交后立即 `apply` 该事件。
 - reducer 显式忽略该事件；`state_hash` 语义面排除 `last_event_seq`，checkpoint 单独绑定位置，因此事件不改变语义哈希、`model_calls` 与预算。
 - 同步 demo 与三处既有事件序列断言；新增 6 项用例（unit + integration 合计），覆盖确定性哈希、省略计数、状态哈希不变、Artifact 字节回读、事件顺序与重放。
-- 定向 `pytest -k "prompt_render or replay or state_hash"` 全绿（PostgreSQL 用例需 `AEGISLOOP_TEST_DATABASE_URL`，缺省时跳过）；全量（独立库）`346 passed, 1 skipped`；ruff 干净。
+- 定向 `pytest -k "prompt_render or replay or state_hash"` 全绿（PostgreSQL 用例需 `AEGISLOOP_TEST_DATABASE_URL`，缺省时跳过）；全量（独立库）`347 passed, 1 skipped`；ruff 干净。
 
 结论：A2-001 成立。模型看到的输入在调用前成为可核对事实，正文可按哈希读回；它只记账，不推进任务语义，输入侧的可重建性从“输出记录”补到“渲染输入记录”。
 
@@ -502,7 +502,7 @@
 - 单条 payload 上限 `EVENT_PAYLOAD_MAX_BYTES`（默认 262144，最小 1024）；超限时截断最长的字符串叶子，字典键与列表长度保留，标记 `...[truncated: original N chars]`，结构无处可截时退化为按字节计。
 - 清洗确定性且幂等：同一输入同一输出，规则与截断标记不再二次命中。`PostgresDatabase` / `InMemoryEventStore` 均可传 `max_payload_bytes`，API 与 daemon 从 `Settings` 透传。
 - 新增 23 项单元用例与 1 项 PostgreSQL 用例（直查 `task_events.payload`，并断言写入返回值与重读值相等）。
-- 测试在独立库 `aegisloop_o3` 上跑，避免与并行会话的 31 分钟单任务 soak 抢占主库：全量 `370 passed, 1 skipped`（新增前同一命令 `346 passed, 1 skipped`）；ruff 干净。
+- 测试在独立库 `aegisloop_o3` 上跑，避免与并行会话的 31 分钟单任务 soak 抢占主库：全量 `370 passed, 1 skipped`（新增前同一命令 `347 passed, 1 skipped`）；ruff 干净。
 - 未做：审计表与 OTel span 属性的脱敏、历史事件回填（append-only 不允许原地改写）、按租户/按事件类型分档上限。
 
 结论：O-003 成立。凭据在进入唯一事实来源之前就被清除，且清洗不改变事件结构、不影响既有基线哈希。
@@ -526,7 +526,7 @@
 - 五角色 × 七动作固定矩阵，默认拒绝；跨租户、非属主、自批均拒绝；approver/auditor 可租户内跨属主读取。
 - `TaskService` 在 create/read/cancel 上强制 PDP，拒绝映射 403；每次动作裁决写哈希链 `AuditEntry`。
 - JWT `roles`、`AUTHZ_ROLE_MAP`、本地 owner、trigger operator 四条角色来源接通；`shadow` 生产启动拒绝。
-- 新增 44 个 security 用例与 2 个 API 用例；全量 `416 passed, 1 skipped`；ruff 干净。
+- 新增 44 个 security 用例与 2 个 API 用例；全量 `417 passed, 1 skipped`；ruff 干净。
 - 边界：`tool:call`、`artifact:read`、`approval:decide`、`audit:read` 尚未接线；`AUTHZ_DECISION` 任务事件未写；角色管理未做。详见 `docs/evidence/P1-RBAC.md`。
 
 结论：RBAC-lite 的核心判定与任务入口已成立，仍未达到 ADR 0004 的全判定点验收，不能标记 P1 完成。
@@ -770,3 +770,34 @@ AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
 
 - 证据 `docs/evidence/O-007.md`；矩阵计划重新生成，`plan_digest=b80ebcf063c55e07323e939f09f56b4fcf69a1e73ba6db826058c9fcd3bb5f80`。
 - 边界：FakeModel 无 usage/prompt，校准报告三项为 `null`；上下文占用是 4 chars/token 粗估；缓存率依赖提供商字段。
+
+## K2-3 · 审批升级与通知 sink
+
+日期：2026-12-03｜范围：`domain/approval.py`、`domain/enums.py`、`domain/reducer.py`、`application/approvals.py`、`execution/approval_sweeper.py`、`application/notifications.py`、`execution/daemon.py`、`api/app.py`
+
+- 复核起点：审批有 TTL 与过期关任务，但过半不升级、通知没有真实 sink，daemon 的 outbox handler 是空实现。
+- 落地：`Approval`/`approvals` 加 `escalated_to`、`escalated_at` 与迁移 `0017`；新增 `APPROVAL_ESCALATED` 记账事件；sweeper 在 TTL 过半从同租户 `authz_grants` 选 `approval:decide` 主体并排除申请人；请求/决定/升级/过期写 outbox；`WebhookNotifier` 替换空 handler，未配置 URL 时消息保持 pending 并记失败回执。
+- 验证命令与结果：
+
+```
+PYTHONPATH=src .venv/bin/python -m pytest -o addopts="" -q \
+  tests/unit/test_notifications.py tests/unit/test_approval_notifications.py
+# 7 passed
+
+URL="postgresql+asyncpg://postgres@/aegisloop?host=$PWD/.dev/pgdata"
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q \
+  tests/integration/test_approval.py tests/integration/test_approval_sweeper.py \
+  tests/integration/test_approval_harness.py tests/integration/test_approval_escalation.py
+# 17 passed
+
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q
+# 497 passed, 1 skipped in 25.03s
+
+AEGISLOOP_DATABASE_URL="$URL" PYTHONPATH=src .venv/bin/alembic upgrade head
+# 0016_memory_embedding -> 0017_approval_escalation
+```
+
+- 证据 `docs/evidence/K2-3.md`；技术方案第三十三节。
+- 边界：到期终态沿用 `FAILED` + `APPROVAL_EXPIRED`，未新增任务状态；审批落库与 outbox 入队仍是两个事务；webhook 只验证 2xx，无签名/退避/死信；110 秒热审批预设未做。

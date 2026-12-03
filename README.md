@@ -28,17 +28,17 @@ AegisLoop Runtime 是一个独立设计的事件溯源 Agent Runtime 实现，�
 | --- | --- | --- |
 | Task API | 创建、幂等重试、查询、取消、增量事件读取、SSE 断点续传（`/stream` + `Last-Event-ID`）；创建即在同一事务内入队；PostgreSQL 事务适配器 | 远程 worker 与 API 仍共用数据库，无跨区域调度；SSE 目前是数据库轮询 |
 | 领域模型 | 任务状态机、Reducer、Checkpoint、重放一致性 | Step 级独立状态机仍由事件序列表达 |
-| 授权 | JWT scopes + 所有权；RBAC-lite 五角色 × 七动作，任务创建/读取/取消、工具、审批决定、Artifact、审计查询已强制；`AUTHZ_DECISION` 任务事件、角色继承、租户级授权、OIDC group 映射、工具逐调用审计、角色 CRUD 与 `authz_grants` 持久化授权已接 | 策略表达式与审批升级链未做；多实例不自动感知 DB 授权变更 |
+| 授权 | JWT scopes + 所有权；RBAC-lite 五角色 × 七动作，任务创建/读取/取消、工具、审批决定、Artifact、审计查询已强制；`AUTHZ_DECISION` 任务事件、角色继承、租户级授权、OIDC group 映射、工具逐调用审计、角色 CRUD 与 `authz_grants` 持久化授权已接 | 策略表达式与多级审批链未做；多实例不自动感知 DB 授权变更 |
 | 恢复 | 租约、心跳、fencing token、reaper、崩溃后续跑；常驻 WorkerPool 与审批过期扫描 | 跨区域调度 |
 | 工具 | 稳定幂等键、请求哈希、UNKNOWN 对账、Outbox at-least-once；本地工具与远端 HTTP JSON-RPC MCP 共用同一治理路径，调用前校验清单 checksum；类型化文件工具（read/write/patch/search）受根目录、symlink 与 1 MiB 上限约束，写操作走审批；工作区默认分 `uploads/deliver/tmp/repos` 四区，写只允许落在 `deliver` 与 `tmp` | SSE/streamable MCP 会话、mTLS、重试与熔断；无文件锁与流式读；`repos/` 未接 git hooks |
-| 投递回执 | outbox 每次投递尝试、失败与送达都落 `DELIVERY_ATTEMPTED`/`DELIVERY_FAILED` 事件并写审计，`message_delivery` 一消息一行可追责 | 无真实 IM/webhook sink；回执只证明 sink 返回，不等于第三方送达 |
+| 投递回执 | outbox 每次投递尝试、失败与送达都落 `DELIVERY_ATTEMPTED`/`DELIVERY_FAILED` 事件并写审计，`message_delivery` 一消息一行可追责；审批请求/决定/升级/过期走 outbox，可配 webhook sink，未配置时消息保持 pending 并记失败 | webhook 只验证 2xx，不代表第三方已读；无 IM sink、签名与死信 |
 | 计划审批 | `PlanProposal` 计划级对象：提出、查询、批准/拒绝、超时 sweep；批准后派发普通 Task 并回填结果 | 不拆多任务 DAG；无 Web 审批卡与独立“计划完成”事件 |
 | 技能 | BM25 短名单（英文词 + 中文二元组、同分按 id）、`skill_selected` 事件、正文经 `SkillLoader` 按 checksum 注入；可选外部 reranker（flag、3 秒超时、失败回退与冷却） | 向量召回、中文分词器、技能市场/热更新 |
 | 记忆 | pgvector 预过滤召回（模型名 + 维度隔离）、每步召回并落 `MEMORY_RECALLED` 钉版、任务终态情节记忆幂等写入、遗忘墓碑、`GET/DELETE /v1/memories` | 默认 `hash-v1` 词法嵌入，非语义；模型不主动写记忆；无向量索引与嵌入成本核算 |
-| 安全 | JWT（HS256）、tenant 映射、四眼审批、只追加审计、Artifact 归属；策略包风险分级与审批挂起/唤醒；事件 payload 落账前脱敏（9 类凭据）与 256 KiB 截断，上限可配 | OIDC/RS256、审批升级与通知渠道；审计表与 OTel span 属性尚未脱敏 |
+| 安全 | JWT（HS256）、tenant 映射、四眼审批、只追加审计、Artifact 归属；策略包风险分级与审批挂起/唤醒；TTL 过半从 `authz_grants` 升级第二审批人；事件 payload 落账前脱敏（9 类凭据）与 256 KiB 截断，上限可配 | OIDC/RS256；审计表与 OTel span 属性尚未脱敏 |
 | 调度 | attempt 优先级、`run_at` 延迟执行、租户公平认领、协作式取消；interval/once 触发器按 CAS 推进且幂等建任务 | 事件触发器、misfire 补跑、分布式调度 |
 | 准入与背压 | 全局非终态任务上限（PostgreSQL advisory lock 串行化）、超限 429 `queue_saturated`、进程内模型/工具独立并发闸、按租户/状态队列深度 gauge | 跨进程全局闸、`Retry-After`、按租户公平准入与告警规则 |
-| 内核治理 | 租户注册与配额准入、同事务计量、usage ledger、审计哈希链与 verify API；策略包与风险分级（K2-001）已接 | 账单导出与结算；策略表达式、审批升级链 |
+| 内核治理 | 租户注册与配额准入、同事务计量、usage ledger、审计哈希链与 verify API；策略包与风险分级（K2-001）已接 | 账单导出与结算；策略表达式、多级审批链 |
 | 执行闭环 | 事件重建上下文、每次模型调用前记录 `PROMPT_RENDERED`（hash/artifact）、每步记忆召回与 `MEMORY_RECALLED` 钉版、JSON 命令解析、按准入身份投影工具、网关派发、观察回灌、步数上限、高风险挂起审批并按批准动作续跑 | 并行工具 |
 | 观测 | 任务/步骤/工具三层 span、事件与 token/延迟指标、`GET /v1/tasks/{id}/trace` 单 id 还原因果链、benchmark trace 对齐 | 日志关联、采样与看板 |
 | 压测 | 本地两 worker 进程 × 2 并发 + 真实 PostgreSQL 的 40 任务压测；报告含吞吐、排队延迟、认领分布、工具调用次数与 attempt_count，脚本内置断言 | 真两机、网络分区、故障注入与持续压测 |
@@ -296,7 +296,7 @@ make demo
 
 全新 clone 的完整步骤与实测结果见 [`docs/soak.md`](docs/soak.md)。
 
-初始与后续迁移建出的表包括 `tasks`、`task_events`、`task_attempts`、`tool_invocations`、`checkpoints`、`outbox`、`memories`、`approvals`、`audit_log`、`tenants`/配额与计量表、`message_delivery`、`plan_requests`、`authz_grants`（迁移 `0001`–`0015`）。生产适配器必须让事件追加、状态更新与 Outbox 写入处于同一事务；内存适配器有意不承诺这些保证。
+初始与后续迁移建出的表包括 `tasks`、`task_events`、`task_attempts`、`tool_invocations`、`checkpoints`、`outbox`、`memories`、`approvals`、`audit_log`、`tenants`/配额与计量表、`message_delivery`、`plan_requests`、`authz_grants`（迁移 `0001`–`0017`）。生产适配器必须让事件追加、状态更新与 Outbox 写入处于同一事务；内存适配器有意不承诺这些保证。
 
 ## 设计文档
 

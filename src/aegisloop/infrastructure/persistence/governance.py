@@ -30,6 +30,8 @@ def _approval(row: Any) -> Approval:
         expires_at=row["expires_at"],
         decided_by=row["decided_by"],
         decided_at=row["decided_at"],
+        escalated_to=row["escalated_to"],
+        escalated_at=row["escalated_at"],
         policy_version=row["policy_version"],
         trace_id=row["trace_id"],
     )
@@ -71,6 +73,8 @@ class PostgresApprovalStore:
                     expires_at=approval.expires_at,
                     decided_by=approval.decided_by,
                     decided_at=approval.decided_at,
+                    escalated_to=approval.escalated_to,
+                    escalated_at=approval.escalated_at,
                     policy_version=approval.policy_version,
                     trace_id=approval.trace_id,
                 )
@@ -94,6 +98,8 @@ class PostgresApprovalStore:
                     status=approval.status.value,
                     decided_by=approval.decided_by,
                     decided_at=approval.decided_at,
+                    escalated_to=approval.escalated_to,
+                    escalated_at=approval.escalated_at,
                 )
             )
 

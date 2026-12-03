@@ -10,6 +10,7 @@ from aegisloop.application.approvals import ApprovalService
 from aegisloop.application.delivery import DeliveryRecorder
 from aegisloop.application.memory import MemoryService
 from aegisloop.application.metering import MeteringService
+from aegisloop.application.notifications import APPROVAL_TOPICS, WebhookNotifier
 from aegisloop.application.outbox import OutboxDispatcher
 from aegisloop.application.plans import PlanService
 from aegisloop.application.tasks import TaskService
@@ -34,6 +35,7 @@ from aegisloop.infrastructure.persistence.governance import (
     PostgresApprovalStore,
     PostgresAuditStore,
 )
+from aegisloop.infrastructure.persistence.grants import PostgresRoleGrantStore
 from aegisloop.infrastructure.persistence.kernel import (
     PostgresQuotaCounter,
     PostgresTenantStore,
@@ -143,12 +145,14 @@ async def run_daemon(settings: Settings, stop: asyncio.Event | None = None) -> N
         logger.info("remote MCP servers mounted: %s", ", ".join(mounted))
     access = ToolAccessController(DefaultPolicyEngine(bundle), authorizer=authorizer)
     audit = PostgresAuditStore(database.sessionmaker)
+    approval_outbox = PostgresOutboxStore(database.sessionmaker)
     approvals = ApprovalService(
         PostgresApprovalStore(database.sessionmaker),
         audit,
         ttl_seconds=settings.approval_ttl_seconds,
         resume=PostgresApprovalResumer(database.sessionmaker).resume,
         authorizer=authorizer,
+        outbox=approval_outbox,
     )
     gateway = McpGateway(
         registry,
@@ -226,7 +230,12 @@ async def run_daemon(settings: Settings, stop: asyncio.Event | None = None) -> N
         poll_interval_seconds=settings.worker_poll_interval_seconds,
     )
     reaper = Reaper(database.attempt_queue)
-    sweeper = ApprovalSweeper(database.sessionmaker)
+    sweeper = ApprovalSweeper(
+        database.sessionmaker,
+        outbox=approval_outbox,
+        audit=audit,
+        role_grants=PostgresRoleGrantStore(database.sessionmaker),
+    )
     delivery = DeliveryRecorder(
         PostgresDeliveryStore(database.sessionmaker),
         session_factory=database.sessionmaker,
@@ -234,7 +243,12 @@ async def run_daemon(settings: Settings, stop: asyncio.Event | None = None) -> N
     )
     outbox = OutboxDispatcher(
         PostgresOutboxStore(database.sessionmaker),
-        _drop_after_confirm,
+        WebhookNotifier(
+            client,
+            settings.notification_webhook_url,
+            timeout_seconds=settings.notification_timeout_seconds,
+            topics=APPROVAL_TOPICS,
+        ),
         delivery=delivery,
         continue_on_error=True,
     )
@@ -289,10 +303,6 @@ async def run_daemon(settings: Settings, stop: asyncio.Event | None = None) -> N
         await pool.stop()
         await client.aclose()
         await database.dispose()
-
-
-async def _drop_after_confirm(_message: object) -> None:
-    """The outbox is drained so at-least-once delivery is observable; no sink yet."""
 
 
 async def _every(interval: float, action, name: str) -> None:

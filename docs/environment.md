@@ -77,6 +77,9 @@ scripts/check-env.sh
 | `AUTHZ_MODE` | `enforce` | RBAC 判定模式：`shadow` 只审计不放行拦截，生产不允许 shadow |
 | `AUTHZ_TENANT_ROLE_MAP` | 空 | 租户/主体 → 角色的配置基线，可被 `authz_grants` 表覆盖 |
 | `PLAN_APPROVAL_TTL_SECONDS` | `900` | 计划审批超时，过期的计划由 sweeper 处理 |
+| `APPROVAL_TTL_SECONDS` | `900` | 工具审批 TTL；过半升级、到期关任务 |
+| `NOTIFICATION_WEBHOOK_URL` | 空 | 审批通知 webhook；空表示未配置，outbox 保留消息并记失败回执 |
+| `NOTIFICATION_TIMEOUT_SECONDS` | `10` | webhook 请求超时 |
 | `PROMPT_RENDER_MODE` | `artifact` | `PROMPT_RENDERED` 正文口径：artifact / inline / hash |
 
 ## 常见故障

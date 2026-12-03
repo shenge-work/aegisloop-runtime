@@ -731,7 +731,7 @@ Reducer 有意不保存 observation 正文，`StepRecord` 只留 `output_ref` �
 
 - 单元：解析（纯文本、代码围栏、缺工具名、非对象参数）、上下文裁剪与省略计数、事件重建 transcript、绑定可见性与稳定幂等键，共 10 项。
 - 集成（真实 PostgreSQL）：工具结果回到下一步 prompt、计量三类单位与账本落库、无 scope 时工具不可见且任务以 `TOOL_NOT_AVAILABLE` 失败、同一步重复派发只执行一次，共 3 项。
-- 全量基线：`256 passed, 1 skipped`；`ruff check` 与 `ruff format --check` 干净。
+- 全量基线：`257 passed, 1 skipped`；`ruff check` 与 `ruff format --check` 干净。
 
 ### 14.9 本阶段不做
 
@@ -915,7 +915,7 @@ daemon 新增 `trigger_poll_interval_seconds`（默认 5 秒）的 maintenance �
 - 集成（真实 PostgreSQL）：一次"工具 → 最终答案"的执行产生 2 个 `agent.step`、1 个 `tool.call`，工具 span 的父级是步骤 span，终态指标为 succeeded、模型调用计数为 1；失败任务用固定 trace_id 经 `TaskTraceResponse` 还原出 `TASK_CREATED … TASK_FAILED` 的连续事件链，共 2 项。
 - API：创建任务后 `GET /v1/tasks/{id}/trace` 返回非空 trace_id、首事件 payload 与响应一致。
 - benchmark：结果 `trace_id` 等于 `run_id` 且等于 `TASK_CREATED` payload 的 trace_id。
-- 全量基线：`286 passed, 1 skipped`；ruff check/format 干净。
+- 全量基线：`287 passed, 1 skipped`；ruff check/format 干净。
 
 ### 17.7 本阶段未做
 
@@ -1547,3 +1547,38 @@ context\_occupancy = \frac{\max(prompt\_chars)}{context\_window\_chars}
 ### 32.5 本阶段不做
 
 不新增数据库列，不把指标写入任务事件；不改 provider 协议；不做真实 tokenizer 计数；FakeModel 校准路径没有 prompt/usage，报告三项为 `null`，真实模型跑批才填充。
+
+## 三十三、K2-3 审批升级与通知 sink
+
+### 33.1 升级不是新审批
+
+审批对象仍是同一条 `approvals` 记录：`escalated_to` 记录第二审批人，`escalated_at` 记录升级时间。新增 `APPROVAL_ESCALATED` 任务事件，但 reducer 只把它当记账事件，任务仍停在 `WAITING_APPROVAL`。这样批准/拒绝仍只改一条审批，不会出现两条互相竞争的审批。
+
+### 33.2 TTL 过半选人
+
+`ApprovalSweeper` 取 `PENDING` 且未升级过的审批，在 `requested_at + (expires_at-requested_at)/2` 之后从同租户 `authz_grants` 选人：
+
+\[
+candidate = \min \{ subject \mid grant.subject \ne applicant,\ approval:decide \in actions(role) \}
+\]
+
+没有候选时仍写 `escalated_at`，`escalated_to` 为空，并审计拒绝原因，避免每轮重复升级。未注入 `role_grants` 的 sweeper 不做升级，保持旧行为。
+
+### 33.3 通知复用 outbox
+
+`ApprovalService` 在请求与决定后分别写 `approval.requested`、`approval.decided`。daemon 的 outbox handler 是 `WebhookNotifier`：HTTP 2xx 才确认，非 2xx 抛错，dispatcher 保留消息并写失败回执。未配置 URL 时抛 `NotificationSinkUnavailable`，消息保持 pending，`message_delivery.last_error="notification webhook is not configured"`，不把“没有 sink”伪装成“已通知”。
+
+### 33.4 到期终态
+
+审批到期仍走既有路径：审批 `EXPIRED`，任务追加 `APPROVAL_EXPIRED`，reducer 置 `FAILED`，`failure.code=APPROVAL_EXPIRED`。没有引入 `WAITING_APPROVAL_EXPIRED` 第六个任务状态；独立状态会波及 runner、reaper、队列深度、API 终态与状态机五处集合，当前用终态失败码表达同一语义。
+
+### 33.5 事务边界
+
+审批落库与 outbox 入队仍是两个事务，审批存储没有共享 session 的 Unit of Work。正常路径可追责，但决定已提交而 outbox 入队失败时通知会丢；同事务化留到审批存储重构。webhook 只验证 2xx，不代表第三方已读；无签名、退避与死信。
+
+### 33.6 验收
+
+- `test_approval_escalation.py`：过半升级到 `tenant-a/approver-b`、任务仍 `WAITING_APPROVAL`、最后事件 `APPROVAL_ESCALATED`、outbox 有 `approval.escalated`、审计 decision=allow；再次 sweep 不重复；无候选时审计 deny。
+- `test_approval_notifications.py`：请求/决定各写一条 outbox，payload 带 expires_at/decided_by；无 outbox 仍可用。
+- `test_notifications.py`：webhook 2xx 成功、503 失败、非审批主题不投递、未配置 URL 时消息 pending 且回执失败。
+- 全量 `497 passed, 1 skipped`。

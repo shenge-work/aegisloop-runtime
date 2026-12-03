@@ -35,3 +35,5 @@ class Approval:
     requested_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     decided_by: str | None = None
     decided_at: datetime | None = None
+    escalated_to: str | None = None
+    escalated_at: datetime | None = None

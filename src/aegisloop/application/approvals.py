@@ -3,7 +3,7 @@
 from collections.abc import Awaitable, Callable
 from datetime import datetime, timedelta
 
-from aegisloop.application.ports import ApprovalStore, AuditStore
+from aegisloop.application.ports import ApprovalStore, AuditStore, OutboxStore
 from aegisloop.domain.approval import Approval, ApprovalRejected, ApprovalStatus
 from aegisloop.domain.audit import AuditEntry
 from aegisloop.domain.errors import Forbidden, ResourceNotFound
@@ -24,6 +24,7 @@ class ApprovalService:
         clock: Callable[[], datetime] = utc_now,
         resume: Callable[[Approval, bool, str], Awaitable[None]] | None = None,
         authorizer: Authorizer | None = None,
+        outbox: OutboxStore | None = None,
     ) -> None:
         self._approvals = approvals
         self._audit = audit
@@ -31,6 +32,7 @@ class ApprovalService:
         self._clock = clock
         self._resume = resume
         self._authorizer = authorizer
+        self._outbox = outbox
 
     async def request(
         self,
@@ -79,6 +81,7 @@ class ApprovalService:
         )
         await self._approvals.add(approval)
         await self._record(identity, approval, "request", "pending", "requested by the task owner")
+        await self._publish("approval.requested", approval)
         return approval
 
     async def decide(
@@ -133,6 +136,12 @@ class ApprovalService:
         await self._record(
             approver, decided, "decide", "allow" if approve else "deny", "separation of duties"
         )
+        await self._publish(
+            "approval.decided",
+            decided,
+            approved=approve,
+            decided_by=approver.user_id,
+        )
         if self._resume is not None:
             await self._resume(decided, approve, "")
         return decided
@@ -160,6 +169,23 @@ class ApprovalService:
         await self._approvals.save(consumed)
         await self._record(identity, consumed, "consume", "allow", "single use")
         return consumed
+
+    async def _publish(self, topic: str, approval: Approval, **extra: object) -> None:
+        if self._outbox is None:
+            return
+        payload = {
+            "approval_id": approval.id,
+            "task_id": approval.task_id,
+            "tenant_id": approval.tenant_id,
+            "user_id": approval.user_id,
+            "action": approval.action,
+            "required_scope": approval.required_scope,
+            "status": approval.status.value,
+            "expires_at": approval.expires_at.isoformat(),
+            "trace_id": approval.trace_id,
+            **extra,
+        }
+        await self._outbox.enqueue(topic, payload, now=self._clock())
 
     async def _record(
         self,

@@ -111,6 +111,8 @@ class Settings(BaseSettings):
     worker_poll_interval_seconds: float = 2.0
     reaper_interval_seconds: float = 30.0
     outbox_interval_seconds: float = 10.0
+    notification_webhook_url: str | None = None
+    notification_timeout_seconds: float = 10.0
     approval_sweep_interval_seconds: float = 60.0
     approval_ttl_seconds: int = 900
     trigger_poll_interval_seconds: float = 5.0
@@ -162,6 +164,7 @@ class Settings(BaseSettings):
             "worker_poll_interval_seconds",
             "reaper_interval_seconds",
             "outbox_interval_seconds",
+            "notification_timeout_seconds",
             "approval_sweep_interval_seconds",
             "queue_depth_interval_seconds",
             "skill_shortlist_size",
@@ -187,6 +190,8 @@ class Settings(BaseSettings):
             raise ValueError("worker_max_steps must be at least 1")
         if self.file_tool_max_bytes < 1:
             raise ValueError("file_tool_max_bytes must be at least 1")
+        if self.approval_ttl_seconds < 1:
+            raise ValueError("approval_ttl_seconds must be at least 1")
         if self.plan_approval_ttl_seconds < 1:
             raise ValueError("plan_approval_ttl_seconds must be at least 1")
         if self.event_payload_max_bytes < MIN_MAX_PAYLOAD_BYTES:

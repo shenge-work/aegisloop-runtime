@@ -25,7 +25,7 @@
 | 阶段 | 交付 | 状态 | 下一步 |
 | --- | --- | --- | --- |
 | K1 | KernelContext、租户与配额准入、同事务计量、usage ledger、审计哈希链与 verify API | DONE（K1-001） | 策略包与风险分级进入 K2 |
-| K2 | PolicyBundle 与风险分级、审批升级、cron/event 触发器、priority/run_at、租户公平性、取消传播 | IN_PROGRESS（K2-001 策略包与审批；K2-002 调度与触发器已完成；剩余项已评估） | 事件触发器、审批升级与通知按 [规模化评估](evidence/scale-up-assessment.md) 暂缓 |
+| K2 | PolicyBundle 与风险分级、审批升级、cron/event 触发器、priority/run_at、租户公平性、取消传播 | IN_PROGRESS（K2-001 策略包与审批；K2-002 调度与触发器；K2-3 审批升级与 webhook 通知已完成） | 事件触发器按 [规模化评估](evidence/scale-up-assessment.md) 暂缓 |
 | K3 | step 级 span、metrics、trace↔benchmark 关联、远程 MCP transport、多进程压测 | DONE（K3-001 可观测；K3-002 远程 MCP；K3-003 本地两进程模拟） | 真两机三 Worker、故障注入与持续压测需第二台主机，见 [规模化评估](evidence/scale-up-assessment.md) |
 | L2 | Harness 接线：Planner、ContextBuilder、ToolDispatcher、Observer、Terminator | DONE（L2-001；审批分支由 K2-001 补齐，Observer 留 K3） | 记忆注入已由 M-001 完成 |
 
@@ -145,7 +145,7 @@
 
 RBAC-lite（`security/authz.py` 的 PDP 与 `AUTHZ_DECISION` 事件）已完成角色矩阵、五类判定点、shadow 审计、角色继承、租户动态授权、OIDC group 映射与角色目录；本轮补齐持久化 `authz_grants` 表与角色 CRUD（[P1-RBAC 证据](evidence/P1-RBAC.md)，[持久化证据](evidence/P1-RBAC-PERSISTENCE.md)）。DeepEval 评分器已落地 `benchmark/graders/`：20 case fixture、固定 judge 版本、graders 三态与 checksum（[P1-DEEPEVAL 证据](evidence/P1-DEEPEVAL.md)）。E2B `ExecutionProvider` 与 PTC harness 变体仍在 ADR 0003 的条件采纳清单内，评估结论与前置门槛见 [规模化评估](evidence/scale-up-assessment.md)：暂缓，不以无沙箱的 stub 冒充完成。
 
-当前基线：Python 3.12.14，嵌入式 PostgreSQL 16.2 + pgvector 0.6.2，迁移链 `0001`–`0016`；Ruff 通过；真实 PostgreSQL 上 `479 passed, 1 skipped`（跳过项是内存后端并发用例）；CI 使用 pgvector 服务跑同一套集成测试；96 组矩阵已用确定性 FakeModel 全量跑通并按 cell 聚合，真实模型执行仍受额度限制。
+当前基线：Python 3.12.14，嵌入式 PostgreSQL 16.2 + pgvector 0.6.2，迁移链 `0001`–`0017`；Ruff 通过；真实 PostgreSQL 上 `497 passed, 1 skipped`（跳过项是内存后端并发用例）；CI 使用 pgvector 服务跑同一套集成测试；96 组矩阵已用确定性 FakeModel 全量跑通并按 cell 聚合，真实模型执行仍受额度限制。
 
 ## 下一轮迭代（进行中）
 
@@ -157,6 +157,6 @@ RBAC-lite（`security/authz.py` 的 PDP 与 `AUTHZ_DECISION` 事件）已完成�
 | P0 | M-001 | 长期记忆写入、召回、重放钉版与隔离 | DONE（2026-12-03） |
 | P0 | O-6 | Harness digest 注册表 | DONE（2026-12-03） |
 | P0 | B-001 | H2 真实化、矩阵重复与聚合、单一路径 | DONE（三刀完成，ADR 0007） |
-| P1 | O-7 / K2-3 / S-001 / A-003 / U-001 / O-5 | 成本维度、审批升级与通知、审计脱敏、`Retry-After`、推送与控制台、技能三态路由 | IN_PROGRESS（O-7 DONE；其余未启动） |
+| P1 | O-7 / K2-3 / S-001 / A-003 / U-001 / O-5 | 成本维度、审批升级与通知、审计脱敏、`Retry-After`、推送与控制台、技能三态路由 | IN_PROGRESS（O-7、K2-3 DONE；S-001/A-003/U-001/O-5 未启动） |
 
 P2 暂缓项不变：事件触发器、跨进程全局闸、E2B/PTC、真两机三 Worker、O-8、MinIO/Docker；反转条件见 [scale-up-assessment.md](evidence/scale-up-assessment.md)。

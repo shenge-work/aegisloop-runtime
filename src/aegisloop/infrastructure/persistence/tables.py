@@ -170,6 +170,8 @@ approvals = sa.Table(
     sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
     sa.Column("decided_by", sa.String(100), nullable=True),
     sa.Column("decided_at", sa.DateTime(timezone=True), nullable=True),
+    sa.Column("escalated_to", sa.String(200), nullable=True),
+    sa.Column("escalated_at", sa.DateTime(timezone=True), nullable=True),
     sa.Column("policy_version", sa.String(50), nullable=False),
     sa.Column("trace_id", sa.String(64), nullable=False),
 )
