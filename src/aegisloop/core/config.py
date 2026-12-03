@@ -122,7 +122,9 @@ class Settings(BaseSettings):
     trigger_poll_interval_seconds: float = 5.0
     remote_mcp_servers: str = ""
     remote_mcp_timeout_seconds: float = 10.0
-    worker_max_steps: int = 12
+    # 40 steps leaves room for a 30-minute task at typical step latency; the
+    # task-level token/tool budget still stops runaway loops earlier.
+    worker_max_steps: int = 40
     registered_harness_versions: str = "h1-basic-v1"
     # Typed file tools: every path must resolve inside this root, and every
     # single file is capped. Writes are high risk and go through approval.

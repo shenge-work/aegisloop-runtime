@@ -2,9 +2,9 @@
 
 日期：2026-12-03
 
-基线：工作区 `main`，本地 PostgreSQL 16 + pgvector；起始基线 `459 passed, 1 skipped`，当前 `520 passed`。
+基线：工作区 `main`，本地 PostgreSQL 16 + pgvector；起始基线 `459 passed, 1 skipped`，当前 `522 passed`。
 
-执行进度：P0 的 M-001、O-6、B-001、DOC-002 均已完成；P1 的 O-7、K2-3、S-001、A-003、U-001 与 P2 的 O-5 已完成（`520 passed`）。
+执行进度：P0 的 M-001、O-6、B-001、DOC-002 均已完成；P1 的 O-7、K2-3、S-001、A-003、U-001 与 P2 的 O-5 已完成（`522 passed`）。
 
 依据：[technical-plan.md](technical-plan.md) §7/§8/§10、[roadmap.md](roadmap.md)、[reference-open-go-work.md](reference-open-go-work.md)、[scale-up-assessment.md](evidence/scale-up-assessment.md)，以及当前代码复核。
 

@@ -990,3 +990,23 @@ AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
 ```
 
 - 边界：提案只在 benchmark 内，生产 MCP 仍不暴露 `write_memory`；`event_seq` 是调用时观察到的流位置，不是工具结果事件；真实模型未因此重跑。
+
+## 主流程补口 · 默认步数覆盖 30 分钟任务
+
+日期：2026-12-03｜范围：`core/config.py`
+
+- 问题：生产 worker 的 `worker_max_steps` 默认 12，单任务 31 分钟证据靠脚本显式传 25 步，默认部署反而可能在 12 步就 `STEP_LIMIT_REACHED`。
+- 改动：默认提升到 40 步，任务级 token/tool 预算仍先拦截；新增校验 `worker_max_steps >= 1`；`.env.example` 与 `docs/environment.md` 同步。
+- 验证：
+
+```bash
+PYTHONPATH=src .venv/bin/python -m pytest -o addopts="" -q tests/unit/test_config_long_tasks.py
+# 2 passed
+
+URL="postgresql+asyncpg://postgres@/aegisloop?host=$PWD/.dev/pgdata"
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q
+# 522 passed, 1 skipped in 25.87s
+```
+
+- 边界：40 步是步数上限，不保证墙钟；实际 30 分钟仍取决于单步模型/工具耗时。`step_timeout_seconds` 仍未在 runner 内强制执行，长单步只靠租约心跳保活。
