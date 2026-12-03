@@ -96,6 +96,7 @@ class Settings(BaseSettings):
     # 0 disables the global gate (baseline). A positive value caps the number of
     # non-terminal tasks across all tenants; the API answers 429 above it.
     worker_max_inflight: int = 0
+    admission_retry_after_seconds: int = 5
     # 0 means "one call per worker slot", the existing behavior. Positive values
     # add a per-process semaphore shared by all workers in that process.
     model_concurrency: int = 0
@@ -173,6 +174,7 @@ class Settings(BaseSettings):
             "memory_recall_limit",
             "memory_context_max_chars",
             "embedding_timeout_seconds",
+            "admission_retry_after_seconds",
         ):
             if getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be positive")

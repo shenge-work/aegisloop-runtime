@@ -1609,3 +1609,33 @@ candidate = \min \{ subject \mid grant.subject \ne applicant,\ approval:decide \
 ### 34.5 边界
 
 只清洗审计 `reason`；span 只处理字符串与字符串序列；metrics attribute 未统一清洗；不做历史回填；正则仍是识别式而非熵检测。
+
+
+## 三十五、A-003 准入 429 与主动压测
+
+### 35.1 响应契约
+
+准入闸满时仍返回 429，但不再只有一句 `detail`：响应头带 `Retry-After`，正文带 `code=QUEUE_SATURATED`、当前 `limit` 与 `used`、以及同一个 `retry_after_seconds`。重试秒数来自 `Settings.admission_retry_after_seconds`，默认 5，校验为至少 1：
+
+\[\text{Retry-After} = \max(1,\ \text{admission\_retry\_after\_seconds})\]
+
+`QuotaExceeded` 是配额耗尽的 429，语义不是“稍后重试”，本轮不强行给它加同一个头。
+
+### 35.2 主动压测口径
+
+`scripts/load_admission.py` 在隔离 PostgreSQL 上启动真实 app，但不启 worker：任务创建后保持 `PENDING`，全局非终态闸被前 `limit` 条填满，后续请求必然 429。压测只回答两件事：
+
+\[\text{rejection rate} = \frac{\text{429}}{\text{total requests}}, \qquad \text{recovery} = t_{\text{next 201}} - t_{\text{first cancel}}\]
+
+脚本先断言准入数恰好等于 `limit`、所有 429 的 `Retry-After` 与结构化 `code` 一致；再取消已准入任务，轮询到下一次 201，记录恢复耗时。连接池上限是 15，因此默认并发限制为 8，避免把“连接池排队”误记成准入拒绝。
+
+### 35.3 验收
+
+- `test_backpressure_api.py`：第二条创建返回 429，`Retry-After=5`，body 的 `code/limit/retry_after_seconds` 正确。
+- `test_admission_backpressure.py`：默认 5 秒；环境变量可覆盖为 2；0 被校验拒绝。
+- 隔离库 80 请求 / 并发 8 / 闸 4：4 准入、76 拒绝、拒绝率 95%、取消后 0.057 秒恢复。
+- 全量 `503 passed, 1 skipped`。
+
+### 35.4 边界
+
+压测走进程内 ASGITransport，不含真实网络与多进程；跨进程全局闸、按租户公平准入与告警仍未做。429 只覆盖 `QUEUE_SATURATED`，配额耗尽的 429 尚未统一带头。

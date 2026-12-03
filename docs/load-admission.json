@@ -1,0 +1,15 @@
+{
+  "run_id": "5d9b602b",
+  "requests": 80,
+  "concurrency": 8,
+  "limit": 4,
+  "accepted": 4,
+  "rejected": 76,
+  "rejection_rate": 0.95,
+  "wall_seconds": 0.472,
+  "throughput_per_second": 169.5,
+  "retry_after_seconds": 5,
+  "recovery_seconds": 0.057,
+  "recovery_attempts": 1,
+  "generated_at": "2026-12-03T21:36:52.446428+08:00"
+}

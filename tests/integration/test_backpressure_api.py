@@ -27,6 +27,11 @@ def test_create_returns_429_once_the_gate_is_full(monkeypatch) -> None:
                 json={"goal": "second", "client_request_id": "bp-2"},
             )
             assert second.status_code == 429
-            assert "inflight" in second.json()["detail"]
+            assert second.headers["Retry-After"] == "5"
+            body = second.json()
+            assert body["code"] == "QUEUE_SATURATED"
+            assert body["limit"] == 1
+            assert body["retry_after_seconds"] == 5
+            assert "inflight" in body["detail"]
     finally:
         get_settings.cache_clear()

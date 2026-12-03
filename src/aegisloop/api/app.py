@@ -230,6 +230,18 @@ def create_app() -> FastAPI:
         )
         if isinstance(exc, QueueSaturated):
             telemetry.record_admission_rejection()
+            retry_after = max(1, int(settings.admission_retry_after_seconds))
+            return JSONResponse(
+                status_code=status_code,
+                content={
+                    "detail": str(exc),
+                    "code": exc.code,
+                    "limit": exc.limit,
+                    "used": exc.used,
+                    "retry_after_seconds": retry_after,
+                },
+                headers={"Retry-After": str(retry_after)},
+            )
         return JSONResponse(status_code=status_code, content={"detail": str(exc)})
 
     @app.get("/v1/info", tags=["system"])

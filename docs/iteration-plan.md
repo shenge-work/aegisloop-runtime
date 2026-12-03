@@ -2,9 +2,9 @@
 
 日期：2026-12-03
 
-基线：工作区 `main`，本地 PostgreSQL 16 + pgvector；起始基线 `459 passed, 1 skipped`，当前 `502 passed`。
+基线：工作区 `main`，本地 PostgreSQL 16 + pgvector；起始基线 `459 passed, 1 skipped`，当前 `503 passed`。
 
-执行进度：P0 的 M-001、O-6、B-001、DOC-002 均已完成；P1 的 O-7、K2-3、S-001 已完成（`502 passed`）。下一项按计划做 A-003。
+执行进度：P0 的 M-001、O-6、B-001、DOC-002 均已完成；P1 的 O-7、K2-3、S-001、A-003 已完成（`503 passed`）。下一项按计划做 U-001。
 
 依据：[technical-plan.md](technical-plan.md) §7/§8/§10、[roadmap.md](roadmap.md)、[reference-open-go-work.md](reference-open-go-work.md)、[scale-up-assessment.md](evidence/scale-up-assessment.md)，以及当前代码复核。
 
@@ -65,7 +65,7 @@
 | P1  | O-7     | 成本与上下文三指标                        | 2 人日     | B-001 报告 schema       | 报告含 cache\_hit/context\_occupancy/probe，缺数据为 null |
 | P1  | K2-3    | 审批升级与通知 sink                     | 3–4 人日   | `authz_grants`、O-1 回执 | DONE（2026-12-03）：TTL 过半升级、过期终态、webhook 投递可追责 |
 | P1  | S-001   | 审计与 OTel span 脱敏补口               | 1–2 人日   | `domain/redaction.py` | DONE（2026-12-03）：reason 与 span 属性无密钥原文           |
-| P1  | A-003   | `Retry-After` 与主动 429 压测         | 1 人日     | 现有准入闸                 | 超限响应带头，压测有拒绝率与恢复时间                                |
+| P1  | A-003   | `Retry-After` 与主动 429 压测         | 1 人日     | 现有准入闸                 | DONE（2026-12-03）：429 带头，80 请求拒绝率 95%、恢复 0.057s |
 | P1  | U-001   | SSE 推送与控制台补齐                     | 4–5 人日   | B-001 报告              | 事件秒级上屏；计划 / 用量 / 基准页读真实数据                         |
 | P2  | O-5     | 技能四分结构与三态路由                      | 2–3 人日   | 无                     | 点名 / 关键词 / 常驻三通道用例；BM25 仍是默认                      |
 | P2  | —       | 事件触发器、跨进程闸、E2B/PTC、真两机、O-8、MinIO | 各 2–8 人日 | 外部条件或新组件              | 沿用暂缓清单，条件满足再动                                     |
@@ -182,7 +182,7 @@
 
 * **S-001 审计与 span 脱敏（已完成，2026-12-03）。** 复用 `domain/redaction.py` 对 `audit_log.reason` 与 OTel span 属性做同一套清洗；审计在算哈希前清洗，span 属性统一走 `set_redacted_attribute`；补注入密钥用例。证据 `docs/evidence/S-001.md`。
 
-* **A-003 准入响应头（1 人日）。** 429 加 `Retry-After`，用 `docs/load-two-workers.json` 做一次主动拒绝压测，记录拒绝率与恢复时间；跨进程全局闸仍不做。
+* **A-003 准入响应头（已完成，2026-12-03）。** 429 加 `Retry-After` 与结构化 body；新增 `scripts/load_admission.py` 在隔离库主动压满闸，80 请求 / 4 准入 / 76 拒绝（95%），取消后 0.057 秒恢复；跨进程全局闸仍不做。证据 `docs/evidence/A-003.md`。
 
 * **U-001 推送与控制台（4–5 人日）。** SSE 从 0.5s 轮询改为 `LISTEN/NOTIFY` 或事件提交后唤醒；控制台补计划、用量、记忆、基准四页读真实 API；`/v1/benchmark-runs` 接异步矩阵任务（依赖 B-001 的报告格式）。
 

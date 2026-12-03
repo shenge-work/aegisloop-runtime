@@ -76,3 +76,13 @@ def test_defaults_preserve_existing_behavior(monkeypatch) -> None:
     assert settings.model_concurrency == 0
     assert settings.tool_concurrency == 0
     assert settings.queue_depth_interval_seconds > 0
+    assert settings.admission_retry_after_seconds == 5
+
+
+def test_retry_after_is_configurable_and_positive(monkeypatch) -> None:
+    monkeypatch.setenv("ADMISSION_RETRY_AFTER_SECONDS", "2")
+    assert Settings(_env_file=None).admission_retry_after_seconds == 2
+
+    monkeypatch.setenv("ADMISSION_RETRY_AFTER_SECONDS", "0")
+    with pytest.raises(ValueError, match="admission_retry_after_seconds"):
+        Settings(_env_file=None)

@@ -80,6 +80,8 @@ scripts/check-env.sh
 | `APPROVAL_TTL_SECONDS` | `900` | 工具审批 TTL；过半升级、到期关任务 |
 | `NOTIFICATION_WEBHOOK_URL` | 空 | 审批通知 webhook；空表示未配置，outbox 保留消息并记失败回执 |
 | `NOTIFICATION_TIMEOUT_SECONDS` | `10` | webhook 请求超时 |
+| `WORKER_MAX_INFLIGHT` | `0` | 全局非终态任务上限；0 关闭准入闸，正数超限返回 429 |
+| `ADMISSION_RETRY_AFTER_SECONDS` | `5` | 429 的 `Retry-After` 秒数，至少 1 |
 | `PROMPT_RENDER_MODE` | `artifact` | `PROMPT_RENDERED` 正文口径：artifact / inline / hash |
 
 ## 常见故障

@@ -828,3 +828,26 @@ AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
 
 - 证据 `docs/evidence/S-001.md`；技术方案第三十四节；O-003 边界已回填说明。
 - 边界：只清洗审计 `reason` 与 span 字符串属性；metrics attribute 未统一清洗；历史 `audit_log`/已导出 trace 不回填；规则仍是识别式，不是熵检测。
+
+## A-003 · 准入 429 与主动压测
+
+日期：2026-12-03｜范围：`core/config.py`、`api/app.py`、`scripts/load_admission.py`
+
+- 起点：429 只有 `detail`，客户端无重试节奏；`docs/load-two-workers.json` 是全成功报告，不是拒绝率证据。
+- 落地：`Settings.admission_retry_after_seconds` 默认 5 且校验为正；`QueueSaturated` 返回 `Retry-After` 与结构化 body；新增隔离库压测脚本。
+- 隔离库 `aegisloop_a003`：80 请求 / 并发 8 / 闸 4，4 准入、76 拒绝、拒绝率 95%，取消后 0.057 秒恢复，报告 `docs/load-admission.json`。
+- 验证命令与结果：
+
+```
+PYTHONPATH=src .venv/bin/python -m pytest -o addopts="" -q \
+  tests/integration/test_backpressure_api.py tests/unit/test_admission_backpressure.py
+# 4 passed
+
+URL="postgresql+asyncpg://postgres@/aegisloop?host=$PWD/.dev/pgdata"
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q
+# 503 passed, 1 skipped in 24.03s
+```
+
+- 证据 `docs/evidence/A-003.md`；技术方案第三十五节。
+- 边界：压测走进程内 ASGITransport，不含真实网络与多进程；只覆盖 `QUEUE_SATURATED`，`QuotaExceeded` 未加 `Retry-After`。
