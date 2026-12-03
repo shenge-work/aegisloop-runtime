@@ -17,6 +17,7 @@ def test_plan_embeds_harness_identity(tmp_path) -> None:
     payload = write_plan(tmp_path / "plan.json")
     assert payload["harness"]["h2-enhanced-v1"]["digest"] == harness_digest()
     assert payload["harness"]["h2-enhanced-v1"]["capabilities"]["memory"] is True
+    assert set(payload["metrics"]) == {"cache_hit_rate", "context_occupancy", "probe"}
 
 
 def test_matrix_is_reproducible() -> None:

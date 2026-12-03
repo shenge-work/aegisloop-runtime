@@ -42,7 +42,7 @@ AegisLoop Runtime 是一个独立设计的事件溯源 Agent Runtime 实现，�
 | 执行闭环 | 事件重建上下文、每次模型调用前记录 `PROMPT_RENDERED`（hash/artifact）、每步记忆召回与 `MEMORY_RECALLED` 钉版、JSON 命令解析、按准入身份投影工具、网关派发、观察回灌、步数上限、高风险挂起审批并按批准动作续跑 | 并行工具 |
 | 观测 | 任务/步骤/工具三层 span、事件与 token/延迟指标、`GET /v1/tasks/{id}/trace` 单 id 还原因果链、benchmark trace 对齐 | 日志关联、采样与看板 |
 | 压测 | 本地两 worker 进程 × 2 并发 + 真实 PostgreSQL 的 40 任务压测；报告含吞吐、排队延迟、认领分布、工具调用次数与 attempt_count，脚本内置断言 | 真两机、网络分区、故障注入与持续压测 |
-| 基准测试 | 96 组确定性执行与 `case × model × harness` cell 聚合（n/均分/P50/P95/tokens/cost/失败分类）、评分器、溯源报告；每条计划/结果带 `harness_digest`（源码树哈希 + 能力声明），版本字符串不再单独承担可比性；可选 DeepEval 语义评分器（20 case fixture、dataset checksum、`SCORED`/`JUDGE_UNSTABLE`/`GRADER_ERROR` 三态） | 真实模型执行与真实 judge、Braintrust 同步；语义分只有 fake judge 口径 |
+| 基准测试 | 96 组确定性执行与 `case × model × harness` cell 聚合（n/均分/P50/P95/tokens/cost/失败分类）、评分器、溯源报告；报告另含 cache_hit_rate、context_occupancy 与首条 probe，缺数据为 null；每条计划/结果带 `harness_digest`（源码树哈希 + 能力声明），版本字符串不再单独承担可比性；可选 DeepEval 语义评分器（20 case fixture、dataset checksum、`SCORED`/`JUDGE_UNSTABLE`/`GRADER_ERROR` 三态） | 真实模型执行与真实 judge、Braintrust 同步；语义分只有 fake judge 口径 |
 | 演示与长稳 | 五个可复跑镜头、外部 SIGKILL 恢复、30 分钟长稳（3050 任务 0 失败）、单任务 31 分钟（1880.9s、28 事件无缺口） | 未覆盖跨区域与真实模型负载 |
 
 ## 架构

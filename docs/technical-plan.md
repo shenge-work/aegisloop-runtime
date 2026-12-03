@@ -1507,3 +1507,43 @@ API 与触发器在创建时对 `harness_version` 做一次白名单校验，不
 ### 31.4 本刀不做
 
 不做基准专用 PostgreSQL schema 与真实数据库跑批；不做计量端口，注入模式下 `meter_events` 不落库；不做真实审批服务与外部通知；`execute.py` 的确定性校准路径仍走 `AgentLoop` + `FakeModel`，不混称为运行时证据。
+
+## 三十二、成本与上下文三指标（O-7，2026-12-03）
+
+矩阵已能回答“哪个配置分数高”，但不能回答“同分为什么更贵”。本节只加报告层归因，不改事件 schema：缓存命中、上下文占用和单条探活。
+
+### 32.1 缓存命中
+
+`normalize_usage` 只在提供商确实返回 `prompt_tokens_details.cached_tokens`（或 `input_tokens_details.cached_tokens`）时写入 `cached_input_tokens`；字段缺失就保持缺失，不用 0 冒充“未命中”。`live_agent` 只在该 run 所有产生 usage 的模型调用都报告缓存时计算：
+
+\[
+cache\_hit\_rate = \frac{\sum cached\_input\_tokens}{\sum input\_tokens}
+\]
+
+任一调用缺字段则整个 run 为 `null`。cell 聚合只对报告了缓存的 run 按 input 加权，不做“缺失当 0”的平均。
+
+### 32.2 上下文占用
+
+每条 run 取所有 `PROMPT_RENDERED.prompt_chars` 的最大值，除以声明的窗口字符数：
+
+\[
+context\_occupancy = \frac{\max(prompt\_chars)}{context\_window\_chars}
+\]
+
+窗口由 `BENCH_CONTEXT_WINDOW_TOKENS` 声明，默认 `128000`，按 4 chars/token 折算为 `512000` chars。run 同时记录 `context_window_tokens`、`context_window_chars`、`prompt_chars` 与 `context_occupancy`，读者可以复核分母。这是粗估，不是提供商的 tokenizer。
+
+### 32.3 单条探活
+
+报告顶层 `probe` 取第一条 run 的状态、延迟、tokens、成本、cache 与 context；没有 run 时为 `null`。`scripts/check_provider.py` 另输出一条不带运行时的事件探活：提供商原始 usage、`cached_input_tokens` 与 `cache_hit_rate`，用于跑矩阵前确认 relay 是否返回缓存字段。
+
+### 32.4 验收
+
+- `test_usage.py`：缓存字段存在时保留、缺失时不写 0。
+- `test_benchmark_aggregate.py`：cell 缓存率按 input 加权、上下文取最大、`probe` 指向首条 run；无数据时为 `null`。
+- `test_benchmark_live.py`：脚本化 provider 返回 `cached_tokens=40/input=100`，run 记录 `0.4` 与上下文占比。
+- `test_benchmark_matrix.py`：计划顶层 `metrics` 声明三字段。
+- 全量 `488 passed, 1 skipped`。
+
+### 32.5 本阶段不做
+
+不新增数据库列，不把指标写入任务事件；不改 provider 协议；不做真实 tokenizer 计数；FakeModel 校准路径没有 prompt/usage，报告三项为 `null`，真实模型跑批才填充。

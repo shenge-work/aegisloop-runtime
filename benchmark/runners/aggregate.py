@@ -63,6 +63,26 @@ def _quota_blocked(record: dict[str, Any]) -> bool:
     return bool(record.get("quota_blocked")) or record.get("failure_kind") == "quota"
 
 
+def _cache_of(record: dict[str, Any]) -> dict[str, float | int | None]:
+    cached = _number(record.get("cached_input_tokens"))
+    rate = _number(record.get("cache_hit_rate"))
+    return {
+        "cached_input_tokens": None if cached is None else int(cached),
+        "hit_rate": rate,
+    }
+
+
+def _context_of(record: dict[str, Any]) -> dict[str, float | int | None]:
+    prompt_chars = _number(record.get("prompt_chars"))
+    window_chars = _number(record.get("context_window_chars"))
+    occupancy = _number(record.get("context_occupancy"))
+    return {
+        "prompt_chars": None if prompt_chars is None else int(prompt_chars),
+        "window_chars": None if window_chars is None else int(window_chars),
+        "occupancy": occupancy,
+    }
+
+
 def _run_summary(record: dict[str, Any], result_path: str | None) -> dict[str, Any]:
     tokens = _tokens_of(record)
     return {
@@ -78,8 +98,37 @@ def _run_summary(record: dict[str, Any], result_path: str | None) -> dict[str, A
         "latency_ms": _number(record.get("latency_ms")),
         "tokens": tokens,
         "cost_usd": _cost_of(record),
+        "cache": _cache_of(record),
+        "context": _context_of(record),
         "raw_result_path": result_path,
     }
+
+
+def _probe(record: dict[str, Any] | None, result_path: str | None) -> dict[str, Any] | None:
+    if record is None:
+        return None
+    summary = _run_summary(record, result_path)
+    return {
+        "run_id": summary["run_id"],
+        "case_id": summary["case_id"],
+        "status": summary["status"],
+        "latency_ms": summary["latency_ms"],
+        "tokens": summary["tokens"],
+        "cost_usd": summary["cost_usd"],
+        "cache": summary["cache"],
+        "context": summary["context"],
+    }
+
+
+def _cell_cache_rate(rows: list[dict[str, Any]]) -> float | None:
+    reporting = [row for row in rows if _number(row.get("cache_hit_rate")) is not None]
+    if not reporting:
+        return None
+    cached = sum(_number(row.get("cached_input_tokens")) or 0.0 for row in reporting)
+    inputs = sum((_tokens_of(row).get("input") or 0.0) for row in reporting)
+    if inputs <= 0:
+        return None
+    return round(cached / inputs, 4)
 
 
 def aggregate_cells(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -131,6 +180,15 @@ def aggregate_cells(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     for key in ("input", "output", "total")
                 },
                 "cost_usd": _sum_optional(costs),
+                "cache_hit_rate": _cell_cache_rate(rows),
+                "context_occupancy": max(
+                    (
+                        value
+                        for row in rows
+                        if (value := _number(row.get("context_occupancy"))) is not None
+                    ),
+                    default=None,
+                ),
                 "failure_kinds": dict(sorted(failure_counts.items())),
                 "run_ids": [row.get("run_id") for row in rows],
             }
@@ -162,7 +220,7 @@ def build_report(
 
     configurations: dict[str, list[float]] = defaultdict(list)
     for result in results:
-        if _status(result) != "COMPLETED":
+        if _status(result) != "COMPLETED" or result.get("score") is None:
             continue
         model = result.get("requested_model") or result.get("model") or "unknown"
         harness = result.get("harness_version") or "unknown"
@@ -190,6 +248,7 @@ def build_report(
         },
         "cells": cells,
         "runs": [_run_summary(result, result_path) for result in results],
+        "probe": _probe(results[0] if results else None, result_path),
         "note": note
         or (
             "Each cell is case×model×harness. P50/P95 use nearest-rank on case wall "

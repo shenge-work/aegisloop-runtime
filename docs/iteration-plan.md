@@ -4,7 +4,7 @@
 
 基线：工作区 `main`（文档改动未提交），本地 PostgreSQL 16 + pgvector；起始基线 `459 passed, 1 skipped`，当前 `483 passed`。
 
-执行进度：P0 的 M-001、O-6、B-001、DOC-002 均已完成（`483 passed`）；下一轮进入 P1。
+执行进度：P0 的 M-001、O-6、B-001、DOC-002 均已完成；P1 的 O-7 已完成（`488 passed`）。下一项按计划做 K2-3。
 
 依据：[technical-plan.md](technical-plan.md) §7/§8/§10、[roadmap.md](roadmap.md)、[reference-open-go-work.md](reference-open-go-work.md)、[scale-up-assessment.md](evidence/scale-up-assessment.md)，以及当前代码复核。
 
@@ -176,7 +176,7 @@
 
 
 
-* **O-7 成本三指标（2 人日）。** `cache_hit_rate`、`context_occupancy`（`prompt_chars / 窗口`）、单条探活；报告缺数据为 `null`。这是 "同分不同成本" 的归因依据，排在 B-001 之后做，直接吃它的报告 schema。
+* **O-7 成本三指标（已完成）。** `cache_hit_rate`、`context_occupancy`（`prompt_chars / 窗口`）、单条探活；报告缺数据为 `null`。这是 "同分不同成本" 的归因依据，排在 B-001 之后做，直接吃它的报告 schema。
 
 * **K2-3 审批升级与通知（3–4 人日）。** TTL 过半发 `APPROVAL_ESCALATED`，从 `authz_grants` 选第二审批人；过期进 `WAITING_APPROVAL_EXPIRED`；通知复用 outbox + O-1 回执投到可配置 webhook，未配 sink 只落审计、不假装已通知。计划审批的 110 秒热审批预设可同期作为可选配置。
 

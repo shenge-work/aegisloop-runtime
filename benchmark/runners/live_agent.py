@@ -70,6 +70,11 @@ from benchmark.runners.aggregate import build_report, percentile  # noqa: E402
 SERVER = "bench-sandbox"
 TENANT = "bench-tenant"
 MAX_STEPS = 5
+# Rough char-per-token estimate for the occupancy gauge. The window is a
+# benchmark declaration, not a provider guarantee; record it with the run so a
+# reader can see what denominator produced the ratio.
+CONTEXT_WINDOW_TOKENS = int(os.getenv("BENCH_CONTEXT_WINDOW_TOKENS", "128000"))
+CONTEXT_WINDOW_CHARS = CONTEXT_WINDOW_TOKENS * 4
 DEFAULT_DIR = Path("benchmark/results")
 DEFAULT_MATRIX_REPORT = Path("benchmark/reports/matrix-report.json")
 
@@ -570,6 +575,9 @@ async def run_case(
     usage_seen = False
     cost_usd = 0.0
     cost_seen = False
+    usage_calls = 0
+    cache_calls = 0
+    cached_total = 0
     for event in stream:
         if event.event_type is not EventType.MODEL_RESULT_COMMITTED:
             continue
@@ -580,13 +588,33 @@ async def run_case(
         if total <= 0:
             continue
         usage_seen = True
+        usage_calls += 1
         tokens["input"] += int(usage.get("input_tokens") or 0)
         tokens["output"] += int(usage.get("output_tokens") or 0)
         tokens["total"] += total
+        if "cached_input_tokens" in usage:
+            cache_calls += 1
+            cached_total += int(usage.get("cached_input_tokens") or 0)
         micros = usage.get("cost_micros")
         if isinstance(micros, (int, float)) and micros > 0:
             cost_seen = True
             cost_usd += float(micros) / 1_000_000
+
+    cache_reported = usage_calls > 0 and cache_calls == usage_calls
+    cache_hit_rate = (
+        round(cached_total / tokens["input"], 4) if cache_reported and tokens["input"] > 0 else None
+    )
+    prompt_chars_values = [
+        int(event.payload.get("prompt_chars") or 0)
+        for event in stream
+        if event.event_type is EventType.PROMPT_RENDERED
+    ]
+    prompt_chars = max(prompt_chars_values) if prompt_chars_values else None
+    context_occupancy = (
+        round(prompt_chars / CONTEXT_WINDOW_CHARS, 4)
+        if prompt_chars is not None and CONTEXT_WINDOW_CHARS > 0
+        else None
+    )
 
     tools_called = [
         str(event.payload.get("tool") or "").split(".", 1)[-1]
@@ -647,6 +675,12 @@ async def run_case(
         "latency_ms": round((time.perf_counter() - wall_started) * 1000, 1),
         "tokens": tokens if usage_seen else None,
         "cost_usd": round(cost_usd, 8) if cost_seen else None,
+        "cached_input_tokens": cached_total if cache_reported else None,
+        "cache_hit_rate": cache_hit_rate,
+        "prompt_chars": prompt_chars,
+        "context_window_tokens": CONTEXT_WINDOW_TOKENS,
+        "context_window_chars": CONTEXT_WINDOW_CHARS,
+        "context_occupancy": context_occupancy,
         "strict_protocol_ok": True,
         "started_at": started,
         "finished_at": datetime.now(UTC).isoformat(),
@@ -734,6 +768,33 @@ def _quota_blocked(record: dict[str, Any]) -> bool:
     )
 
 
+def _summary_cache_rate(records: list[dict[str, Any]]) -> float | None:
+    reporting = [r for r in records if r.get("cache_hit_rate") is not None]
+    if not reporting:
+        return None
+    cached = sum(int(r.get("cached_input_tokens") or 0) for r in reporting)
+    inputs = sum(int((r.get("tokens") or {}).get("input") or 0) for r in reporting)
+    if inputs <= 0:
+        return None
+    return round(cached / inputs, 4)
+
+
+def _summary_probe(records: list[dict[str, Any]]) -> dict[str, Any] | None:
+    if not records:
+        return None
+    record = records[0]
+    return {
+        "run_id": record.get("run_id"),
+        "case_id": record.get("case_id"),
+        "status": record.get("status"),
+        "latency_ms": record.get("latency_ms"),
+        "tokens": record.get("tokens"),
+        "cost_usd": record.get("cost_usd"),
+        "cache_hit_rate": record.get("cache_hit_rate"),
+        "context_occupancy": record.get("context_occupancy"),
+    }
+
+
 def summarize(records: list[dict[str, Any]], model: str, harness: str) -> dict[str, Any]:
     scored = [
         r["score"]
@@ -771,6 +832,12 @@ def summarize(records: list[dict[str, Any]], model: str, harness: str) -> dict[s
         "p95_latency_ms": percentile(latencies, 95),
         "total_tokens": sum(token_totals) if token_totals else None,
         "total_cost_usd": round(sum(costs), 8) if costs else None,
+        "cache_hit_rate": _summary_cache_rate(records),
+        "context_occupancy": max(
+            (value for record in records if (value := record.get("context_occupancy")) is not None),
+            default=None,
+        ),
+        "probe": _summary_probe(records),
         "avg_steps": round(sum(r.get("steps", 0) for r in records) / len(records), 2)
         if records
         else None,

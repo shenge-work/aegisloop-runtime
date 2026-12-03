@@ -64,6 +64,15 @@ async def main() -> int:
             return 0
 
         result = await provider.invoke({"goal": args.prompt, "step": 1})
+        usage = result["usage"]
+        details = usage.get("prompt_tokens_details") or {}
+        cached = details.get("cached_tokens") if isinstance(details, dict) else None
+        input_tokens = int(usage.get("input_tokens") or usage.get("prompt_tokens") or 0)
+        cache_hit_rate = (
+            round(int(cached) / input_tokens, 4)
+            if cached is not None and input_tokens > 0
+            else None
+        )
         print(
             json.dumps(
                 {
@@ -71,7 +80,9 @@ async def main() -> int:
                     "base": args.base,
                     "model": result["model"],
                     "latency_ms": result["latency_ms"],
-                    "usage": result["usage"],
+                    "usage": usage,
+                    "cache_hit_rate": cache_hit_rate,
+                    "cached_input_tokens": cached,
                     "content": result["content"][:400],
                 },
                 ensure_ascii=False,

@@ -157,6 +157,6 @@ RBAC-lite（`security/authz.py` 的 PDP 与 `AUTHZ_DECISION` 事件）已完成�
 | P0 | M-001 | 长期记忆写入、召回、重放钉版与隔离 | DONE（2026-12-03） |
 | P0 | O-6 | Harness digest 注册表 | DONE（2026-12-03） |
 | P0 | B-001 | H2 真实化、矩阵重复与聚合、单一路径 | DONE（三刀完成，ADR 0007） |
-| P1 | O-7 / K2-3 / S-001 / A-003 / U-001 / O-5 | 成本维度、审批升级与通知、审计脱敏、`Retry-After`、推送与控制台、技能三态路由 | NOT_STARTED |
+| P1 | O-7 / K2-3 / S-001 / A-003 / U-001 / O-5 | 成本维度、审批升级与通知、审计脱敏、`Retry-After`、推送与控制台、技能三态路由 | IN_PROGRESS（O-7 DONE；其余未启动） |
 
 P2 暂缓项不变：事件触发器、跨进程全局闸、E2B/PTC、真两机三 Worker、O-8、MinIO/Docker；反转条件见 [scale-up-assessment.md](evidence/scale-up-assessment.md)。

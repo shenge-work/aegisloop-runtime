@@ -747,3 +747,26 @@ PYTHONPATH=".:src" .venv/bin/python -m benchmark.runners.execute --repeat 3
 - 脚本化对照：preference 0.5/1.0、skill 0.5/1.0、approval 0.5/1.0、large 0.333/1.0、conflicting 0/1.0（H1/H2）。
 - 新增决策：`docs/adr/0007-single-execution-path.md`。证据 `docs/evidence/B-001.md`。
 - 边界：注入模式没有 PostgreSQL projector 与 `meter_events` 落库，`state_hash` 只证明 reducer 重建一致；审批人仍是脚本化第二身份；`write_memory` 仍是合成工具；`execute.py` 的 FakeModel 校准路径不是运行时证据。
+
+## O-007 · 成本与上下文三指标
+
+日期：2026-12-03｜范围：`domain/usage.py`、`benchmark/runners/live_agent.py`、`aggregate.py`、`matrix.py`、`scripts/check_provider.py`
+
+- 复核起点：报告有 token/成本，但没有缓存命中率、上下文占用和单条探活；同分时无法解释成本差异。
+- 落地：`normalize_usage` 仅在提供商返回 `cached_tokens` 时保留 `cached_input_tokens`；live 每条 run 记录 `cache_hit_rate`、`prompt_chars`、`context_window_chars`、`context_occupancy`；cell 加权缓存命中、取最大上下文占用；报告顶层加 `probe`；矩阵计划声明三字段来源；`check_provider.py` 输出缓存命中率。
+- 验证命令与结果：
+
+```
+PYTHONPATH=src .venv/bin/python -m pytest -o addopts="" -q \
+  tests/unit/test_usage.py tests/unit/test_benchmark_aggregate.py \
+  tests/unit/test_benchmark_live.py tests/unit/test_live_agent.py tests/unit/test_benchmark_matrix.py
+# 23 passed
+
+URL="postgresql+asyncpg://postgres@/aegisloop?host=$PWD/.dev/pgdata"
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q
+# 488 passed, 1 skipped in 24.44s
+```
+
+- 证据 `docs/evidence/O-007.md`；矩阵计划重新生成，`plan_digest=b80ebcf063c55e07323e939f09f56b4fcf69a1e73ba6db826058c9fcd3bb5f80`。
+- 边界：FakeModel 无 usage/prompt，校准报告三项为 `null`；上下文占用是 4 chars/token 粗估；缓存率依赖提供商字段。

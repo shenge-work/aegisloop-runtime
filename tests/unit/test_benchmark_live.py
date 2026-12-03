@@ -160,3 +160,36 @@ async def test_h2_offloads_large_payload_and_h1_cannot_reference_it() -> None:
     h1 = await run_case(_AdaptiveArtifactProvider(), case, "h1-basic-v1", "large-h1")
     assert h2["score"] == 1.0
     assert h1["score"] < h2["score"]
+
+
+class _CachedProvider:
+    model = "scripted-model"
+
+    async def invoke(self, request: dict) -> dict:
+        return {
+            "content": json.dumps({"type": "final_answer", "content": "Conclusion: done."}),
+            "usage": {
+                "prompt_tokens": 100,
+                "completion_tokens": 20,
+                "total_tokens": 120,
+                "prompt_tokens_details": {"cached_tokens": 40},
+                "cost_micros": 250,
+            },
+        }
+
+
+@pytest.mark.asyncio
+async def test_live_run_reports_cache_and_context_metrics() -> None:
+    case = next(c for c in CORE_CASES if c.id == "preference-recall")
+    record = await run_case(_CachedProvider(), case, "h2-enhanced-v1", "metrics-h2")
+    assert record["cache_hit_rate"] == 0.4
+    assert record["cached_input_tokens"] == 40
+    assert record["prompt_chars"] > 0
+    assert record["context_window_chars"] > record["prompt_chars"]
+    assert 0 < record["context_occupancy"] < 1
+    assert record["cost_usd"] == 0.00025
+
+    summary = summarize([record], "scripted-model", "h2-enhanced-v1")
+    assert summary["cache_hit_rate"] == 0.4
+    assert summary["context_occupancy"] == record["context_occupancy"]
+    assert summary["probe"]["run_id"] == "metrics-h2"

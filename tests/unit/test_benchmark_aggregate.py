@@ -10,6 +10,9 @@ def _record(
     quota_blocked: bool = False,
     tokens: dict[str, int] | None = None,
     cost_usd: float | None = None,
+    cache_hit_rate: float | None = None,
+    cached_input_tokens: int | None = None,
+    context_occupancy: float | None = None,
 ) -> dict:
     return {
         "run_id": run_id,
@@ -23,6 +26,11 @@ def _record(
         "quota_blocked": quota_blocked,
         "tokens": tokens,
         "cost_usd": cost_usd,
+        "cache_hit_rate": cache_hit_rate,
+        "cached_input_tokens": cached_input_tokens,
+        "prompt_chars": 100,
+        "context_window_chars": 512000,
+        "context_occupancy": context_occupancy,
     }
 
 
@@ -83,3 +91,41 @@ def test_report_keeps_run_ids_and_raw_path() -> None:
     assert report["runs"][0]["run_id"] == "r1"
     assert report["runs"][0]["raw_result_path"] == "results/x.json"
     assert report["cells"][0]["case_id"] == "case-a"
+
+
+def test_cost_metrics_are_null_or_weighted_and_probe_keeps_one_run() -> None:
+    records = [
+        _record(
+            "r1",
+            "COMPLETED",
+            1.0,
+            tokens={"input": 100, "output": 20, "total": 120},
+            cache_hit_rate=0.4,
+            cached_input_tokens=40,
+            context_occupancy=0.25,
+        ),
+        _record(
+            "r2",
+            "COMPLETED",
+            0.5,
+            tokens={"input": 50, "output": 10, "total": 60},
+            cache_hit_rate=0.2,
+            cached_input_tokens=10,
+            context_occupancy=0.5,
+        ),
+        _record("r3", "COMPLETED", None),
+    ]
+    cell = aggregate_cells(records)[0]
+    assert cell["cache_hit_rate"] == 0.3333
+    assert cell["context_occupancy"] == 0.5
+    report = build_report({"results": records}, planned_total=3)
+    assert report["probe"]["run_id"] == "r1"
+    assert report["probe"]["cache"]["hit_rate"] == 0.4
+    assert report["probe"]["context"]["occupancy"] == 0.25
+
+
+def test_cost_metrics_are_null_when_no_run_reports_them() -> None:
+    report = build_report({"results": [_record("r1", "COMPLETED", 1.0)]}, planned_total=1)
+    assert report["cells"][0]["cache_hit_rate"] is None
+    assert report["cells"][0]["context_occupancy"] is None
+    assert report["probe"]["cache"]["hit_rate"] is None

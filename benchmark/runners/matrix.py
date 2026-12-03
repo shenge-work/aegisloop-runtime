@@ -89,6 +89,20 @@ def write_plan(output: Path, repetitions: int = 3) -> dict:
             for harness in HARNESSES
         },
         "run_count": len(runs),
+        "metrics": {
+            "cache_hit_rate": {
+                "source": "provider usage prompt_tokens_details.cached_tokens / input_tokens",
+                "missing": "null when the provider did not report prompt caching",
+            },
+            "context_occupancy": {
+                "source": "max PROMPT_RENDERED.prompt_chars / BENCH_CONTEXT_WINDOW_CHARS",
+                "missing": "null when no prompt was rendered",
+            },
+            "probe": {
+                "source": "first run in the report: tokens, cost, cache and context",
+                "missing": "null when the report has no runs",
+            },
+        },
         "runs": runs,
     }
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
