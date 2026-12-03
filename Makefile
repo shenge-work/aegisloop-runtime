@@ -1,4 +1,4 @@
-.PHONY: setup test lint run matrix benchmark demo soak scan env db-up db-url migrate
+.PHONY: setup test lint run matrix benchmark benchmark-live check-provider demo soak scan env db-up db-url migrate
 
 PY := .venv/bin/python
 
@@ -25,6 +25,13 @@ matrix:
 # Deterministic calibration run: proves the pipeline, not model quality.
 benchmark:
 	PYTHONPATH=src:. $(PY) -m benchmark.runners.execute --repetitions 1
+
+# Real model through an OpenAI-compatible relay. Needs LLM_API_KEY.
+check-provider:
+	PYTHONPATH=src:. $(PY) scripts/check_provider.py --prompt "Reply with pong"
+
+benchmark-live:
+	PYTHONPATH=src:. $(PY) -m benchmark.runners.live --repetitions 1
 
 # Real worker processes against the local PostgreSQL: five shots, no clicks.
 demo:

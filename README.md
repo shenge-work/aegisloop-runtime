@@ -163,6 +163,22 @@ make matrix
 - 恢复、安全与重复副作用测试使用 `FakeModelProvider` 和受控工具替身，而非真实模型矩阵。
 - Braintrust 是首选实验后端；Langfuse 是自托管替代方案。原始 JSON、事件与追踪仍是证据来源。
 
+### 真实模型接入（OpenAI 兼容中转站）
+
+`benchmark/runners/execute.py` 只跑确定性模型，用来证明管道；真实模型通过 OpenAI 兼容适配器进入同一套事件溯源。
+
+```bash
+export LLM_API_KEY=sk-...                      # 只放环境变量或 .env
+export LLM_BASE_URL=https://aihubmix.com/v1    # AiHubMix 默认端点
+export LLM_MODEL=deepseek-v4.1-flash-1017
+export LLM_PROXY=http://127.0.0.1:7897         # 按需；国内访问 AiHubMix 通常要走代理
+
+make check-provider    # 列模型 + 一次 chat 冒烟
+make benchmark-live    # 8 个核心用例 × 真实模型，写出 live-<model>.json
+```
+
+评分保持保守：`json_schema` 用例看答案能否解析为 JSON，`artifact_reference` 用例看是否给出 artifact 引用，其余用例记为 `null`（unscored）且不计入均分——自由文本无法证明 milestone 达成，宁可留空，不伪造通过。
+
 参见 [`benchmark/README.md`](benchmark/README.md)。
 
 ## 项目结构

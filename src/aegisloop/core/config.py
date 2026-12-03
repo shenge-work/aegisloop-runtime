@@ -32,6 +32,24 @@ class Settings(BaseSettings):
     local_tenant_id: str = "demo-tenant"
     local_user_id: str = "demo-user"
 
+    # OpenAI-compatible relay (AiHubMix by default). Keys are read from the
+    # environment only; they are never written into the repository.
+    llm_provider: str = "fake"
+    llm_base_url: str = Field(
+        default="https://aihubmix.com/v1",
+        validation_alias=AliasChoices("LLM_BASE_URL", "AIHUBMIX_BASE_URL"),
+    )
+    llm_api_key: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("LLM_API_KEY", "AIHUBMIX_API_KEY"),
+    )
+    llm_model: str = Field(
+        default="deepseek-v4.1-flash-1017",
+        validation_alias=AliasChoices("LLM_MODEL", "AIHUBMIX_MODEL"),
+    )
+    llm_timeout_seconds: float = 90.0
+    llm_proxy: str | None = None
+
 
 @lru_cache
 def get_settings() -> Settings:

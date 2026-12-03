@@ -163,6 +163,22 @@ The generator writes `benchmark/results/matrix-plan.json` with deterministic run
 - Recovery, security and duplicate-side-effect tests use `FakeModelProvider` and controlled tool doubles, not the real-model matrix.
 - Braintrust is the primary experiment backend; Langfuse is the self-hosted alternative. Raw JSON, events and traces remain the evidence source.
 
+### Real models through an OpenAI-compatible relay
+
+`benchmark/runners/execute.py` runs the deterministic model only; it proves the pipeline. Real models enter the same event-sourced runtime through the OpenAI-compatible adapter.
+
+```bash
+export LLM_API_KEY=sk-...                      # environment or .env only
+export LLM_BASE_URL=https://aihubmix.com/v1    # AiHubMix default endpoint
+export LLM_MODEL=deepseek-v4.1-flash-1017
+export LLM_PROXY=http://127.0.0.1:7897         # optional; AiHubMix needs one from some networks
+
+make check-provider    # list models + one chat smoke test
+make benchmark-live    # 8 core cases against the real model, writes live-<model>.json
+```
+
+Scoring stays conservative: `json_schema` cases pass only if the answer parses as JSON, `artifact_reference` cases only if an artifact is cited, and every other case is recorded as `null` (unscored) and excluded from the mean. Free text cannot prove a milestone, so a blank beats a fabricated pass.
+
 See [`benchmark/README.md`](benchmark/README.md).
 
 ## Project layout

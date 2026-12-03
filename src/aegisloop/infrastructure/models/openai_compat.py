@@ -1,0 +1,147 @@
+"""OpenAI-compatible chat adapter: AiHubMix, OpenRouter, vLLM and friends.
+
+Only the chat-completions surface is used, so one adapter covers every relay that
+speaks the OpenAI wire format. The adapter never decides what a model call means;
+it returns the raw text plus usage so the caller can commit it as an event.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import time
+from typing import Any
+
+import httpx
+
+RETRY_STATUS = {429, 500, 502, 503, 504}
+
+
+class ProviderError(RuntimeError):
+    """A model call failed in a way the caller should record, not swallow."""
+
+    def __init__(self, message: str, *, status: int | None = None, body: str = "") -> None:
+        super().__init__(message)
+        self.status = status
+        self.body = body[:400]
+
+
+class OpenAICompatibleProvider:
+    """Minimal async client for `POST /chat/completions`.
+
+    `transport` exists so tests can inject `httpx.MockTransport` without network.
+    """
+
+    def __init__(
+        self,
+        *,
+        base_url: str,
+        api_key: str,
+        model: str,
+        timeout: float = 90.0,
+        max_retries: int = 2,
+        temperature: float = 0.2,
+        max_tokens: int | None = None,
+        proxy: str | None = None,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ) -> None:
+        self.base_url = base_url.rstrip("/")
+        self.api_key = api_key
+        self.model = model
+        self.timeout = timeout
+        self.max_retries = max_retries
+        self.temperature = temperature
+        self.max_tokens = max_tokens
+        self.proxy = proxy
+        self._transport = transport
+        self.last_usage: dict[str, Any] = {}
+        self.calls = 0
+
+    def _client(self) -> httpx.AsyncClient:
+        return httpx.AsyncClient(
+            base_url=self.base_url,
+            timeout=self.timeout,
+            transport=self._transport,
+            proxy=self.proxy,
+            headers={
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": "application/json",
+            },
+        )
+
+    async def list_models(self) -> list[str]:
+        async with self._client() as client:
+            response = await client.get("/models")
+            if response.status_code >= 400:
+                raise ProviderError(
+                    f"model list failed with {response.status_code}",
+                    status=response.status_code,
+                    body=response.text,
+                )
+            data = response.json()
+            return [item.get("id", "") for item in data.get("data", [])]
+
+    def _messages(self, request: dict[str, Any]) -> list[dict[str, str]]:
+        if isinstance(request.get("messages"), list):
+            return request["messages"]
+        harness = request.get("harness_version") or "unknown-harness"
+        system = (
+            "You are an agent inside a governed runtime. Answer only from the goal and "
+            "the tools you were given. State what you did, then stop. "
+            f"harness={harness}"
+        )
+        goal = request.get("goal") or ""
+        step = request.get("step", 1)
+        user = f"Goal:\n{goal}\n\nStep {step}. Produce the next concrete result."
+        return [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ]
+
+    async def invoke(self, request: dict[str, Any]) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "messages": self._messages(request),
+            "temperature": self.temperature,
+            "stream": False,
+        }
+        if self.max_tokens:
+            payload["max_tokens"] = self.max_tokens
+
+        started = time.perf_counter()
+        async with self._client() as client:
+            for attempt in range(self.max_retries + 1):
+                try:
+                    response = await client.post("/chat/completions", json=payload)
+                except httpx.HTTPError as exc:
+                    if attempt < self.max_retries:
+                        await asyncio.sleep(2**attempt)
+                        continue
+                    raise ProviderError(f"transport error: {type(exc).__name__}: {exc}") from exc
+
+                if response.status_code in RETRY_STATUS and attempt < self.max_retries:
+                    await asyncio.sleep(2**attempt)
+                    continue
+                if response.status_code >= 400:
+                    raise ProviderError(
+                        f"chat completion failed with {response.status_code}",
+                        status=response.status_code,
+                        body=response.text,
+                    )
+
+                data = response.json()
+                self.calls += 1
+                choice = (data.get("choices") or [{}])[0]
+                message = choice.get("message") or {}
+                text = message.get("content") or ""
+                usage = data.get("usage") or {}
+                self.last_usage = usage
+                return {
+                    "type": "final_answer",
+                    "content": text,
+                    "model": data.get("model", self.model),
+                    "finish_reason": choice.get("finish_reason"),
+                    "usage": usage,
+                    "latency_ms": round((time.perf_counter() - started) * 1000, 1),
+                }
+
+        raise ProviderError("retry loop exited without a response")

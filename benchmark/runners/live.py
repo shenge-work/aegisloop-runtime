@@ -1,0 +1,211 @@
+"""Run the core benchmark cases against a real OpenAI-compatible model.
+
+The deterministic runner (`execute.py`) scores scripted milestones. This runner asks a
+real model once per case and records what came back. Scoring stays conservative:
+
+- json_schema      -> 1.0 if the answer parses as JSON, else 0.0
+- artifact_reference -> 1.0 if the answer references an artifact, else 0.0
+- everything else  -> null (unscored), because a milestone list cannot be verified
+  from free text without a human or a judge model.
+
+A null is written as `score: null` and is excluded from the mean. It is never counted
+as a success.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, "src")
+
+from aegisloop.infrastructure.models.openai_compat import (  # noqa: E402
+    OpenAICompatibleProvider,
+    ProviderError,
+)
+from benchmark.cases.core import CORE_CASES, BenchmarkCase  # noqa: E402
+
+DEFAULT_DIR = Path("benchmark/results")
+
+
+def current_commit() -> str:
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"], text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except (subprocess.SubprocessError, FileNotFoundError):
+        return "unknown"
+
+
+def extract_json(text: str) -> dict[str, Any] | None:
+    fenced = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.S)
+    candidate = fenced.group(1) if fenced else text.strip()
+    if not candidate.startswith("{"):
+        match = re.search(r"\{.*\}", candidate, re.S)
+        candidate = match.group(0) if match else candidate
+    try:
+        parsed = json.loads(candidate)
+    except json.JSONDecodeError:
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
+def score(case: BenchmarkCase, text: str) -> tuple[float | None, str]:
+    if case.scorer == "json_schema":
+        parsed = extract_json(text)
+        if parsed is None:
+            return 0.0, "answer is not valid json"
+        return 1.0, f"valid json with {len(parsed)} keys"
+    if case.scorer == "artifact_reference":
+        hit = bool(re.search(r"artifact://|artifact_uri", text))
+        return (
+            1.0 if hit else 0.0,
+            "artifact reference present" if hit else "no artifact reference",
+        )
+    return None, f"unscored: {case.scorer} needs milestone evidence, not free text"
+
+
+async def run_case(
+    provider: OpenAICompatibleProvider, case: BenchmarkCase, harness: str, run_id: str
+) -> dict[str, Any]:
+    started = datetime.now(UTC).isoformat()
+    record: dict[str, Any] = {
+        "run_id": run_id,
+        "case_id": case.id,
+        "suite": case.suite,
+        "harness_version": harness,
+        "requested_model": provider.model,
+        "started_at": started,
+    }
+    try:
+        result = await provider.invoke({"goal": case.goal, "harness_version": harness, "step": 1})
+        text = result.get("content") or ""
+        case_score, reason = score(case, text)
+        record.update(
+            {
+                "status": "COMPLETED",
+                "score": case_score,
+                "score_reason": reason,
+                "resolved_model": result.get("model"),
+                "finish_reason": result.get("finish_reason"),
+                "latency_ms": result.get("latency_ms"),
+                "usage": result.get("usage"),
+                "content_chars": len(text),
+                "content_preview": text[:600],
+            }
+        )
+    except ProviderError as exc:
+        record.update(
+            {
+                "status": "FAILED",
+                "score": None,
+                "score_reason": f"ProviderError: {exc}",
+                "provider_status": exc.status,
+                "provider_body": exc.body,
+            }
+        )
+    except Exception as exc:  # noqa: BLE001 - a failure is a result
+        record.update(
+            {"status": "FAILED", "score": None, "score_reason": f"{type(exc).__name__}: {exc}"}
+        )
+    record["finished_at"] = datetime.now(UTC).isoformat()
+    return record
+
+
+def summarize(records: list[dict[str, Any]], model: str, harness: str) -> dict[str, Any]:
+    scored = [r["score"] for r in records if r.get("score") is not None]
+    failed = [r for r in records if r["status"] != "COMPLETED"]
+    tokens = sum(int((r.get("usage") or {}).get("total_tokens") or 0) for r in records)
+    return {
+        "schema_version": 1,
+        "mode": "live",
+        "model": model,
+        "harness_version": harness,
+        "cases": len(records),
+        "completed": len(records) - len(failed),
+        "failed": len(failed),
+        "scored": len(scored),
+        "unscored": len(records) - len(scored) - len(failed),
+        "mean_score": round(sum(scored) / len(scored), 4) if scored else None,
+        "total_tokens": tokens,
+        "avg_latency_ms": round(sum(r.get("latency_ms") or 0 for r in records) / len(records), 1)
+        if records
+        else None,
+        "note": (
+            "Live run against a real relay. Unscored cases are reported as null, "
+            "never as passes; milestone-level quality still needs a judge."
+        ),
+    }
+
+
+async def main() -> int:
+    parser = argparse.ArgumentParser(description="Live benchmark against a real model")
+    parser.add_argument("--base", default=os.getenv("LLM_BASE_URL", "https://aihubmix.com/v1"))
+    parser.add_argument("--model", default=os.getenv("LLM_MODEL", "deepseek-v4.1-flash-1017"))
+    parser.add_argument("--harness", default="h2-enhanced-v1")
+    parser.add_argument("--proxy", default=os.getenv("LLM_PROXY"))
+    parser.add_argument("--repetitions", type=int, default=1)
+    parser.add_argument("--dir", type=Path, default=DEFAULT_DIR)
+    args = parser.parse_args()
+
+    key = os.getenv("LLM_API_KEY") or os.getenv("AIHUBMIX_API_KEY")
+    if not key:
+        print(json.dumps({"ok": False, "error": "LLM_API_KEY is not set"}, ensure_ascii=False))
+        return 2
+
+    provider = OpenAICompatibleProvider(
+        base_url=args.base,
+        api_key=key,
+        model=args.model,
+        proxy=args.proxy,
+        timeout=120.0,
+        max_retries=2,
+    )
+
+    records: list[dict[str, Any]] = []
+    for repeat in range(1, args.repetitions + 1):
+        for case in CORE_CASES:
+            run_id = f"live-{case.id}-{args.model}-r{repeat}".replace("/", "_")
+            record = await run_case(provider, case, args.harness, run_id)
+            print(
+                f"{record['status']:9} {case.id:22} {record.get('score')} "
+                f"{record.get('latency_ms')}ms",
+                flush=True,
+            )
+            records.append(record)
+
+    slug = re.sub(r"[^a-zA-Z0-9._-]+", "-", args.model)
+    payload = {
+        "schema_version": 1,
+        "commit": current_commit(),
+        "model": args.model,
+        "harness_version": args.harness,
+        "repetitions": args.repetitions,
+        "results": records,
+    }
+    args.dir.mkdir(parents=True, exist_ok=True)
+    result_path = args.dir / f"live-{slug}.json"
+    report_path = Path("benchmark/reports") / f"live-{slug}.json"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    result_path.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2, default=str) + "\n", encoding="utf-8"
+    )
+    report_path.write_text(
+        json.dumps(summarize(records, args.model, args.harness), ensure_ascii=False, indent=2)
+        + "\n",
+        encoding="utf-8",
+    )
+    print(f"wrote {result_path} and {report_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(asyncio.run(main()))
