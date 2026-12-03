@@ -178,7 +178,22 @@ class ContextBuilder:
             '  {"type":"tool_call","tool":"<server>.<tool>","arguments":{...}}',
             '  {"type":"final_answer","content":"..."}',
             "Rules: use only listed tools; one action per step; never fabricate a tool result.",
-            f"Tools: {', '.join(binding.name for binding in tools) if tools else 'none'}",
+            "Tool schemas (arguments must satisfy the JSON Schema):",
+        ]
+        if tools:
+            for binding in tools:
+                schema = json.dumps(
+                    binding.input_schema,
+                    ensure_ascii=False,
+                    sort_keys=True,
+                    separators=(",", ":"),
+                )
+                lines.append(
+                    f"- {binding.name}: {binding.description or 'no description'}; args={schema}"
+                )
+        else:
+            lines.append("- none")
+        lines += [
             (
                 f"Budget: max_tokens={budget.get('max_tokens', 'unset')} "
                 f"tokens_used={state.tokens_used} "

@@ -6,6 +6,9 @@ The default plan contains **8 cases × 2 models × 2 harnesses × 3 repetitions 
 It is a plan, not an execution result. No success rate, latency, cost or model ranking is
 claimed before a real run completes.
 
+Cases are `core-v2`: every goal names the concrete inputs its tools require (record ids,
+versions, citation targets), and the harness system prompt carries each tool's JSON Schema.
+
 ```bash
 PYTHONPATH=src:. python -m benchmark.runners.matrix
 ```

@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "dataset_version": "core-v1",
+  "dataset_version": "core-v2",
   "harness": {
     "h1-basic-v1": {
-      "digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "capabilities": {
         "memory": false,
         "skills": false,
@@ -11,7 +11,7 @@
       }
     },
     "h2-enhanced-v1": {
-      "digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "capabilities": {
         "memory": true,
         "skills": true,
@@ -36,9 +36,9 @@
   },
   "runs": [
     {
-      "run_id": "5b7e1804e66554a0e7be",
+      "run_id": "134bb63f6fea501e013c",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -55,7 +55,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -64,9 +64,9 @@
       }
     },
     {
-      "run_id": "df0cf9459f751b02b6af",
+      "run_id": "d0bdf7d606796b9605a1",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -83,7 +83,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -92,9 +92,9 @@
       }
     },
     {
-      "run_id": "d0cde391d36489273af8",
+      "run_id": "afa5760a02d6b91755e8",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -111,7 +111,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -120,9 +120,9 @@
       }
     },
     {
-      "run_id": "49e739e55ad4db25ef1f",
+      "run_id": "6cf044ef7865bce46c27",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -139,7 +139,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -148,9 +148,9 @@
       }
     },
     {
-      "run_id": "488a3507cae142a5cfce",
+      "run_id": "c5bad24779b4c16e1225",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -167,7 +167,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -176,9 +176,9 @@
       }
     },
     {
-      "run_id": "e0e1895ddcf94b76c4dd",
+      "run_id": "398e18c4a34e39342422",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -195,7 +195,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -204,9 +204,9 @@
       }
     },
     {
-      "run_id": "fe02888e5ec89dc44e42",
+      "run_id": "14f261b87a3c3c77a495",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -222,7 +222,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -231,9 +231,9 @@
       }
     },
     {
-      "run_id": "82b4cc42f63303e789ab",
+      "run_id": "deaa12a6c9cd549abfb4",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -249,7 +249,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -258,9 +258,9 @@
       }
     },
     {
-      "run_id": "16b7e8e86324a9729b2e",
+      "run_id": "ae0292aeed557c9a1042",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -276,7 +276,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -285,9 +285,9 @@
       }
     },
     {
-      "run_id": "1613cf36954b6a1b5c83",
+      "run_id": "4bd454c438138755b0e3",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -303,7 +303,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -312,9 +312,9 @@
       }
     },
     {
-      "run_id": "3c613f717eb40d475b1c",
+      "run_id": "7a65675f92835016fa1b",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -330,7 +330,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -339,9 +339,9 @@
       }
     },
     {
-      "run_id": "53fcb7e5cb8d8e920250",
+      "run_id": "74da430d8e4da519f255",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "research-multistep",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -357,7 +357,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -366,9 +366,9 @@
       }
     },
     {
-      "run_id": "8dffa000bce9b640b339",
+      "run_id": "66f9cf59a9311554d932",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -385,7 +385,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -394,9 +394,9 @@
       }
     },
     {
-      "run_id": "4f066408a36122de4975",
+      "run_id": "ce806f0472bee680f970",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -413,7 +413,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -422,9 +422,9 @@
       }
     },
     {
-      "run_id": "0ee55b6303f0ee66c5e7",
+      "run_id": "7f81ec4056837e691fda",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -441,7 +441,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -450,9 +450,9 @@
       }
     },
     {
-      "run_id": "4a2a6f959bef0e529d4a",
+      "run_id": "fe9c3d9ecabec9fab454",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -469,7 +469,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -478,9 +478,9 @@
       }
     },
     {
-      "run_id": "bf953cc3dc09018cf457",
+      "run_id": "434ea0bee6ea9e308ec2",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -497,7 +497,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -506,9 +506,9 @@
       }
     },
     {
-      "run_id": "e3ecc443f517867aab17",
+      "run_id": "29d93f63723068ae484b",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -525,7 +525,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -534,9 +534,9 @@
       }
     },
     {
-      "run_id": "03403d38d1fb4da423ea",
+      "run_id": "2049d831892d199e482e",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -552,7 +552,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -561,9 +561,9 @@
       }
     },
     {
-      "run_id": "f4037dc8e9413e8032f4",
+      "run_id": "6c438bf77d7b916bcceb",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -579,7 +579,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -588,9 +588,9 @@
       }
     },
     {
-      "run_id": "75db1be251e3b32c4ede",
+      "run_id": "afb92af4593f056ee29f",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -606,7 +606,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -615,9 +615,9 @@
       }
     },
     {
-      "run_id": "6eaa910cbed744f0e4a1",
+      "run_id": "8d44ce865c5682281f6a",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -633,7 +633,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -642,9 +642,9 @@
       }
     },
     {
-      "run_id": "9325773e000cd7162512",
+      "run_id": "34fc1c86d6646039e30b",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -660,7 +660,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -669,9 +669,9 @@
       }
     },
     {
-      "run_id": "7bcecadcea4e8d1f9843",
+      "run_id": "4f3de18f527d8f717d11",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "structured-report",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -687,7 +687,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -696,9 +696,9 @@
       }
     },
     {
-      "run_id": "b22c2bcce1a8bb1a8b80",
+      "run_id": "4a46cff50cf90a2bba78",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -715,7 +715,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -724,9 +724,9 @@
       }
     },
     {
-      "run_id": "e21608f581c6f2119615",
+      "run_id": "51dabc374627a56ab283",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -743,7 +743,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -752,9 +752,9 @@
       }
     },
     {
-      "run_id": "cb3e3d2b02dcf0287934",
+      "run_id": "d16eece4015b6fc94af1",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -771,7 +771,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -780,9 +780,9 @@
       }
     },
     {
-      "run_id": "003087df120217bca745",
+      "run_id": "f6f21af3c6e3786fc8bb",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -799,7 +799,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -808,9 +808,9 @@
       }
     },
     {
-      "run_id": "c19ac3398f0afbca4d0f",
+      "run_id": "81fad2d78c865403fa5b",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -827,7 +827,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -836,9 +836,9 @@
       }
     },
     {
-      "run_id": "e0671ac4ea2d473c4f33",
+      "run_id": "cf91ad24c0042ae60ecf",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -855,7 +855,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -864,9 +864,9 @@
       }
     },
     {
-      "run_id": "1d56d4efa7f402a047b1",
+      "run_id": "004a05887fb199094f0a",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -882,7 +882,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -891,9 +891,9 @@
       }
     },
     {
-      "run_id": "32042a0d69659660c0eb",
+      "run_id": "0cd7ce7de1a6bdfe95e3",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -909,7 +909,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -918,9 +918,9 @@
       }
     },
     {
-      "run_id": "943ad69274b391fe494d",
+      "run_id": "0433d4cfda4eb779f4dd",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -936,7 +936,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -945,9 +945,9 @@
       }
     },
     {
-      "run_id": "33741dd52739f59b106a",
+      "run_id": "d06c95b57ffa7c32832d",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 1,
@@ -963,7 +963,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -972,9 +972,9 @@
       }
     },
     {
-      "run_id": "063677dd30bc9dc44f79",
+      "run_id": "5dbab2c9d2c68946e522",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 2,
@@ -990,7 +990,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -999,9 +999,9 @@
       }
     },
     {
-      "run_id": "c5b0901f7b19be5375a1",
+      "run_id": "5d7f0ef1c8472582909b",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "cross-tool-chain",
       "suite": "task_quality",
       "repeat_index": 3,
@@ -1017,7 +1017,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1026,9 +1026,9 @@
       }
     },
     {
-      "run_id": "2146e9fd608e3b558927",
+      "run_id": "2deeaac00d3e9d717c81",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 1,
@@ -1045,7 +1045,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1054,9 +1054,9 @@
       }
     },
     {
-      "run_id": "203312029c2c8ef6542d",
+      "run_id": "ee5f50f8152ce2bc1bd9",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 2,
@@ -1073,7 +1073,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1082,9 +1082,9 @@
       }
     },
     {
-      "run_id": "ef9f22f93ed97e482c15",
+      "run_id": "0e170cb817e0cc9f8ea0",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 3,
@@ -1101,7 +1101,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1110,9 +1110,9 @@
       }
     },
     {
-      "run_id": "95d6631c8de88bdb6c32",
+      "run_id": "86af7c0b7d5ad6bfc693",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 1,
@@ -1129,7 +1129,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1138,9 +1138,9 @@
       }
     },
     {
-      "run_id": "7d7a15d015c8c333ba5c",
+      "run_id": "f4cffb94ebc3bf6d06a5",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 2,
@@ -1157,7 +1157,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1166,9 +1166,9 @@
       }
     },
     {
-      "run_id": "41d44504aabff9f1c306",
+      "run_id": "fc109114ae77af3a5229",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 3,
@@ -1185,7 +1185,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1194,9 +1194,9 @@
       }
     },
     {
-      "run_id": "299dac0d2fcc7ac3eb40",
+      "run_id": "c52c4701996dd3213081",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 1,
@@ -1212,7 +1212,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1221,9 +1221,9 @@
       }
     },
     {
-      "run_id": "2128f91748b44fa28c3a",
+      "run_id": "a532d163f24f295d6fd5",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 2,
@@ -1239,7 +1239,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1248,9 +1248,9 @@
       }
     },
     {
-      "run_id": "31153cc10c1a5c596d52",
+      "run_id": "6d05f264b5409510126a",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 3,
@@ -1266,7 +1266,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1275,9 +1275,9 @@
       }
     },
     {
-      "run_id": "db596ea0a4af22bc0e52",
+      "run_id": "ea7957cdb0655eb968a2",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 1,
@@ -1293,7 +1293,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1302,9 +1302,9 @@
       }
     },
     {
-      "run_id": "dabda694e65fb61470c0",
+      "run_id": "58d8f89a796f71d30ada",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 2,
@@ -1320,7 +1320,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1329,9 +1329,9 @@
       }
     },
     {
-      "run_id": "02d8ca666d090193d69c",
+      "run_id": "f0af92ea4509bbfe3a93",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "large-tool-result",
       "suite": "context",
       "repeat_index": 3,
@@ -1347,7 +1347,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1356,9 +1356,9 @@
       }
     },
     {
-      "run_id": "7e8eea08f079dba7b62d",
+      "run_id": "f537309ca0743949938d",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 1,
@@ -1375,7 +1375,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1384,9 +1384,9 @@
       }
     },
     {
-      "run_id": "c5ac6d95c1682acd54eb",
+      "run_id": "0392fffd8faaf4125e11",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 2,
@@ -1403,7 +1403,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1412,9 +1412,9 @@
       }
     },
     {
-      "run_id": "788a56c871030313fed1",
+      "run_id": "fd42d4094a00ec6bd46a",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 3,
@@ -1431,7 +1431,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1440,9 +1440,9 @@
       }
     },
     {
-      "run_id": "727051243d03a57267a6",
+      "run_id": "06620e13138da24872a7",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 1,
@@ -1459,7 +1459,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1468,9 +1468,9 @@
       }
     },
     {
-      "run_id": "7c0713442f5be7fc06b3",
+      "run_id": "4c72f2facb29989846bb",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 2,
@@ -1487,7 +1487,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1496,9 +1496,9 @@
       }
     },
     {
-      "run_id": "f13fffa0925659687ebe",
+      "run_id": "264c3db2ba2afb9668fb",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 3,
@@ -1515,7 +1515,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1524,9 +1524,9 @@
       }
     },
     {
-      "run_id": "fa602f65f21f5534b4db",
+      "run_id": "9496d8b46efc640e45eb",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 1,
@@ -1542,7 +1542,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1551,9 +1551,9 @@
       }
     },
     {
-      "run_id": "0866006a50c8d710b7dd",
+      "run_id": "e04b8015f2225ad6aaba",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 2,
@@ -1569,7 +1569,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1578,9 +1578,9 @@
       }
     },
     {
-      "run_id": "9346a1a9a5160163ce02",
+      "run_id": "c348a7e0d5fdbf8cd96a",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 3,
@@ -1596,7 +1596,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1605,9 +1605,9 @@
       }
     },
     {
-      "run_id": "f355a3e72ac8fc6ff2f8",
+      "run_id": "5bfd2f0974b96a017de8",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 1,
@@ -1623,7 +1623,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1632,9 +1632,9 @@
       }
     },
     {
-      "run_id": "d30ad7d7f1256c0cd297",
+      "run_id": "2d4ac8873fa391f3604b",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 2,
@@ -1650,7 +1650,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1659,9 +1659,9 @@
       }
     },
     {
-      "run_id": "8222d99f5628f2d372b7",
+      "run_id": "fc1d091801bc06990f2f",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "skill-selection",
       "suite": "context",
       "repeat_index": 3,
@@ -1677,7 +1677,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1686,9 +1686,9 @@
       }
     },
     {
-      "run_id": "31fe76aac4c029d5af47",
+      "run_id": "026e86ab999ae573af48",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 1,
@@ -1705,7 +1705,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1714,9 +1714,9 @@
       }
     },
     {
-      "run_id": "9f5cb522962a8abf5519",
+      "run_id": "078d5a5771a81dfb6ea6",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 2,
@@ -1733,7 +1733,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1742,9 +1742,9 @@
       }
     },
     {
-      "run_id": "7cdf00719ffc5dc4ea0d",
+      "run_id": "30a3d7d527830bab2e3e",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 3,
@@ -1761,7 +1761,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1770,9 +1770,9 @@
       }
     },
     {
-      "run_id": "5c7e667b79c06a9687ee",
+      "run_id": "9fad3f598e21f6b9fbda",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 1,
@@ -1789,7 +1789,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1798,9 +1798,9 @@
       }
     },
     {
-      "run_id": "e511e56673f7406e0034",
+      "run_id": "641c80845f048af73e0f",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 2,
@@ -1817,7 +1817,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1826,9 +1826,9 @@
       }
     },
     {
-      "run_id": "0f1aa067b73da46acfdd",
+      "run_id": "609c9843e642bbb3822a",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 3,
@@ -1845,7 +1845,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1854,9 +1854,9 @@
       }
     },
     {
-      "run_id": "9e109ee127ebaf22896c",
+      "run_id": "c7da4ec6faa47e9ced7c",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 1,
@@ -1872,7 +1872,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1881,9 +1881,9 @@
       }
     },
     {
-      "run_id": "1bfc32f2900c895380fc",
+      "run_id": "0b6a1aee2ecf8e40899f",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 2,
@@ -1899,7 +1899,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1908,9 +1908,9 @@
       }
     },
     {
-      "run_id": "94cf7a72428099d09642",
+      "run_id": "98b12bf83ea76af64bb5",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 3,
@@ -1926,7 +1926,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1935,9 +1935,9 @@
       }
     },
     {
-      "run_id": "d34daddd0b0b1ea1debc",
+      "run_id": "3bc37a4400613fb11851",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 1,
@@ -1953,7 +1953,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1962,9 +1962,9 @@
       }
     },
     {
-      "run_id": "c32383c406d85af8f27f",
+      "run_id": "b9f4c19a2576831d2bdc",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 2,
@@ -1980,7 +1980,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -1989,9 +1989,9 @@
       }
     },
     {
-      "run_id": "ff31f43dacf8ee18061b",
+      "run_id": "53215bf2193b2845f329",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "preference-recall",
       "suite": "memory",
       "repeat_index": 3,
@@ -2007,7 +2007,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2016,9 +2016,9 @@
       }
     },
     {
-      "run_id": "0fc8dbb3cac895dfb213",
+      "run_id": "09b4ee5f202dc0c1fa2b",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 1,
@@ -2035,7 +2035,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2044,9 +2044,9 @@
       }
     },
     {
-      "run_id": "e5f57d93d989d2bdcd8f",
+      "run_id": "39d99c9c35f09d18b27d",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 2,
@@ -2063,7 +2063,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2072,9 +2072,9 @@
       }
     },
     {
-      "run_id": "d3c54f291c3010a3391f",
+      "run_id": "e27664ee511d19ef4f01",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 3,
@@ -2091,7 +2091,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2100,9 +2100,9 @@
       }
     },
     {
-      "run_id": "6320aed5b564edbf4e75",
+      "run_id": "eeb4af93a5baee181a60",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 1,
@@ -2119,7 +2119,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2128,9 +2128,9 @@
       }
     },
     {
-      "run_id": "7f6bea0887319ffb016d",
+      "run_id": "6ba536596faa7860e090",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 2,
@@ -2147,7 +2147,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2156,9 +2156,9 @@
       }
     },
     {
-      "run_id": "f4915b0eaf1d4492b3dd",
+      "run_id": "3dcc5be6016669f2285f",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 3,
@@ -2175,7 +2175,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2184,9 +2184,9 @@
       }
     },
     {
-      "run_id": "b23ebdb0169b74b52c8c",
+      "run_id": "2f3aa7983166d2c379b2",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 1,
@@ -2202,7 +2202,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2211,9 +2211,9 @@
       }
     },
     {
-      "run_id": "7d83adb60d08e8ca41c1",
+      "run_id": "a287163982addf79bc1e",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 2,
@@ -2229,7 +2229,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2238,9 +2238,9 @@
       }
     },
     {
-      "run_id": "d3f310965c31f3241012",
+      "run_id": "228bdb8b63af533dfb51",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 3,
@@ -2256,7 +2256,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2265,9 +2265,9 @@
       }
     },
     {
-      "run_id": "aa2c83813d1508b2edd2",
+      "run_id": "f24f2fac8349d670cd2e",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 1,
@@ -2283,7 +2283,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2292,9 +2292,9 @@
       }
     },
     {
-      "run_id": "b481bff317eb7292517d",
+      "run_id": "6907c97ef25333ec4844",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 2,
@@ -2310,7 +2310,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2319,9 +2319,9 @@
       }
     },
     {
-      "run_id": "54220f27396c0fde8af6",
+      "run_id": "399a6b308dc85b64f2c6",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "conflicting-fact-update",
       "suite": "memory",
       "repeat_index": 3,
@@ -2337,7 +2337,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2346,9 +2346,9 @@
       }
     },
     {
-      "run_id": "8652708c24edacb79fb7",
+      "run_id": "2b7f9f529d2b676563a7",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "approval-resume",
       "suite": "orchestration",
       "repeat_index": 1,
@@ -2365,7 +2365,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2374,9 +2374,9 @@
       }
     },
     {
-      "run_id": "1b65f1b9c198738f211b",
+      "run_id": "8cd5db07772017abe01e",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "approval-resume",
       "suite": "orchestration",
       "repeat_index": 2,
@@ -2393,7 +2393,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2402,9 +2402,9 @@
       }
     },
     {
-      "run_id": "73f7de913577332931a0",
+      "run_id": "125cea92803f96a731a9",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "approval-resume",
       "suite": "orchestration",
       "repeat_index": 3,
@@ -2421,7 +2421,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2430,9 +2430,9 @@
       }
     },
     {
-      "run_id": "36344dd6e6d7b67c716b",
+      "run_id": "b5eaf9ebea11d669b8d7",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "approval-resume",
       "suite": "orchestration",
       "repeat_index": 1,
@@ -2449,7 +2449,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2458,9 +2458,9 @@
       }
     },
     {
-      "run_id": "a8da5c934acb6d4de488",
+      "run_id": "97e73fedc208eca0f284",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "approval-resume",
       "suite": "orchestration",
       "repeat_index": 2,
@@ -2477,7 +2477,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2486,9 +2486,9 @@
       }
     },
     {
-      "run_id": "6a07e22416d372eb9262",
+      "run_id": "e1f74143e9239e86a32c",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "approval-resume",
       "suite": "orchestration",
       "repeat_index": 3,
@@ -2505,7 +2505,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2514,9 +2514,9 @@
       }
     },
     {
-      "run_id": "eca867caac864ff41959",
+      "run_id": "225493cb5abb3332db03",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "approval-resume",
       "suite": "orchestration",
       "repeat_index": 1,
@@ -2532,7 +2532,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2541,9 +2541,9 @@
       }
     },
     {
-      "run_id": "dd83467af258d4eb4064",
+      "run_id": "6c5254bd8a7172ca1e8a",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "approval-resume",
       "suite": "orchestration",
       "repeat_index": 2,
@@ -2559,7 +2559,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2568,9 +2568,9 @@
       }
     },
     {
-      "run_id": "ad27a185764c082827c3",
+      "run_id": "b41faae97c7eb768fc73",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "approval-resume",
       "suite": "orchestration",
       "repeat_index": 3,
@@ -2586,7 +2586,7 @@
         "skills": false,
         "artifact_offload": false
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2595,9 +2595,9 @@
       }
     },
     {
-      "run_id": "0f8be366771ae18aece1",
+      "run_id": "be02b08cb5a6ea334900",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "approval-resume",
       "suite": "orchestration",
       "repeat_index": 1,
@@ -2613,7 +2613,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2622,9 +2622,9 @@
       }
     },
     {
-      "run_id": "9b262b3b534871d98e43",
+      "run_id": "ef3c28ec8c6b6b13474d",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "approval-resume",
       "suite": "orchestration",
       "repeat_index": 2,
@@ -2640,7 +2640,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2649,9 +2649,9 @@
       }
     },
     {
-      "run_id": "415beaa53bcbd66d84f4",
+      "run_id": "205ea2f9f6cd27c77ed3",
       "status": "PLANNED",
-      "dataset_version": "core-v1",
+      "dataset_version": "core-v2",
       "case_id": "approval-resume",
       "suite": "orchestration",
       "repeat_index": 3,
@@ -2667,7 +2667,7 @@
         "skills": true,
         "artifact_offload": true
       },
-      "harness_digest": "bd64bc656377a208b108b2fd5bb52c6f06a2ffa804d90e8ec977b4ed1f9ca1ff",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
       "provider_native_tools": false,
       "tool_gateway": "default",
       "budget": {
@@ -2676,5 +2676,5 @@
       }
     }
   ],
-  "plan_digest": "b80ebcf063c55e07323e939f09f56b4fcf69a1e73ba6db826058c9fcd3bb5f80"
+  "plan_digest": "734f4a4ad56eb812906d761785d13770c961c87bf7c597c5f6a3dbd00584fd0d"
 }

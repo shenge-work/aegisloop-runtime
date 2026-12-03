@@ -10,7 +10,7 @@ from aegisloop.harness.digest import (
 )
 from benchmark.cases.core import CORE_CASES
 
-DATASET_VERSION = "core-v1"
+DATASET_VERSION = "core-v2"
 MODELS = (
     {
         "provider": "deepseek",

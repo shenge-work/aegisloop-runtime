@@ -36,3 +36,7 @@ case：`cross-tool-chain`（顺序调用 `read_record` → `transform_record` �
 1. 付费模型通道成立，成本可以被记录。
 2. 这个便宜模型在当前受控工具 schema 下不稳定，`cross-tool-chain` 的 H1/H2 都没有跑通；不能据此说“H2 更好”或“模型更差”，样本只有 1 个 case。
 3. 全量 96 组矩阵可以跑，但需要接受该模型可能大量失败；是否换更强模型或先扩 case，需要单独决定。
+
+## 后续：case 清晰化后复跑
+
+`core-v2` 修掉目标歧义并把工具 JSON Schema 放进 system prompt 后，同一模型、同一 case 的 H1/H2 都变成 `1.0`，都完成三步工具链。详见 `docs/evidence/case-clarity.md`。这证明修复前的主要失败来自输入与 schema 不可见，而不是模型完全不会用工具。

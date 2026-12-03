@@ -1070,3 +1070,13 @@ AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
 - `cost_usd` 之前为 `null`：`live_agent` 没把单价传给 provider。已补 `--input-usd-per-million` / `--output-usd-per-million`，结果内记录 `pricing`（含来源）。
 - 结论：付费通道和成本记录成立；单个弱模型 case 不能证明模型或 Harness 优劣，全量矩阵需另定模型与预算。证据见 `docs/evidence/paid-probe.md`。
 - 回归：新增成本记录用例；全套 `528 passed, 1 skipped in 35.85s`。
+
+## Case 清晰化 · 从猜参数到显式 schema
+
+日期：2026-12-03｜范围：`benchmark/cases/core.py`、`src/aegisloop/harness/context.py`
+
+- 问题：`cross-tool-chain` 只写“完成三个工具的有序流程”，没有记录 ID；同时 system prompt 只列工具名，模型看不到 `input_schema`，`read_record` 连续因缺 `id` 失败。
+- 改动：8 个 case 目标补成具体输入；system prompt 增加每个工具的紧凑 JSON Schema；数据集版本升到 `core-v2`，重建 96 条计划，`plan_digest=734f4a4ad56eb812906d761785d13770c961c87bf7c597c5f6a3dbd00584fd0d`。
+- 真实复跑：`deepseek-v4.1-flash` 的 `cross-tool-chain` H1/H2 均从 `0.0` 变为 `1.0`，都完成 `read_record → transform_record → write_record`；成本约 `$0.0004/次`。
+- 回归：新增 schema 可见性、case 具体输入、core-v2 计划断言；全套 `534 passed, 1 skipped in 34.34s`。证据见 `docs/evidence/case-clarity.md`。
+- 边界：只复跑 1 个 case；评分器未改，其他 case 的里程碑严格性未审计。

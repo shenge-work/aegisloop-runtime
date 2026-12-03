@@ -1,0 +1,27 @@
+"""Case goals must name the concrete inputs the tools require."""
+
+from benchmark.cases.core import CORE_CASES
+
+
+def _goal(case_id: str) -> str:
+    case = next(case for case in CORE_CASES if case.id == case_id)
+    return case.goal
+
+
+def test_cross_tool_chain_names_the_record_id() -> None:
+    assert "rec-1" in _goal("cross-tool-chain")
+
+
+def test_research_names_the_citation() -> None:
+    assert "doc-a1" in _goal("research-multistep")
+
+
+def test_structured_report_names_all_required_fields() -> None:
+    goal = _goal("structured-report")
+    for field in ("title", "summary", "status", "complete"):
+        assert field in goal
+
+
+def test_skill_selection_names_the_expected_version() -> None:
+    assert "report-writer" in _goal("skill-selection")
+    assert "2.1.0" in _goal("skill-selection")

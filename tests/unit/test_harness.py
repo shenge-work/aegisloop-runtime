@@ -163,3 +163,28 @@ def test_dispatcher_uses_a_stable_key_for_the_same_step() -> None:
 
     keys = asyncio.run(run())
     assert keys[0] == keys[1]
+
+
+def test_context_shows_the_tool_argument_schema_not_only_the_name() -> None:
+    request = ContextBuilder(max_chars=2_000).build(
+        state=empty_state("task-1"),
+        tools=[
+            ToolBinding(
+                "bench-sandbox",
+                "read_record",
+                "Read one business record",
+                {
+                    "type": "object",
+                    "properties": {"id": {"type": "string"}},
+                    "required": ["id"],
+                    "additionalProperties": False,
+                },
+                "1",
+            )
+        ],
+        transcript=[],
+    )
+    system = request["messages"][0]["content"]
+    assert "bench-sandbox.read_record" in system
+    assert '"required":["id"]' in system
+    assert '"additionalProperties":false' in system
