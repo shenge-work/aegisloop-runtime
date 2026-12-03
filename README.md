@@ -169,7 +169,7 @@ make matrix
 生成器将带有确定性运行 ID 和计划摘要的结果写入 `benchmark/results/matrix-plan.json`。初始状态只有 `PLANNED`。不会伪造成功率、延迟、成本或排名。
 
 - **H1：** 基础 Agent 循环，固定工具，无长期记忆，无技能披露或 Artifact 外置。
-- **H2：** 基准 runner 已按 `features` 接真实 `ContextBuilder`、记忆召回、技能选择、Artifact 外置与审批挂起/续跑；H1 保持无记忆/技能/外置/审批。两档的差异现在是事件与工具集差异，不再只是提示词。基准仍走独立循环，第三刀会收成 `TaskRunner` 单一路径；真实模型尚未重跑。
+- **H2：** 基准 runner 已按 `features` 接真实 `ContextBuilder`、记忆召回、技能选择、Artifact 外置与审批挂起/续跑；H1 保持无记忆/技能/外置/审批。两档的差异现在是事件与工具集差异，不再只是提示词。基准已复用生产 `TaskRunner`（注入内存事件/attempt 端口），不再维护平行循环；`execute.py` 的 FakeModel 路径仅用于校准报告与聚合，不是运行时证据。真实模型尚未重跑。
 - 对比中禁用服务商托管的网页搜索与代码执行；外部动作统一走 Tool Gateway。
 - 恢复、安全与重复副作用测试使用 `FakeModelProvider` 和受控工具替身，而非真实模型矩阵。
 - Braintrust 是首选实验后端；Langfuse 是自托管替代方案。原始 JSON、事件与追踪仍是证据来源。

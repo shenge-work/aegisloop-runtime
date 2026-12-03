@@ -21,7 +21,12 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from aegisloop.application.approvals import ApprovalService
 from aegisloop.application.memory import MemoryService
 from aegisloop.application.metering import MeteringService
-from aegisloop.application.ports import ArtifactStore, ModelProvider
+from aegisloop.application.ports import (
+    ArtifactStore,
+    AttemptStore,
+    EventStore,
+    ModelProvider,
+)
 from aegisloop.domain.approval import ApprovalRejected
 from aegisloop.domain.budget import ensure_model_budget, ensure_tool_budget
 from aegisloop.domain.enums import EventType, TaskStatus
@@ -71,7 +76,7 @@ logger = logging.getLogger(__name__)
 class TaskRunner:
     def __init__(
         self,
-        sessionmaker: async_sessionmaker[AsyncSession],
+        sessionmaker: async_sessionmaker[AsyncSession] | None,
         model: ModelProvider,
         *,
         max_steps: int = 12,
@@ -93,8 +98,15 @@ class TaskRunner:
         artifacts: ArtifactStore | None = None,
         prompt_render_mode: str = "artifact",
         prompt_inline_limit: int = 4096,
+        event_store: EventStore | None = None,
+        attempt_queue: AttemptStore | None = None,
     ) -> None:
+        if event_store is not None and attempt_queue is None:
+            raise ValueError("an in-memory event store needs an attempt queue")
         self._sessions = sessionmaker
+        self._events = event_store
+        self._attempts = attempt_queue
+        self._metered_events: list[MeterEvent] = []
         self._model = model
         self._max_steps = max_steps
         self._metering = metering
@@ -121,8 +133,14 @@ class TaskRunner:
         self._prompt_inline_limit = prompt_inline_limit
 
     async def _load(self, task_id: str) -> tuple[TaskState, list[TaskEvent]]:
-        async with self._sessions() as session:
-            events = [event async for event in PostgresEventStore(session).stream_after(task_id, 0)]
+        if self._events is not None:
+            events = [event async for event in self._events.stream_after(task_id, 0)]
+        else:
+            assert self._sessions is not None
+            async with self._sessions() as session:
+                events = [
+                    event async for event in PostgresEventStore(session).stream_after(task_id, 0)
+                ]
         state = empty_state(task_id)
         for event in events:
             state = apply(state, event)
@@ -135,6 +153,19 @@ class TaskRunner:
         payload: dict[str, Any],
         meter_events: tuple[MeterEvent, ...] = (),
     ) -> Any:
+        if self._events is not None:
+            assert self._attempts is not None
+            event = await FencedEventStore(self._events, self._attempts).append(
+                attempt,
+                event_type,
+                payload,
+                now=utc_now(),
+            )
+            self._metered_events.extend(meter_events)
+            self._telemetry.record_event(event_type.value)
+            return event
+
+        assert self._sessions is not None
         async with self._sessions() as session, session.begin():
             fenced = FencedEventStore(
                 PostgresEventStore(session), PostgresAttemptQueue(self._sessions, session=session)
@@ -551,6 +582,15 @@ class TaskRunner:
         try:
             binding, decision = self._dispatcher.assess_for(identity, command.tool)
         except ResourceNotFound as exc:
+            await self._commit(
+                attempt,
+                EventType.TOOL_RESULT_COMMITTED,
+                {
+                    "tool": command.tool,
+                    "inline": {"result": {"error": str(exc)}},
+                    "error": str(exc),
+                },
+            )
             await self._fail(attempt, "TOOL_NOT_AVAILABLE", str(exc))
             return False
 

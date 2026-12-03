@@ -149,14 +149,14 @@ RBAC-lite（`security/authz.py` 的 PDP 与 `AUTHZ_DECISION` 事件）已完成�
 
 ## 下一轮迭代（进行中）
 
-详细拆解、工作量与验收见 [iteration-plan.md](iteration-plan.md)。判断是控制面已可信，缺口集中在“能力兑现”与“评测可信度”：记忆已接入运行时；H2 已由 `features` 驱动真实上下文、记忆召回、技能选择、Artifact 外置与审批挂起，剩余缺口是基准仍走平行循环（第三刀）。
+详细拆解、工作量与验收见 [iteration-plan.md](iteration-plan.md)。判断是控制面已可信，缺口集中在“能力兑现”与“评测可信度”：记忆已接入运行时；H2 已由 `features` 驱动真实上下文、记忆召回、技能选择、Artifact 外置与审批挂起；基准已复用生产 `TaskRunner`，不再维护平行循环。
 
 | 优先级 | 编号 | 事项 | 状态 |
 | --- | --- | --- | --- |
 | P0 | DOC-002 | README/roadmap 口径校准（记忆、H1/H2、96 组） | DONE（随 M-001 同步） |
 | P0 | M-001 | 长期记忆写入、召回、重放钉版与隔离 | DONE（2026-12-03） |
 | P0 | O-6 | Harness digest 注册表 | DONE（2026-12-03） |
-| P0 | B-001 | H2 真实化、矩阵重复与聚合、单一路径 | IN_PROGRESS（第一、二刀完成；第三刀未启动） |
+| P0 | B-001 | H2 真实化、矩阵重复与聚合、单一路径 | DONE（三刀完成，ADR 0007） |
 | P1 | O-7 / K2-3 / S-001 / A-003 / U-001 / O-5 | 成本维度、审批升级与通知、审计脱敏、`Retry-After`、推送与控制台、技能三态路由 | NOT_STARTED |
 
 P2 暂缓项不变：事件触发器、跨进程全局闸、E2B/PTC、真两机三 Worker、O-8、MinIO/Docker；反转条件见 [scale-up-assessment.md](evidence/scale-up-assessment.md)。

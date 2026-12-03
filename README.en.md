@@ -168,7 +168,7 @@ make matrix
 The generator writes `benchmark/results/matrix-plan.json` with deterministic run IDs and a plan digest. `PLANNED` is the only initial status. No success rate, latency, cost or ranking is fabricated.
 
 - **H1:** basic agent loop, fixed tools, no long-term memory, no skill disclosure or artifact offload.
-- **H2:** the benchmark runner now drives real `ContextBuilder`, memory recall, skill selection, artifact offload and approval suspend/resume from `features`; H1 keeps memory/skills/offload/approval off. The two tiers now differ by events and tool sets, not prompt text. The benchmark still runs its own loop; the third cut will fold it into a single `TaskRunner` path, and real-model runs are still pending.
+- **H2:** the benchmark runner now drives real `ContextBuilder`, memory recall, skill selection, artifact offload and approval suspend/resume from `features`; H1 keeps memory/skills/offload/approval off. The two tiers now differ by events and tool sets, not prompt text. The benchmark now reuses the production `TaskRunner` through injected in-memory event/attempt ports instead of maintaining a parallel loop; `execute.py` is a FakeModel calibration path, not runtime evidence. Real-model runs are still pending.
 - Provider-hosted web search and code execution are disabled in comparisons; external actions use the same Tool Gateway.
 - Recovery, security and duplicate-side-effect tests use `FakeModelProvider` and controlled tool doubles, not the real-model matrix.
 - Braintrust is the primary experiment backend; Langfuse is the self-hosted alternative. Raw JSON, events and traces remain the evidence source.

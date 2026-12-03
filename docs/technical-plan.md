@@ -1470,4 +1470,40 @@ API 与触发器在创建时对 `harness_version` 做一次白名单校验，不
 
 - `test_benchmark_live.py` 新增 4 条 H1/H2 差异用例；`test_live_agent.py` 的未暴露工具用例按新评分改为 0.5。全量 `483 passed, 1 skipped`。
 - 脚本化对照：preference/skill/approval/large 四例 H1 分别为 0.5/0.5/0.5/0.667，H2 均为 1.0；conflicting H1 0、H2 1.0。
-- 边界：`write_memory` 仍未接真实写入；审批人是脚本化的；`live_agent` 仍是平行循环，第三刀才收口。真实模型未重跑，以上分数不构成能力结论。
+- 边界：`write_memory` 仍未接真实写入；审批人是脚本化的；第二刀时 `live_agent` 仍是平行循环，第三刀已收口。真实模型未重跑，以上分数不构成能力结论。
+
+## 三十一、基准与运行时共用 TaskRunner（B-001 第三刀，2026-12-03）
+
+第三刀解决的是“基准自己维护第二套循环”：`live_agent` 虽然有真实 `ContextBuilder`、记忆、技能与审批组件，但事件提交顺序、租约和续跑仍是 benchmark 自己的 `for` 循环。这样报告只能证明基准循环正确，不能证明生产 `TaskRunner` 正确。
+
+### 31.1 两个注入端口
+
+`TaskRunner.__init__` 新增 `event_store: EventStore | None` 与 `attempt_queue: AttemptStore | None`。二者同时提供时：
+
+- `_load` 直接从注入的 `EventStore.stream_after(task_id, 0)` 读事件，不创建 PostgreSQL session；
+- `_commit` 用 `FencedEventStore(event_store, attempt_queue).append(...)` 提交，仍校验 attempt 的 fencing token；不调用 `PostgresTaskProjector`；
+- `meter_events` 追加到 `self._metered_events`，不写 `meter_events` 表；基准传 `metering=None`，不影响评分。
+
+未注入时走原来的 PostgreSQL 路径：`PostgresEventStore` + `PostgresAttemptQueue` + projector + 计量表，既有 `test_harness_runner.py` / `test_skill_selection_runner.py` 的行为不变。
+
+### 31.2 基准不再有平行循环
+
+`live_agent.run_case` 现在：
+
+1. 创建 `InMemoryEventStore` / `InMemoryAttemptQueue`，构造 `TaskRunner(None, provider, ..., event_store=events, attempt_queue=queue)`；
+2. 提交 `TASK_CREATED`（含 tenant/user/scopes/trace/budget），`queue.enqueue` 后 `claim` 一个 attempt；
+3. 调 `runner.handle(attempt)`；若 reducer 重建出 `WAITING_APPROVAL`，完成当前 attempt，由 `_BenchmarkApprovalResumer` 追加 `APPROVAL_DECIDED` 并 enqueue，再 claim 新 attempt；
+4. 从已提交事件流派生 final、tokens/cost、工具、记忆、技能、审批信号与 artifact URI，按原口径评分。
+
+`ApprovalService.resume` 接 `_BenchmarkApprovalResumer.resume` 绑定方法；生产环境仍用 `PostgresApprovalResumer`。未知工具路径改为先提交 `TOOL_RESULT_COMMITTED`（带错误）再以 `TOOL_NOT_AVAILABLE` 失败，确保“模型发起过”在事件流里留痕。
+
+### 31.3 验收
+
+- `test_benchmark_live.py` / `test_live_agent.py` 共 10 条全绿；其中审批用例验证 `WAITING_APPROVAL → APPROVAL_DECIDED → 新 attempt`，artifact 用例验证 URI 从事件 payload 提取，未知工具用例验证“留痕但失败”。
+- 全量 `483 passed, 1 skipped`。
+- `make benchmark` 仍为 96 runs / 32 cells / completed 96 / mean_score=1.0；H1/H2 脚本化对照保持差异（preference 0.5/1.0、skill 0.5/1.0、approval 0.5/1.0、large 0.333/1.0、conflicting 0/1.0）。
+- 决策与边界见 [ADR 0007](adr/0007-single-execution-path.md)。
+
+### 31.4 本刀不做
+
+不做基准专用 PostgreSQL schema 与真实数据库跑批；不做计量端口，注入模式下 `meter_events` 不落库；不做真实审批服务与外部通知；`execute.py` 的确定性校准路径仍走 `AgentLoop` + `FakeModel`，不混称为运行时证据。

@@ -4,7 +4,7 @@
 
 基线：工作区 `main`（文档改动未提交），本地 PostgreSQL 16 + pgvector；起始基线 `459 passed, 1 skipped`，当前 `483 passed`。
 
-执行进度：M-001、O-6、DOC-002 已完成（`483 passed`）；B-001 第一、二刀完成，第三刀待启动。
+执行进度：P0 的 M-001、O-6、B-001、DOC-002 均已完成（`483 passed`）；下一轮进入 P1。
 
 依据：[technical-plan.md](technical-plan.md) §7/§8/§10、[roadmap.md](roadmap.md)、[reference-open-go-work.md](reference-open-go-work.md)、[scale-up-assessment.md](evidence/scale-up-assessment.md)，以及当前代码复核。
 
@@ -120,7 +120,7 @@
 
 ### B-001 H2 真实化与矩阵统计（8–10 人日，拆三刀）
 
-> 进度：第一刀（repeat + cell 聚合 + P50/P95 + 空值口径）与第二刀（H2 走真实 ContextBuilder/记忆/技能/Artifact/审批）已完成；第三刀单一路径未启动。证据见 [evidence/B-001.md](evidence/B-001.md)。
+> 进度：三刀均已完成。第一刀 repeat + cell 聚合 + P50/P95 + 空值口径；第二刀 H2 走真实 ContextBuilder/记忆/技能/Artifact/审批；第三刀基准复用生产 `TaskRunner`，`live_agent` 不再维护平行循环。证据见 [evidence/B-001.md](evidence/B-001.md) 与 [ADR 0007](adr/0007-single-execution-path.md)。
 
 **问题。** 计划里 H2 声明 `memory/skills/artifact_offload=true`，执行器只改了两句提示词；`recall_memory`、`write_memory`、`request_approval` 是假 handler；整条路径用 `InMemory*`，和生产 `TaskRunner` 是两套实现。这样跑出来的 "H2 收益" 不是 Harness 的收益。
 
@@ -146,13 +146,13 @@
 
 * 审批不再自动 `APPROVED`；基准里用脚本化审批人，但仍走 `WAITING_APPROVAL → 决策 → 续跑`。
 
-**第三刀（4 人日）：收成一条执行路径。**
+**第三刀（4 人日，已完成）：收成一条执行路径。**
 
 
 
-* 给 `TaskRunner` 抽出 store/result 端口，或让 benchmark 在独立 schema 里启动真实 runner；删掉或降级 `live_agent` 的平行循环。
+* `TaskRunner` 新增可注入 `event_store` / `attempt_queue`；benchmark 用内存端口直接构造真实 `TaskRunner`，删掉 `live_agent` 的平行循环。
 
-* 若这一刀要改边界，先写 ADR-0007（benchmark 与 runtime 单一执行路径）；不改就明确标注 "benchmark runner 不是运行时证据"，不要再让报告混用两种口径。
+* 边界由 [ADR 0007](adr/0007-single-execution-path.md) 固定：注入模式不覆盖 PostgreSQL projector/计量账本；`execute.py` 的 FakeModel 校准路径不冒充运行时证据。
 
 **验收。**
 
@@ -211,7 +211,7 @@
 | ----- | ------------------------------------- | --------------------- |
 | 第 1 周 | DOC-002；M-001 的嵌入抽象、MemoryService、API | 记忆可写可读，单测绿            |
 | 第 2 周 | M-001 召回注入、重放钉版、写入来源与隔离用例；O-6         | 跨任务召回演示 + prompt 哈希一致 |
-| 第 3 周 | B-001 第一、二刀                           | 聚合报告 + H1/H2 事件可 diff |
+| 第 3 周 | B-001 三刀                               | 聚合报告 + H1/H2 事件可 diff + 单一 `TaskRunner` 路径 |
 | 第 4 周 | B-001 第三刀 + 真实模型冒烟                    | 一条执行路径 + 一组 8 case 真跑 |
 | 第 5 周 | K2-3、S-001、A-003                      | 审批升级可追责，审计无密钥原文       |
 | 第 6 周 | U-001、O-7、O-5                         | 控制台读真实数据，成本维度进报告      |

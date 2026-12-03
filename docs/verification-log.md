@@ -721,3 +721,29 @@ AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
 
 - 新增用例：`test_benchmark_live.py` +4（记忆、技能、审批、Artifact）；`test_live_agent.py` 的未暴露工具期望改为 0.5。
 - 边界：脚本化模型只证明能力开关产生事件与评分差异，不证明真实模型收益；`write_memory` 仍是合成工具；`live_agent` 仍非 `TaskRunner`。
+
+## B-001 · 基准复用 TaskRunner（第三刀）
+
+日期：2026-12-03｜范围：`src/aegisloop/execution/runner.py`、`benchmark/runners/live_agent.py`、`docs/adr/0007-single-execution-path.md`
+
+- 复核起点：`live_agent` 有自己的 `for` 循环与审批续跑，事件提交、租约和终态没有复用生产 `TaskRunner`；报告只能证明基准循环正确。
+- 落地：`TaskRunner` 新增可注入 `event_store` / `attempt_queue`，二者同时提供时 `_load` 直读事件流、`_commit` 走 `FencedEventStore`，不建 PostgreSQL session、不调 projector；PostgreSQL 路径不变。`live_agent.run_case` 改为用内存端口构造真实 `TaskRunner`，删除平行循环；审批通过 `_BenchmarkApprovalResumer.resume` 写 `APPROVAL_DECIDED` 并 enqueue；未知工具先提 `TOOL_RESULT_COMMITTED` 再失败；artifact URI 递归提取。
+- 验证命令与结果：
+
+```
+PYTHONPATH=src .venv/bin/python -m pytest -o addopts="" -q \
+  tests/unit/test_benchmark_live.py tests/unit/test_live_agent.py
+# 10 passed
+
+URL="postgresql+asyncpg://postgres@/aegisloop?host=$PWD/.dev/pgdata"
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q
+# 483 passed, 1 skipped in 23.92s
+
+PYTHONPATH=".:src" .venv/bin/python -m benchmark.runners.execute --repeat 3
+# 96 runs / 32 cells / completed 96 / mean_score=1.0
+```
+
+- 脚本化对照：preference 0.5/1.0、skill 0.5/1.0、approval 0.5/1.0、large 0.333/1.0、conflicting 0/1.0（H1/H2）。
+- 新增决策：`docs/adr/0007-single-execution-path.md`。证据 `docs/evidence/B-001.md`。
+- 边界：注入模式没有 PostgreSQL projector 与 `meter_events` 落库，`state_hash` 只证明 reducer 重建一致；审批人仍是脚本化第二身份；`write_memory` 仍是合成工具；`execute.py` 的 FakeModel 校准路径不是运行时证据。
