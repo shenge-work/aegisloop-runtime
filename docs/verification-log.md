@@ -1031,3 +1031,21 @@ AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
 ```
 
 - 边界：25 步是“长任务形态”，不是 31 分钟墙钟；墙钟由 P0-4 单独证明。kill 后等待 7 秒是租约过期时间，不是生产默认 60 秒的完整复现。
+
+## 主流程补口 · 单步超时真正生效
+
+日期：2026-12-03｜范围：`src/aegisloop/execution/runner.py`、`src/aegisloop/core/config.py`
+
+- 问题：`STEP_TIMEOUT_SECONDS` 只在配置里，runner 从未使用；模型或工具卡死时 worker 槽位只能靠租约心跳保活，任务不会结束。
+- 改动：runner 对每次模型调用、每次工具调用各套一层 `asyncio.timeout`，默认 300s；daemon 从配置注入。模型超时提交 `STEP_TIMEOUT`，工具超时提交 `RECONCILE_REQUIRED`（远端是否执行未知，不伪造结果）。
+- 口径：超时与租约解耦，长步骤由心跳续租；真实 provider 下要求 `STEP_TIMEOUT_SECONDS > LLM_TIMEOUT_SECONDS`，fake provider 不受限，保留两机压测的 `STEP_TIMEOUT_SECONDS=5`。
+- 验证：新增模型永久阻塞、工具永久阻塞两条集成用例；全套 `527 passed, 1 skipped in 36.23s`。
+
+```bash
+URL="postgresql+asyncpg://postgres@/aegisloop?host=$PWD/.dev/pgdata"
+AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
+  .venv/bin/python -m pytest -o addopts="" -q
+# 527 passed, 1 skipped in 36.23s
+```
+
+- 边界：工具调用被取消不等于远端一定没执行，因此按 `RECONCILE_REQUIRED` 结束，不做自动重试。

@@ -49,7 +49,7 @@ AEGISLOOP_TEST_DATABASE_URL="$(.venv/bin/python scripts/dev_db.py --url-only)" \
 
 改动：
 
-- `src/aegisloop/core/config.py`：新增 `lease_seconds=60`、`heartbeat_interval_seconds=20`、`step_timeout_seconds=45`、`worker_concurrency=4`，并校验 `heartbeat < lease/2`、`step_timeout < lease`。
+- `src/aegisloop/core/config.py`：新增 `lease_seconds=60`、`heartbeat_interval_seconds=20`、`step_timeout_seconds=45`、`worker_concurrency=4`，并校验 `heartbeat < lease/2`、`step_timeout < lease`。后续已把默认步超时调到 300s 并与租约解耦，见下文“单步超时落地（补）”。
 - `src/aegisloop/execution/lease_keeper.py`：后台周期心跳、丢失标记、`assert_alive()`、`wait_lost()`。
 - `src/aegisloop/execution/worker.py`：claim → mark_running → LeaseKeeper → handler 与 lost 竞速 → complete；丢失时取消 handler 并抛 `StaleFencingToken`。
 - `src/aegisloop/execution/loop.py`：每步先查 `CANCELING`，模型调用包在 `asyncio.timeout`，超时转 `StepTimeout`。
@@ -222,6 +222,16 @@ AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
   .venv/bin/python -m pytest -o addopts="" -q tests/integration/test_external_kill.py
 # 2 passed in 17.21s
 ```
+
+### 单步超时落地（补）
+
+2026-12-03 把 `STEP_TIMEOUT_SECONDS` 从“只有配置”接到 runner：
+
+- 模型调用和工具调用各自套一层 `asyncio.timeout`，默认 `300s`。
+- 模型超时：提交 `TASK_FAILED`，失败码 `STEP_TIMEOUT`，带 `step_seq` 和实际限值。
+- 工具超时：不伪造工具结果，提交 `RECONCILE_REQUIRED`，带工具名和限值；远端是否已执行未知，必须人工对账。
+- 超时与租约解耦：心跳在长步骤期间继续续租，所以步骤长度不必小于 `lease_seconds`；真实 provider 下要求 `STEP_TIMEOUT_SECONDS > LLM_TIMEOUT_SECONDS`，让 provider 自己的 socket 超时先触发。fake provider 不受这条约束，避免两机压测的 `STEP_TIMEOUT_SECONDS=5` 失效。
+- 新增两条集成用例：模型永久阻塞、工具永久阻塞；单跑 `11 passed`（含原 harness 用例）。
 
 ## 与 Lessie 的取舍
 

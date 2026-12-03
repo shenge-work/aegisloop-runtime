@@ -222,6 +222,7 @@ async def run_daemon(settings: Settings, stop: asyncio.Event | None = None) -> N
         artifacts=LocalArtifactStore(Path(settings.artifact_dir)),
         prompt_render_mode=settings.prompt_render_mode,
         prompt_inline_limit=settings.prompt_inline_limit,
+        step_timeout_seconds=settings.step_timeout_seconds,
     )
     pool = WorkerPool(
         database.attempt_queue,

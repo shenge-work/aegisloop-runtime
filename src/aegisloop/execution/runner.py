@@ -101,6 +101,7 @@ class TaskRunner:
         prompt_inline_limit: int = 4096,
         event_store: EventStore | None = None,
         attempt_queue: AttemptStore | None = None,
+        step_timeout_seconds: float = 300.0,
     ) -> None:
         if event_store is not None and attempt_queue is None:
             raise ValueError("an in-memory event store needs an attempt queue")
@@ -132,6 +133,9 @@ class TaskRunner:
         self._artifacts = artifacts
         self._prompt_render_mode = prompt_render_mode
         self._prompt_inline_limit = prompt_inline_limit
+        if step_timeout_seconds <= 0:
+            raise ValueError("step_timeout_seconds must be positive")
+        self._step_timeout_seconds = step_timeout_seconds
 
     async def _load(self, task_id: str) -> tuple[TaskState, list[TaskEvent]]:
         if self._events is not None:
@@ -487,8 +491,20 @@ class TaskRunner:
                 render = await self._render_prompt(request, state, memory_ref)
                 render_event = await self._commit(attempt, EventType.PROMPT_RENDERED, render)
                 state = apply(state, render_event)
-                async with self._model_gate or nullcontext():
-                    result = await self._model.invoke(request)
+                try:
+                    async with self._model_gate or nullcontext():
+                        async with asyncio.timeout(self._step_timeout_seconds):
+                            result = await self._model.invoke(request)
+                except TimeoutError:
+                    # The provider gets its own socket budget first; this is the
+                    # outer deadline that stops a wedged call holding a worker.
+                    await self._fail(
+                        attempt,
+                        "STEP_TIMEOUT",
+                        f"model call exceeded {self._step_timeout_seconds:g}s at step {step_seq}",
+                        {"step_seq": step_seq, "timeout_seconds": self._step_timeout_seconds},
+                    )
+                    return
                 usage = normalize_usage(result.get("usage"))
                 payload = _inline(result)
                 payload["usage"] = usage
@@ -714,13 +730,25 @@ class TaskRunner:
         started = timed()
         try:
             async with self._tool_gate or nullcontext():
-                dispatched = await self._dispatcher.dispatch(  # type: ignore[union-attr]
-                    identity,
-                    task_id=state.task_id,
-                    step_seq=step_seq,
-                    name=binding.name,
-                    arguments=arguments,
-                )
+                async with asyncio.timeout(self._step_timeout_seconds):
+                    dispatched = await self._dispatcher.dispatch(  # type: ignore[union-attr]
+                        identity,
+                        task_id=state.task_id,
+                        step_seq=step_seq,
+                        name=binding.name,
+                        arguments=arguments,
+                    )
+        except TimeoutError:
+            # Cancelling a tool coroutine cannot prove the remote side did not
+            # run. Never invent a result: park the task for reconciliation.
+            self._record_tool(binding.name, "timeout", started)
+            await self._fail(
+                attempt,
+                "RECONCILE_REQUIRED",
+                f"tool {binding.name} exceeded {self._step_timeout_seconds:g}s; outcome unknown",
+                {"tool": binding.name, "timeout_seconds": self._step_timeout_seconds},
+            )
+            return
         except Forbidden as exc:
             self._record_tool(binding.name, "forbidden", started)
             await self._fail(attempt, "TOOL_FORBIDDEN", str(exc))

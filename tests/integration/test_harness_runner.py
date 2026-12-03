@@ -1,5 +1,6 @@
 """The harness against PostgreSQL: a real tool round-trip, metered, replay-safe."""
 
+import asyncio
 import os
 import uuid
 
@@ -313,3 +314,77 @@ async def test_a_failed_task_trace_reconstructs_the_chain_from_one_id(database) 
     assert trace.events[0].event_type == "TASK_CREATED"
     assert trace.events[-1].event_type == "TASK_FAILED"
     assert [event.event_seq for event in trace.events] == list(range(1, len(events) + 1))
+
+
+class _SlowModel:
+    async def invoke(self, request: dict) -> dict:
+        await asyncio.sleep(30)
+        return {"type": "final_answer", "content": "too late"}
+
+
+class _SlowDispatcher:
+    def __init__(self, delegate: ToolDispatcher) -> None:
+        self._delegate = delegate
+
+    def bindings_for(self, identity):
+        return self._delegate.bindings_for(identity)
+
+    def assess_for(self, identity, name):
+        return self._delegate.assess_for(identity, name)
+
+    async def dispatch(self, *args, **kwargs):
+        await asyncio.sleep(30)
+
+
+async def test_a_wedged_model_call_fails_the_task_at_the_step_deadline(database) -> None:
+    task_id = await _create(database, scopes=("tools:call",))
+    runner = TaskRunner(
+        database.sessionmaker,
+        _SlowModel(),
+        max_steps=2,
+        step_timeout_seconds=0.05,
+    )
+    attempt = await database.attempt_queue.claim_task(
+        task_id, "worker-model-timeout", now=utc_now(), lease_seconds=30
+    )
+    assert attempt is not None
+    await runner.handle(attempt)
+
+    state, events = await _state(database, task_id)
+    assert state.status is TaskStatus.FAILED
+    assert state.failure is not None
+    assert state.failure["code"] == "STEP_TIMEOUT"
+    assert state.failure["step_seq"] == 1
+    assert [event.event_type.name for event in events] == [
+        "TASK_CREATED",
+        "TASK_STARTED",
+        "PROMPT_RENDERED",
+        "TASK_FAILED",
+    ]
+
+
+async def test_a_wedged_tool_call_parks_for_reconciliation(database) -> None:
+    task_id = await _create(database, scopes=("tools:call",))
+    model = FakeModelProvider(
+        [{"type": "tool_call", "tool": "runtime.echo", "arguments": {"text": "slow"}}]
+    )
+    runner = TaskRunner(
+        database.sessionmaker,
+        model,
+        max_steps=2,
+        dispatcher=_SlowDispatcher(_dispatcher(database)),
+        step_timeout_seconds=0.05,
+    )
+    attempt = await database.attempt_queue.claim_task(
+        task_id, "worker-tool-timeout", now=utc_now(), lease_seconds=30
+    )
+    assert attempt is not None
+    await runner.handle(attempt)
+
+    state, events = await _state(database, task_id)
+    assert state.status is TaskStatus.FAILED
+    assert state.failure is not None
+    assert state.failure["code"] == "RECONCILE_REQUIRED"
+    assert state.failure["tool"] == "runtime.echo"
+    assert state.tool_calls == 0
+    assert "TOOL_RESULT_COMMITTED" not in [event.event_type.name for event in events]

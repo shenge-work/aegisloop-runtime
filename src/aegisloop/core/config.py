@@ -89,10 +89,12 @@ class Settings(BaseSettings):
     memory_context_max_chars: int = 2000
 
     # Lease lifecycle. A heartbeat shorter than half the lease leaves room for one
-    # missed beat; a step timeout shorter than the lease keeps commits inside it.
+    # missed beat; it keeps renewing while a long step is still running. The step
+    # timeout is an outer per-call deadline, independent of the lease: it must sit
+    # above the provider socket timeout so retries are not cut short mid-flight.
     lease_seconds: int = 60
     heartbeat_interval_seconds: float = 20.0
-    step_timeout_seconds: float = 45.0
+    step_timeout_seconds: float = 300.0
     worker_concurrency: int = 4
     # 0 disables the global gate (baseline). A positive value caps the number of
     # non-terminal tasks across all tenants; the API answers 429 above it.
@@ -155,8 +157,13 @@ class Settings(BaseSettings):
             raise ValueError("heartbeat_interval_seconds must be positive")
         if self.heartbeat_interval_seconds >= self.lease_seconds / 2:
             raise ValueError("heartbeat interval must be shorter than half the lease")
-        if self.step_timeout_seconds <= 0 or self.step_timeout_seconds >= self.lease_seconds:
-            raise ValueError("step timeout must be positive and shorter than the lease")
+        if self.step_timeout_seconds <= 0:
+            raise ValueError("step timeout must be positive")
+        if (
+            self.llm_provider not in {"fake", "deterministic", "fake_tool"}
+            and self.step_timeout_seconds <= self.llm_timeout_seconds
+        ):
+            raise ValueError("step timeout must be longer than llm_timeout_seconds")
         if self.worker_concurrency < 1:
             raise ValueError("worker_concurrency must be at least 1")
         for name in (
