@@ -6,7 +6,10 @@ def test_first_round_matrix_has_96_controlled_runs() -> None:
     runs = build_matrix()
     assert len(runs) == 96
     assert len({run["run_id"] for run in runs}) == 96
-    assert {run["requested_model"] for run in runs} == {"deepseek-flash", "claude-sonnet-5"}
+    assert {run["requested_model"] for run in runs} == {
+        "deepseek-v4.1-flash",
+        "claude-sonnet-5",
+    }
     assert {run["harness_version"] for run in runs} == {"h1-basic-v1", "h2-enhanced-v1"}
     assert all(run["provider_native_tools"] is False for run in runs)
     assert all(run["status"] == "PLANNED" for run in runs)

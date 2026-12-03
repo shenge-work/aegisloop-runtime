@@ -1091,3 +1091,14 @@ AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
 - 真实模型 `deepseek-v4.1-flash` 跑完 8 case × 2 Harness：H2 全 1.0；H1 均值 0.4479（`large/skill/preference/conflict/approval` 明显掉分）。H1 `14,548 token / $0.004210`，H2 `9,900 token / $0.002917`。
 - 审计中发现 `read_artifact` 描述会让模型把 `doc-a1` 当 artifact；已澄清为“只接受 artifact URI”，`research-multistep` 两套 Harness 复跑均 1.0。
 - 回归：新增精确字段、错误写回、artifact 往返、审批决策/唯一执行等用例；全套 `543 passed, 1 skipped in 33.70s`。证据见 `docs/evidence/scoring-audit.md`。
+
+## 真实矩阵首轮 · 32 组，H2 触顶
+
+日期：2026-12-04｜运行提交：`4db15c9`｜入口：`benchmark/runners/live_agent.py`
+
+- 2 模型（`deepseek-v4.1-flash`、`claude-sonnet-5`）× 2 Harness × 8 case × 1 次 = 32 run；全部 COMPLETED，无 quota。
+- H2 两模型均 1.0；H1 为 0.4479（DeepSeek）和 0.4062（Claude），模型差 0.0417，单次样本不足以排名。
+- 成本：DeepSeek H1/H2 `$0.004210 / $0.002917`，Claude H1/H2 `$0.112150 / $0.045720`；总计 `$0.164997 / 83,787 token`。
+- 发现：H2 已触顶，直接补到 96 组只会重复满分；先加长工具链、恢复、压缩、审批中断等区分项。证据见 `docs/evidence/matrix-live-32.md`。
+- 计划同步：矩阵模型改为实际 ID `deepseek-v4.1-flash`，参数元数据清空，重建 96 条计划，`plan_digest=e82cec5cccfaae73fb5a0ae03a3037ffa9d5076ecb77f65712812f9d8a87852e`。
+- 回归：首次全量出现 8 失败，其中 4 个是 `test_benchmark_runner.py` 仍按旧模型名过滤，已同步为 `deepseek-v4.1-flash`；另 4 个持久化/端到端失败在单文件复跑与二次全量中均未复现，判定为本地 `.dev/pgdata` 残留状态，不是代码回归。确认后全套 `543 passed, 1 skipped in 34.40s`。

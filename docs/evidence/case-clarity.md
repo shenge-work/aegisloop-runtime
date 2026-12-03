@@ -21,7 +21,7 @@
   - `approval-resume` 明确审批后写入的内容。
 - `src/aegisloop/harness/context.py`：system prompt 增加每个工具的紧凑 JSON Schema（`required` / `additionalProperties` 都在内），模型不再只看工具名。
 - `benchmark/runners/matrix.py`：数据集版本从 `core-v1` 升到 `core-v2`，旧计划不能和新 case 混算。
-- 重建 `benchmark/results/matrix-plan.json`，plan digest `734f4a4ad56eb812906d761785d13770c961c87bf7c597c5f6a3dbd00584fd0d`。
+- 重建 `benchmark/results/matrix-plan.json`，plan digest `e82cec5cccfaae73fb5a0ae03a3037ffa9d5076ecb77f65712812f9d8a87852e`。
 
 ## 真实模型复跑
 

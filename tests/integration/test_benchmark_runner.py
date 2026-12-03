@@ -5,7 +5,7 @@ from benchmark.runners.execute import build_report, execute_plan, score_case, sy
 from benchmark.runners.matrix import build_matrix
 
 
-def _plan(limit_models=("deepseek-flash",), harnesses=("h1-basic-v1",), repetitions=1):
+def _plan(limit_models=("deepseek-v4.1-flash",), harnesses=("h1-basic-v1",), repetitions=1):
     plan = build_matrix(repetitions=repetitions)
     return [
         run

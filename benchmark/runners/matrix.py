@@ -13,16 +13,16 @@ from benchmark.cases.core import CORE_CASES
 DATASET_VERSION = "core-v2"
 MODELS = (
     {
-        "provider": "deepseek",
-        "requested_model": "deepseek-flash",
-        "resolved_model_version": "DeepSeek-V4.1-Flash-1017",
-        "parameters": {"thinking": "enabled", "reasoning_effort": "high"},
+        "provider": "aihubmix",
+        "requested_model": "deepseek-v4.1-flash",
+        "resolved_model_version": "deepseek-v4-1-flash-260910",
+        "parameters": {},
     },
     {
-        "provider": "anthropic",
+        "provider": "aihubmix",
         "requested_model": "claude-sonnet-5",
         "resolved_model_version": "claude-sonnet-5",
-        "parameters": {"effort": "high"},
+        "parameters": {},
     },
 )
 HARNESSES = (

@@ -12,7 +12,7 @@
 | D5 | MCP、Skills、权限前过滤 | VERIFIED | 注册表与按需加载已验证；进入 D6 记忆 |
 | D6 | 长期记忆与遗忘 | VERIFIED（存储 + 运行时 M-001） | pgvector 预过滤、召回钉版与情节记忆写入已验证；语义嵌入需 `openai` 模式 |
 | D7 | OIDC、ABAC、审批与审计 | VERIFIED | 生产身份、四眼审批、审计已验证；进入 D8 |
-| D8 | Provider、Harness、报告与溯源 | VERIFIED（校准路径） | 96 组确定性执行（3 次重复）完成；真实模型另需凭据 |
+| D8 | Provider、Harness、报告与溯源 | VERIFIED | 96 组确定性校准完成；真实模型 32 组首轮完成（H2 触顶，H1 0.4479/0.4062） |
 | D9 | 通用端到端演示 | VERIFIED | 五镜头可复跑，恢复哈希一致；进入 D10 |
 | D10 | 30min+ 长稳与发布门禁 | VERIFIED | 30 分钟长稳 0 失败；外部 SIGKILL 恢复通过；公开扫描 0 命中；clone 复跑通过；发布 v0.1.0 |
 
@@ -145,7 +145,7 @@
 
 RBAC-lite（`security/authz.py` 的 PDP 与 `AUTHZ_DECISION` 事件）已完成角色矩阵、五类判定点、shadow 审计、角色继承、租户动态授权、OIDC group 映射与角色目录；本轮补齐持久化 `authz_grants` 表与角色 CRUD（[P1-RBAC 证据](evidence/P1-RBAC.md)，[持久化证据](evidence/P1-RBAC-PERSISTENCE.md)）。DeepEval 评分器已落地 `benchmark/graders/`：20 case fixture、固定 judge 版本、graders 三态与 checksum（[P1-DEEPEVAL 证据](evidence/P1-DEEPEVAL.md)）。E2B `ExecutionProvider` 与 PTC harness 变体仍在 ADR 0003 的条件采纳清单内，评估结论与前置门槛见 [规模化评估](evidence/scale-up-assessment.md)：暂缓，不以无沙箱的 stub 冒充完成。
 
-当前基线：Python 3.12.14，嵌入式 PostgreSQL 16.2 + pgvector 0.6.2，迁移链 `0001`–`0018`；Ruff 通过；真实 PostgreSQL 上 `543 passed, 1 skipped`（跳过项是内存后端并发用例）；CI 使用 pgvector 服务跑同一套集成测试；96 组矩阵已用确定性 FakeModel 全量跑通并按 cell 聚合；真实模型付费通道已验证可用，`core-v2` 8 个 case 的 H1/H2 真实复跑已完成，H2 均值 1.0、H1 均值 0.4479，96 组矩阵尚未执行。
+当前基线：Python 3.12.14，嵌入式 PostgreSQL 16.2 + pgvector 0.6.2，迁移链 `0001`–`0018`；Ruff 通过；真实 PostgreSQL 上 `543 passed, 1 skipped`（跳过项是内存后端并发用例）；CI 使用 pgvector 服务跑同一套集成测试；96 组矩阵已用确定性 FakeModel 全量跑通并按 cell 聚合；真实模型付费通道已验证可用，`core-v2` 已完成 32 组真实首轮（2 模型 × 2 Harness × 8 case × 1 次）：H2 两模型均 1.0，H1 为 0.4479 / 0.4062；96 组完整计划未执行，先补区分度。
 
 ## 下一轮迭代（进行中）
 
