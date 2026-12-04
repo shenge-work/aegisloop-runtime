@@ -17,6 +17,7 @@ from aegisloop.application.tasks import TaskService
 from aegisloop.application.tenancy import QuotaService
 from aegisloop.application.tool_executor import ToolExecutor
 from aegisloop.core.config import Settings
+from aegisloop.core.providers import get_preset, is_preset
 from aegisloop.domain.models import utc_now
 from aegisloop.execution.approval_sweeper import ApprovalSweeper
 from aegisloop.execution.pool import WorkerPool
@@ -93,6 +94,9 @@ def build_model(settings: Settings) -> object:
         proxy=settings.llm_proxy,
         input_usd_per_million=settings.llm_input_usd_per_million,
         output_usd_per_million=settings.llm_output_usd_per_million,
+        extra_body=get_preset(settings.llm_provider).extra_body
+        if is_preset(settings.llm_provider)
+        else None,
     )
 
 

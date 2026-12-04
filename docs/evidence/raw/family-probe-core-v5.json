@@ -1,0 +1,327 @@
+{
+ "base": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+ "probed_at": "2026-12-04T02:03:07.424232+00:00",
+ "rows": [
+  {
+   "model": "01-ai/yi-large",
+   "http": 404,
+   "code": "model_not_found",
+   "msg": "The model `01-ai/yi-large` does not exist or you do not have access to it.",
+   "resolved": null,
+   "ms": 300
+  },
+  {
+   "model": "Baichuan/Baichuan3-Turbo",
+   "http": 404,
+   "code": "model_not_found",
+   "msg": "The model `Baichuan/Baichuan3-Turbo` does not exist or you do not have access to it.",
+   "resolved": null,
+   "ms": 246
+  },
+  {
+   "model": "MiniMax/MiniMax-M2.1",
+   "http": 400,
+   "code": "invalid_parameter_error",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 688
+  },
+  {
+   "model": "MiniMax/MiniMax-M2.5",
+   "http": 400,
+   "code": "invalid_parameter_error",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 733
+  },
+  {
+   "model": "MiniMax/MiniMax-M2.7",
+   "http": 400,
+   "code": "invalid_parameter_error",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 944
+  },
+  {
+   "model": "MiniMax/MiniMax-M3",
+   "http": 400,
+   "code": "invalid_parameter_error",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 521
+  },
+  {
+   "model": "MiniMax/MiniMax-M3.1-Flash",
+   "http": 400,
+   "code": "invalid_parameter_error",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 889
+  },
+  {
+   "model": "Tencent/Hunyuan-Large",
+   "http": 404,
+   "code": "model_not_found",
+   "msg": "The model `Tencent/Hunyuan-Large` does not exist or you do not have access to it.",
+   "resolved": null,
+   "ms": 284
+  },
+  {
+   "model": "Xing/Xing4.1-Preview",
+   "http": 400,
+   "code": "InvalidParameter",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 589
+  },
+  {
+   "model": "ZHIPU/GLM-5",
+   "http": 400,
+   "code": "invalid_parameter_error",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 492
+  },
+  {
+   "model": "ZHIPU/GLM-5.1",
+   "http": 400,
+   "code": "invalid_parameter_error",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 658
+  },
+  {
+   "model": "ZHIPU/GLM-5.2",
+   "http": 400,
+   "code": "invalid_parameter_error",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 724
+  },
+  {
+   "model": "ZHIPU/GLM-5.3",
+   "http": 400,
+   "code": "invalid_parameter_error",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 441
+  },
+  {
+   "model": "ZHIPU/GLM-5.3-Flash",
+   "http": 400,
+   "code": "invalid_parameter_error",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 918
+  },
+  {
+   "model": "ZHIPU/GLM-5.3-FlashX",
+   "http": 400,
+   "code": "invalid_parameter_error",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 885
+  },
+  {
+   "model": "ZHIPU/GLM-5.4",
+   "http": 400,
+   "code": "InvalidParameter",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 486
+  },
+  {
+   "model": "antdigital/Ling-3.1-flash",
+   "http": 400,
+   "code": "InvalidParameter",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 534
+  },
+  {
+   "model": "baichuan-v3",
+   "http": 404,
+   "code": "model_not_found",
+   "msg": "The model `baichuan-v3` does not exist or you do not have access to it.",
+   "resolved": null,
+   "ms": 240
+  },
+  {
+   "model": "cmaas-glm-5.3",
+   "http": 403,
+   "code": "AccessDenied.Unpurchased",
+   "msg": "Access to model denied. Please make sure you are eligible for using the model.",
+   "resolved": null,
+   "ms": 351
+  },
+  {
+   "model": "deepseek-v4-pro",
+   "http": 200,
+   "code": null,
+   "msg": null,
+   "resolved": "deepseek-v4-pro",
+   "ms": 1649.1,
+   "usage": {
+    "input_tokens": 60,
+    "output_tokens": 2,
+    "total_tokens": 62
+   }
+  },
+  {
+   "model": "deepseek-v4.1-flash",
+   "http": 200,
+   "code": null,
+   "msg": null,
+   "resolved": "deepseek-v4.1-flash",
+   "ms": 784.8,
+   "usage": {
+    "input_tokens": 61,
+    "output_tokens": 3,
+    "total_tokens": 64
+   }
+  },
+  {
+   "model": "glm-5",
+   "http": 200,
+   "code": null,
+   "msg": null,
+   "resolved": "glm-5",
+   "ms": 900
+  },
+  {
+   "model": "glm-5.1",
+   "http": 200,
+   "code": null,
+   "msg": null,
+   "resolved": "glm-5.1",
+   "ms": 838
+  },
+  {
+   "model": "glm-5.2",
+   "http": 200,
+   "code": null,
+   "msg": null,
+   "resolved": "glm-5.2",
+   "ms": 1157.2,
+   "usage": {
+    "input_tokens": 61,
+    "output_tokens": 1,
+    "total_tokens": 62
+   }
+  },
+  {
+   "model": "glm-5.3",
+   "http": 400,
+   "code": "invalid_parameter_error",
+   "msg": "<400> InternalError.Algo.InvalidParameter: The value of the enable_thinking parameter is restricted ",
+   "resolved": null,
+   "ms": 780
+  },
+  {
+   "model": "glm-5.3-prime",
+   "http": 400,
+   "code": "invalid_parameter_error",
+   "msg": "<400> InternalError.Algo.InvalidParameter: The value of the enable_thinking parameter is restricted ",
+   "resolved": null,
+   "ms": 428
+  },
+  {
+   "model": "glm-5.4",
+   "http": 403,
+   "code": "access_denied",
+   "msg": "Access denied",
+   "resolved": null,
+   "ms": 428
+  },
+  {
+   "model": "hunyuan-pro",
+   "http": 404,
+   "code": "model_not_found",
+   "msg": "The model `hunyuan-pro` does not exist or you do not have access to it.",
+   "resolved": null,
+   "ms": 260
+  },
+  {
+   "model": "hunyuan-turbo",
+   "http": 404,
+   "code": "model_not_found",
+   "msg": "The model `hunyuan-turbo` does not exist or you do not have access to it.",
+   "resolved": null,
+   "ms": 258
+  },
+  {
+   "model": "kimi-k3",
+   "http": 200,
+   "code": null,
+   "msg": null,
+   "resolved": "kimi-k3",
+   "ms": 1061.9,
+   "usage": {
+    "input_tokens": 83,
+    "output_tokens": 8,
+    "total_tokens": 91
+   }
+  },
+  {
+   "model": "qwen4-max",
+   "http": 200,
+   "code": null,
+   "msg": null,
+   "resolved": "qwen4-max",
+   "ms": 1552.8,
+   "usage": {
+    "input_tokens": 83,
+    "output_tokens": 2,
+    "total_tokens": 85
+   }
+  },
+  {
+   "model": "stepfun/step-3.7-flash",
+   "http": 400,
+   "code": "invalid_parameter_error",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 558
+  },
+  {
+   "model": "stepfun/step-5",
+   "http": 400,
+   "code": "InvalidParameter",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 566
+  },
+  {
+   "model": "stepfun/step-5-preview",
+   "http": 400,
+   "code": "invalid_parameter_error",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 409
+  },
+  {
+   "model": "unisound/unisound-u2",
+   "http": 400,
+   "code": "invalid_parameter_error",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 711
+  },
+  {
+   "model": "xiaomi/mimo-v2.6-pro-ultraspeed",
+   "http": 400,
+   "code": "invalid_parameter_error",
+   "msg": "The product is not activated, please confirm that you have activated products and try again after ac",
+   "resolved": null,
+   "ms": 981
+  },
+  {
+   "model": "yi-large",
+   "http": 404,
+   "code": "model_not_found",
+   "msg": "The model `yi-large` does not exist or you do not have access to it.",
+   "resolved": null,
+   "ms": 236
+  }
+ ]
+}

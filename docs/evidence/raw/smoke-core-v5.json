@@ -1,0 +1,58 @@
+{
+  "generated_at": "2026-12-03T18:35:24.429246+00:00",
+  "mode": "smoke",
+  "models": [
+    {
+      "model": "deepseek-v4-pro",
+      "runs": 5,
+      "input_tokens": 3283,
+      "output_tokens": 326,
+      "total_tokens": 3609,
+      "mean_score": 0.8667,
+      "mean_latency_ms": 4129.9,
+      "failed": [
+        "research-multistep"
+      ]
+    },
+    {
+      "model": "deepseek-v4.1-flash",
+      "runs": 5,
+      "input_tokens": 3309,
+      "output_tokens": 487,
+      "total_tokens": 3796,
+      "mean_score": 0.9333,
+      "mean_latency_ms": 1840.8,
+      "failed": []
+    },
+    {
+      "model": "kimi-k3",
+      "runs": 5,
+      "input_tokens": 4460,
+      "output_tokens": 449,
+      "total_tokens": 4909,
+      "mean_score": 1.0,
+      "mean_latency_ms": 3843.8,
+      "failed": []
+    },
+    {
+      "model": "qwen4-max",
+      "runs": 5,
+      "input_tokens": 3742,
+      "output_tokens": 699,
+      "total_tokens": 4441,
+      "mean_score": 0.9333,
+      "mean_latency_ms": 3776.7,
+      "failed": []
+    }
+  ],
+  "totals": {
+    "runs": 20,
+    "input_tokens": 14794,
+    "output_tokens": 1961,
+    "total_tokens": 16755,
+    "failed": 1,
+    "quota_blocked": 0,
+    "cost_usd": null,
+    "note": "百炼免费额度，无成本字段；token 为配额消耗，未套单价"
+  }
+}

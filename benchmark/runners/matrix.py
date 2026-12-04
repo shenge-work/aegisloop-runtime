@@ -10,19 +10,51 @@ from aegisloop.harness.digest import (
 )
 from benchmark.cases.core import CORE_CASES
 
-DATASET_VERSION = "core-v4"
+DATASET_VERSION = "core-v5"
+# Five callable models across four families through the Alibaba Cloud Bailian
+# OpenAI-compatible endpoint. The plan pins the requested id and the probe-confirmed
+# resolved version; the live run records the provider's actual response model under
+# `provider_response_model`, so a version drift is visible and never mixed with the
+# planned version. `parameters` carries per-model sampling switches:
+# `enable_thinking=False` keeps the relay from paying for hidden reasoning tokens;
+# `temperature=None` omits the parameter entirely (kimi-k3 rejects a temperature value).
+# `glm-5.2` is the second-round supplement: its 78 runs are a separate batch from the
+# first-round 312, and the two rounds are reported in distinct tables.
 MODELS = (
     {
-        "provider": "aihubmix",
+        "family": "deepseek",
+        "provider": "bailian",
         "requested_model": "deepseek-v4.1-flash",
-        "resolved_model_version": "deepseek-v4-1-flash-260910",
-        "parameters": {},
+        "resolved_model_version": "deepseek-v4.1-flash",
+        "parameters": {"enable_thinking": False},
     },
     {
-        "provider": "aihubmix",
-        "requested_model": "claude-sonnet-5",
-        "resolved_model_version": "claude-sonnet-5",
-        "parameters": {},
+        "family": "deepseek",
+        "provider": "bailian",
+        "requested_model": "deepseek-v4-pro",
+        "resolved_model_version": "deepseek-v4-pro",
+        "parameters": {"enable_thinking": False},
+    },
+    {
+        "family": "qwen",
+        "provider": "bailian",
+        "requested_model": "qwen4-max",
+        "resolved_model_version": "qwen4-max",
+        "parameters": {"enable_thinking": False},
+    },
+    {
+        "family": "moonshot",
+        "provider": "bailian",
+        "requested_model": "kimi-k3",
+        "resolved_model_version": "kimi-k3",
+        "parameters": {"enable_thinking": False, "temperature": None},
+    },
+    {
+        "family": "zhipu",
+        "provider": "bailian",
+        "requested_model": "glm-5.2",
+        "resolved_model_version": "glm-5.2",
+        "parameters": {"enable_thinking": False},
     },
 )
 HARNESSES = (
@@ -65,6 +97,7 @@ def build_matrix(repetitions: int = 3) -> list[dict]:
                             "case_id": case.id,
                             "suite": case.suite,
                             "repeat_index": repeat_index,
+                            "family": model["family"],
                             **model,
                             **harness,
                             "harness_digest": digest,
@@ -81,6 +114,24 @@ def write_plan(output: Path, repetitions: int = 3) -> dict:
     payload = {
         "schema_version": 1,
         "dataset_version": DATASET_VERSION,
+        "models": [
+            {
+                "family": model["family"],
+                "provider": model["provider"],
+                "requested_model": model["requested_model"],
+                "resolved_model_version": model["resolved_model_version"],
+                "parameters": model["parameters"],
+            }
+            for model in MODELS
+        ],
+        "grid": {
+            "model_families": len(MODELS),
+            "harnesses": len(HARNESSES),
+            "cases": len(CORE_CASES),
+            "repetitions": repetitions,
+            "minimum_cases": 10,
+            "minimum_grid_runs": len(MODELS) * len(HARNESSES) * 10 * repetitions,
+        },
         "harness": {
             harness["harness_version"]: {
                 "digest": harness_digest(),

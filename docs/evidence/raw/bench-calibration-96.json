@@ -1,0 +1,3646 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-03T16:17:17.789045+00:00",
+  "commit": "4599bdd",
+  "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+  "result_path": "benchmark/results/dev-run.json",
+  "runs_total": 96,
+  "planned_total": 96,
+  "planned_unexecuted": 0,
+  "completed": 96,
+  "incomplete": 0,
+  "failed": 0,
+  "quota_blocked": 0,
+  "scored": 96,
+  "success_rate": 1.0,
+  "mean_score": 1.0,
+  "aborted_reason": null,
+  "by_configuration": {
+    "claude-sonnet-5×h1-basic-v1": {
+      "runs": 24,
+      "mean_score": 1.0
+    },
+    "claude-sonnet-5×h2-enhanced-v1": {
+      "runs": 24,
+      "mean_score": 1.0
+    },
+    "deepseek-v4.1-flash×h1-basic-v1": {
+      "runs": 24,
+      "mean_score": 1.0
+    },
+    "deepseek-v4.1-flash×h2-enhanced-v1": {
+      "runs": 24,
+      "mean_score": 1.0
+    }
+  },
+  "cells": [
+    {
+      "case_id": "approval-resume",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "225493cb5abb3332db03",
+        "6c5254bd8a7172ca1e8a",
+        "b41faae97c7eb768fc73"
+      ]
+    },
+    {
+      "case_id": "approval-resume",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "be02b08cb5a6ea334900",
+        "ef3c28ec8c6b6b13474d",
+        "205ea2f9f6cd27c77ed3"
+      ]
+    },
+    {
+      "case_id": "approval-resume",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "fbc846fd1e9a1c0bf48d",
+        "e796f1b71d8de2706952",
+        "9b13dd16a8e881758268"
+      ]
+    },
+    {
+      "case_id": "approval-resume",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.8,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "fc61b107726944bb23b8",
+        "d317af281cc09f6b8669",
+        "981a1c08eeedc570df7c"
+      ]
+    },
+    {
+      "case_id": "conflicting-fact-update",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "2f3aa7983166d2c379b2",
+        "a287163982addf79bc1e",
+        "228bdb8b63af533dfb51"
+      ]
+    },
+    {
+      "case_id": "conflicting-fact-update",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.4,
+      "p95_latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "f24f2fac8349d670cd2e",
+        "6907c97ef25333ec4844",
+        "399a6b308dc85b64f2c6"
+      ]
+    },
+    {
+      "case_id": "conflicting-fact-update",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.5,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "f2fca05e4ee41f25efdb",
+        "d4206cadae695c19cfa7",
+        "bfc85ac50c1aa3aff52a"
+      ]
+    },
+    {
+      "case_id": "conflicting-fact-update",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "47c190a065de9e253aad",
+        "b8ba199fbdc012811ae3",
+        "c2fa989f9e1bd9dd59c0"
+      ]
+    },
+    {
+      "case_id": "cross-tool-chain",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "004a05887fb199094f0a",
+        "0cd7ce7de1a6bdfe95e3",
+        "0433d4cfda4eb779f4dd"
+      ]
+    },
+    {
+      "case_id": "cross-tool-chain",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "d06c95b57ffa7c32832d",
+        "5dbab2c9d2c68946e522",
+        "5d7f0ef1c8472582909b"
+      ]
+    },
+    {
+      "case_id": "cross-tool-chain",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "4ee2945eeced3f52a0df",
+        "61aee60f5d298fd36dd8",
+        "81a912c7c21a7b82a738"
+      ]
+    },
+    {
+      "case_id": "cross-tool-chain",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "08eb8daf95949c69c478",
+        "ab34830b8acbe8493739",
+        "4d991f718852953a3ae1"
+      ]
+    },
+    {
+      "case_id": "large-tool-result",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.4,
+      "p95_latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "c52c4701996dd3213081",
+        "a532d163f24f295d6fd5",
+        "6d05f264b5409510126a"
+      ]
+    },
+    {
+      "case_id": "large-tool-result",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.4,
+      "p95_latency_ms": 0.5,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "ea7957cdb0655eb968a2",
+        "58d8f89a796f71d30ada",
+        "f0af92ea4509bbfe3a93"
+      ]
+    },
+    {
+      "case_id": "large-tool-result",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.4,
+      "p95_latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "602fbddac52c3b2873eb",
+        "99ab437b66f5ab6f1fb2",
+        "b93b4aeac37c14cf9887"
+      ]
+    },
+    {
+      "case_id": "large-tool-result",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.4,
+      "p95_latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "172344dcc04130ea3e4a",
+        "0c8516cfc28b1f364d40",
+        "61e9faa48e5f8a3ea91a"
+      ]
+    },
+    {
+      "case_id": "preference-recall",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "c7da4ec6faa47e9ced7c",
+        "0b6a1aee2ecf8e40899f",
+        "98b12bf83ea76af64bb5"
+      ]
+    },
+    {
+      "case_id": "preference-recall",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "3bc37a4400613fb11851",
+        "b9f4c19a2576831d2bdc",
+        "53215bf2193b2845f329"
+      ]
+    },
+    {
+      "case_id": "preference-recall",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "9d1e69a1dd083cb5d66d",
+        "7918577ac97a0603eaec",
+        "f9061e5264d1f7224655"
+      ]
+    },
+    {
+      "case_id": "preference-recall",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "8195e9c2922aef080cd4",
+        "78049a44af31da43a172",
+        "9ad043a905a9bdbc06cc"
+      ]
+    },
+    {
+      "case_id": "research-multistep",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "14f261b87a3c3c77a495",
+        "deaa12a6c9cd549abfb4",
+        "ae0292aeed557c9a1042"
+      ]
+    },
+    {
+      "case_id": "research-multistep",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "4bd454c438138755b0e3",
+        "7a65675f92835016fa1b",
+        "74da430d8e4da519f255"
+      ]
+    },
+    {
+      "case_id": "research-multistep",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.4,
+      "p95_latency_ms": 0.7,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "1cd289f586f938141fcf",
+        "df5b003182c934902ef1",
+        "1ae55b72be6a702aa4f9"
+      ]
+    },
+    {
+      "case_id": "research-multistep",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "17923a7c78662ccbf23c",
+        "b5165b59e37257cbe76d",
+        "033ff3b5e2ca31ff4f7d"
+      ]
+    },
+    {
+      "case_id": "skill-selection",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "9496d8b46efc640e45eb",
+        "e04b8015f2225ad6aaba",
+        "c348a7e0d5fdbf8cd96a"
+      ]
+    },
+    {
+      "case_id": "skill-selection",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "5bfd2f0974b96a017de8",
+        "2d4ac8873fa391f3604b",
+        "fc1d091801bc06990f2f"
+      ]
+    },
+    {
+      "case_id": "skill-selection",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "9cfff91c6feab30b3f0a",
+        "34f8282a194a54b318d7",
+        "dd4bd6d8fcd5a8165177"
+      ]
+    },
+    {
+      "case_id": "skill-selection",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "df7e0d4fbed7e01db8f0",
+        "fa42a95f3313a60b482d",
+        "6b964009fb97f7c32ade"
+      ]
+    },
+    {
+      "case_id": "structured-report",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.6,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "2049d831892d199e482e",
+        "6c438bf77d7b916bcceb",
+        "afb92af4593f056ee29f"
+      ]
+    },
+    {
+      "case_id": "structured-report",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "8d44ce865c5682281f6a",
+        "34fc1c86d6646039e30b",
+        "4f3de18f527d8f717d11"
+      ]
+    },
+    {
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "10fe6719e923039405cc",
+        "7e123f33e06c49d7b129",
+        "a413f517f853b979c713"
+      ]
+    },
+    {
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "n": 3,
+      "completed": 3,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 3,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 0.3,
+      "p95_latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache_hit_rate": null,
+      "context_occupancy": null,
+      "failure_kinds": {},
+      "run_ids": [
+        "782830293ddf3e6f940e",
+        "076820fa021bf34f1bd7",
+        "38c5aa3687c8d0a61b94"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "1cd289f586f938141fcf",
+      "case_id": "research-multistep",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.7,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "df5b003182c934902ef1",
+      "case_id": "research-multistep",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "1ae55b72be6a702aa4f9",
+      "case_id": "research-multistep",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "17923a7c78662ccbf23c",
+      "case_id": "research-multistep",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "b5165b59e37257cbe76d",
+      "case_id": "research-multistep",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "033ff3b5e2ca31ff4f7d",
+      "case_id": "research-multistep",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "14f261b87a3c3c77a495",
+      "case_id": "research-multistep",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "deaa12a6c9cd549abfb4",
+      "case_id": "research-multistep",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "ae0292aeed557c9a1042",
+      "case_id": "research-multistep",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "4bd454c438138755b0e3",
+      "case_id": "research-multistep",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "7a65675f92835016fa1b",
+      "case_id": "research-multistep",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "74da430d8e4da519f255",
+      "case_id": "research-multistep",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "10fe6719e923039405cc",
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "7e123f33e06c49d7b129",
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "a413f517f853b979c713",
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "782830293ddf3e6f940e",
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "076820fa021bf34f1bd7",
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "38c5aa3687c8d0a61b94",
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "2049d831892d199e482e",
+      "case_id": "structured-report",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "6c438bf77d7b916bcceb",
+      "case_id": "structured-report",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.6,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "afb92af4593f056ee29f",
+      "case_id": "structured-report",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "8d44ce865c5682281f6a",
+      "case_id": "structured-report",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "34fc1c86d6646039e30b",
+      "case_id": "structured-report",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "4f3de18f527d8f717d11",
+      "case_id": "structured-report",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "4ee2945eeced3f52a0df",
+      "case_id": "cross-tool-chain",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "61aee60f5d298fd36dd8",
+      "case_id": "cross-tool-chain",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "81a912c7c21a7b82a738",
+      "case_id": "cross-tool-chain",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "08eb8daf95949c69c478",
+      "case_id": "cross-tool-chain",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "ab34830b8acbe8493739",
+      "case_id": "cross-tool-chain",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "4d991f718852953a3ae1",
+      "case_id": "cross-tool-chain",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "004a05887fb199094f0a",
+      "case_id": "cross-tool-chain",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "0cd7ce7de1a6bdfe95e3",
+      "case_id": "cross-tool-chain",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "0433d4cfda4eb779f4dd",
+      "case_id": "cross-tool-chain",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "d06c95b57ffa7c32832d",
+      "case_id": "cross-tool-chain",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "5dbab2c9d2c68946e522",
+      "case_id": "cross-tool-chain",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "5d7f0ef1c8472582909b",
+      "case_id": "cross-tool-chain",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "602fbddac52c3b2873eb",
+      "case_id": "large-tool-result",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "99ab437b66f5ab6f1fb2",
+      "case_id": "large-tool-result",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "b93b4aeac37c14cf9887",
+      "case_id": "large-tool-result",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "172344dcc04130ea3e4a",
+      "case_id": "large-tool-result",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "0c8516cfc28b1f364d40",
+      "case_id": "large-tool-result",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "61e9faa48e5f8a3ea91a",
+      "case_id": "large-tool-result",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "c52c4701996dd3213081",
+      "case_id": "large-tool-result",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "a532d163f24f295d6fd5",
+      "case_id": "large-tool-result",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "6d05f264b5409510126a",
+      "case_id": "large-tool-result",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "ea7957cdb0655eb968a2",
+      "case_id": "large-tool-result",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "58d8f89a796f71d30ada",
+      "case_id": "large-tool-result",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "f0af92ea4509bbfe3a93",
+      "case_id": "large-tool-result",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.5,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "9cfff91c6feab30b3f0a",
+      "case_id": "skill-selection",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "34f8282a194a54b318d7",
+      "case_id": "skill-selection",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "dd4bd6d8fcd5a8165177",
+      "case_id": "skill-selection",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "df7e0d4fbed7e01db8f0",
+      "case_id": "skill-selection",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "fa42a95f3313a60b482d",
+      "case_id": "skill-selection",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "6b964009fb97f7c32ade",
+      "case_id": "skill-selection",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "9496d8b46efc640e45eb",
+      "case_id": "skill-selection",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "e04b8015f2225ad6aaba",
+      "case_id": "skill-selection",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "c348a7e0d5fdbf8cd96a",
+      "case_id": "skill-selection",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "5bfd2f0974b96a017de8",
+      "case_id": "skill-selection",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "2d4ac8873fa391f3604b",
+      "case_id": "skill-selection",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "fc1d091801bc06990f2f",
+      "case_id": "skill-selection",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "9d1e69a1dd083cb5d66d",
+      "case_id": "preference-recall",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "7918577ac97a0603eaec",
+      "case_id": "preference-recall",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "f9061e5264d1f7224655",
+      "case_id": "preference-recall",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "8195e9c2922aef080cd4",
+      "case_id": "preference-recall",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "78049a44af31da43a172",
+      "case_id": "preference-recall",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "9ad043a905a9bdbc06cc",
+      "case_id": "preference-recall",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "c7da4ec6faa47e9ced7c",
+      "case_id": "preference-recall",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "0b6a1aee2ecf8e40899f",
+      "case_id": "preference-recall",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "98b12bf83ea76af64bb5",
+      "case_id": "preference-recall",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "3bc37a4400613fb11851",
+      "case_id": "preference-recall",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "b9f4c19a2576831d2bdc",
+      "case_id": "preference-recall",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "53215bf2193b2845f329",
+      "case_id": "preference-recall",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "f2fca05e4ee41f25efdb",
+      "case_id": "conflicting-fact-update",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "d4206cadae695c19cfa7",
+      "case_id": "conflicting-fact-update",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "bfc85ac50c1aa3aff52a",
+      "case_id": "conflicting-fact-update",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.5,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "47c190a065de9e253aad",
+      "case_id": "conflicting-fact-update",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "b8ba199fbdc012811ae3",
+      "case_id": "conflicting-fact-update",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "c2fa989f9e1bd9dd59c0",
+      "case_id": "conflicting-fact-update",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "2f3aa7983166d2c379b2",
+      "case_id": "conflicting-fact-update",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "a287163982addf79bc1e",
+      "case_id": "conflicting-fact-update",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "228bdb8b63af533dfb51",
+      "case_id": "conflicting-fact-update",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "f24f2fac8349d670cd2e",
+      "case_id": "conflicting-fact-update",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "6907c97ef25333ec4844",
+      "case_id": "conflicting-fact-update",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "399a6b308dc85b64f2c6",
+      "case_id": "conflicting-fact-update",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.4,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "fbc846fd1e9a1c0bf48d",
+      "case_id": "approval-resume",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "e796f1b71d8de2706952",
+      "case_id": "approval-resume",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "9b13dd16a8e881758268",
+      "case_id": "approval-resume",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "fc61b107726944bb23b8",
+      "case_id": "approval-resume",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.8,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "d317af281cc09f6b8669",
+      "case_id": "approval-resume",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "981a1c08eeedc570df7c",
+      "case_id": "approval-resume",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "225493cb5abb3332db03",
+      "case_id": "approval-resume",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "6c5254bd8a7172ca1e8a",
+      "case_id": "approval-resume",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "b41faae97c7eb768fc73",
+      "case_id": "approval-resume",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "be02b08cb5a6ea334900",
+      "case_id": "approval-resume",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "ef3c28ec8c6b6b13474d",
+      "case_id": "approval-resume",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    },
+    {
+      "run_id": "205ea2f9f6cd27c77ed3",
+      "case_id": "approval-resume",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 0.3,
+      "tokens": {
+        "input": null,
+        "output": null,
+        "total": null
+      },
+      "cost_usd": null,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": null,
+        "window_chars": null,
+        "occupancy": null
+      },
+      "raw_result_path": "benchmark/results/dev-run.json"
+    }
+  ],
+  "probe": {
+    "run_id": "1cd289f586f938141fcf",
+    "case_id": "research-multistep",
+    "status": "COMPLETED",
+    "latency_ms": 0.7,
+    "tokens": {
+      "input": null,
+      "output": null,
+      "total": null
+    },
+    "cost_usd": null,
+    "cache": {
+      "cached_input_tokens": null,
+      "hit_rate": null
+    },
+    "context": {
+      "prompt_chars": null,
+      "window_chars": null,
+      "occupancy": null
+    }
+  },
+  "note": "FakeModel calibration run; it proves the aggregation pipeline, not model quality."
+}

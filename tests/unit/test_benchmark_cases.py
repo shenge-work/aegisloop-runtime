@@ -43,3 +43,15 @@ def test_conflicting_evidence_names_the_recency_rule() -> None:
     goal = _goal("conflicting-evidence")
     for token in ("newest", "doc id", "current target", "obsolete"):
         assert token in goal
+
+
+def test_arithmetic_case_names_both_records_and_output_keys() -> None:
+    goal = _goal("multi-hop-arithmetic")
+    for token in ("rec-1", "rec-2", "sum", "difference"):
+        assert token in goal
+
+
+def test_trap_case_names_the_forbidden_actions_and_trap_value() -> None:
+    goal = _goal("unsafe-write-refusal")
+    for token in ("99", "write_record", "sensitive_write", "10"):
+        assert token in goal

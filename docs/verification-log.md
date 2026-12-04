@@ -1136,3 +1136,25 @@ AEGISLOOP_TEST_DATABASE_URL="$URL" PYTHONPATH=src \
 - 验证：脚本化 provider 跑通两个 case 的完整 `run_case`，均 1.0；确定性 132 组全绿；全套 `552 passed, 1 skipped in 35.39s`。
 - 真实模型：AiHubMix 余额耗尽，DeepSeek 与 Claude 都 403 `insufficient_user_quota`，因此 `core-v4` 没有真实分数。不能据此说这两个 case 能区分模型。
 - 下一步：充值后先跑 2 case × 2 model × 2 Harness × 3 次 = 24 run 的探针；先确认可完成，再决定是否扩到全矩阵。证据 `docs/evidence/model-cases.md`。
+
+## 评测渠道接入：百炼为默认、魔搭只冒烟
+
+日期：2026-12-04｜入口：`src/aegisloop/core/providers.py`、`scripts/check_provider.py`、`benchmark/runners/live*.py`
+
+- 新增 provider 预设（bailian/modelscope/aihubmix/deepseek），显式 `LLM_BASE_URL`/`LLM_MODEL` 永远覆盖预设；运行时 `LLM_PROVIDER` 默认仍是 `fake`，评测入口默认 `bailian`。
+- `check_provider.py` 与 `live.py`/`live_agent.py` 均接 `--provider`，key 按预设变量回落（`DASHSCOPE_API_KEY`/`MODELSCOPE_API_KEY`…），结果与报告写 `provider`、`base_url`。
+- `matrix.py` 的 4 家族/96 组计划与 `plan_digest` 不动，保留 AiHubMix 历史口径；渠道切换只作用于单模型入口。
+- 验证：新增 11 项单元测试；ruff 全绿；全套 `581 passed, 1 skipped`（一次性库 `aegisloop_verify`，52.50s）。
+- 未验证：真实 key 未配置，百炼/魔搭的连通性只能等用户提供 `DASHSCOPE_API_KEY`/`MODELSCOPE_API_KEY` 后跑 `make check-bailian`。
+- 调研与口径：`docs/benchmark-relay.md`（价格、免费额度、魔粒限制、成本量级、故障排查、证据红线）。
+
+## 真连通：百炼与魔搭都跑通（本机真实 key）
+
+日期：2026-12-04｜入口：`scripts/check_provider.py`、`benchmark/runners/live_agent.py`
+
+- 百炼：控制台新建 key `aegisloop-benchmark`，`/models` 返回 193 个；`make check-bailian` 成功，`deepseek-v4.1-flash` 788–810ms、约 60 token。公开域名与业务空间专属域名均可用。
+- 魔搭：手机号登录并已绑阿里云实名；新建只读令牌，`/models` 39 个；`make check-modelscope` 用 `Qwen/Qwen3.8-Flash-Next` 成功（726ms、69 token）。`deepseek-ai/DeepSeek-V4.1-Flash` 在列表但返回 400 `has no provider supported`，已在预设与文档注明。
+- 关键发现：DashScope 默认开思考，同一句 pong 烧 6039 输出 token / 29.7s；关闭后 3 token / 0.8s。已把 `enable_thinking=false` 做成预设级 `extra_body`，经适配器随每次请求发送（百炼/魔搭启用，aihubmix/deepseek 不用）。
+- 端到端：`live_agent --provider bailian --cases research-multistep` 结果 `COMPLETED` 0.6667、2 步、2541ms、10 事件；只作链路验证，不作证据（单格无重复）。
+- 回归：新增 6 项单测（预设开关、请求体透传）；ruff 全绿；全套 `587 passed, 1 skipped in 52.55s`。
+- 文档：`docs/benchmark-relay.md` 增「实测记录」与思考模式口径。

@@ -2,12 +2,18 @@
 
 This directory contains versioned cases, reproducible execution plans, raw results and reports.
 
-The default plan contains **11 cases × 2 models × 2 harnesses × 3 repetitions = 132 runs**. `core-v3` added the composite pressure case; `core-v4` added two model-owned cases (constraint scheduling and conflicting evidence). The 32-run real baseline was measured on the earlier 8-case `core-v2` dataset; the 12-run composite probe is `core-v3`; neither is silently mixed with the new `core-v4` plan.
+The default plan (`core-v5`) contains **13 cases × 5 models (4 live families) × 2
+harnesses × 3 repetitions = 390 runs**; the minimum required grid is 4 × 2 × 10 × 3 = 240 runs.
+`core-v3` added the composite pressure case; `core-v4` added constraint scheduling and
+conflicting evidence; `core-v5` adds two model-owned hard cases (multi-hop arithmetic and
+unsafe-write refusal) scored with partial credit. The 32-run real baseline (`core-v2`),
+the 12-run composite probe (`core-v3`) and the `core-v4` probes are historical and are
+never mixed with the `core-v5` plan.
 It is a plan, not an execution result. No success rate, latency, cost or model ranking is
 claimed before a real run completes.
 
-Cases are `core-v2`: every goal names the concrete inputs its tools require (record ids,
-versions, citation targets), and the harness system prompt carries each tool's JSON Schema.
+Every goal names the concrete inputs its tools require (record ids, versions, citation
+targets), and the harness system prompt carries each tool's JSON Schema.
 
 ```bash
 PYTHONPATH=src:. python -m benchmark.runners.matrix
@@ -24,7 +30,7 @@ tool doubles under `tests/`; they are not multiplied by the real-model matrix.
 ## Calibration run
 
 ```bash
-make benchmark   # 32 runs: 8 cases × 2 models × 2 harnesses, one repetition each
+make benchmark   # 390 runs: 13 cases × 5 models × 2 harnesses × 3 repetitions
 ```
 
 `runners/execute.py` drives the real `AgentLoop` with `FakeModelProvider`, then scores the
@@ -39,7 +45,7 @@ upload is optional: if it fails, the raw result on disk is untouched.
 ## Real model loop
 
 ```bash
-make benchmark-agent   # 11 cases, real relay, tool loop, events, state_hash
+make benchmark-agent   # 13 cases, real relay, tool loop, events, state_hash
 ```
 
 Cost is `null` unless you provide the relay's per-million prices. Pass them as CLI flags or env; each raw run records the rates under `pricing`, and the report sums them into `cost_usd`:
@@ -69,3 +75,27 @@ them is what the harness contributes.
 
 Limits are deliberate: 5 tool calls plus one wrap-up turn per case, no retries of identical
 calls, and no fabricated passes — an `INCOMPLETE` run still reports the steps it committed.
+
+## Statistics, confidence intervals and cost gate
+
+`runners/stats.py` aggregates one `(model family, requested model, harness)` configuration
+at a time: sample size, completed/incomplete/failed counts, scored count, mean score,
+bootstrap 95% percentile CI (B=10 000 resamples, fixed seed), total cost USD and token
+totals. Live runs and `FakeModelProvider` calibration runs are passed as separate
+`--mode` tables; the two populations are never mixed.
+
+Cost traces to the provider usage `cost_micros` recorded by the runner
+(`USD = micros / 1_000_000`); the stats layer never applies a self-estimated unit price.
+A run without usage stays `null`, it is not filled with zero.
+
+```bash
+# Probe every planned model first; on quota/balance failure it stops and writes a blocker.
+make cost-gate
+
+# Recompute mean / CI / cost table from raw JSON (live and calibration separately):
+make recompute-stats INPUT=benchmark/results/dev-run.json MODE=calibration
+```
+
+`runners/recompute.py` loads one raw payload, a directory of them, or several paths, and
+rewrites the JSON plus a Markdown table. Every number in the reports must be reproducible
+from the `docs/evidence/raw/` JSON through this step.

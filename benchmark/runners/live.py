@@ -30,6 +30,11 @@ from dotenv import load_dotenv
 
 sys.path.insert(0, "src")
 
+from aegisloop.core.providers import (  # noqa: E402
+    DEFAULT_BENCHMARK_PROVIDER,
+    provider_names,
+    resolve_endpoint,
+)
 from aegisloop.infrastructure.models.openai_compat import (  # noqa: E402
     OpenAICompatibleProvider,
     ProviderError,
@@ -205,8 +210,13 @@ def summarize(records: list[dict[str, Any]], model: str, harness: str) -> dict[s
 async def main() -> int:
     load_dotenv()
     parser = argparse.ArgumentParser(description="Live benchmark against a real model")
-    parser.add_argument("--base", default=os.getenv("LLM_BASE_URL", "https://aihubmix.com/v1"))
-    parser.add_argument("--model", default=os.getenv("LLM_MODEL", "deepseek-v4.1-flash-1017"))
+    parser.add_argument(
+        "--provider",
+        default=os.getenv("LLM_PROVIDER") or DEFAULT_BENCHMARK_PROVIDER,
+        choices=provider_names(),
+    )
+    parser.add_argument("--base", default=os.getenv("LLM_BASE_URL"))
+    parser.add_argument("--model", default=os.getenv("LLM_MODEL"))
     parser.add_argument("--harness", default="h2-enhanced-v1")
     parser.add_argument("--proxy", default=os.getenv("LLM_PROXY"))
     parser.add_argument("--repetitions", type=int, default=1)
@@ -216,9 +226,19 @@ async def main() -> int:
     parser.add_argument("--dir", type=Path, default=DEFAULT_DIR)
     args = parser.parse_args()
 
-    key = os.getenv("LLM_API_KEY") or os.getenv("AIHUBMIX_API_KEY")
+    resolved = resolve_endpoint(args.provider, base_url=args.base, model=args.model)
+    args.provider = resolved.provider
+    args.base = resolved.base_url
+    args.model = resolved.model
+
+    key = os.getenv("LLM_API_KEY") or os.getenv(resolved.api_key_env)
     if not key:
-        print(json.dumps({"ok": False, "error": "LLM_API_KEY is not set"}, ensure_ascii=False))
+        print(
+            json.dumps(
+                {"ok": False, "error": f"neither LLM_API_KEY nor {resolved.api_key_env} is set"},
+                ensure_ascii=False,
+            )
+        )
         return 2
 
     provider = OpenAICompatibleProvider(
@@ -228,6 +248,7 @@ async def main() -> int:
         proxy=args.proxy,
         timeout=120.0,
         max_retries=2,
+        extra_body=resolved.extra_body,
     )
 
     wanted = {c.strip() for c in args.cases.split(",") if c.strip()}
@@ -266,6 +287,8 @@ async def main() -> int:
     payload = {
         "schema_version": 1,
         "commit": current_commit(),
+        "provider": args.provider,
+        "base_url": args.base,
         "model": args.model,
         "harness_version": args.harness,
         "repetitions": args.repetitions,

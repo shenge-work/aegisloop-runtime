@@ -3,6 +3,14 @@ from functools import lru_cache
 from pydantic import AliasChoices, Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from aegisloop.core.providers import (
+    FAKE_PROVIDERS,
+    LEGACY_BASE_URL,
+    LEGACY_MODEL,
+    get_preset,
+    is_preset,
+    provider_names,
+)
 from aegisloop.domain.redaction import DEFAULT_MAX_PAYLOAD_BYTES, MIN_MAX_PAYLOAD_BYTES
 from aegisloop.security.authz import (
     parse_group_role_map,
@@ -48,19 +56,27 @@ class Settings(BaseSettings):
     local_tenant_id: str = "demo-tenant"
     local_user_id: str = "demo-user"
 
-    # OpenAI-compatible relay (AiHubMix by default). Keys are read from the
-    # environment only; they are never written into the repository.
+    # OpenAI-compatible endpoint. ``llm_provider`` selects a preset from
+    # ``core/providers.py`` (bailian, modelscope, aihubmix, deepseek); an explicit
+    # LLM_BASE_URL / LLM_MODEL always wins over the preset default. The provider
+    # stays ``fake`` by default so a local run never needs a key.
     llm_provider: str = "fake"
-    llm_base_url: str = Field(
-        default="https://aihubmix.com/v1",
+    llm_base_url: str | None = Field(
+        default=None,
         validation_alias=AliasChoices("LLM_BASE_URL", "AIHUBMIX_BASE_URL"),
     )
     llm_api_key: str | None = Field(
         default=None,
-        validation_alias=AliasChoices("LLM_API_KEY", "AIHUBMIX_API_KEY"),
+        validation_alias=AliasChoices(
+            "LLM_API_KEY",
+            "AIHUBMIX_API_KEY",
+            "DASHSCOPE_API_KEY",
+            "MODELSCOPE_API_KEY",
+            "DEEPSEEK_API_KEY",
+        ),
     )
-    llm_model: str = Field(
-        default="deepseek-v4.1-flash-1017",
+    llm_model: str | None = Field(
+        default=None,
         validation_alias=AliasChoices("LLM_MODEL", "AIHUBMIX_MODEL"),
     )
     llm_timeout_seconds: float = 90.0
@@ -151,6 +167,20 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _validate_lease_windows(self) -> "Settings":
+        if self.llm_provider not in FAKE_PROVIDERS and not is_preset(self.llm_provider):
+            choices = ", ".join([*sorted(FAKE_PROVIDERS), *provider_names()])
+            raise ValueError(f"llm_provider must be one of {choices}")
+        if self.llm_provider not in FAKE_PROVIDERS:
+            preset = get_preset(self.llm_provider)
+            # A preset fills only what the operator did not set explicitly.
+            if not self.llm_base_url:
+                self.llm_base_url = preset.base_url
+            if not self.llm_model:
+                self.llm_model = preset.default_model
+        if not self.llm_base_url:
+            self.llm_base_url = LEGACY_BASE_URL
+        if not self.llm_model:
+            self.llm_model = LEGACY_MODEL
         if self.lease_seconds < 5:
             raise ValueError("lease_seconds must be at least 5")
         if self.heartbeat_interval_seconds <= 0:

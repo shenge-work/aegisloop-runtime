@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-03T17:57:10.327181+00:00",
+  "base_url": "https://aihubmix.com/v1",
+  "planned_runs": 312,
+  "smoke_runs": 20,
+  "probes": [
+    {
+      "family": "deepseek",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4-1-flash-260910",
+      "ok": false,
+      "status": 403,
+      "body": "{\"error\":{\"message\":\"Your account balance is insufficient. Please recharge your account to continue using the API. (tid: 2026120317570843058985482179474)\",\"type\":\"Aihubmix_api_error\",\"param\":\"\",\"code\":\"insufficient_user_quota\"}}",
+      "latency_ms": 592.2,
+      "usage": null,
+      "quota_blocked": true,
+      "error": "chat completion failed with 403"
+    },
+    {
+      "family": "claude",
+      "requested_model": "claude-sonnet-5-5",
+      "resolved_model_version": "claude-sonnet-5-5",
+      "ok": false,
+      "status": 403,
+      "body": "{\"error\":{\"message\":\"Your account balance is insufficient. Please recharge your account to continue using the API. (tid: 2026120317570898337430523957551)\",\"type\":\"Aihubmix_api_error\",\"param\":\"\",\"code\":\"insufficient_user_quota\"}}",
+      "latency_ms": 537.8,
+      "usage": null,
+      "quota_blocked": true,
+      "error": "chat completion failed with 403"
+    },
+    {
+      "family": "qwen",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "ok": false,
+      "status": 403,
+      "body": "{\"error\":{\"message\":\"Your account balance is insufficient. Please recharge your account to continue using the API. (tid: 2026120317570967334234911759023)\",\"type\":\"Aihubmix_api_error\",\"param\":\"\",\"code\":\"insufficient_user_quota\"}}",
+      "latency_ms": 685.7,
+      "usage": null,
+      "quota_blocked": true,
+      "error": "chat completion failed with 403"
+    },
+    {
+      "family": "glm",
+      "requested_model": "glm-5.4",
+      "resolved_model_version": "glm-5.4",
+      "ok": false,
+      "status": 403,
+      "body": "{\"error\":{\"message\":\"Your account balance is insufficient. Please recharge your account to continue using the API. (tid: 2026120317571018246636555649140)\",\"type\":\"Aihubmix_api_error\",\"param\":\"\",\"code\":\"insufficient_user_quota\"}}",
+      "latency_ms": 512.7,
+      "usage": null,
+      "quota_blocked": true,
+      "error": "chat completion failed with 403"
+    }
+  ],
+  "blocked": true,
+  "projection": {
+    "planned_runs": 312,
+    "historical_runs": 32,
+    "historical_cost_total_usd": 0.164997,
+    "failure_rate": 0.0,
+    "cost_per_run_usd": {
+      "min": 0.000129,
+      "mean": 0.00515616,
+      "max": 0.083936
+    },
+    "projected_cost_usd": {
+      "low": 0.040248,
+      "mean": 1.608721,
+      "high": 26.188032
+    },
+    "note": "推算值，不是实跑扣费；high 用历史最贵单次作上界极端值。qwen/glm 家族无历史成本观测，真实单价以 smoke 实测为准。"
+  },
+  "smoke": {
+    "executed": false,
+    "reason": "provider quota/balance blocked; smoke and full grid stopped"
+  },
+  "aborted_reason": "quota"
+}

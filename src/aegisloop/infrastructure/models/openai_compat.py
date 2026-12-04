@@ -45,6 +45,7 @@ class OpenAICompatibleProvider:
         input_usd_per_million: float = 0.0,
         output_usd_per_million: float = 0.0,
         transport: httpx.AsyncBaseTransport | None = None,
+        extra_body: dict[str, Any] | None = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
@@ -57,6 +58,10 @@ class OpenAICompatibleProvider:
         self.input_rate = input_usd_per_million
         self.output_rate = output_usd_per_million
         self._transport = transport
+        # Provider-specific switches (e.g. Bailian's enable_thinking) that must
+        # ride along with every request. Keep them explicit: a silent default
+        # changes the cost and the scores of every benchmark cell.
+        self.extra_body = dict(extra_body or {})
         self.last_usage: dict[str, Any] = {}
         self.last_model: str | None = None
         self.calls = 0
@@ -106,11 +111,14 @@ class OpenAICompatibleProvider:
         payload: dict[str, Any] = {
             "model": self.model,
             "messages": self._messages(request),
-            "temperature": self.temperature,
             "stream": False,
         }
+        if self.temperature is not None:
+            payload["temperature"] = self.temperature
         if self.max_tokens:
             payload["max_tokens"] = self.max_tokens
+        if self.extra_body:
+            payload.update(self.extra_body)
 
         started = time.perf_counter()
         async with self._client() as client:

@@ -149,3 +149,26 @@ async def test_response_without_choices_is_an_error_not_an_empty_answer():
     )
     with pytest.raises(ProviderError, match="no choices"):
         await provider.invoke({"goal": "g"})
+
+
+@pytest.mark.asyncio
+async def test_extra_body_rides_along_with_every_request():
+    seen: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["body"] = json.loads(request.content)
+        return _ok()
+
+    provider = OpenAICompatibleProvider(
+        base_url="https://dashscope.example/v1",
+        api_key="test-key",
+        model="deepseek-v4.1-flash",
+        transport=httpx.MockTransport(handler),
+        extra_body={"enable_thinking": False},
+    )
+    await provider.invoke({"goal": "ping", "step": 1})
+
+    body = seen["body"]
+    assert isinstance(body, dict)
+    assert body["enable_thinking"] is False
+    assert body["model"] == "deepseek-v4.1-flash"

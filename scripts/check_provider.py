@@ -18,6 +18,11 @@ from dotenv import load_dotenv
 
 sys.path.insert(0, "src")
 
+from aegisloop.core.providers import (  # noqa: E402
+    DEFAULT_BENCHMARK_PROVIDER,
+    provider_names,
+    resolve_endpoint,
+)
 from aegisloop.infrastructure.models.openai_compat import (  # noqa: E402
     OpenAICompatibleProvider,
     ProviderError,
@@ -26,28 +31,45 @@ from aegisloop.infrastructure.models.openai_compat import (  # noqa: E402
 
 async def main() -> int:
     load_dotenv()
-    parser = argparse.ArgumentParser(description="Check an OpenAI-compatible relay")
-    parser.add_argument("--base", default=os.getenv("LLM_BASE_URL", "https://aihubmix.com/v1"))
-    parser.add_argument("--model", default=os.getenv("LLM_MODEL", "deepseek-v4.1-flash-1017"))
+    parser = argparse.ArgumentParser(description="Check an OpenAI-compatible endpoint")
+    parser.add_argument(
+        "--provider",
+        default=os.getenv("LLM_PROVIDER") or DEFAULT_BENCHMARK_PROVIDER,
+        choices=provider_names(),
+        help="preset name; explicit LLM_BASE_URL / LLM_MODEL still win",
+    )
+    parser.add_argument("--base", default=os.getenv("LLM_BASE_URL"))
+    parser.add_argument("--model", default=os.getenv("LLM_MODEL"))
     parser.add_argument("--proxy", default=os.getenv("LLM_PROXY"))
     parser.add_argument("--list", action="store_true", help="only list model ids")
     parser.add_argument("--prompt", default="Reply with the single word: pong")
     parser.add_argument("--grep", default="", help="filter model ids when listing")
     args = parser.parse_args()
 
-    key = os.getenv("LLM_API_KEY") or os.getenv("AIHUBMIX_API_KEY")
-    # Some relays (AiHubMix included) expose /models without authentication, so a
-    # model listing is still useful before the key exists.
+    resolved = resolve_endpoint(args.provider, base_url=args.base, model=args.model)
+    key = os.getenv("LLM_API_KEY") or os.getenv(resolved.api_key_env)
+    # Some relays expose /models without authentication, so a model listing is
+    # still useful before the key exists.
     if not key and not args.list:
-        print(json.dumps({"ok": False, "error": "LLM_API_KEY is not set"}, ensure_ascii=False))
+        print(
+            json.dumps(
+                {
+                    "ok": False,
+                    "provider": resolved.provider,
+                    "error": f"neither LLM_API_KEY nor {resolved.api_key_env} is set",
+                },
+                ensure_ascii=False,
+            )
+        )
         return 2
 
     provider = OpenAICompatibleProvider(
-        base_url=args.base,
+        base_url=resolved.base_url,
         api_key=key or "anonymous",
-        model=args.model,
+        model=resolved.model,
         proxy=args.proxy,
         max_retries=1,
+        extra_body=resolved.extra_body,
     )
     try:
         if args.list:
@@ -56,7 +78,13 @@ async def main() -> int:
                 models = [m for m in models if args.grep in m]
             print(
                 json.dumps(
-                    {"ok": True, "count": len(models), "models": models[:60]},
+                    {
+                        "ok": True,
+                        "provider": resolved.provider,
+                        "base": resolved.base_url,
+                        "count": len(models),
+                        "models": models[:60],
+                    },
                     ensure_ascii=False,
                     indent=2,
                 )
@@ -77,7 +105,8 @@ async def main() -> int:
             json.dumps(
                 {
                     "ok": True,
-                    "base": args.base,
+                    "provider": resolved.provider,
+                    "base": resolved.base_url,
                     "model": result["model"],
                     "latency_ms": result["latency_ms"],
                     "usage": usage,

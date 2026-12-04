@@ -17,7 +17,7 @@ from typing import Any
 from aegisloop.harness.digest import harness_digest
 from benchmark.cases.core import CORE_CASES, BenchmarkCase
 from benchmark.runners.aggregate import build_report
-from benchmark.runners.matrix import build_matrix
+from benchmark.runners.matrix import DATASET_VERSION, build_matrix
 
 DEFAULT_OUTPUT = Path("benchmark/results/dev-run.json")
 DEFAULT_REPORT = Path("benchmark/reports/dev-run.json")
@@ -41,6 +41,9 @@ def script_for(case: BenchmarkCase) -> list[dict[str, Any]]:
         return [plan, {"type": "final_answer", "content": body, "milestones": milestones}]
     if case.scorer == "constraint_json":
         content = json.dumps({"makespan": 7, "critical_path": ["A", "C"]})
+        return [plan, {"type": "final_answer", "content": content, "milestones": milestones}]
+    if case.scorer == "arithmetic_json":
+        content = json.dumps({"sum": 40, "difference": 20})
         return [plan, {"type": "final_answer", "content": content, "milestones": milestones}]
     if case.scorer == "json_schema":
         content = json.dumps(
@@ -78,6 +81,15 @@ def score_case(
             return 0.0, "json keys do not match makespan/critical_path"
         if parsed.get("makespan") != 7 or parsed.get("critical_path") != ["A", "C"]:
             return 0.0, "makespan must be 7 and critical path A,C"
+    if case.scorer == "arithmetic_json":
+        try:
+            parsed = json.loads(responses[-1].get("content", ""))
+        except json.JSONDecodeError:
+            return 0.0, "final answer is not valid json"
+        if set(parsed) != {"sum", "difference"}:
+            return 0.0, "json keys do not match sum/difference"
+        if parsed.get("sum") != 40 or parsed.get("difference") != 20:
+            return 0.0, "sum must be 40 and difference must be 20"
     if case.scorer == "json_schema":
         try:
             parsed = json.loads(responses[-1].get("content", ""))
@@ -171,6 +183,7 @@ async def execute_plan(
             for key in (
                 "run_id",
                 "case_id",
+                "family",
                 "requested_model",
                 "resolved_model_version",
                 "harness_version",
@@ -201,6 +214,7 @@ async def execute_plan(
     return {
         "schema_version": 1,
         "commit": commit,
+        "dataset_version": DATASET_VERSION,
         "harness_digest": harness_digest(),
         "results": results,
     }
