@@ -40,3 +40,19 @@ docs/evidence/raw/demo-video/
 
 # Internal tooling
 .workbuddy/
+
+# 交付包（deliverables/）未入库的中间产物与旧版素材：
+# 目检截图、本地生成脚本、录屏中间件、被 full 版取代的旧版视频。
+deliverables/**/qa-png/
+deliverables/**/qa-manifest.json
+deliverables/**/gen_numbers.py
+deliverables/**/five-shots.json
+deliverables/**/external-kill.json
+deliverables/**/transcript.log
+deliverables/**/feature.mp4
+deliverables/**/feature.srt
+deliverables/**/vertical.mp4
+deliverables/**/vertical.srt
+
+# 旧的 544 用例 pytest 记录（含本机路径），已被 pytest-core-v5.xml 取代。
+docs/evidence/raw/pytest-544.xml
