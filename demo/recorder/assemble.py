@@ -68,6 +68,8 @@ TTS_LOCAL_PROXY = "http://127.0.0.1:7897"
 SUBTITLE_MAX_CHARS_PER_LINE = 22
 SUBTITLE_MIN_DWELL_SECONDS = 1.2
 SUBTITLE_ALIGNMENT_TOLERANCE = 0.2
+# 相邻 cue 之间至少留一帧（30fps ≈ 33ms），避免两句同帧重叠。
+SUBTITLE_CUE_GAP_SECONDS = 0.033
 # 竖屏回放文本主动换行宽度（Menlo 等宽，字符数），长行不再被右侧切掉。
 VERTICAL_WRAP_CHARS = 64
 # 无声母版在面试交付包内的相对路径。
@@ -606,7 +608,11 @@ def _ass_time(seconds: float) -> str:
 def write_ass_cues(
     cues: list[dict[str, Any]], path: Path, size: tuple[int, int], slug: str
 ) -> Path:
-    """写 ASS 字幕：底部安全区、最多两行、深色描边，避免遮挡终端关键数字。"""
+    """写 ASS 字幕：底部安全区、最多两行。
+
+    BorderStyle=3 半透明黑底衬只包住文字行，保留 1px 描边保证边缘锐利，
+    避免遮挡终端关键数字。
+    """
     width, height = size
     font_size = 36 if slug == "vertical" else 38
     margin_v = 150 if slug == "vertical" else 96
@@ -627,7 +633,7 @@ def write_ass_cues(
         ),
         (
             f"Style: Default,STHeiti Medium,{font_size},&H00FFFFFF,&H000000FF,"
-            f"&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,2,0,2,60,60,{margin_v},1"
+            f"&H00000000,&H80000000,0,0,0,0,100,100,0,0,3,1,0,2,60,60,{margin_v},1"
         ),
         "",
         "[Events]",
@@ -763,6 +769,19 @@ def _tts_synthesize(
     mp3 = narration_dir / f"{slug}-ch{index}.mp3"
     vtt = narration_dir / f"{slug}-ch{index}.vtt"
     wav = narration_dir / f"{slug}-ch{index}.wav"
+    # 缓存复用：同 run 重装配时直接沿用已合成旁白，不重新联网，保证音轨字节稳定。
+    if mp3.exists() and vtt.exists() and wav.exists():
+        cached = probe_media(ffmpeg, wav)
+        if cached.get("duration_seconds"):
+            return {
+                "mp3": mp3,
+                "wav": wav,
+                "vtt": vtt,
+                "duration_seconds": cached.get("duration_seconds"),
+                "text": text,
+                "cues_local": _parse_vtt(vtt),
+                "command": "cached: existing edge-tts narration reused",
+            }
     cmd = [
         *TTS_CMD,
         "--voice",
@@ -873,6 +892,20 @@ def _build_cues(
                     "shot": chapter["shot"],
                 }
             )
+    # 相邻 cue 不重叠：后一条 start ≥ 前一条 end + 一帧；若挤压当前 cue 停留不足
+    # 1.2s，则提前前一条 end（只调字幕时间轴，不动音频）。
+    for i in range(1, len(cues)):
+        prev, cur = cues[i - 1], cues[i]
+        min_start = round(prev["end"] + SUBTITLE_CUE_GAP_SECONDS, 3)
+        if cur["start"] < min_start:
+            if cur["end"] - min_start < SUBTITLE_MIN_DWELL_SECONDS - 1e-6:
+                prev["end"] = round(
+                    cur["end"] - SUBTITLE_MIN_DWELL_SECONDS - SUBTITLE_CUE_GAP_SECONDS, 3
+                )
+                if prev["end"] - prev["start"] < SUBTITLE_MIN_DWELL_SECONDS - 1e-6:
+                    raise AssertionError(f"字幕去重叠后前一条停留不足: {prev}")
+                min_start = round(prev["end"] + SUBTITLE_CUE_GAP_SECONDS, 3)
+            cur["start"] = min_start
     for cue in cues:
         dwell = cue["end"] - cue["start"]
         if dwell < SUBTITLE_MIN_DWELL_SECONDS - 1e-6:
