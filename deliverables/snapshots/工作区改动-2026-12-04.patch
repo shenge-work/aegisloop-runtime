@@ -1,0 +1,14 @@
+diff --git a/docs/README.md b/docs/README.md
+index 9f00573..c583e38 100644
+--- a/docs/README.md
++++ b/docs/README.md
+@@ -15,6 +15,9 @@
+ 11. [reference-open-go-work.md](reference-open-go-work.md)：第三方参照（数字员工平台）的吸收清单，含来源事实、许可证红线、O-1～O-8 的落地状态与逐项验收。
+ 12. [benchmark-agent-audit.md](benchmark-agent-audit.md)：真实模型 agent loop 的审计与评分口径问题清单，属评测侧参考。
+ 13. [iteration-plan.md](iteration-plan.md)：下一轮迭代的优先级、工作量与验收口径；改代码前先看这里排期。
++14. [evidence-publishing.md](evidence-publishing.md)：测试与测评怎么采、怎么存、怎么上个人站；含一次性数据库复跑配方与诚实性红线。
++15. [frontend-main-flow.md](frontend-main-flow.md)：前端现状诊断、六屏信息架构与"一条任务跑完"的验收清单。
++16. [demo-video.md](demo-video.md)：演示视频的分镜、旁白、录制与后期规范。
+ 
+ ## 架构决策
+ 
