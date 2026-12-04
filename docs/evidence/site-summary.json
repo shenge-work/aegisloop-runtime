@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-04T00:20:00+08:00",
+  "commit": "4599bdd",
+  "worktree_dirty": true,
+  "release_stage": "pre-release",
+  "release_note": "工作区有 5 个未提交改动与 1 个未跟踪文件，属另一会话在改矩阵与文档；发布前需在干净提交上重跑本文件。",
+  "environment": {
+    "os": "macOS 14.5 (arm64)",
+    "python": "3.12.14",
+    "postgres": "16.2 (embedded pgserver)",
+    "pgvector": "0.6.2",
+    "migration_head": "0018_event_notify",
+    "database": "一次性库 aegisloop_verify"
+  },
+  "tests": {
+    "total": 544,
+    "passed": 543,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 1,
+    "skip_reason": "test_one_hundred_concurrent_claims_yield_one_lease[memory]：内存队列无行锁，预期跳过",
+    "duration_s": 34.58,
+    "command": "AEGISLOOP_TEST_DATABASE_URL=\"$URL\" AEGISLOOP_DATABASE_URL=\"$URL\" .venv/bin/python -m pytest -q --junitxml=docs/evidence/raw/pytest-544.xml",
+    "raw": "docs/evidence/raw/pytest-544.xml",
+    "sha256": "feb6286b9b9d1821e848c8746a31d5b46ea4b9ca3eecb31c0a7ccbcf3cefd5e2"
+  },
+  "lint": {
+    "tool": "ruff check",
+    "scope": "src benchmark demo tests scripts",
+    "status": "pass"
+  },
+  "benchmarks": [
+    {
+      "id": "calibration-96",
+      "mode": "calibration",
+      "model": "FakeModel",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "planned": 96,
+      "completed": 96,
+      "failed": 0,
+      "success_rate": 1.0,
+      "mean_score": 1.0,
+      "caveat": "只证明聚合与执行管线，不证明模型质量；不得与 live 结果同表比较",
+      "raw": "docs/evidence/raw/bench-calibration-96.json",
+      "sha256": "850f5e67ade175d5ada8514f19c32c09c0cbd019d1630c0aa8b1e3697a0c91f0"
+    },
+    {
+      "id": "live-32",
+      "mode": "live",
+      "run_commit": "4db15c9",
+      "run_date": "2026-12-03",
+      "dataset": "core-v2",
+      "planned": 96,
+      "executed": 32,
+      "completed": 32,
+      "failed": 0,
+      "mean_score": 0.7135,
+      "tokens": 83787,
+      "cost_usd": 0.1650,
+      "repeat": 1,
+      "configs": [
+        {"model": "deepseek-v4.1-flash", "harness": "h1-basic-v1", "runs": 8, "mean_score": 0.4479, "tokens": 14548, "cost_usd": 0.00421},
+        {"model": "deepseek-v4.1-flash", "harness": "h2-enhanced-v1", "runs": 8, "mean_score": 1.0, "tokens": 9900, "cost_usd": 0.002917},
+        {"model": "claude-sonnet-5", "harness": "h1-basic-v1", "runs": 8, "mean_score": 0.4062, "tokens": 45875, "cost_usd": 0.11215},
+        {"model": "claude-sonnet-5", "harness": "h2-enhanced-v1", "runs": 8, "mean_score": 1.0, "tokens": 13464, "cost_usd": 0.04572}
+      ],
+      "caveat": "每格 1 次，不足以排名；H2 已触顶，8 个 case 无区分度；历史运行，代码与当前提交不同",
+      "raw": "docs/evidence/raw/matrix-live-32.json",
+      "sha256": "f4eeba9aa76cf0d6843ff462b3633c29f1934209b16a0ee33bce3c15d98fbdb0"
+    }
+  ],
+  "demo": {
+    "run_date": "2026-12-04",
+    "duration_s": 9,
+    "shots": [
+      {"shot": "normal", "events": 8, "model_calls": 3, "tool_calls": 2, "artifact_matches": true, "state_hash": "361a3e94412a686a8ab65aa14794a1151a8bb4838f63f80e53cbed1c613ae7e1"},
+      {"shot": "recovery", "crashed_after_events": 4, "reaped_attempts": 1, "final_events": 8, "seqs_gap_free": true, "state_hash_matches_reference": true},
+      {"shot": "cross-tenant", "owner_read": true, "intruder_denied": 2, "unknown_uri_denied": true},
+      {"shot": "duplicate-effect", "responses_equal": true, "attempt_count": 1},
+      {"shot": "approval-gate", "worker_exit": 3, "report_tool_calls": 1, "artifact_created": false}
+    ],
+    "raw": "docs/evidence/raw/demo-five-shots.json",
+    "sha256": "ac79b081f73d9b4644ee19bee191bcd92c3b8b7f8216d15f162442b0132ca73d"
+  },
+  "demo_external_kill": {
+    "signal": "SIGKILL",
+    "killed_returncode": -9,
+    "events_at_kill": 4,
+    "reaped_attempts": 1,
+    "final_events": 8,
+    "seqs_gap_free": true,
+    "state_hash_matches_reference": true,
+    "normalized_hash": "70860dff7483cf39676565c7eaf39d242442dc8ffcd2fe08118faab0baefb9c2",
+    "duration_s": 9,
+    "raw": "docs/evidence/raw/demo-external-kill.json",
+    "sha256": "5afdd7c5f24676eb095d92ce9876e710d85000d815d3951f6919778d6b4f7c0f"
+  },
+  "load": {
+    "run_id": "e5ef4212",
+    "run_date": "2026-12-03",
+    "workers": 2,
+    "concurrency_per_worker": 2,
+    "tasks": 40,
+    "wall_seconds": 0.566,
+    "throughput_per_second": 70.654,
+    "latency_ms": {"p50": 182.8, "p95": 279.6, "max": 289.45},
+    "attempts_per_task_max": 1,
+    "raw": "docs/load-two-workers.json",
+    "sha256": "c32417c7d2a33865b5f14ccf90cf7269d3a06120d684e0cab1c5fa053f2dbeda"
+  },
+  "claims": [
+    {
+      "claim": "544 项测试全过，0 失败，1 项因内存队列无行锁而预期跳过。",
+      "evidence": "docs/evidence/raw/pytest-544.xml",
+      "reproduce": "见 docs/evidence-publishing.md 第四节"
+    },
+    {
+      "claim": "worker 被 SIGKILL 后，任务从第 5 条事件接着写，序号无空洞，最终状态哈希与参考一致。",
+      "evidence": "docs/evidence/raw/demo-external-kill.json",
+      "reproduce": "PYTHONPATH=src:. AEGISLOOP_DATABASE_URL=\"$URL\" .venv/bin/python -m demo.external_kill"
+    },
+    {
+      "claim": "同一幂等键重复投递只产生一次尝试，两次响应逐字节相同。",
+      "evidence": "docs/evidence/raw/demo-five-shots.json",
+      "reproduce": "PYTHONPATH=src:. AEGISLOOP_DATABASE_URL=\"$URL\" .venv/bin/python -m demo.run_demo"
+    },
+    {
+      "claim": "跨租户读产物被拒两次；未知 URI 同样被拒。",
+      "evidence": "docs/evidence/raw/demo-five-shots.json",
+      "reproduce": "同上（demo 第 3 镜）"
+    },
+    {
+      "claim": "双 worker、每 worker 2 并发下，40 个任务 0.566 秒跑完，70.65 任务/秒，p50 182.8ms，p95 279.6ms。",
+      "evidence": "docs/load-two-workers.json",
+      "reproduce": "PYTHONPATH=src:. AEGISLOOP_DATABASE_URL=\"$URL\" .venv/bin/python scripts/load_two_workers.py"
+    },
+    {
+      "claim": "真实模型 32 组全部完成，均值 0.7135；H2 两模型均为 1.0，H1 为 0.4479 / 0.4062；总成本 0.165 美元。",
+      "evidence": "docs/evidence/raw/matrix-live-32.json",
+      "reproduce": "make benchmark-agent（需 LLM_API_KEY，先读该 JSON 的 note）"
+    }
+  ]
+}
