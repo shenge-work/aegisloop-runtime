@@ -23,12 +23,23 @@ PATTERNS = {
 
 
 # Local development placeholders and OS-wide directories are not secrets.
+# The credential/DNS entries below are the exact literals used by the redaction
+# tests and by docs/evidence/O-003.md as *fixtures*: they are deliberately
+# fake, appear in the tests that prove redaction works, and are matched by
+# substring only (a real key differs, so it is still reported).
 ALLOWED_SAMPLES = (
     "aegisloop" + ":" + "aegisloop@",
     "/Users" + "/Shared/",
     "@users.noreply" + ".github.com",
     # Fixed throwaway password of the CI service container, not a real credential.
     "postgres" + ":" + "postgres@",
+    # Redaction fixtures (see tests/unit/test_*_redaction.py).
+    "sk-" + "abcdefgh12345678",
+    "ghp_" + "abcdefghijklmnopqrstuvwxyz0123456789",
+    "ghp_" + "abcdefghijklmnopqrstuvwxyz123456",
+    "AKIA" + "ABCDEFGHIJKLMNOP",
+    "-----BEGIN RSA " + "PRIVATE KEY-----",
+    "postgres" + ":" + "secretp@",
 )
 
 
