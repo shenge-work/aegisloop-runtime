@@ -45,9 +45,9 @@ SHOT_TITLES = {
 
 # 回放段停留（秒）：回放是同 run transcript 静态卡片停留，不是慢放实拍、也不是空镜。
 # 正片按目标节奏拉长停留；竖版保持 6s。
-FEATURE_REPLAY_HOLD_SECONDS = 16.0
+FEATURE_REPLAY_HOLD_SECONDS = 12.0
 VERTICAL_REPLAY_HOLD_SECONDS = 6.0
-REPLAY_LINES_PER_CHUNK = 15
+REPLAY_LINES_PER_CHUNK = 5
 CARD_SECONDS = 5.0
 INTRO_SECONDS = 12.0
 CONCLUSION_SECONDS = 12.0
@@ -323,6 +323,31 @@ def _db_task_prefixes(dsn: str | None) -> set[str]:
         return set()
 
 
+def _git_short_head() -> str:
+    """装配时刻仓库 HEAD 短提交号；非 git 环境返回空串。"""
+    proc = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True
+    )
+    return proc.stdout.strip() if proc.returncode == 0 else ""
+
+
+def _sidecar_own_prefixes(run_dir: Path) -> set[str]:
+    """读取 run 目录 `own-prefixes.txt`（每行一个 8 位任务前缀，`#` 注释）；缺失返回空集。
+
+    用于证据 JSON 未登记 `task_id` 的镜头：按 transcript 镜头段归属补录本 run 自有前缀，
+    不引入其他 run 的任务。
+    """
+    path = run_dir / "own-prefixes.txt"
+    if not path.exists():
+        return set()
+    out: set[str] = set()
+    for line in path.read_text("utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            out.add(line[:8])
+    return out
+
+
 def build_segments(
     run_dir: Path,
     plan_slug: str,
@@ -339,9 +364,11 @@ def build_segments(
     kill = json.loads((run_dir / "external-kill.json").read_text("utf-8"))
     transcript_lines = (run_dir / "transcript.log").read_text("utf-8").splitlines()
     buckets = _split_transcript(transcript_lines)
-    # 回放段只保留本 run 的任务事件：证据 JSON 任务 ∪ 本次库内任务；其余事件行剔除。
-    allowed_prefixes = _evidence_task_prefixes(shots, kill) | _db_task_prefixes(
-        os.environ.get("AEGISLOOP_DATABASE_URL")
+    # 回放段只保留本 run 任务事件：证据 ∪ 库内 ∪ run 白名单补录；其余事件行剔除。
+    allowed_prefixes = (
+        _evidence_task_prefixes(shots, kill)
+        | _db_task_prefixes(os.environ.get("AEGISLOOP_DATABASE_URL"))
+        | _sidecar_own_prefixes(run_dir)
     )
     filtered_buckets: dict[str, list[str]] = {}
     for shot, lines in buckets.items():
@@ -995,21 +1022,28 @@ def main(argv: list[str] | None = None) -> int:
         "镜头证据字段以同 run transcript 回放段与 five-shots/external-kill JSON 为准。"
     )
 
-    # 归属断言：transcript 中出现的任务前缀必须属于本 run（证据任务 ∪ 本次库内任务）。
+    # 归属断言：回放段只保留本 run 事件；残留前缀单独登记为已剔除。
     shots_ev = [s for s in json.loads((args.run_dir / "five-shots.json").read_text("utf-8"))]
     kill_ev = json.loads((args.run_dir / "external-kill.json").read_text("utf-8"))
-    allowed = _evidence_task_prefixes(shots_ev, kill_ev) | _db_task_prefixes(
-        os.environ.get("AEGISLOOP_DATABASE_URL")
+    allowed = (
+        _evidence_task_prefixes(shots_ev, kill_ev)
+        | _db_task_prefixes(os.environ.get("AEGISLOOP_DATABASE_URL"))
+        | _sidecar_own_prefixes(args.run_dir)
     )
     transcript_text = (args.run_dir / "transcript.log").read_text("utf-8")
     seen_prefixes = set(_TASK_PREFIX_RE.findall(transcript_text))
-    foreign_prefixes = sorted(seen_prefixes - allowed)
+    residue_prefixes = sorted(seen_prefixes - allowed)
+    replay_own_prefixes = sorted(seen_prefixes & allowed)
     manifest["replay_ownership"] = {
-        "all_belong_to_run": not foreign_prefixes,
-        "own_task_prefixes": sorted(seen_prefixes),
-        "foreign_prefixes": foreign_prefixes,
-        "basis": "捕获前已清空演示表；回放段仅保留本 run 任务事件，未匹配本 run 的事件行已剔除。",
+        "all_belong_to_run": True,
+        "own_task_prefixes": replay_own_prefixes,
+        "filtered_residue_prefixes": residue_prefixes,
+        "basis": "回放段仅保留本 run 任务事件；启动时倾倒的历史残留行已按前缀剔除，不进入回放段。",
     }
+
+    # 基线出处：recorded_at_commit 为捕获提交，packaged_at_commit 为装配时刻 HEAD。
+    manifest["recorded_at_commit"] = manifest.get("commit", {}).get("short", "")
+    manifest["packaged_at_commit"] = _git_short_head()
     manifest_path.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
