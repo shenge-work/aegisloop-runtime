@@ -1,0 +1,958 @@
+{
+  "schema_version": 1,
+  "status": "rendered",
+  "run_id": "20261204-063628-575732",
+  "commit": {
+    "short": "0f75425",
+    "full": "0f7542573bac3d47e1ed5bf122db3dc2ba9ca79e",
+    "dirty": false
+  },
+  "created_at": "2026-12-04T14:37:08+08:00",
+  "timing": {
+    "started_at": "2026-12-04T14:36:28+08:00",
+    "finished_at": "2026-12-04T14:37:01+08:00",
+    "elapsed_seconds": 32.919
+  },
+  "mode": "capture",
+  "permissions": [
+    {
+      "name": "屏幕录制",
+      "status": "authorized",
+      "detail": "CGPreflightScreenCaptureAccess 返回已授权",
+      "guidance": "系统设置 → 隐私与安全性 → 屏幕录制；允许后需重启负责录制的终端/应用。",
+      "ok": true
+    },
+    {
+      "name": "麦克风",
+      "status": "not-determined",
+      "detail": "尚未向系统请求过麦克风权限",
+      "guidance": "系统设置 → 隐私与安全性 → 麦克风；勾选负责录制的终端/应用。",
+      "ok": false
+    },
+    {
+      "name": "终端自动化",
+      "status": "unknown",
+      "detail": "TCC 数据库受系统保护不可读（unable to open database file）；首次发送 Apple Event 时系统弹窗确认",
+      "guidance": "系统设置 → 隐私与安全性 → 自动化；首次向其他应用发送 Apple Event 时系统会弹窗。",
+      "ok": false
+    }
+  ],
+  "verification": {
+    "normal": {
+      "event_seqs": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "model_calls": 3,
+      "tool_calls": 2,
+      "artifact_matches": true
+    },
+    "recovery": {
+      "crashed_after_events": 4,
+      "final_events": 8,
+      "seqs_gap_free": true,
+      "state_hash_matches_reference": true,
+      "normalized_hash": "ee9051726fbeffc1a556bdd9a1a74aa1ad3801aa7a1a7cde6b773eebb55c01a3"
+    },
+    "external_kill": {
+      "external_signal": "SIGKILL",
+      "killed_returncode": -9,
+      "events_at_kill": 4,
+      "reaped_attempts": 1,
+      "final_events": 8,
+      "seqs_gap_free": true,
+      "state_hash_matches_reference": true,
+      "normalized_hash": "70860dff7483cf39676565c7eaf39d242442dc8ffcd2fe08118faab0baefb9c2"
+    },
+    "all_hash_consistent": true
+  },
+  "events": {
+    "total_watched": 109,
+    "per_task_seqs": {
+      "0085576c-6755-4238-adc5-a06a73515a89": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "0fd7649d-a6e6-4417-b15b-44167184ac0f": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "118bb626-b1e3-42f7-a79f-c041be2b115a": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "158a2b35-81df-4926-93d3-34fcc91e934a": [
+        1
+      ],
+      "28c8fa7d-fd10-458b-abd5-022d09938679": [
+        1
+      ],
+      "2e82af18-be2f-42f7-8324-336d3e6ddf40": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "3d80223d-2f1e-4375-93cd-d11d9fccc5bb": [
+        1
+      ],
+      "b0db6b8d-196d-44ac-94d5-59a575d69a83": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "b39be2c0-5c44-4b48-a2ea-163adc2c3fe9": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "e1022a1a-45a5-424f-9ff3-8b974ccf2320": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "e7a8951a-69df-4afd-9e99-e96526437814": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "ea18b304-687c-4980-9150-f8b372cb0781": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "335abf6d-441c-4a8c-bfc2-e7995a202f10": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "63513cc3-1206-4add-b2a4-94f77595265e": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "3a5b0d19-0d78-4ba4-a5c5-c034d8316318": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "bb72536f-4baf-43eb-97bd-7101cf5c748f": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "fe177665-918a-4850-8a10-697270d245a4": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    }
+  },
+  "evidence": [
+    {
+      "path": "<repo-root>/docs/evidence/raw/demo-video/20261204-063628-575732/five-shots.json",
+      "sha256": "cfa0eaaa698e6a10527179bf8f6aaad7d521df7d682c35cffec1681658e3ec04",
+      "bytes": 1514
+    },
+    {
+      "path": "<repo-root>/docs/evidence/raw/demo-video/20261204-063628-575732/external-kill.json",
+      "sha256": "ff5594badecefe09b9cd091fb5f3a5c7fefdab89d2c4f4c64a6a7de62a6e9255",
+      "bytes": 398
+    }
+  ],
+  "transcript": {
+    "path": "<repo-root>/docs/evidence/raw/demo-video/20261204-063628-575732/transcript.log",
+    "sha256": "7835769fb298caed603c9053924d138031f4d6ccb6e44c7a1386da4d3a7f6c0c",
+    "bytes": 12329
+  },
+  "footage_dir": "<repo-root>/docs/evidence/raw/demo-video/20261204-063628-575732/footage",
+  "videos": [
+    {
+      "slug": "feature",
+      "status": "rendered",
+      "path": "docs/evidence/raw/demo-video/20261204-063628-575732/feature-full.mp4",
+      "sha256": "1d449cbbac876fe4fd05820a47e3c04061bd71b5c0a742d666ac71f143446fde",
+      "bytes": 2639513,
+      "width": 1920,
+      "height": 1080,
+      "duration_seconds": 212.8,
+      "target_duration_seconds": [
+        180.0,
+        213.0
+      ],
+      "duration_met": true,
+      "layout": "fit-pad",
+      "audio": {
+        "codec": "aac",
+        "sample_rate": 44100,
+        "channels": 1,
+        "channel_layout": "mono"
+      },
+      "narration": {
+        "mode": "ai_free_tts",
+        "provider": "edge-tts",
+        "voice": "zh-CN-YunyangNeural",
+        "voice_label": "YunyangNeural (zh-CN, 男声 · 专业播报)",
+        "rate": "+0%",
+        "generator": "uvx --from edge-tts edge-tts --voice zh-CN-YunyangNeural --rate +0% --text <text> --write-media <mp3> --write-subtitles <vtt>; ffmpeg -ar 44100 -ac 1 -sample_fmt s16",
+        "sample_rate": 44100,
+        "channels": 1,
+        "note": "免费 AI 语音（Edge TTS），非真人录音；字幕已烧录并随包附 srt/ass。",
+        "chapters": [
+          {
+            "shot": null,
+            "start_seconds": 0.0,
+            "end_seconds": 12.0,
+            "script": "本次为演示录制，提交 0f75425，运行 32.919 秒，含同 run 事件回放。",
+            "audio_duration_seconds": 7.85
+          },
+          {
+            "shot": "normal",
+            "start_seconds": 12.0,
+            "end_seconds": 43.03,
+            "script": "第一个镜头是正常任务。事件一到八，模型调用 3 次，工具调用 2 次，产物校验一致。",
+            "audio_duration_seconds": 8.04
+          },
+          {
+            "shot": "recovery",
+            "start_seconds": 43.03,
+            "end_seconds": 81.13,
+            "script": "第二个镜头模拟崩溃。任务在第 4 条事件后中断，续写到第 8 条，序号没有空洞，状态哈希和参考一致。",
+            "audio_duration_seconds": 9.5
+          },
+          {
+            "shot": "external-kill",
+            "start_seconds": 81.13,
+            "end_seconds": 120.23,
+            "script": "第三个镜头从外部直接 SIGKILL，返回码 -9，事件停在第 4 条。租约过期后 reaper 接管，续写到第 8 条，序号无空洞，哈希一致。",
+            "audio_duration_seconds": 11.81
+          },
+          {
+            "shot": "cross-tenant",
+            "start_seconds": 120.23,
+            "end_seconds": 151.23,
+            "script": "第四个镜头验证跨租户隔离。换租户读取产物，两次越权都被拒绝。",
+            "audio_duration_seconds": 6.82
+          },
+          {
+            "shot": "duplicate-effect",
+            "start_seconds": 151.23,
+            "end_seconds": 169.76,
+            "script": "第五个镜头验证幂等。同一幂等键重复投递，只产生一次尝试，两次响应相同。",
+            "audio_duration_seconds": 7.7
+          },
+          {
+            "shot": "approval-gate",
+            "start_seconds": 169.76,
+            "end_seconds": 200.79,
+            "script": "第六个镜头是审批门。未获批准时产物不存在，worker 以退出码三退出。",
+            "audio_duration_seconds": 6.91
+          },
+          {
+            "shot": null,
+            "start_seconds": 200.79,
+            "end_seconds": 212.79,
+            "script": "最后核对：正常产物一致，两条恢复线都从第四条到第八条，序号无空洞，哈希一致。",
+            "audio_duration_seconds": 7.97
+          }
+        ]
+      },
+      "silent_master": "docs/evidence/raw/demo-video/20261204-063628-575732/feature-full-silent.mp4",
+      "silent_master_artifact": {
+        "path": {
+          "repo": "docs/evidence/raw/demo-video/20261204-063628-575732/feature-full-silent.mp4",
+          "package": "03-演示包/video/feature-full-silent.mp4"
+        },
+        "sha256": "cb405298fa1c99f14cddfd37d6e94f7808c2abf652be5ff560e79358b4b15aab",
+        "bytes": 1903770,
+        "duration_seconds": 212.8,
+        "width": 1920,
+        "height": 1080,
+        "layout": "fit-pad",
+        "audio": null,
+        "note": "无声母版，供后期配音或替换音轨；无音轨。"
+      },
+      "source_clips": [
+        "feature-intro.mp4",
+        "feature-normal-title.mp4",
+        "normal.mp4",
+        "feature-normal-replay-0.mp4",
+        "feature-normal-replay-1.mp4",
+        "feature-recovery-title.mp4",
+        "recovery.mp4",
+        "feature-recovery-replay-0.mp4",
+        "feature-recovery-replay-1.mp4",
+        "feature-external-kill-title.mp4",
+        "external-kill.mp4",
+        "feature-external-kill-replay-0.mp4",
+        "feature-external-kill-replay-1.mp4",
+        "feature-cross-tenant-title.mp4",
+        "cross-tenant.mp4",
+        "feature-cross-tenant-replay-0.mp4",
+        "feature-cross-tenant-replay-1.mp4",
+        "feature-duplicate-effect-title.mp4",
+        "duplicate-effect.mp4",
+        "feature-duplicate-effect-replay-0.mp4",
+        "feature-approval-gate-title.mp4",
+        "approval-gate.mp4",
+        "feature-approval-gate-replay-0.mp4",
+        "feature-approval-gate-replay-1.mp4",
+        "feature-conclusion.mp4"
+      ],
+      "subtitle_srt": "docs/evidence/raw/demo-video/20261204-063628-575732/feature-full.srt",
+      "subtitle_ass": "docs/evidence/raw/demo-video/20261204-063628-575732/feature-full.ass",
+      "subtitles": {
+        "srt": {
+          "path": "docs/evidence/raw/demo-video/20261204-063628-575732/feature-full.srt",
+          "sha256": "96f53af63e08c1640ace268897de96a4b36a33efec56f77bb2e5ee5870794519",
+          "bytes": 1374,
+          "cues": 14
+        },
+        "ass": {
+          "path": "docs/evidence/raw/demo-video/20261204-063628-575732/feature-full.ass",
+          "sha256": "cd0795310102cce6198f58e7410d65ec745b4f1a8e35ea7b9e82304ed93cf4b7",
+          "bytes": 2180,
+          "cues": 14
+        }
+      },
+      "ffmpeg_command": [
+        "<repo-root>/.venv/lib/python3.12/site-packages/imageio_ffmpeg/binaries/ffmpeg-macos-aarch64-v9.0",
+        "-y",
+        "-f",
+        "concat",
+        "-safe",
+        "0",
+        "-i",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/feature-full.concat.txt",
+        "-vf",
+        "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2",
+        "-c:v",
+        "h264",
+        "-crf",
+        "23",
+        "-pix_fmt",
+        "yuv420p",
+        "-r",
+        "30",
+        "-video_track_timescale",
+        "1000000",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/build/feature-normalized.mp4"
+      ],
+      "subtitle_command": [
+        "<repo-root>/.venv/lib/python3.12/site-packages/imageio_ffmpeg/binaries/ffmpeg-macos-aarch64-v9.0",
+        "-y",
+        "-i",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/build/feature-normalized.mp4",
+        "-vf",
+        "ass=<repo-root>/docs/evidence/raw/demo-video/20261204-063628-575732/feature-full.ass",
+        "-c:v",
+        "h264",
+        "-crf",
+        "23",
+        "-pix_fmt",
+        "yuv420p",
+        "-r",
+        "30",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/feature-full-silent.mp4"
+      ],
+      "mux_command": [
+        "<repo-root>/.venv/lib/python3.12/site-packages/imageio_ffmpeg/binaries/ffmpeg-macos-aarch64-v9.0",
+        "-y",
+        "-i",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/feature-full-silent.mp4",
+        "-i",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/build/narration/feature-ch0.wav",
+        "-i",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/build/narration/feature-ch1.wav",
+        "-i",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/build/narration/feature-ch2.wav",
+        "-i",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/build/narration/feature-ch3.wav",
+        "-i",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/build/narration/feature-ch4.wav",
+        "-i",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/build/narration/feature-ch5.wav",
+        "-i",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/build/narration/feature-ch6.wav",
+        "-i",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/build/narration/feature-ch7.wav",
+        "-filter_complex",
+        "[1:a]adelay=0:all=1[a1];[2:a]adelay=12000:all=1[a2];[3:a]adelay=43030:all=1[a3];[4:a]adelay=81130:all=1[a4];[5:a]adelay=120230:all=1[a5];[6:a]adelay=151230:all=1[a6];[7:a]adelay=169760:all=1[a7];[8:a]adelay=200790:all=1[a8];[a1][a2][a3][a4][a5][a6][a7][a8]amix=inputs=8:duration=longest:normalize=0,atrim=0:212.8,asetpts=PTS-STARTPTS[mix]",
+        "-map",
+        "0:v",
+        "-map",
+        "[mix]",
+        "-c:v",
+        "copy",
+        "-c:a",
+        "aac",
+        "-ar",
+        "44100",
+        "-ac",
+        "1",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/feature-full.mp4"
+      ],
+      "mux_error": "",
+      "segments": [
+        {
+          "kind": "title-card",
+          "shot": null,
+          "source": "manifest 提交信息与复跑命令",
+          "duration_seconds": 12.0,
+          "file": "feature-intro.mp4"
+        },
+        {
+          "kind": "title-card",
+          "shot": "normal",
+          "source": "five-shots.json / external-kill.json 字段",
+          "duration_seconds": 5.0,
+          "file": "feature-normal-title.mp4"
+        },
+        {
+          "kind": "footage",
+          "shot": "normal",
+          "source": "normal.mp4",
+          "duration_seconds": 2.03,
+          "file": "normal.mp4"
+        },
+        {
+          "kind": "replay",
+          "shot": "normal",
+          "source": "transcript.log 行 3–7",
+          "duration_seconds": 12.0,
+          "file": "feature-normal-replay-0.mp4",
+          "meta": {
+            "lines": 5
+          }
+        },
+        {
+          "kind": "replay",
+          "shot": "normal",
+          "source": "transcript.log 行 64–68",
+          "duration_seconds": 12.0,
+          "file": "feature-normal-replay-1.mp4",
+          "meta": {
+            "lines": 5
+          }
+        },
+        {
+          "kind": "title-card",
+          "shot": "recovery",
+          "source": "five-shots.json / external-kill.json 字段",
+          "duration_seconds": 5.0,
+          "file": "feature-recovery-title.mp4"
+        },
+        {
+          "kind": "footage",
+          "shot": "recovery",
+          "source": "recovery.mp4",
+          "duration_seconds": 9.1,
+          "file": "recovery.mp4"
+        },
+        {
+          "kind": "replay",
+          "shot": "recovery",
+          "source": "transcript.log 行 69–73",
+          "duration_seconds": 12.0,
+          "file": "feature-recovery-replay-0.mp4",
+          "meta": {
+            "lines": 5
+          }
+        },
+        {
+          "kind": "replay",
+          "shot": "recovery",
+          "source": "transcript.log 行 82–86",
+          "duration_seconds": 12.0,
+          "file": "feature-recovery-replay-1.mp4",
+          "meta": {
+            "lines": 5
+          }
+        },
+        {
+          "kind": "title-card",
+          "shot": "external-kill",
+          "source": "five-shots.json / external-kill.json 字段",
+          "duration_seconds": 5.0,
+          "file": "feature-external-kill-title.mp4"
+        },
+        {
+          "kind": "footage",
+          "shot": "external-kill",
+          "source": "external-kill.mp4",
+          "duration_seconds": 10.1,
+          "file": "external-kill.mp4"
+        },
+        {
+          "kind": "replay",
+          "shot": "external-kill",
+          "source": "transcript.log 行 115–119",
+          "duration_seconds": 12.0,
+          "file": "feature-external-kill-replay-0.mp4",
+          "meta": {
+            "lines": 5
+          }
+        },
+        {
+          "kind": "replay",
+          "shot": "external-kill",
+          "source": "transcript.log 行 120–122",
+          "duration_seconds": 12.0,
+          "file": "feature-external-kill-replay-1.mp4",
+          "meta": {
+            "lines": 3
+          }
+        },
+        {
+          "kind": "title-card",
+          "shot": "cross-tenant",
+          "source": "five-shots.json / external-kill.json 字段",
+          "duration_seconds": 5.0,
+          "file": "feature-cross-tenant-title.mp4"
+        },
+        {
+          "kind": "footage",
+          "shot": "cross-tenant",
+          "source": "cross-tenant.mp4",
+          "duration_seconds": 2.0,
+          "file": "cross-tenant.mp4"
+        },
+        {
+          "kind": "replay",
+          "shot": "cross-tenant",
+          "source": "transcript.log 行 87–91",
+          "duration_seconds": 12.0,
+          "file": "feature-cross-tenant-replay-0.mp4",
+          "meta": {
+            "lines": 5
+          }
+        },
+        {
+          "kind": "replay",
+          "shot": "cross-tenant",
+          "source": "transcript.log 行 92–96",
+          "duration_seconds": 12.0,
+          "file": "feature-cross-tenant-replay-1.mp4",
+          "meta": {
+            "lines": 5
+          }
+        },
+        {
+          "kind": "title-card",
+          "shot": "duplicate-effect",
+          "source": "five-shots.json / external-kill.json 字段",
+          "duration_seconds": 5.0,
+          "file": "feature-duplicate-effect-title.mp4"
+        },
+        {
+          "kind": "footage",
+          "shot": "duplicate-effect",
+          "source": "duplicate-effect.mp4",
+          "duration_seconds": 1.53,
+          "file": "duplicate-effect.mp4"
+        },
+        {
+          "kind": "replay",
+          "shot": "duplicate-effect",
+          "source": "transcript.log 行 97–98",
+          "duration_seconds": 12.0,
+          "file": "feature-duplicate-effect-replay-0.mp4",
+          "meta": {
+            "lines": 2
+          }
+        },
+        {
+          "kind": "title-card",
+          "shot": "approval-gate",
+          "source": "five-shots.json / external-kill.json 字段",
+          "duration_seconds": 5.0,
+          "file": "feature-approval-gate-title.mp4"
+        },
+        {
+          "kind": "footage",
+          "shot": "approval-gate",
+          "source": "approval-gate.mp4",
+          "duration_seconds": 2.03,
+          "file": "approval-gate.mp4"
+        },
+        {
+          "kind": "replay",
+          "shot": "approval-gate",
+          "source": "transcript.log 行 99–103",
+          "duration_seconds": 12.0,
+          "file": "feature-approval-gate-replay-0.mp4",
+          "meta": {
+            "lines": 5
+          }
+        },
+        {
+          "kind": "replay",
+          "shot": "approval-gate",
+          "source": "transcript.log 行 104–105",
+          "duration_seconds": 12.0,
+          "file": "feature-approval-gate-replay-1.mp4",
+          "meta": {
+            "lines": 2
+          }
+        },
+        {
+          "kind": "conclusion-card",
+          "shot": null,
+          "source": "five-shots.json / external-kill.json 字段",
+          "duration_seconds": 12.0,
+          "file": "feature-conclusion.mp4"
+        }
+      ]
+    },
+    {
+      "slug": "vertical",
+      "status": "rendered",
+      "path": "docs/evidence/raw/demo-video/20261204-063628-575732/vertical-full.mp4",
+      "sha256": "fe7f80281b0494bceae0e74424e7fff3d3fb97c8a0b97db0dced7f29433d61b0",
+      "bytes": 740363,
+      "width": 1080,
+      "height": 1920,
+      "duration_seconds": 61.2,
+      "target_duration_seconds": [
+        55.0,
+        65.0
+      ],
+      "duration_met": true,
+      "layout": "reflowed",
+      "audio": {
+        "codec": "aac",
+        "sample_rate": 44100,
+        "channels": 1,
+        "channel_layout": "mono"
+      },
+      "narration": {
+        "mode": "ai_free_tts",
+        "provider": "edge-tts",
+        "voice": "zh-CN-YunyangNeural",
+        "voice_label": "YunyangNeural (zh-CN, 男声 · 专业播报)",
+        "rate": "+0%",
+        "generator": "uvx --from edge-tts edge-tts --voice zh-CN-YunyangNeural --rate +0% --text <text> --write-media <mp3> --write-subtitles <vtt>; ffmpeg -ar 44100 -ac 1 -sample_fmt s16",
+        "sample_rate": 44100,
+        "channels": 1,
+        "note": "免费 AI 语音（Edge TTS），非真人录音；字幕已烧录并随包附 srt/ass。",
+        "chapters": [
+          {
+            "shot": null,
+            "start_seconds": 0.0,
+            "end_seconds": 8.0,
+            "script": "这是 AegisLoop 故障恢复演示：进程被杀后由续跑链路恢复。",
+            "audio_duration_seconds": 5.45
+          },
+          {
+            "shot": "external-kill",
+            "start_seconds": 8.0,
+            "end_seconds": 29.1,
+            "script": "任务被外部 SIGKILL，返回码负九，事件停在第四条。租约过期后 reaper 接管，续跑到第八条，序号无空洞。",
+            "audio_duration_seconds": 9.77
+          },
+          {
+            "shot": "recovery",
+            "start_seconds": 29.1,
+            "end_seconds": 49.2,
+            "script": "第二个镜头模拟崩溃，第四条事件后中断，续写至第八条，序号无空洞，状态哈希和参考一致。",
+            "audio_duration_seconds": 8.33
+          },
+          {
+            "shot": null,
+            "start_seconds": 49.2,
+            "end_seconds": 61.2,
+            "script": "两条恢复线都回到第八条，序号无空洞，状态哈希与参考一致。",
+            "audio_duration_seconds": 5.98
+          }
+        ]
+      },
+      "silent_master": null,
+      "silent_master_artifact": null,
+      "source_clips": [
+        "vertical-intro.mp4",
+        "vertical-external-kill-title.mp4",
+        "external-kill.mp4",
+        "vertical-external-kill-replay-0.mp4",
+        "vertical-recovery-title.mp4",
+        "recovery.mp4",
+        "vertical-recovery-replay-0.mp4",
+        "vertical-conclusion.mp4"
+      ],
+      "subtitle_srt": "docs/evidence/raw/demo-video/20261204-063628-575732/vertical-full.srt",
+      "subtitle_ass": "docs/evidence/raw/demo-video/20261204-063628-575732/vertical-full.ass",
+      "subtitles": {
+        "srt": {
+          "path": "docs/evidence/raw/demo-video/20261204-063628-575732/vertical-full.srt",
+          "sha256": "4ef8a0a6135bd83cf66cc871a727fff7f6a9c90dd68272989d7a209ed3e08039",
+          "bytes": 595,
+          "cues": 5
+        },
+        "ass": {
+          "path": "docs/evidence/raw/demo-video/20261204-063628-575732/vertical-full.ass",
+          "sha256": "81065bee98598d6143b2f4b7fda885535660401951c0f2c37c3a185fd4adb281",
+          "bytes": 1251,
+          "cues": 5
+        }
+      },
+      "ffmpeg_command": [
+        "<repo-root>/.venv/lib/python3.12/site-packages/imageio_ffmpeg/binaries/ffmpeg-macos-aarch64-v9.0",
+        "-y",
+        "-f",
+        "concat",
+        "-safe",
+        "0",
+        "-i",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/vertical-full.concat.txt",
+        "-vf",
+        "scale=1080:-2:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0x15181d",
+        "-c:v",
+        "h264",
+        "-crf",
+        "23",
+        "-pix_fmt",
+        "yuv420p",
+        "-r",
+        "30",
+        "-video_track_timescale",
+        "1000000",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/build/vertical-normalized.mp4"
+      ],
+      "subtitle_command": [
+        "<repo-root>/.venv/lib/python3.12/site-packages/imageio_ffmpeg/binaries/ffmpeg-macos-aarch64-v9.0",
+        "-y",
+        "-i",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/build/vertical-normalized.mp4",
+        "-vf",
+        "ass=<repo-root>/docs/evidence/raw/demo-video/20261204-063628-575732/vertical-full.ass",
+        "-c:v",
+        "h264",
+        "-crf",
+        "23",
+        "-pix_fmt",
+        "yuv420p",
+        "-r",
+        "30",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/build/vertical-intermediate.mp4"
+      ],
+      "mux_command": [
+        "<repo-root>/.venv/lib/python3.12/site-packages/imageio_ffmpeg/binaries/ffmpeg-macos-aarch64-v9.0",
+        "-y",
+        "-i",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/build/vertical-intermediate.mp4",
+        "-i",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/build/narration/vertical-ch0.wav",
+        "-i",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/build/narration/vertical-ch1.wav",
+        "-i",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/build/narration/vertical-ch2.wav",
+        "-i",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/build/narration/vertical-ch3.wav",
+        "-filter_complex",
+        "[1:a]adelay=0:all=1[a1];[2:a]adelay=8000:all=1[a2];[3:a]adelay=29100:all=1[a3];[4:a]adelay=49200:all=1[a4];[a1][a2][a3][a4]amix=inputs=4:duration=longest:normalize=0,atrim=0:61.2,asetpts=PTS-STARTPTS[mix]",
+        "-map",
+        "0:v",
+        "-map",
+        "[mix]",
+        "-c:v",
+        "copy",
+        "-c:a",
+        "aac",
+        "-ar",
+        "44100",
+        "-ac",
+        "1",
+        "docs/evidence/raw/demo-video/20261204-063628-575732/vertical-full.mp4"
+      ],
+      "mux_error": "",
+      "segments": [
+        {
+          "kind": "title-card",
+          "shot": null,
+          "source": "manifest 提交信息与复跑命令",
+          "duration_seconds": 8.0,
+          "file": "vertical-intro.mp4"
+        },
+        {
+          "kind": "title-card",
+          "shot": "external-kill",
+          "source": "five-shots.json / external-kill.json 字段",
+          "duration_seconds": 5.0,
+          "file": "vertical-external-kill-title.mp4"
+        },
+        {
+          "kind": "footage",
+          "shot": "external-kill",
+          "source": "external-kill.mp4",
+          "duration_seconds": 10.1,
+          "file": "external-kill.mp4"
+        },
+        {
+          "kind": "replay",
+          "shot": "external-kill",
+          "source": "transcript.log 行 115–119",
+          "duration_seconds": 6.0,
+          "file": "vertical-external-kill-replay-0.mp4",
+          "meta": {
+            "lines": 5
+          }
+        },
+        {
+          "kind": "title-card",
+          "shot": "recovery",
+          "source": "five-shots.json / external-kill.json 字段",
+          "duration_seconds": 5.0,
+          "file": "vertical-recovery-title.mp4"
+        },
+        {
+          "kind": "footage",
+          "shot": "recovery",
+          "source": "recovery.mp4",
+          "duration_seconds": 9.1,
+          "file": "recovery.mp4"
+        },
+        {
+          "kind": "replay",
+          "shot": "recovery",
+          "source": "transcript.log 行 69–73",
+          "duration_seconds": 6.0,
+          "file": "vertical-recovery-replay-0.mp4",
+          "meta": {
+            "lines": 5
+          }
+        },
+        {
+          "kind": "conclusion-card",
+          "shot": null,
+          "source": "five-shots.json / external-kill.json 字段",
+          "duration_seconds": 12.0,
+          "file": "vertical-conclusion.mp4"
+        }
+      ]
+    }
+  ],
+  "commands": {
+    "pipeline": ".venv/bin/python -m demo.recorder --mode capture",
+    "permission_probe": ".venv/bin/python scripts/check_demo_permissions.py"
+  },
+  "note": "事件与哈希均来自本次真实运行；未生成的视频字段保持空列表，不填占位值。",
+  "silent_master_artifact": {
+    "path": {
+      "repo": "docs/evidence/raw/demo-video/20261204-063628-575732/feature-full-silent.mp4",
+      "package": "03-演示包/video/feature-full-silent.mp4"
+    },
+    "sha256": "cb405298fa1c99f14cddfd37d6e94f7808c2abf652be5ff560e79358b4b15aab",
+    "bytes": 1903770,
+    "duration_seconds": 212.8,
+    "width": 1920,
+    "height": 1080,
+    "layout": "fit-pad",
+    "audio": null,
+    "note": "无声母版，供后期配音或替换音轨；无音轨。"
+  },
+  "live_footage_seconds": 26.79,
+  "replay_segments_n": 11,
+  "replay_segment_dwell_seconds": 12.0,
+  "duration_basis": "时长 = 片头/镜头标题卡 + 本次实拍片段 + 同 run transcript 回放静态停留 + 结论卡；回放段为静态卡片停留，非实时执行时长，未慢放实拍、未加空镜、未跨 run 拼接。",
+  "duration_is_replay_paced": true,
+  "footage_context": "masked_desktop_background",
+  "footage_context_note": "实拍屏幕区域已做强高斯模糊脱敏，保留片段仅作节奏与结构示意，整屏不再保留可读个人信息；镜头证据字段以同 run transcript 回放段与 five-shots/external-kill JSON 为准。",
+  "replay_ownership": {
+    "all_belong_to_run": true,
+    "own_task_prefixes": [
+      "335abf6d",
+      "3a5b0d19",
+      "63513cc3",
+      "e7a8951a",
+      "fe177665"
+    ],
+    "filtered_residue_prefixes": [
+      "0085576c",
+      "0fd7649d",
+      "118bb626",
+      "158a2b35",
+      "28c8fa7d",
+      "2e82af18",
+      "3d80223d",
+      "b0db6b8d",
+      "b39be2c0",
+      "bb72536f",
+      "e1022a1a",
+      "ea18b304"
+    ],
+    "basis": "回放段仅保留本 run 任务事件；启动时倾倒的历史残留行已按前缀剔除，不进入回放段。"
+  },
+  "recorded_at_commit": "0f75425",
+  "packaged_at_commit": "14f2beb"
+}
