@@ -16,6 +16,7 @@ import asyncio
 import json
 import os
 import re
+import socket
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -52,11 +53,21 @@ CARD_SECONDS = 5.0
 INTRO_SECONDS = 12.0
 CONCLUSION_SECONDS = 12.0
 
-# 临时合成旁白：macOS say 中文音色；交付前可一键替换真人录音。
-NARRATION_VOICE = "Tingting"
-NARRATION_VOICE_LABEL = "Tingting (zh_CN)"
-NARRATION_SAMPLE_RATE = 44100
-NARRATION_CHANNELS = 1
+# 免费 AI 语音：微软 Edge 在线 TTS（edge-tts，无 key）；不录真人音轨。
+TTS_PROVIDER = "edge-tts"
+TTS_VOICE = "zh-CN-YunyangNeural"
+TTS_VOICE_LABEL = "YunyangNeural (zh-CN, 男声 · 专业播报)"
+TTS_RATE = "+0%"
+TTS_SAMPLE_RATE = 44100
+TTS_CHANNELS = 1
+TTS_CMD = ["uvx", "--from", "edge-tts", "edge-tts"]
+# edge-tts 走代理：优先环境变量 AEGISLOOP_TTS_PROXY；未设置时探测本地 7897。
+TTS_PROXY_ENV = "AEGISLOOP_TTS_PROXY"
+TTS_LOCAL_PROXY = "http://127.0.0.1:7897"
+# 字幕单行字数上限（汉字 / 可见字符）；每条 cue 最短停留。
+SUBTITLE_MAX_CHARS_PER_LINE = 22
+SUBTITLE_MIN_DWELL_SECONDS = 1.2
+SUBTITLE_ALIGNMENT_TOLERANCE = 0.2
 # 竖屏回放文本主动换行宽度（Menlo 等宽，字符数），长行不再被右侧切掉。
 VERTICAL_WRAP_CHARS = 64
 # 无声母版在面试交付包内的相对路径。
@@ -78,6 +89,18 @@ class Segment:
 
 def _run(cmd: list[str]) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, capture_output=True, text=True, check=False)
+
+
+def _tts_proxy() -> str | None:
+    """edge-tts 代理：环境变量优先；未设置时探测本地 7897，不通则直连。"""
+    proxy = os.environ.get(TTS_PROXY_ENV, "").strip()
+    if proxy:
+        return proxy
+    try:
+        with socket.create_connection(("127.0.0.1", 7897), timeout=0.5):
+            return TTS_LOCAL_PROXY
+    except OSError:
+        return None
 
 
 def _write_text(path: Path, text: str) -> Path:
@@ -560,22 +583,88 @@ def _srt_timestamp(seconds: float) -> str:
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
-def write_srt(segments: list[Segment], path: Path) -> Path:
-    entries: list[tuple[float, float, str]] = []
-    cursor = 0.0
-    for seg in segments:
-        if seg.caption:
-            entries.append((cursor, cursor + seg.duration_seconds, seg.caption))
-        cursor += seg.duration_seconds
+def write_srt_cues(cues: list[dict[str, Any]], path: Path) -> Path:
+    """按全局时间轴写 SRT；cue 内多行用空行内换行。"""
     blocks = []
-    for index, (start, end, text) in enumerate(entries, start=1):
-        blocks.append(f"{index}\n{_srt_timestamp(start)} --> {_srt_timestamp(end)}\n{text}\n")
+    for index, cue in enumerate(cues, start=1):
+        text = "\n".join(cue["lines"])
+        blocks.append(
+            f"{index}\n{_srt_timestamp(cue['start'])} --> {_srt_timestamp(cue['end'])}\n{text}\n"
+        )
     path.write_text("\n".join(blocks), encoding="utf-8")
     return path
 
 
-def _chapter_script(shot: str | None, manifest: dict[str, Any], kind: str) -> str:
-    """旁白稿：只陈述本次证据字段，不引入未跑过的数字；合成音轨，不是真人录音。"""
+def _ass_time(seconds: float) -> str:
+    centis = int(round(seconds * 100))
+    hours, rem = divmod(centis, 36_0000)
+    minutes, rem = divmod(rem, 6_000)
+    secs, centi = divmod(rem, 100)
+    return f"{hours}:{minutes:02d}:{secs:02d}.{centi:02d}"
+
+
+def write_ass_cues(
+    cues: list[dict[str, Any]], path: Path, size: tuple[int, int], slug: str
+) -> Path:
+    """写 ASS 字幕：底部安全区、最多两行、深色描边，避免遮挡终端关键数字。"""
+    width, height = size
+    font_size = 36 if slug == "vertical" else 38
+    margin_v = 150 if slug == "vertical" else 96
+    header = [
+        "[Script Info]",
+        "ScriptType: v4.00+",
+        f"PlayResX: {width}",
+        f"PlayResY: {height}",
+        "WrapStyle: 2",
+        "ScaledBorderAndShadow: yes",
+        "",
+        "[V4+ Styles]",
+        (
+            "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, "
+            "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, "
+            "ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, "
+            "MarginL, MarginR, MarginV, Encoding"
+        ),
+        (
+            f"Style: Default,STHeiti Medium,{font_size},&H00FFFFFF,&H000000FF,"
+            f"&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,2,0,2,60,60,{margin_v},1"
+        ),
+        "",
+        "[Events]",
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+    ]
+    events = []
+    for cue in cues:
+        text = r"\N".join(cue["lines"])
+        events.append(
+            f"Dialogue: 0,{_ass_time(cue['start'])},{_ass_time(cue['end'])},Default,,0,0,0,,{text}"
+        )
+    path.write_text("\n".join(header + events) + "\n", encoding="utf-8")
+    return path
+
+
+def _vertical_script(shot: str | None, manifest: dict[str, Any], kind: str) -> str:
+    """竖版 60s 精简稿：只讲 kill → 续跑 → 哈希一致一条线。"""
+    if shot is None and kind == "conclusion-card":
+        return "两条恢复线都回到第八条，序号无空洞，状态哈希与参考一致。"
+    if shot is None:
+        return "这是 AegisLoop 故障恢复演示：进程被杀后由续跑链路恢复。"
+    if shot == "external-kill":
+        return (
+            "任务被外部 SIGKILL，返回码负九，事件停在第四条。"
+            "租约过期后 reaper 接管，续跑到第八条，序号无空洞。"
+        )
+    if shot == "recovery":
+        return (
+            "第二个镜头模拟崩溃，第四条事件后中断，续写至第八条，序号无空洞，状态哈希和参考一致。"
+        )
+    return ""
+
+
+def _chapter_script(shot: str | None, manifest: dict[str, Any], kind: str, slug: str) -> str:
+    """旁白稿：只陈述本次证据字段，不引入未跑过的数字；AI 合成音轨，不是真人录音。"""
+    if slug == "vertical":
+        return _vertical_script(shot, manifest, kind)
     v = manifest["verification"]
     if shot is None and kind == "conclusion-card":
         return "最后核对：正常产物一致，两条恢复线都从第四条到第八条，序号无空洞，哈希一致。"
@@ -612,7 +701,9 @@ def _chapter_script(shot: str | None, manifest: dict[str, Any], kind: str) -> st
     return ""
 
 
-def _build_chapters(segments: list[Segment], manifest: dict[str, Any]) -> list[dict[str, Any]]:
+def _build_chapters(
+    segments: list[Segment], manifest: dict[str, Any], slug: str
+) -> list[dict[str, Any]]:
     """按镜头分组切出旁白时间区间；与画面段落一一对应。"""
     chapters: list[dict[str, Any]] = []
     cursor = 0.0
@@ -633,46 +724,163 @@ def _build_chapters(segments: list[Segment], manifest: dict[str, Any]) -> list[d
     if current is not None:
         chapters.append(current)
     for ch in chapters:
-        ch["script"] = _chapter_script(ch["shot"], manifest, ch["kind"])
+        ch["script"] = _chapter_script(ch["shot"], manifest, ch["kind"], slug)
     return chapters
 
 
-def _synthesize(ffmpeg: str, build_dir: Path, index: int, text: str) -> dict[str, Any]:
-    """say 生成临时中文旁白，转 44.1kHz 单声道 wav；返回时长与文件。"""
+_VTT_TIME_RE = re.compile(r"(\d+):(\d+):([\d,.]+)\s*-->\s*(\d+):(\d+):([\d,.]+)")
+
+
+def _parse_vtt(path: Path) -> list[dict[str, Any]]:
+    """解析 edge-tts ``--write-subtitles`` 输出，返回音频本地时间轴 cue 列表。"""
+    if not path.exists():
+        return []
+    cues: list[dict[str, Any]] = []
+    for block in re.split(r"\n\s*\n", path.read_text("utf-8")):
+        match = _VTT_TIME_RE.search(block)
+        if not match:
+            continue
+        g = match.groups()
+        start = int(g[0]) * 3600 + int(g[1]) * 60 + float(g[2].replace(",", "."))
+        end = int(g[3]) * 3600 + int(g[4]) * 60 + float(g[5].replace(",", "."))
+        text_lines = [
+            ln.strip()
+            for ln in block.splitlines()
+            if ln.strip() and not _VTT_TIME_RE.search(ln) and not ln.strip().isdigit()
+        ]
+        text = " ".join(text_lines)
+        if text:
+            cues.append({"start": round(start, 3), "end": round(end, 3), "text": text})
+    return cues
+
+
+def _tts_synthesize(
+    ffmpeg: str, build_dir: Path, slug: str, index: int, text: str
+) -> dict[str, Any]:
+    """edge-tts 合成旁白 mp3 + WordBoundary 字幕 vtt，再转 44.1kHz 单声道 wav。"""
     narration_dir = build_dir / "narration"
     narration_dir.mkdir(parents=True, exist_ok=True)
-    aiff = narration_dir / f"ch{index}.aiff"
-    wav = narration_dir / f"ch{index}.wav"
-    say = subprocess.run(
-        ["say", "-v", NARRATION_VOICE, "-o", str(aiff), text],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if say.returncode != 0:
-        raise RuntimeError(f"say 合成旁白失败: {say.stderr[-300:]}")
+    mp3 = narration_dir / f"{slug}-ch{index}.mp3"
+    vtt = narration_dir / f"{slug}-ch{index}.vtt"
+    wav = narration_dir / f"{slug}-ch{index}.wav"
+    cmd = [
+        *TTS_CMD,
+        "--voice",
+        TTS_VOICE,
+        "--rate",
+        TTS_RATE,
+        "--text",
+        text,
+        "--write-media",
+        str(mp3),
+        "--write-subtitles",
+        str(vtt),
+    ]
+    proxy = _tts_proxy()
+    if proxy:
+        cmd += ["--proxy", proxy]
+    proc = _run(cmd)
+    if proc.returncode != 0:
+        # edge-tts 偶发网络抖动，重试一次；仍失败才抛错。
+        proc = _run(cmd)
+    if proc.returncode != 0:
+        raise RuntimeError(f"edge-tts 合成旁白失败: {proc.stderr[-300:]}")
     convert = [
         ffmpeg,
         "-y",
         "-i",
-        str(aiff),
+        str(mp3),
         "-ar",
-        str(NARRATION_SAMPLE_RATE),
+        str(TTS_SAMPLE_RATE),
         "-ac",
-        str(NARRATION_CHANNELS),
+        str(TTS_CHANNELS),
         "-sample_fmt",
         "s16",
         str(wav),
     ]
-    proc = _run(convert)
-    if proc.returncode != 0:
-        raise RuntimeError(f"旁白转码失败: {proc.stderr[-300:]}")
+    cproc = _run(convert)
+    if cproc.returncode != 0:
+        raise RuntimeError(f"旁白转码失败: {cproc.stderr[-300:]}")
     probed = probe_media(ffmpeg, wav)
     return {
+        "mp3": mp3,
         "wav": wav,
+        "vtt": vtt,
         "duration_seconds": probed.get("duration_seconds"),
         "text": text,
+        "cues_local": _parse_vtt(vtt),
+        "command": cmd,
     }
+
+
+def _split_lines(text: str, width: int) -> list[str]:
+    """按字数上限折行：ASCII 词整体移动不拆断，中文逐字填充；最多两行。"""
+    tokens = re.findall(r"[A-Za-z0-9_.-]+|\s+|.", text)
+    lines: list[str] = []
+    current = ""
+    for token in tokens:
+        if token.isspace():
+            continue
+        if len(current) + len(token) <= width:
+            current += token
+        else:
+            if current:
+                lines.append(current)
+            current = token if len(token) <= width else token[:width]
+    if current:
+        lines.append(current)
+    if len(lines) > 2:
+        merged = "".join(lines[:-1])
+        head, tail = merged[:width], merged[width:]
+        lines = [head, tail + lines[-1]]
+    return lines
+
+
+def _build_cues(
+    chapters: list[dict[str, Any]], synths: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """把各段本地字幕轴换算到全局时间轴，合并过短 cue，折行并做断言。"""
+    cues: list[dict[str, Any]] = []
+    for chapter, synth in zip(chapters, synths, strict=False):
+        win_start = chapter["start"]
+        local = synth["cues_local"]
+        if not local:
+            local = [
+                {
+                    "start": 0.0,
+                    "end": float(synth["duration_seconds"] or 0.0),
+                    "text": chapter["script"],
+                }
+            ]
+        merged: list[dict[str, Any]] = []
+        for cue in local:
+            dwell = cue["end"] - cue["start"]
+            if merged and dwell < SUBTITLE_MIN_DWELL_SECONDS:
+                prev = merged[-1]
+                prev["end"] = cue["end"]
+                prev["text"] += cue["text"]
+            else:
+                merged.append(dict(cue))
+        for cue in merged:
+            g_start = round(win_start + cue["start"], 3)
+            g_end = round(win_start + cue["end"], 3)
+            lines = _split_lines(cue["text"], SUBTITLE_MAX_CHARS_PER_LINE)
+            cues.append(
+                {
+                    "start": g_start,
+                    "end": g_end,
+                    "lines": lines,
+                    "shot": chapter["shot"],
+                }
+            )
+    for cue in cues:
+        dwell = cue["end"] - cue["start"]
+        if dwell < SUBTITLE_MIN_DWELL_SECONDS - 1e-6:
+            raise AssertionError(f"字幕 cue 停留不足 {SUBTITLE_MIN_DWELL_SECONDS}s: {cue}")
+        for line in cue["lines"]:
+            if len(line) > SUBTITLE_MAX_CHARS_PER_LINE:
+                raise AssertionError(f"字幕单行超 {SUBTITLE_MAX_CHARS_PER_LINE} 字: {line}")
+    return cues
 
 
 _NARRATION_SOURCE = {
@@ -690,25 +898,29 @@ def _write_narration_md(
     run_dir: Path,
     manifest: dict[str, Any],
     chapters: list[dict[str, Any]],
-    synths: list[tuple[dict[str, Any], dict[str, Any]]],
+    synth_pairs: list[tuple[dict[str, Any], dict[str, Any]]],
+    slug: str,
 ) -> Path:
-    synth_by_index = {id(ch): synth for ch, synth in synths}
+    if slug == "vertical":
+        path = run_dir / "narration-vertical.md"
+        title = "竖版 AI 语音旁白稿"
+    else:
+        path = run_dir / "narration.md"
+        title = "正片 AI 语音旁白稿"
     lines = [
-        "# 临时合成旁白稿（narration=synthetic）",
+        f"# {title}（mode=ai_free_tts）",
         "",
         f"- run_id：`{manifest['run_id']}`",
-        f"- 音色：{NARRATION_VOICE_LABEL}（macOS `say -v {NARRATION_VOICE}`）",
-        f"- 采样率：{NARRATION_SAMPLE_RATE} Hz，声道：{NARRATION_CHANNELS}（单声道）",
-        "- 性质：**合成临时旁白，不是真人录音**；可由无声母版 "
-        "`feature-full-silent.mp4` 一键替换真人音轨。",
+        f"- 提供方：{TTS_PROVIDER}（微软 Edge 在线 TTS，免费无 key）",
+        f"- 音色：{TTS_VOICE_LABEL}（`{TTS_VOICE}`）",
+        f"- 语速：{TTS_RATE}；采样率：{TTS_SAMPLE_RATE} Hz，声道：{TTS_CHANNELS}（单声道）",
+        "- 性质：**免费 AI 语音合成，不是真人录音**；字幕已烧录并随包附 srt/ass。",
         "- 内容约束：旁白只陈述本次证据字段，未引入未跑过的数字。",
         "",
         "| # | 时间区间 | 镜头 | 旁白稿 | 证据来源 | 音频时长(s) |",
         "| --- | --- | --- | --- | --- | --- |",
     ]
-    for index, chapter in enumerate(chapters, start=1):
-        synth = synth_by_index.get(id(chapter))
-        audio_dur = synth["duration_seconds"] if synth else None
+    for index, (chapter, synth) in enumerate(synth_pairs, start=1):
         shot = chapter["shot"] or ("结论" if chapter["kind"] == "conclusion-card" else "片头")
         if chapter["kind"] == "conclusion-card":
             source = "five-shots.json / external-kill.json"
@@ -716,9 +928,8 @@ def _write_narration_md(
             source = _NARRATION_SOURCE.get(chapter["shot"], "evidence JSON")
         lines.append(
             f"| {index} | {chapter['start']:.2f}–{chapter['end']:.2f} | {shot} | "
-            f"{chapter['script']} | {source} | {audio_dur} |"
+            f"{chapter['script']} | {source} | {synth['duration_seconds']} |"
         )
-    path = run_dir / "narration.md"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
 
@@ -752,9 +963,20 @@ def assemble_plan(
         "\n".join(f"file '{seg.file.resolve()}'" for seg in segments) + "\n",
         encoding="utf-8",
     )
-    srt = write_srt(segments, run_dir / f"{slug}-full.srt")
-    output = run_dir / f"{slug}-full.mp4"
+    chapters = _build_chapters(segments, manifest, slug)
+    synth_pairs: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    for index, chapter in enumerate(chapters):
+        if not chapter["script"]:
+            continue
+        synth = _tts_synthesize(ffmpeg, run_dir / "build", slug, index, chapter["script"])
+        synth_pairs.append((chapter, synth))
+    synths = [synth for _chapter, synth in synth_pairs]
 
+    cues = _build_cues(chapters, synths)
+    srt = write_srt_cues(cues, run_dir / f"{slug}-full.srt")
+    ass = write_ass_cues(cues, run_dir / f"{slug}-full.ass", size, slug)
+
+    output = run_dir / f"{slug}-full.mp4"
     width, height = size
     layout = "reflowed" if slug == "vertical" else "fit-pad"
     if slug == "vertical":
@@ -768,15 +990,13 @@ def assemble_plan(
             f"scale={width}:{height}:force_original_aspect_ratio=decrease,"
             f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2"
         )
-    style = (
-        f"FontName=STHeiti Medium,FontSize=20,PlayResX={width},PlayResY={height},"
-        "PrimaryColour=&H00FFFFFF,Outline=1,BorderStyle=1"
-    )
-    vf = f"{scale},subtitles={srt.resolve()}:force_style='{style}'"
 
-    # 先出无声母版；正片再叠加临时合成旁白，竖版保持无声。
-    silent_output = run_dir / f"{slug}-full-silent.mp4" if slug == "feature" else output
-    command = [
+    # 两阶段渲染：concat demuxer 切输入段时 libass 字幕轴会按本地时间重置，
+    # 先把所有段归一化成一条连续统一的中间片（不烧字幕），第二阶段再在单条流上烧 ASS。
+    build_dir = run_dir / "build"
+    normalized = build_dir / f"{slug}-normalized.mp4"
+    normalized.parent.mkdir(parents=True, exist_ok=True)
+    concat_command = [
         ffmpeg,
         "-y",
         "-f",
@@ -786,7 +1006,37 @@ def assemble_plan(
         "-i",
         str(concat_list),
         "-vf",
-        vf,
+        scale,
+        "-c:v",
+        "h264",
+        "-crf",
+        "23",
+        "-pix_fmt",
+        "yuv420p",
+        "-r",
+        "30",
+        "-video_track_timescale",
+        "1000000",
+        str(normalized),
+    ]
+    proc = _run(concat_command)
+    if proc.returncode != 0:
+        return {"slug": slug, "status": "skipped", "reason": proc.stderr[-300:]}
+
+    # 第二阶段：在连续中间片上烧录字幕；正片即无声母版，竖版中间片再叠 AI 旁白。
+    silent_output = (
+        run_dir / f"{slug}-full-silent.mp4"
+        if slug == "feature"
+        else build_dir / f"{slug}-intermediate.mp4"
+    )
+    silent_output.parent.mkdir(parents=True, exist_ok=True)
+    ass_command = [
+        ffmpeg,
+        "-y",
+        "-i",
+        str(normalized),
+        "-vf",
+        f"ass={ass.resolve()}",
         "-c:v",
         "h264",
         "-crf",
@@ -797,7 +1047,7 @@ def assemble_plan(
         "30",
         str(silent_output),
     ]
-    proc = _run(command)
+    proc = _run(ass_command)
     if proc.returncode != 0:
         return {"slug": slug, "status": "skipped", "reason": proc.stderr[-300:]}
 
@@ -810,81 +1060,88 @@ def assemble_plan(
     mux_command: list[str] = []
     mux_error = ""
 
-    if slug == "feature":
-        chapters = _build_chapters(segments, manifest)
-        synths: list[tuple[dict[str, Any], dict[str, Any]]] = []
-        for index, chapter in enumerate(chapters):
-            if not chapter["script"]:
-                continue
-            synth = _synthesize(ffmpeg, run_dir / "build", index, chapter["script"])
-            synths.append((chapter, synth))
+    # 叠加 AI 旁白：按章节起始时间延迟对齐；不拉慢画面、不拉伸音频。
+    filter_parts: list[str] = []
+    wav_inputs: list[str] = []
+    for index, (_chapter, synth) in enumerate(synth_pairs, start=1):
+        ms = int(round(_chapter["start"] * 1000))
+        filter_parts.append(f"[{index}:a]adelay={ms}:all=1[a{index}]")
+        wav_inputs += ["-i", str(synth["wav"])]
+    if synth_pairs:
+        mix_labels = "".join(f"[a{i}]" for i in range(1, len(synth_pairs) + 1))
+        # 音轨按无音轨中间片实测时长截断；不用无限 apad，避免 mux 不结束。
+        filter_parts.append(
+            f"{mix_labels}amix=inputs={len(synth_pairs)}:duration=longest:normalize=0,"
+            f"atrim=0:{silent_duration},asetpts=PTS-STARTPTS[mix]"
+        )
+        mux_command = [
+            ffmpeg,
+            "-y",
+            "-i",
+            str(silent_output),
+            *wav_inputs,
+            "-filter_complex",
+            ";".join(filter_parts),
+            "-map",
+            "0:v",
+            "-map",
+            "[mix]",
+            "-c:v",
+            "copy",
+            "-c:a",
+            "aac",
+            "-ar",
+            str(TTS_SAMPLE_RATE),
+            "-ac",
+            str(TTS_CHANNELS),
+            str(output),
+        ]
+        mux_proc = _run(mux_command)
+        if mux_proc.returncode == 0 and output.exists():
+            final_output = output
+            audio_info = probe_audio(ffmpeg, output)
+        else:
+            mux_error = mux_proc.stderr[-300:]
+            if output.exists():
+                output.unlink()
 
-        filter_parts: list[str] = []
-        wav_inputs: list[str] = []
-        for index, (_chapter, synth) in enumerate(synths, start=1):
-            ms = int(round(_chapter["start"] * 1000))
-            filter_parts.append(f"[{index}:a]adelay={ms}:all=1[a{index}]")
-            wav_inputs += ["-i", str(synth["wav"])]
-        if synths:
-            mix_labels = "".join(f"[a{i}]" for i in range(1, len(synths) + 1))
-            # 音轨按无声母版实测时长截断；不用无限 apad，避免 mux 不结束。
-            filter_parts.append(
-                f"{mix_labels}amix=inputs={len(synths)}:duration=longest:normalize=0,"
-                f"atrim=0:{silent_duration},asetpts=PTS-STARTPTS[mix]"
-            )
-            mux_command = [
-                ffmpeg,
-                "-y",
-                "-i",
-                str(silent_output),
-                *wav_inputs,
-                "-filter_complex",
-                ";".join(filter_parts),
-                "-map",
-                "0:v",
-                "-map",
-                "[mix]",
-                "-c:v",
-                "copy",
-                "-c:a",
-                "aac",
-                "-ar",
-                str(NARRATION_SAMPLE_RATE),
-                "-ac",
-                str(NARRATION_CHANNELS),
-                str(output),
-            ]
-            mux_proc = _run(mux_command)
-            if mux_proc.returncode == 0 and output.exists():
-                final_output = output
-                audio_info = probe_audio(ffmpeg, output)
-            else:
-                final_output = silent_output
-                mux_error = mux_proc.stderr[-300:]
-                if output.exists():
-                    output.unlink()
+    generator = (
+        f"{' '.join(TTS_CMD)} --voice {TTS_VOICE} --rate {TTS_RATE} --text <text> "
+        "--write-media <mp3> --write-subtitles <vtt>; "
+        f"ffmpeg -ar {TTS_SAMPLE_RATE} -ac {TTS_CHANNELS} -sample_fmt s16"
+    )
+    narration_meta = {
+        "mode": "ai_free_tts",
+        "provider": TTS_PROVIDER,
+        "voice": TTS_VOICE,
+        "voice_label": TTS_VOICE_LABEL,
+        "rate": TTS_RATE,
+        "generator": generator,
+        "sample_rate": TTS_SAMPLE_RATE,
+        "channels": TTS_CHANNELS,
+        "note": "免费 AI 语音（Edge TTS），非真人录音；字幕已烧录并随包附 srt/ass。",
+        "chapters": [
+            {
+                "shot": chapter["shot"],
+                "start_seconds": chapter["start"],
+                "end_seconds": chapter["end"],
+                "script": chapter["script"],
+                "audio_duration_seconds": synth["duration_seconds"],
+            }
+            for chapter, synth in synth_pairs
+        ],
+    }
 
-        narration_meta = {
-            "mode": "synthetic",
-            "voice": NARRATION_VOICE_LABEL,
-            "generator": f"say -v {NARRATION_VOICE} -o <aiff> <text>; ffmpeg -ar "
-            f"{NARRATION_SAMPLE_RATE} -ac {NARRATION_CHANNELS} -sample_fmt s16",
-            "sample_rate": NARRATION_SAMPLE_RATE,
-            "channels": NARRATION_CHANNELS,
-            "note": "临时合成中文旁白，非真人录音；可由无声母版一键替换真人音轨。",
-            "silent_master": str(silent_output),
-            "chapters": [
-                {
-                    "shot": chapter["shot"],
-                    "start_seconds": chapter["start"],
-                    "end_seconds": chapter["end"],
-                    "script": chapter["script"],
-                    "audio_duration_seconds": synth["duration_seconds"],
-                }
-                for chapter, synth in synths
-            ],
+    def _subtitle_entry(path: Path) -> dict[str, Any]:
+        return {
+            "path": str(path),
+            "sha256": sha256_file(path),
+            "bytes": path.stat().st_size,
+            "cues": len(cues),
         }
-        _write_narration_md(run_dir, manifest, chapters, synths)
+
+    subtitles = {"srt": _subtitle_entry(srt), "ass": _subtitle_entry(ass)}
+    _write_narration_md(run_dir, manifest, chapters, synth_pairs, slug)
 
     probed = probe_media(ffmpeg, final_output)
     duration = probed.get("duration_seconds")
@@ -904,7 +1161,7 @@ def assemble_plan(
             "height": silent_probed.get("height") or height,
             "layout": layout,
             "audio": None,
-            "note": "无声母版，供后续一键替换真人音轨；无音轨。",
+            "note": "无声母版，供后期配音或替换音轨；无音轨。",
         }
 
     return {
@@ -912,6 +1169,7 @@ def assemble_plan(
         "status": "rendered",
         "path": str(final_output),
         "sha256": sha256_file(final_output),
+        "bytes": final_output.stat().st_size,
         "width": probed.get("width") or width,
         "height": probed.get("height") or height,
         "duration_seconds": duration,
@@ -924,7 +1182,10 @@ def assemble_plan(
         "silent_master_artifact": silent_artifact,
         "source_clips": [seg.file.name for seg in segments],
         "subtitle_srt": str(srt),
-        "ffmpeg_command": command,
+        "subtitle_ass": str(ass),
+        "subtitles": subtitles,
+        "ffmpeg_command": concat_command,
+        "subtitle_command": ass_command,
         "mux_command": mux_command,
         "mux_error": mux_error,
         "segments": [

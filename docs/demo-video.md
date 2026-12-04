@@ -14,8 +14,8 @@
 | 运行起止 | 2026-12-04 14:36:28 → 14:37:01（+08:00），elapsed 32.919s |
 | 监听事件数 | 109（manifest `events.total_watched`） |
 | 哈希校验 | `all_hash_consistent = true` |
-| 正片（full） | `feature-full.mp4`，1920×1080，212.80s，AAC 44.1kHz 单声道临时合成旁白（`narration=synthetic`，音色 Tingting zh_CN），`duration_met=true`；无声母版 `feature-full-silent.mp4` 一并保留 |
-| 竖版（full） | `vertical-full.mp4`，1080×1920，61.20s，无音轨；`layout=reflowed`（fit-width 上下留背景，不做中心裁切），`duration_met=true` |
+| 正片（full） | `feature-full.mp4`，1920×1080，212.80s，h264 + AAC 44.1kHz 单声道；旁白为免费 AI 语音（Edge TTS，`zh-CN-YunyangNeural`，非真人录音），字幕已烧录，附 srt/ass，`duration_met=true`；无声母版 `feature-full-silent.mp4` 一并保留 |
+| 竖版（full） | `vertical-full.mp4`，1080×1920，61.20s，h264 + AAC 44.1kHz 单声道，同款 Edge TTS AI 旁白与烧录字幕，附 srt/ass；`layout=reflowed`（fit-width 上下留背景，不做中心裁切），`duration_met=true` |
 | 上传 / 外发 | 成片随仓库提交一并推送；证据原始片段不入库 |
 
 > 正片目标区间 180–213s、竖版目标区间 55–65s，两条 full 片子均达标。补时长只复用本次 run 的实拍片段（已强模糊脱敏）+ 同 run transcript 回放 + 证据字段卡片；回放段画面右上角标注 `replay · run 20261204-063628-575732`，不会被当作第二次执行。原始短剪 `feature.mp4` / `vertical.mp4`（26.80s / 19.20s）仍保留在证据目录，未删除。
@@ -30,7 +30,7 @@
 | `pipeline.py` | 串行跑五个镜头 + `external_kill.run`，watcher 并发订阅；结束后汇总校验结论上屏，落 `transcript.log`、`five-shots.json`、`external-kill.json`。 |
 | `capture.py` | 每个镜头起一路 ffmpeg avfoundation 真实屏幕录制；片段配 sidecar JSON（命令、起止、elapsed、真实时长与分辨率、sha256）。采集预热 1.0s、尾帧保留 0.8s，避免快镜头被首尾切掉。 |
 | `render.py` | 按镜头顺序拼接：正片 scale + pad 到 1920×1080；竖版 fit-width 等比缩到宽度 1080、上下留深色背景（`layout=reflowed`，不做中心裁切）；字幕文案取自本次证据字段，SRT 按片段真实时长排版，libass 烧录。 |
-| `assemble.py` | 在短剪基础上用同一次 run 素材装配 full 版本：片头卡（commit / 环境 / 复跑命令）、逐镜头标题卡、同 run transcript 逐条回放块（画面标 `replay · run <id>`）、结论卡；正片叠加 say 合成临时旁白并保留无声母版，竖版按 fit-width 重排（`layout=reflowed`）；manifest 逐段标注 `footage / title-card / replay / conclusion-card` 与来源行段，时长与音轨流以 ffmpeg 探测为准。 |
+| `assemble.py` | 在短剪基础上用同一次 run 素材装配 full 版本：片头卡（commit / 环境 / 复跑命令）、逐镜头标题卡、同 run transcript 逐条回放块（画面标 `replay · run <id>`）、结论卡；两阶段渲染——先把各段归一化成一条连续中间片，再在单条流上烧录 ASS 字幕；正片与竖版均叠加 Edge TTS 免费 AI 旁白（`zh-CN-YunyangNeural`），保留无声母版，竖版按 fit-width 重排（`layout=reflowed`）；manifest 逐段标注 `footage / title-card / replay / conclusion-card` 与来源行段，时长与音轨流以 ffmpeg 探测为准。 |
 | `manifest.py` | 记录 commit（短码/全码/dirty）、run_id、时长、权限、校验结论、每任务 seq、证据与 transcript 哈希、视频条目、生成命令、素材来源。 |
 | `permissions.py` | 只读探测屏幕录制 / 麦克风 / 终端自动化；屏幕录制是唯一开录必需项，其余两项不阻断、只告警。 |
 
@@ -91,13 +91,13 @@ PYTHONPATH=src:. AEGISLOOP_DATABASE_URL="$(.venv/bin/python scripts/dev_db.py --
 
 | 视频 | 画幅 | 时长 | 音轨 | 版式 | 达标 | sha256 |
 | --- | --- | --- | --- | --- | --- | --- |
-| feature-full.mp4 | 1920×1080 | 212.80s | AAC 44100Hz 单声道，合成旁白 | fit-pad | true | `fd0298cf1a8a0946561944dc65b7b32d63617f50ce537aaaa158b22a9aaa7e0f` |
-| feature-full-silent.mp4 | 1920×1080 | 212.80s | 无音轨（无声母版） | fit-pad | — | `3c4d2acfdfffd20243f865b5dedee762d0ddbd138781d655c860573be15623d4` |
-| vertical-full.mp4 | 1080×1920 | 61.20s | 无音轨 | reflowed（fit-width，不裁切） | true | `3c2b201b19ae8f72657254bc247abee06bdf6b8a1e68870fb55f69b1702586e8` |
+| feature-full.mp4 | 1920×1080 | 212.80s | AAC 44100Hz 单声道，Edge TTS AI 旁白 | fit-pad | true | `554a82f2dc9ce8879a2681ee7abe0ffdaaedcdabe8b472ca52534998594c75f2` |
+| feature-full-silent.mp4 | 1920×1080 | 212.80s | 无音轨（无声母版，供后期配音或替换音轨） | fit-pad | — | `de7946409bca991267e994f41eadf10708c779f939bebb7f59fbdc83a4497520` |
+| vertical-full.mp4 | 1080×1920 | 61.20s | AAC 44100Hz 单声道，Edge TTS AI 旁白 | reflowed（fit-width，不裁切） | true | `85a33e82bac9749295afa95ed21c6027afc7aaa0b29021f99d68b2c85b9223b7` |
 | feature.mp4（原始短剪，保留） | 1920×1080 | 26.80s | 无音轨 | — | — | `68e8993ad17f7ae4de9c5d08efb73cd9e51452b3026aab1dfe27b6cfc8a5b45f` |
 | vertical.mp4（原始短剪，保留） | 1080×1920 | 19.20s | 无音轨 | — | — | `f3e1e8440cedd8a0da94c5fb39efc0b908c2370c4f98c85a54385e143f9b96c9` |
 
-> 正片旁白为 macOS `say -v Tingting` 生成的**临时合成音轨**（`narration=synthetic`，非真人录音），稿见 `narration.md`，每段对应一个时间区间；后续可由无声母版 `feature-full-silent.mp4` 一键替换真人音轨。竖版 `layout=reflowed`：终端画面等比缩到宽度 1080、上下留深色背景，回放长行主动换行，不做中心裁切。
+> 两条片子旁白均为免费 AI 语音（Edge TTS，`zh-CN-YunyangNeural`，非真人录音），稿见 `narration.md` 与 `narration-vertical.md`，每段对应一个时间区间；字幕已烧录，随包附 srt/ass。无声母版 `feature-full-silent.mp4` 供后期配音或替换音轨。竖版 `layout=reflowed`：终端画面等比缩到宽度 1080、上下留深色背景，回放长行主动换行，不做中心裁切。
 
 ### 4.2.1 full 版本分段构成（来源均为 run `20261204-063628-575732`）
 
@@ -128,13 +128,13 @@ PYTHONPATH=src:. AEGISLOOP_DATABASE_URL="$(.venv/bin/python scripts/dev_db.py --
 | 权限 | 状态 | 说明 |
 | --- | --- | --- |
 | 屏幕录制 | authorized | `CGPreflightScreenCaptureAccess` 返回已授权；capture 门禁据此放行 |
-| 麦克风 | not-determined | 尚未向系统请求过；本次不加音轨、不录旁白 |
+| 麦克风 | not-determined | 尚未向系统请求过；未录真人音轨，旁白由 Edge TTS 在线合成 |
 | 终端自动化 | unknown | TCC 数据库受系统保护不可读；管道本身不发 Apple Event，不阻断画面录制 |
 
 ## 五、已知限制与未做事项
 
 1. **实拍时长有限，补时长靠同 run 卡片与回放**：本地确定性 demo 单次运行约 33 秒，实拍片段合计 26.79s，快镜头（normal、cross-tenant、duplicate、approval-gate）本身只有 1.5–2.5 秒。full 版本的补足部分全部来自同一次 run：证据字段卡片与 transcript 回放块，没有慢放、定格、重复播放或空镜；若以后引入第二次 run 对比，必须在画面与 manifest 并排标注两个 run_id，不剪成一次连续执行。
-2. **旁白为合成临时音轨**：真人麦克风未授权，正片旁白由 macOS `say`（Tingting, zh_CN）合成，`narration=synthetic`，不是真人录音；竖版无音轨。字幕文案已烧录；真人旁白待授权后用无声母版替换。
+2. **旁白为免费 AI 语音**：真人麦克风未授权，正片与竖版旁白由 Edge TTS（`zh-CN-YunyangNeural`，无 key 在线合成）生成，不是真人录音；字幕文案已烧录，附 srt/ass。无声母版 `feature-full-silent.mp4` 供后期配音或替换音轨。
 3. **竖版版式为 reflowed**：不再中心裁切，终端画面 fit-width 缩到宽度 1080、上下留背景，回放长行主动换行；artifact_uri、sha256、事件 seq 不被侧切。实拍终端本身字号较小，细节以正片与 transcript 为准。
 4. **Dock 与菜单栏入镜**：整屏采集，底部 Dock 与菜单栏留在画面内；未隐藏。实拍屏幕区域已在装配前做强高斯模糊 + 压暗脱敏，成片只引用脱敏副本，保留片段仅作节奏与结构示意。
 5. **前台终端重录未成功**：尝试通过 LaunchServices 在可见 Terminal 窗口内起录制进程，但终端未能切到最前，采集画面仍带入录制时刻的桌面其他窗口；原始含个人信息的片段只留在仓库 run 目录，未同步进交付包。
