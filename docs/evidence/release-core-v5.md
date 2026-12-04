@@ -93,3 +93,9 @@ PYTHONPATH=src .venv/bin/python -m pytest -q
 .venv/bin/ruff check src benchmark demo tests scripts
 .venv/bin/ruff format --check src benchmark demo tests scripts
 ```
+
+## 七、后续小提交
+
+- `5689478`：`docs: record the core-v5 release closure`（仅新增本文件，代码零差异）。
+- 其后还有一次演示细节提交，只改 `demo/recorder/assemble.py`（把无声母版登记进 manifest 顶层 `silent_master_artifact`），不影响评测口径。
+- 源码快照 `08-源码快照/aegisloop-runtime-0f75425.zip` 仍对评测基线 `0f75425` 生成；上述两次提交只涉及文档与演示装配，未进快照，core-v5 复跑不受影响。

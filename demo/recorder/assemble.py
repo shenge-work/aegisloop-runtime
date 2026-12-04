@@ -55,6 +55,8 @@ NARRATION_SAMPLE_RATE = 44100
 NARRATION_CHANNELS = 1
 # 竖屏回放文本主动换行宽度（Menlo 等宽，字符数），长行不再被右侧切掉。
 VERTICAL_WRAP_CHARS = 64
+# 无声母版在面试交付包内的相对路径。
+SILENT_MASTER_PACKAGE_PATH = "03-演示包/video/feature-full-silent.mp4"
 
 _AUDIO_RE = re.compile(r"Audio:\s*(\w+).*?(\d+)\s*Hz,\s*(\w+)")
 
@@ -772,8 +774,12 @@ def assemble_plan(
     silent_artifact: dict[str, Any] | None = None
     if slug == "feature" and silent_output.exists():
         silent_artifact = {
-            "path": str(silent_output),
+            "path": {
+                "repo": str(silent_output),
+                "package": SILENT_MASTER_PACKAGE_PATH,
+            },
             "sha256": sha256_file(silent_output),
+            "bytes": silent_output.stat().st_size,
             "duration_seconds": silent_probed.get("duration_seconds"),
             "width": silent_probed.get("width") or width,
             "height": silent_probed.get("height") or height,
@@ -848,6 +854,9 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     manifest["videos"] = videos
+    feature_entry = next((v for v in videos if v["slug"] == "feature"), None)
+    if feature_entry is not None and feature_entry.get("silent_master_artifact"):
+        manifest["silent_master_artifact"] = feature_entry["silent_master_artifact"]
     manifest_path.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
