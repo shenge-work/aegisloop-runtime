@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AegisLoop Runtime · 一页速览</title>
+<link rel="stylesheet" href="doc.css">
+<style>
+.sheet.op { padding-top: 0; }
+.op-head {
+  margin: 0 -19mm 7mm;
+  padding: 15mm 19mm 8mm;
+  background: #12233a;
+  color: #fff;
+}
+.op-head .k { font-size: 7.4pt; letter-spacing: 0.22em; color: #9fb0c2; }
+.op-head h1 { margin: 4mm 0 0; font-size: 23pt; font-weight: 600; letter-spacing: 0.01em; }
+.op-head .s { margin-top: 2.5mm; font-size: 10pt; color: #d7e1ea; }
+.op-lead {
+  font-size: 10.4pt; line-height: 1.8; color: #24303d; margin-bottom: 4mm;
+}
+.op-lead b { color: #12233a; }
+h3 { margin-top: 5mm; }
+.op-kpis .kpi .n { font-size: 17pt; }
+.entry {
+  margin-top: 5mm; padding: 3mm 4mm; background: #f2f6fa; border: 0.6pt solid #d5dfe9;
+  font-size: 8.4pt; line-height: 1.75; color: #3c4856;
+}
+</style>
+</head>
+<body>
+
+<section class="sheet op">
+  <div class="op-head">
+    <div class="k">O N E &nbsp; P A G E R &nbsp; · &nbsp; 2 0 2 6 - 1 2 - 0 4</div>
+    <h1>AegisLoop Runtime</h1>
+    <div class="s">企业级长时 Agent 运行时 · 设计、实现与度量</div>
+  </div>
+
+  <p class="op-lead">把 Agent 从「一个跑很久的进程」改造成<b>「一条只追加的事件流 + 一个可被替换的执行者」</b>。模型只提出命令；身份、预算、状态与提交由控制面校验。Worker 崩溃后，新 Worker 从事件重建现场，而不是重跑任务。</p>
+
+  <table class="tight" style="font-size:8pt">
+    <thead><tr><th style="width:16%">题目要求</th><th style="width:50%">做法</th><th style="width:34%">证据</th></tr></thead>
+    <tbody>
+      <tr><td><b>30 分钟以上</b></td><td>Task / Attempt / Step 三层分离；预算、步数、单步 deadline 在控制面</td><td>1880.9s · 25 步 · 28 事件 · 0 空洞</td></tr>
+      <tr><td><b>断点恢复</b></td><td>事件是事实源，checkpoint 只加速；只重放已记录的决定</td><td>SIGKILL 于第 4 条，续写到第 8 条，哈希一致</td></tr>
+      <tr><td><b>不重复副作用</b></td><td>稳定幂等键 + request_hash + UNKNOWN 对账；at-least-once</td><td>两次同键调用：1 次 attempt，响应字节相同</td></tr>
+      <tr><td><b>MCP / Skills</b></td><td>统一 Gateway 管鉴权、schema、预算、幂等；manifest 钉 checksum</td><td>SKILL_SELECTED 可回放；越权落失败事件</td></tr>
+      <tr><td><b>长期记忆</b></td><td>与任务状态分表；先隔离再相似；召回钉版成事件</td><td>13 个 case 含记忆召回 / 冲突更新 / 拒绝注入；跨租户 0 泄露</td></tr>
+      <tr><td><b>权限隔离</b></td><td>JWT + RBAC-lite + 归属；四眼审批；审计哈希链</td><td>越权 2 次全拒；审批前产物不存在</td></tr>
+      <tr><td><b>Benchmark</b></td><td>case × model × harness 单元；fake 校准 / live 质量双轨</td><td>390 组 live：5 模型 / 4 家族 × 2 Harness × 13 case × n=3；三口径见下方注；H2 0.8542–0.9606；免费额度无成本字段</td></tr>
+    </tbody>
+  </table>
+
+  <p style="margin:1.8mm 0 0; font-size:8pt; line-height:1.65; color:#3c4856">
+    <b>评测三口径（core-v5，390 组）：</b>已评分均值 <span class="mono">0.7863</span>（340/390）；失败计 0 保守均值 <span class="mono">0.6855</span>（50 条失败按 0 分纳入 390 分母：40 条幻觉引用、10 条工具不可用）；可评分率 <span class="mono">87.18%</span>（340/390）。<span style="color:#5b6673">可评分率不是任务成功率，已评分里也包含部分得分。</span>
+  </p>
+
+  <div class="kpis op-kpis">
+    <div class="kpi"><div class="n">31<span class="u">min</span></div><div class="l">单任务连续执行<br>1880.9s · 0 空洞</div></div>
+    <div class="kpi"><div class="n">3050<span class="u">/3050</span></div><div class="l">30 分钟长稳<br>101 次恢复 · 0 失败</div></div>
+    <div class="kpi"><div class="n">591</div><div class="l">自动化测试通过<br>592 用例 · 1 跳过 · 0 失败</div></div>
+    <div class="kpi"><div class="n">390</div><div class="l">真实模型运行<br>5 模型 × 4 家族 × 13 case × n=3</div></div>
+  </div>
+
+  <h3>三个判断</h3>
+  <p style="margin-bottom:1.4mm"><b>1. 恢复的粒度是「已提交的事件」，不是进度条。</b>快照可以丢，事件不能丢。</p>
+  <p style="margin-bottom:1.4mm"><b>2. 正确性不能外包给模型。</b>授权、预算、幂等与提交必须由确定性代码决定。</p>
+  <p style="margin-bottom:1.4mm"><b>3. 评测要分开两个问题。</b>管线是否可信用假模型，模型是否更好用真模型；一个平均分回答不了两个问题。</p>
+
+  <div class="entry">
+    <b>怎么验证我：</b>仓库 <span class="mono">github.com/shenge-work/aegisloop-runtime</span>　·　代码基线 <span class="mono">0f75425</span>（其后均为演示与文档类提交，评测代码零差异）　·　<span class="mono">make demo</span> 五镜头　·　<span class="mono">make kill-demo</span> 外部 SIGKILL　·　<span class="mono">make soak</span> 30 分钟。所有数字都指向 <span class="mono">docs/evidence/</span> 的原始文件。
+  </div>
+
+  <div class="foot"><span>AegisLoop Runtime · 一页速览</span><span class="pn">01</span></div>
+</section>
+
+</body>
+</html>

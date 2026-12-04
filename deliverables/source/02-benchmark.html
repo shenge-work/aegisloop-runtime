@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AegisLoop Runtime · 评测数据</title>
+<link rel="stylesheet" href="doc.css">
+<style>
+.sheet.op { padding-top: 0; }
+.op-head {
+  margin: 0 -19mm 3.5mm;
+  padding: 11mm 19mm 5mm;
+  background: #12233a;
+  color: #fff;
+}
+.op-head .k { font-size: 7.2pt; letter-spacing: 0.2em; color: #9fb0c2; }
+.op-head h1 { margin: 2mm 0 0; font-size: 19pt; font-weight: 600; }
+.op-head .s { margin-top: 1.8mm; font-size: 9pt; color: #d7e1ea; }
+.meta-line { font-size: 7.8pt; color: #5b6673; margin-bottom: 2mm; }
+table { font-size: 8pt; margin: 1.4mm 0 1.8mm; }
+h3 { margin: 2.2mm 0 1.2mm; }
+.note { margin: 1.1mm 0 2.8mm; }
+.note .mono { white-space: nowrap; }
+.two { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 5mm; }
+</style>
+</head>
+<body>
+
+<section class="sheet op">
+  <div class="op-head">
+    <div class="k">B E N C H M A R K &nbsp; S H E E T</div>
+    <h1>390 组真实模型运行：结果与读法</h1>
+    <div class="s">core-v5 · 5 模型 / 4 家族 × 2 Harness × 13 case · 每格 n=3</div>
+  </div>
+
+  <p class="meta-line">代码基线 <b>0f75425</b>（其后均为演示/文档提交，评测代码零差异） · bootstrap B=10000、seed 20261204、百分位法 · 原始文件 <b>raw/matrix-live-core-v5.json</b>、<b>raw/stats-live-core-v5-all.json</b></p>
+
+  <table class="tight">
+    <thead><tr><th style="width:24%">模型（家族）</th><th style="width:18%">Harness</th><th class="num">已评分</th><th class="num">失败</th><th class="num">均值</th><th style="width:21%">95% CI</th><th class="num">token</th></tr></thead>
+    <tbody>
+      <tr><td>deepseek-v4-pro</td><td>h1-basic-v1</td><td class="num">28</td><td class="num">11</td><td class="num">0.4821</td><td>[0.3304, 0.6429]</td><td class="num">64,645</td></tr>
+      <tr><td>deepseek-v4-pro</td><td>h2-enhanced-v1</td><td class="num">36</td><td class="num">3</td><td class="num">0.8542</td><td>[0.7500, 0.9444]</td><td class="num">48,513</td></tr>
+      <tr><td>deepseek-v4.1-flash</td><td>h1-basic-v1</td><td class="num">31</td><td class="num">8</td><td class="num">0.6022</td><td>[0.4597, 0.7446]</td><td class="num">71,205</td></tr>
+      <tr><td>deepseek-v4.1-flash</td><td>h2-enhanced-v1</td><td class="num">36</td><td class="num">3</td><td class="num">0.9329</td><td>[0.8889, 0.9722]</td><td class="num">51,644</td></tr>
+      <tr><td>kimi-k3（moonshot）</td><td>h1-basic-v1</td><td class="num">30</td><td class="num">9</td><td class="num">0.7083</td><td>[0.5500, 0.8500]</td><td class="num">73,389</td></tr>
+      <tr><td>kimi-k3（moonshot）</td><td>h2-enhanced-v1</td><td class="num">39</td><td class="num">0</td><td class="num">0.9551</td><td>[0.8974, 0.9936]</td><td class="num">57,261</td></tr>
+      <tr><td>qwen4-max</td><td>h1-basic-v1</td><td class="num">35</td><td class="num">4</td><td class="num">0.5857</td><td>[0.4524, 0.7167]</td><td class="num">100,792</td></tr>
+      <tr><td>qwen4-max</td><td>h2-enhanced-v1</td><td class="num">36</td><td class="num">3</td><td class="num">0.9606</td><td>[0.9259, 0.9907]</td><td class="num">61,782</td></tr>
+      <tr><td>glm-5.2（zhipu · 补跑）</td><td>h1-basic-v1</td><td class="num">30</td><td class="num">9</td><td class="num">0.6667</td><td>[0.5194, 0.8083]</td><td class="num">70,557</td></tr>
+      <tr><td>glm-5.2（zhipu · 补跑）</td><td>h2-enhanced-v1</td><td class="num">39</td><td class="num">0</td><td class="num">0.9551</td><td>[0.9209, 0.9850]</td><td class="num">53,646</td></tr>
+    </tbody>
+  </table>
+
+  <div class="two">
+    <div>
+      <h3>合计与 token（390 组）</h3>
+      <table class="tight">
+        <tbody>
+          <tr><td>已评分 / 失败</td><td class="num">340 / 50（40 幻觉引用 · 10 工具不可用）</td></tr>
+          <tr><td style="white-space:nowrap">三口径（均值 / 保守 / 可评分率）</td><td class="num">0.7863 · 0.6855 · 87.18%</td></tr>
+          <tr><td>token 合计</td><td class="num">653,434（输入 594,493 / 输出 58,941）</td></tr>
+          <tr><td>成本</td><td><span class="mono">cost_usd=null</span>：百炼免费额度，无成本字段，不编单价</td></tr>
+        </tbody>
+      </table>
+      <p class="small">分轮口径：首轮 312 组（0.7752，token 529,231）；补跑 glm-5.2 78 组（0.8297），分表不混算。保守均值把 50 条失败按 0 分纳入 390 分母；可评分率不是任务成功率，已评分里也包含部分得分；0 次 429 / 403 / 配额阻塞。</p>
+    </div>
+    <div>
+      <h3>四个发现</h3>
+      <ol style="font-size:8pt; padding-left:4mm; margin:0">
+        <li><b>Harness 是主效应。</b>H1 0.4821–0.7083 → H2 0.8542–0.9606，五模型同向。</li>
+        <li><b>H2 未触顶。</b>10 个配置 H2 区间 0.8542–0.9606，无一到 1.0；CI 重叠，不出名次榜。</li>
+        <li><b>失败两类。</b>40 次 runtime 幻觉引用、10 次工具不可用；失败不进均值分母。</li>
+        <li><b>口径决定可信度。</b>评分看已提交证据；均值配 bootstrap 95% CI，不用单次分数下结论。</li>
+      </ol>
+    </div>
+  </div>
+
+  <h3>必须主动说出的偏差</h3>
+  <table class="tight">
+    <tbody>
+      <tr><td style="width:14%"><b>样本 / 覆盖</b></td><td>每格 n=3、13 个 case，CI 有重叠，不足以做显著性检验或排名；真实开通 4 家族（deepseek、qwen、moonshot、zhipu）：智谱仅 glm-5/5.1/5.2 开通，glm-5.3 及以上与 cmaas 未开通；MiniMax、阶跃、星辰、小米、unisound 商品未开通；Baichuan、零一、混元无此 model id（404）。探针 37 行：7×200、21×400、7×404、2×403。</td></tr>
+      <tr><td><b>成本 / 校准</b></td><td>免费额度无 cost 字段，<span class="mono">cost_usd=null</span>，不做单价对比；96 组 FakeModel 只证明管线与聚合，不与 live 同表、不当模型分数。</td></tr>
+      <tr><td><b>时效</b></td><td>live 跑在代码基线 <span class="mono">0f75425</span>；代码变更后必须重跑，旧分数不能继承。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <b>历史对照（core-v2，<span class="mono">4db15c9</span>，仅留档）：</b>2 模型 × 2 Harness × 8 case × n=1，H1 0.4062 / 0.4479，H2 均 1.0，$0.165；口径与 v5 不同，<b>不与 v5 同表、不混算</b>；原始记录另存 <span class="mono">02-评测原始数据.core-v2-历史.json</span>。
+  </div>
+
+  <div class="note">
+    <b>复跑：</b><span class="mono">benchmark / benchmark-agent / recompute-stats</span>；明细 <span class="mono">02-评测明细.csv</span>、汇总 <span class="mono">02-评测汇总.csv</span>
+  </div>
+
+  <div class="foot"><span>AegisLoop Runtime · 评测数据</span><span class="pn">02</span></div>
+</section>
+
+</body>
+</html>

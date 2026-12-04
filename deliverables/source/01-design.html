@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AegisLoop Runtime · 设计说明</title>
+<link rel="stylesheet" href="doc.css">
+</head>
+<body>
+
+<!-- ======================= 1 封面 ======================= -->
+<section class="sheet cover">
+  <div class="top">面试设计说明 · 系统设计题 · 2026-12-04</div>
+
+  <div class="kicker">E N T E R P R I S E &nbsp; A G E N T &nbsp; R U N T I M E</div>
+  <h1>AegisLoop<span>R U N T I M E</span></h1>
+  <p class="sub">面向 30 分钟以上复杂任务的企业级 Agent 运行时</p>
+
+  <p class="thesis">模型负责「做什么」，<br>运行时负责「能不能做、做到哪、算不算数」。</p>
+
+  <div class="meta">
+    <div><div class="k">覆盖考点</div><div class="v">长任务 · 断点恢复 · MCP/Skills<br>长期记忆 · 权限隔离 · Benchmark</div></div>
+    <div><div class="k">代码基线</div><div class="v">commit <span class="mono">0f75425</span><br>其后均为演示/文档提交，零代码差异</div></div>
+    <div><div class="k">证据基线</div><div class="v">591 passed / 1 skipped · 390 组真实模型<br>30 分钟长稳 · 单任务 31 分钟</div></div>
+  </div>
+
+  <div class="bottom">
+    <span>陈培胜 · AegisLoop Runtime</span>
+    <span>全文 14 页 · 建议阅读 25 分钟</span>
+  </div>
+</section>
+
+<!-- ======================= 2 摘要 ======================= -->
+<section class="sheet">
+  <div class="chap"><span class="no">00</span><h2>摘要：六个要求，一个回答</h2><span class="en">Summary</span></div>
+
+  <p class="lead">这道题表面问六件事，本质问一件：<b>当模型不可靠、进程会死、工具会重复、用户会越权时，凭什么说任务「算完成了」</b>。</p>
+
+  <p>本方案的回答是：把 Agent 从「一个跑很久的进程」改造成「一条只追加的事件流 + 一个可被替换的执行者」。模型只提出命令；身份、预算、状态与提交由控制面校验。Worker 崩溃后，新 Worker 从事件重建现场，而不是重跑任务。</p>
+
+  <table class="tight">
+    <thead><tr><th style="width:17%">题目要求</th><th style="width:48%">设计决策</th><th style="width:35%">可核验的证据</th></tr></thead>
+    <tbody>
+      <tr><td><b>30 分钟以上任务</b></td><td>Task / Attempt / Step 三层分离；预算、步数上限、单步 deadline 全在控制面，不在模型手里</td><td>单任务 1880.9s、25 步、28 事件、序号 0 空洞</td></tr>
+      <tr><td><b>中断恢复</b></td><td>事件是唯一事实源，checkpoint 只加速；恢复只重放已记录的决定，不重新调用模型或工具</td><td>SIGKILL 于第 4 条，续写到第 8 条；状态哈希与未中断的参考运行一致</td></tr>
+      <tr><td><b>副作用不重复</b></td><td>稳定幂等键 + request_hash + UNKNOWN 对账；只承诺 at-least-once，不宣称 exactly-once</td><td>同一幂等键两次调用：attempt_count=1，两次响应字节相同</td></tr>
+      <tr><td><b>MCP / Skills</b></td><td>统一 Tool Gateway 管身份、schema、预算、超时、幂等；manifest 钉 checksum；按准入身份投影工具清单</td><td><span class="mono">SKILL_SELECTED</span> 事件可回放；越权调用落为失败事件而非静默丢弃</td></tr>
+      <tr><td><b>长期记忆</b></td><td>与任务状态分表；召回前先限定租户、用户、可见性、模型与维度；每次召回钉版成事件</td><td>13 个 case 含记忆召回 / 冲突更新 / 拒绝注入；跨租户泄露 0</td></tr>
+      <tr><td><b>权限隔离</b></td><td>JWT + RBAC-lite + 资源归属；高风险动作四眼审批；审计哈希链 + 脱敏</td><td>换租户读取 2 次全拒；审批通过前产物不存在</td></tr>
+      <tr><td><b>Benchmark</b></td><td>以 case × model × harness 为单元；假模型校准管线、真模型测质量；评分看已提交效果</td><td>390 组 live（5 模型 / 4 家族 × 2 Harness × 13 case × n=3）；已评分均值 0.7863、失败计 0 保守均值 0.6855、可评分率 87.18%（340/390）；H2 0.8542–0.9606；免费额度无成本字段</td></tr>
+    </tbody>
+  </table>
+
+  <h3>三个判断</h3>
+  <ol>
+    <li><b>恢复的粒度是「已提交的事件」，不是「进度的百分比」。</b> 快照可以丢，事件不能丢；只要事件在，状态就能重建。</li>
+    <li><b>正确性不能外包给模型。</b> 模型可以建议调用任何工具，但授权、预算、幂等与提交必须由确定性代码决定。</li>
+    <li><b>评测要分开回答两个问题。</b> 「管线是否可信」用假模型测，「模型是否更好」用真模型测；一个平均分回答不了两个问题。</li>
+  </ol>
+
+  <div class="note">
+    阅读方式：第 1 章是问题与取舍，第 2–6 章按六个考点逐一给设计，第 7 章给评测方法与真实结果，第 8 章主动划边界。
+    所有数字都能在仓库 <span class="mono">docs/evidence/</span> 找到原始文件；附录给了三条复跑命令。
+  </div>
+
+  <div class="quote">如果只记一句话：<b>长任务的可靠性 = 事件日志 + 租约与幂等 + 拒绝把授权交给模型。</b></div>
+
+  <div class="foot"><span>AegisLoop Runtime · 设计说明 v1.0</span><span class="pn">02</span></div>
+</section>
+
+<!-- ======================= 3 问题拆解 ======================= -->
+<section class="sheet">
+  <div class="chap"><span class="no">01</span><h2>问题拆解：长任务难在哪</h2><span class="en">Problem</span></div>
+
+  <p class="lead">30 分钟的 Agent 任务，不是把 3 秒的请求重复 600 次。时间一长，四类失败一定会发生；设计的分歧不在「加什么功能」，而在<b>把哪一层当作可信边界</b>。</p>
+
+  <div class="grid2">
+    <div class="item"><div class="h"><span>01</span>时间面：进程一定会死</div><div class="b">部署、重启、OOM、模型超时、限流都会发生。任何只存在内存里的进度，在 30 分钟窗口内都不可靠。问题不是「会不会崩」，而是「崩了以后知道做到哪」。</div></div>
+    <div class="item"><div class="h"><span>02</span>副作用面：重试就重复</div><div class="b">工具已经成功、结果还没落库时进程死了，重试就会再写一次。跨系统没有真正的 exactly-once；能承诺的是「至少一次 + 幂等 + 对账」。</div></div>
+    <div class="item"><div class="h"><span>03</span>上下文面：轨迹会撑爆窗口</div><div class="b">每一步的模型输出、工具结果、材料都在线性增长。全塞进 prompt 既贵又慢，还会让模型丢失早期关键约束。大结果必须外置，事件里只留引用。</div></div>
+    <div class="item"><div class="h"><span>04</span>治理面：模型会越权</div><div class="b">模型可以生成任意工具调用，也可以试图读取别人的记忆。权限写在提示词里等于没有；必须在网关、查询与产物三层做结构性拦截。</div></div>
+  </div>
+
+  <h3>四条设计原则</h3>
+  <table class="plain tight">
+    <tbody>
+      <tr><td style="width:8%"><b class="hl">P1</b></td><td style="width:26%"><b>控制面定权，数据面可替换</b></td><td>模型只产生命令。状态变更、授权、预算、提交都由控制面完成；Worker 可以随时被杀、被换掉。</td></tr>
+      <tr><td><b class="hl">P2</b></td><td><b>事件是唯一事实源</b></td><td>先记录「决定做什么」，再执行；Checkpoint 只减少重放成本，损坏时可从事件 0 重建。</td></tr>
+      <tr><td><b class="hl">P3</b></td><td><b>语义诚实</b></td><td>稳定幂等键、请求哈希、UNKNOWN 对账；无法确认时进入对账态，不假装成功，也不假装只执行了一次。</td></tr>
+      <tr><td><b class="hl">P4</b></td><td><b>一切可版本化</b></td><td>模型、Harness、Skill、数据集、策略都钉版本与 digest；同一配置才能复算同一结果。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>范围：首版主动不做什么</h3>
+  <p>不做多地域容灾、完整计费、可视化 DAG 编辑器、通用 K8s 调度和插件市场。原因不是做不了，而是<b>先把「单租户、多用户、可恢复、可审计」这一条闭环做穿</b>；规模化的问题等闭环成立后再解决，否则只是在放大一个不可信的底座。</p>
+
+  <h3>和三种常见做法比，分别会死在哪</h3>
+  <table class="tight">
+    <thead><tr><th style="width:20%">做法</th><th style="width:13%">能撑多久</th><th style="width:67%">失效点</th></tr></thead>
+    <tbody>
+      <tr><td><b>纯内存 Agent Loop</b></td><td>分钟级</td><td>重启即丢；无法审计「做到哪」；重试直接重复写外部系统</td></tr>
+      <tr><td><b>只加 Checkpoint</b></td><td>十分钟级</td><td>崩溃落在「已决定未记录」的窗口，恢复会重新规划；快照损坏时无历史可重建</td></tr>
+      <tr><td><b>只加自动重试</b></td><td>十分钟级</td><td>副作用重复；失败原因不可归因；审批等待被误算成崩溃</td></tr>
+      <tr><td><b>本方案</b></td><td>30 分钟以上</td><td>代价是写放大、状态机与运维复杂度上升；换来的是可恢复、可审计、可复算</td></tr>
+    </tbody>
+  </table>
+
+  <p class="small">技术栈：Python 3.12 · FastAPI · PostgreSQL 16 + pgvector · asyncpg / Alembic · OpenTelemetry · Docker Compose。未把 Temporal、LangGraph、Agno 作为 Runtime 底座；只借鉴其经过验证的机制（事件历史、租约、快照分离、默认拒绝）。</p>
+
+  <div class="foot"><span>AegisLoop Runtime · 设计说明 v1.0</span><span class="pn">03</span></div>
+</section>
+
+<!-- ======================= 4 架构 ======================= -->
+<section class="sheet">
+  <div class="chap"><span class="no">02</span><h2>总体架构：控制面确定，数据面可扩展</h2><span class="en">Architecture</span></div>
+
+  <div class="figure">
+    <svg viewBox="0 0 700 352" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Hiragino Sans GB, sans-serif">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7c8f"/></marker>
+        <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+      </defs>
+
+      <rect x="6" y="26" width="318" height="272" rx="3" fill="#f6f8fa" stroke="#dbe3ea"/>
+      <rect x="376" y="26" width="318" height="272" rx="3" fill="#fbfaf7" stroke="#e6ded1"/>
+      <text x="18" y="18" font-size="9" letter-spacing="2" fill="#16324f" font-weight="600">控制面 · CONTROL PLANE</text>
+      <text x="388" y="18" font-size="9" letter-spacing="2" fill="#7a4a12" font-weight="600">数据面 · DATA PLANE</text>
+
+      <rect x="24" y="40" width="282" height="38" rx="2" fill="#fff" stroke="#c9d4df"/>
+      <text x="36" y="57" font-size="11.5" fill="#141b24" font-weight="600">API / Web 控制台</text>
+      <text x="36" y="71" font-size="9" fill="#66727f">JWT 身份 → 策略与归属检查 → 查询 / 审批 / 取消</text>
+
+      <rect x="24" y="94" width="282" height="150" rx="2" fill="#fff" stroke="#c9d4df"/>
+      <text x="36" y="111" font-size="11.5" fill="#141b24" font-weight="600">Task Service</text>
+      <line x1="24" y1="120" x2="306" y2="120" stroke="#e3e9ef"/>
+      <text x="36" y="137" font-size="9.5" fill="#3c4856">任务状态机 · 预算 · 取消 · 计划审批</text>
+      <line x1="24" y1="146" x2="306" y2="146" stroke="#eef2f6"/>
+      <text x="36" y="163" font-size="9.5" fill="#3c4856">队列 · 租约 · 心跳 · fencing token</text>
+      <line x1="24" y1="172" x2="306" y2="172" stroke="#eef2f6"/>
+      <text x="36" y="189" font-size="9.5" fill="#141b24" font-weight="600">Event Store（唯一事实源）</text>
+      <text x="36" y="203" font-size="8.6" fill="#66727f">(task_id, event_seq) 唯一 · 只追加，无 UPDATE</text>
+      <line x1="24" y1="210" x2="306" y2="210" stroke="#eef2f6"/>
+      <text x="36" y="227" font-size="9.5" fill="#3c4856">Outbox · Reaper · 审计哈希链</text>
+
+      <rect x="24" y="256" width="282" height="34" rx="2" fill="#eef2f6" stroke="#dbe3ea" stroke-dasharray="3 2"/>
+      <text x="36" y="271" font-size="8.6" fill="#4a5866">同一事务：提交事件 + 更新步骤 + 写 Outbox</text>
+      <text x="36" y="284" font-size="8.6" fill="#7b8694">模型无权改写状态，只能提交命令</text>
+
+      <rect x="394" y="40" width="282" height="74" rx="2" fill="#fff" stroke="#d8cdb9"/>
+      <text x="406" y="57" font-size="11.5" fill="#141b24" font-weight="600">Agent Worker</text>
+      <text x="406" y="71" font-size="8.6" fill="#7a4a12">不持有任务事实状态，可随时被杀</text>
+      <text x="406" y="88" font-size="9.5" fill="#3c4856">Planner · Context Builder · Model Provider</text>
+      <text x="406" y="103" font-size="9.5" fill="#3c4856">Observer · Terminator · 预算检查</text>
+
+      <rect x="394" y="128" width="282" height="56" rx="2" fill="#fff" stroke="#d8cdb9"/>
+      <text x="406" y="145" font-size="11" fill="#141b24" font-weight="600">Tool Gateway</text>
+      <text x="406" y="161" font-size="8.6" fill="#5b6673">身份 / scope / schema / 预算 / 超时</text>
+      <text x="406" y="175" font-size="8.6" fill="#5b6673">幂等键 / 结果上限 / 审计 / 四类错误</text>
+
+      <rect x="394" y="198" width="134" height="46" rx="2" fill="#fff" stroke="#d8cdb9"/>
+      <text x="404" y="215" font-size="9.6" fill="#141b24">MCP Registry</text>
+      <text x="404" y="230" font-size="8.2" fill="#66727f">allowlist · schema · 版本</text>
+      <rect x="542" y="198" width="134" height="46" rx="2" fill="#fff" stroke="#d8cdb9"/>
+      <text x="552" y="215" font-size="9.6" fill="#141b24">Skill Registry</text>
+      <text x="552" y="230" font-size="8.2" fill="#66727f">manifest · checksum · 路由</text>
+
+      <rect x="394" y="258" width="134" height="40" rx="2" fill="#fff" stroke="#d8cdb9"/>
+      <text x="404" y="275" font-size="9.6" fill="#141b24">Memory Service</text>
+      <text x="404" y="289" font-size="8.2" fill="#66727f">预过滤 · 钉版 · 遗忘</text>
+      <rect x="542" y="258" width="134" height="40" rx="2" fill="#fff" stroke="#d8cdb9"/>
+      <text x="552" y="275" font-size="9.6" fill="#141b24">Artifact Store</text>
+      <text x="552" y="289" font-size="8.2" fill="#66727f">uri · sha256 · 归属</text>
+
+      <rect x="6" y="310" width="688" height="36" rx="2" fill="#16324f"/>
+      <text x="20" y="332" font-size="9.4" fill="#dce6ef">共享基础设施：PostgreSQL 16 + pgvector · 对象存储（S3/MinIO） · OpenTelemetry · Benchmark Runner</text>
+
+      <line x1="165" y1="78" x2="165" y2="93" stroke="#6b7c8f" stroke-width="1.1" marker-end="url(#ar)"/>
+      <line x1="306" y1="146" x2="388" y2="146" stroke="#b45309" stroke-width="1.3" marker-end="url(#arw)"/>
+      <text x="311" y="139" font-size="7.8" fill="#8a3b0c">lease + token</text>
+      <line x1="388" y1="108" x2="306" y2="108" stroke="#6b7c8f" stroke-width="1.1" marker-end="url(#ar)"/>
+      <text x="311" y="102" font-size="7.8" fill="#5b6673">append（校验 token）</text>
+      <line x1="535" y1="114" x2="535" y2="127" stroke="#6b7c8f" stroke-width="1.1" marker-end="url(#ar)"/>
+      <line x1="460" y1="184" x2="460" y2="197" stroke="#6b7c8f" stroke-width="1" marker-end="url(#ar)"/>
+      <line x1="610" y1="184" x2="610" y2="197" stroke="#6b7c8f" stroke-width="1" marker-end="url(#ar)"/>
+      <line x1="460" y1="244" x2="460" y2="257" stroke="#b0bcc9" stroke-width="1" stroke-dasharray="3 2" marker-end="url(#ar)"/>
+      <line x1="610" y1="244" x2="610" y2="257" stroke="#b0bcc9" stroke-width="1" stroke-dasharray="3 2" marker-end="url(#ar)"/>
+    </svg>
+    <div class="cap">图 1 · 控制面持有事实与权限，数据面只执行与提交。两 plane 通过事件与租约耦合，不通过共享内存耦合。</div>
+  </div>
+
+  <ul>
+    <li><b>控制面只接受明确命令。</b> 创建、取消、审批、恢复、重试都先校验身份、当前状态与版本；模型不能直接改状态。</li>
+    <li><b>大产物外置。</b> 检索原文、长报告、工具大结果写入 Artifact，事件只留 <span class="mono">uri + sha256 + 摘要</span>，避免库和上下文一起膨胀。</li>
+    <li><b>落库与通知分离。</b> 业务事件先提交，Outbox 再投递；通知失败不能反向修改业务结果。</li>
+    <li><b>所有跨层调用带同一身份上下文与版本。</b> tenant、user、harness、model、policy 在每次关键调用中完整传递。</li>
+  </ul>
+
+  <h3>2.1 部署形态与失败域</h3>
+  <div class="grid3">
+    <div class="item"><div class="h">最小形态</div><div class="b">API + 2 个 Worker + PostgreSQL，`make demo` 一条命令复跑；不需要 Docker 也能起真实的 PG 16 + pgvector。</div></div>
+    <div class="item"><div class="h">失败域</div><div class="b">Worker 进程可以随时被杀；事实在数据库，重启后重建。API 挂了只影响接入，不影响正在执行的租约。</div></div>
+    <div class="item"><div class="h">扩展点</div><div class="b">加 Worker 只增加并发，不改状态机；跨机时替换队列与存储连接即可，不需要改领域语义。</div></div>
+  </div>
+
+  <div class="foot"><span>AegisLoop Runtime · 设计说明 v1.0</span><span class="pn">04</span></div>
+</section>
+
+<!-- ======================= 5 领域模型 ======================= -->
+<section class="sheet">
+  <div class="chap"><span class="no">02</span><h2>领域模型：把「任务、尝试、步骤」拆开</h2><span class="en">Domain Model</span></div>
+
+  <p class="lead">只用一个 task 状态机是不够的：重试会覆盖用户看到的进度，审批等待会被误判成 Worker 崩溃，一次执行的租约也说不清属于谁。<b>三层分离</b>是恢复语义成立的前提。</p>
+
+  <table class="tight">
+    <thead><tr><th style="width:17%">对象</th><th style="width:40%">职责</th><th style="width:43%">关键字段 / 约束</th></tr></thead>
+    <tbody>
+      <tr><td><b>Task</b></td><td>用户可见的长期任务，跨多次执行尝试存活</td><td>task_id · tenant_id · user_id · goal · status · budget · deadline · harness_version</td></tr>
+      <tr><td><b>Attempt</b></td><td>一次执行尝试，隔离租约与 Worker 故障</td><td>attempt_id · lease_owner · lease_expires_at · fencing_token · retry_count</td></tr>
+      <tr><td><b>Step</b></td><td>规划、模型、工具、记忆或审批的逻辑步骤</td><td>step_seq · type · status · input_hash · output_ref</td></tr>
+      <tr><td><b>Event</b></td><td>已提交的事实，恢复与审计的唯一来源</td><td>(task_id, event_seq) 主键 · event_type · payload · schema_version</td></tr>
+      <tr><td><b>Checkpoint</b></td><td>某一 seq 的状态快照，只用于减少重放成本</td><td>last_event_seq ≤ 当前最大 seq · state_hash · harness_version</td></tr>
+      <tr><td><b>ToolInvocation</b></td><td>副作用与对账记录</td><td>idempotency_key 主键 · request_hash · status · response_ref · attempt_count</td></tr>
+      <tr><td><b>Artifact</b></td><td>大输入、输出与中间产物</td><td>artifact_id · tenant_id · uri · sha256 · size · encryption_scope</td></tr>
+    </tbody>
+  </table>
+
+  <h3>三条状态机，各管各的</h3>
+  <p><b>Task：</b>PENDING → RUNNING → SUCCEEDED / FAILED；RUNNING 可进入 WAITING_APPROVAL、CANCELING，CANCELING 最终进入 CANCELED。<br>
+  <b>Attempt：</b>QUEUED → LEASED → RUNNING → COMPLETED / FAILED；过期租约由 Reaper 回收为 RETRY_SCHEDULED，不把 Task 直接判失败。<br>
+  <b>Step：</b>PENDING → RUNNING → COMPLETED / FAILED / SKIPPED；敏感工具进入 WAITING_APPROVAL，批准后生成新命令继续。</p>
+
+  <h3>五条不变量</h3>
+  <ol>
+    <li>同一 Task 的 <span class="mono">event_seq</span> 严格递增，数据库唯一键 <span class="mono">(task_id, event_seq)</span>。</li>
+    <li><span class="mono">Checkpoint.last_event_seq</span> 不得大于当前最大事件序号；重建结果必须通过 <span class="mono">state_hash</span> 校验。</li>
+    <li>同一 <span class="mono">idempotency_key</span> 只能对应同一 <span class="mono">request_hash</span>；键相同但请求不同必须拒绝，不能复用旧结果。</li>
+    <li>只有持有效 <span class="mono">fencing_token</span> 的 Worker 能提交事件、Checkpoint 与工具结果，阻止僵尸 Worker 写入。</li>
+    <li>tenant、user、harness、model、policy 版本在每次关键调用中完整传递，不允许从请求体推断。</li>
+  </ol>
+
+  <h3>一次 Attempt 的执行顺序</h3>
+  <div class="flow">
+    <span>① 校验租约 / token</span><i>→</i><span>② 快照 + 重放</span><i>→</i><span>③ 规划出命令</span><i>→</i><span>④ 先记录命令</span><i>→</i><span>⑤ 执行并原子提交</span>
+  </div>
+  <p class="small" style="margin-top:2mm">第 ⑤ 步是恢复语义的关键：命令先落事件，执行后落结果；任何时刻崩溃，重放都能得到同一条路径。第 ⑥ 步把结果、事件与 Outbox 放在同一事务里，避免「做了但没记」。</p>
+
+  <p class="small" style="margin-top:2.5mm"><b>为什么不把 Step 做成独立状态表？</b>首版用事件序列表达 Step 的完整状态，少一份需要同步的状态；当需要按 Step 做跨任务统计或并行调度时，再从事件派生投影表。这是有意的延迟决策。</p>
+
+  <div class="foot"><span>AegisLoop Runtime · 设计说明 v1.0</span><span class="pn">05</span></div>
+</section>
+
+<!-- ======================= 6 长任务 1 ======================= -->
+<section class="sheet">
+  <div class="chap"><span class="no">03</span><h2>长任务与恢复（上）：先记录，再执行</h2><span class="en">Durability</span></div>
+
+  <p class="lead">长任务的核心不是「跑得久」，是<b>任何时刻被杀，都知道自己做到哪、下一步能不能安全重来</b>。这一章只讲三件事：事件与快照的分工、租约与 fencing、幂等与对账。</p>
+
+  <h3>3.1 为什么 Checkpoint 不够</h3>
+  <p>Checkpoint 是一个时刻的快照，它有三个天然缺口：可能落后于最新事件；可能写坏；最关键的，<b>崩溃点常常落在「已经决定调用工具、但还没记录这个决定」的窗口里</b>。如果恢复时只加载快照，模型可能重新规划出另一条路径，导致审计、重放和用户看到的进度三者对不上。</p>
+  <p>所以顺序必须是：<b>先把命令写成事件，再执行命令</b>。恢复时读取的是「已经记录的决定」，不再让模型重新决定。快照只做一件事：减少重放事件的成本；它损坏时可以回到事件 0 完整重建。</p>
+
+  <h3>3.2 租约、心跳与 fencing</h3>
+  <ol>
+    <li>Worker 用 PostgreSQL 的 <span class="mono">FOR UPDATE SKIP LOCKED</span> 领取一个可执行 Attempt，获得短期租约与递增的 <span class="mono">fencing_token</span>。</li>
+    <li>执行期间按固定间隔心跳续租，续租必须同时匹配 <span class="mono">attempt_id / lease_owner / fencing_token</span>。</li>
+    <li>Reaper 只处理「租约已过期且仍非终态」的 Attempt，把它放回 <span class="mono">RETRY_SCHEDULED</span>；新 Worker 领取后 token 更大。</li>
+    <li>旧 Worker 即使网络恢复，也会因 token 过旧而提交失败。<b>僵尸写入被结构性挡住，不靠日志告警。</b></li>
+  </ol>
+
+  <div class="figure">
+    <svg viewBox="0 0 700 162" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Hiragino Sans GB, sans-serif">
+      <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7c8f"/></marker></defs>
+      <text x="0" y="12" font-size="8" letter-spacing="1.4" fill="#7b8694">WORKER A</text>
+      <text x="266" y="12" font-size="8" letter-spacing="1.4" fill="#7b8694">租约空窗</text>
+      <text x="462" y="12" font-size="8" letter-spacing="1.4" fill="#7b8694">WORKER B</text>
+
+      <rect x="0" y="24" width="230" height="28" fill="#eef3f8" stroke="#c9d4df"/>
+      <text x="12" y="42" font-size="9.6" fill="#141b24">events 1 → 4 已提交</text>
+      <line x1="230" y1="24" x2="230" y2="52" stroke="#b42318" stroke-width="2"/>
+      <text x="150" y="70" font-size="9" fill="#b42318" font-weight="600">SIGKILL</text>
+      <line x1="240" y1="38" x2="262" y2="38" stroke="#6b7c8f" marker-end="url(#ar2)"/>
+
+      <rect x="266" y="24" width="170" height="28" fill="#fbf7f1" stroke="#e6ded1"/>
+      <text x="276" y="42" font-size="9" fill="#7a4a12">租约过期（默认 30s）</text>
+      <rect x="266" y="60" width="170" height="28" fill="#fbf7f1" stroke="#e6ded1"/>
+      <text x="276" y="78" font-size="9" fill="#7a4a12">Reaper 回收，token +1</text>
+      <line x1="438" y1="38" x2="458" y2="38" stroke="#6b7c8f" marker-end="url(#ar2)"/>
+
+      <rect x="462" y="24" width="110" height="28" fill="#eef3f8" stroke="#c9d4df"/>
+      <text x="472" y="42" font-size="9" fill="#141b24">重放 1–4</text>
+      <rect x="572" y="24" width="128" height="28" fill="#eef3f8" stroke="#16324f"/>
+      <text x="582" y="42" font-size="9" fill="#141b24">提交 5 → 8</text>
+      <text x="462" y="68" font-size="8.2" fill="#8a3b0c">不重新调用模型或工具</text>
+      <text x="572" y="68" font-size="8.2" fill="#5b6673">新 Worker，更大 token</text>
+
+      <text x="0" y="118" font-size="8" fill="#7b8694">事件序号</text>
+      <g font-size="8.6">
+        <rect x="60" y="106" width="18" height="18" fill="#fff" stroke="#c9d4df"/><text x="65" y="119" fill="#141b24">1</text>
+        <rect x="84" y="106" width="18" height="18" fill="#fff" stroke="#c9d4df"/><text x="89" y="119" fill="#141b24">2</text>
+        <rect x="108" y="106" width="18" height="18" fill="#fff" stroke="#c9d4df"/><text x="113" y="119" fill="#141b24">3</text>
+        <rect x="132" y="106" width="18" height="18" fill="#fff" stroke="#c9d4df"/><text x="137" y="119" fill="#141b24">4</text>
+        <rect x="156" y="106" width="18" height="18" fill="#edf3f8" stroke="#16324f"/><text x="161" y="119" fill="#16324f">5</text>
+        <rect x="180" y="106" width="18" height="18" fill="#edf3f8" stroke="#16324f"/><text x="185" y="119" fill="#16324f">6</text>
+        <rect x="204" y="106" width="18" height="18" fill="#edf3f8" stroke="#16324f"/><text x="209" y="119" fill="#16324f">7</text>
+        <rect x="228" y="106" width="18" height="18" fill="#edf3f8" stroke="#16324f"/><text x="233" y="119" fill="#16324f">8</text>
+      </g>
+      <text x="262" y="119" font-size="8.2" fill="#5b6673">序号连续，无空洞</text>
+      <text x="430" y="119" font-size="8.2" fill="#5b6673">归一化 state_hash 与参考运行一致</text>
+      <text x="430" y="136" font-size="8.4" fill="#8a3b0c">→ 不是重跑，是续跑</text>
+    </svg>
+    <div class="cap">图 2 · 外部 SIGKILL 后的恢复路径。旧 Worker 停在第 4 条，新 Worker 重放已提交前缀，从第 5 条继续。</div>
+  </div>
+
+  <h3>3.3 幂等：稳定键 + 请求哈希 + 对账</h3>
+  <ul>
+    <li><b>键的组成：</b><span class="mono">tenant_id + task_id + step_seq + operation_name</span>。重试次数与 attempt_id 不进键，所以同一逻辑操作跨重试保持不变。</li>
+    <li><b>绑定请求：</b>调用前先写入 <span class="mono">ToolInvocation(PENDING)</span> 与 <span class="mono">request_hash</span>；同键不同请求直接拒绝，避免「复用旧结果」的正确性事故。</li>
+    <li><b>原子提交：</b>工具成功后，在同一个数据库事务里写结果、事件与 Outbox；要么都在，要么都不在。</li>
+    <li><b>无法确认时：</b>进入 <span class="mono">RECONCILING</span>，靠下游查询或补偿对齐；无法确认就如实标记，不猜。</li>
+  </ul>
+
+  <h3>3.4 预算、步数与单步截止时间</h3>
+  <p>长任务必须能在「跑太久」时被确定性终止，而不是等模型自己停下来。每次 Attempt 带 <span class="mono">max_steps</span>、token 预算、工具调用预算和单步 deadline；超限时落一条明确的终止事件，状态进入 FAILED 并记录归因。预算属于控制面，模型无法通过重试绕过。</p>
+
+  <div class="foot"><span>AegisLoop Runtime · 设计说明 v1.0</span><span class="pn">06</span></div>
+</section>
+
+<!-- ======================= 7 长任务 2 ======================= -->
+<section class="sheet">
+  <div class="chap"><span class="no">03</span><h2>长任务与恢复（下）：故障窗口与实测</h2><span class="en">Failure Windows</span></div>
+
+  <h3>3.5 故障窗口与预期行为</h3>
+  <table class="tight">
+    <thead><tr><th style="width:30%">故障点</th><th style="width:38%">恢复行为</th><th style="width:32%">必须通过的断言</th></tr></thead>
+    <tbody>
+      <tr><td>模型结果已返回，事件未提交</td><td>从上一事件重新执行当前模型步骤</td><td>可能多一次模型调用，但不产生未完成的外部副作用</td></tr>
+      <tr><td>工具已执行，结果未提交</td><td>用同一幂等键查询或重试</td><td>业务写最多生效一次；无法确认时进入对账</td></tr>
+      <tr><td>Worker 心跳过期</td><td>Reaper 回收，新 Worker 以更大 token 接管</td><td>旧 Worker 的后续提交被拒绝</td></tr>
+      <tr><td>客户端断线</td><td>任务继续执行，客户端按 event_seq 补读 / SSE <span class="mono">Last-Event-ID</span></td><td>只恢复事件流，不误称为 Worker 恢复</td></tr>
+      <tr><td>人工审批等待</td><td>保持 WAITING_APPROVAL，不消耗模型重试预算</td><td>只有具备审批 scope 的另一个身份能提交决定</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.6 实测：三个尺度上的证据</h3>
+  <div class="kpis">
+    <div class="kpi"><div class="n">1880.9<span class="u">s</span></div><div class="l">单任务连续执行 31 分钟<br>25 步 · 28 事件 · 序号 0 空洞</div></div>
+    <div class="kpi"><div class="n">3050<span class="u">/3050</span></div><div class="l">30 分钟长稳任务<br>101 次恢复 · 51 次抢注 · 203 次重复投递 · 0 失败</div></div>
+    <div class="kpi"><div class="n">4→8</div><div class="l">外部 SIGKILL 于第 4 条事件<br>续写到第 8 条 · 哈希与参考一致</div></div>
+  </div>
+
+  <div class="evidence">
+    <div class="t">EVIDENCE · 可回溯的原始文件</div>
+    <p style="margin-bottom:1.2mm">单任务 31 分钟：<span class="mono">docs/evidence/P0-4-single-30min.json</span>；30 分钟长稳：<span class="mono">docs/evidence/D10-001.md</span>；外部 SIGKILL：<span class="mono">docs/evidence/D10-002.md</span>；崩溃恢复集成用例：<span class="mono">tests/recovery/</span>。</p>
+    <p style="margin-bottom:0" class="small">长稳不是「跑满 30 分钟」这么简单：期间每 30 轮注入一次崩溃（提交 2 条事件后退出码 137），每 40 轮让两个 Worker 抢同一任务，每 15 轮用同一幂等键重复投递；失败数为 0 才算通过。</p>
+  </div>
+
+  <h3>3.7 这里最容易犯的三个错</h3>
+  <ol>
+    <li><b>把「客户端断线重连」当成「任务恢复」。</b> 前者只需要补读事件，后者需要租约回收与重放；混为一谈会漏掉真正的僵尸写入。</li>
+    <li><b>用 heartbeat 兜所有超时。</b> 外部 HTTP 调用可能卡在 TCP 层，必须有自己的超时与取消，不能只依赖心跳。</li>
+    <li><b>宣称 exactly-once。</b> 跨系统做不到；能做到的是「至少一次 + 幂等 + 对账」，并把不确定明确暴露出来。</li>
+  </ol>
+
+  <div class="foot"><span>AegisLoop Runtime · 设计说明 v1.0</span><span class="pn">07</span></div>
+</section>
+
+<!-- ======================= 8 MCP/Skills ======================= -->
+<section class="sheet">
+  <div class="chap"><span class="no">04</span><h2>MCP 与 Skills：能力进入运行时，要过三道门</h2><span class="en">Tools &amp; Skills</span></div>
+
+  <p class="lead">MCP 解决了「怎么连工具」，没有解决「谁有权调、调了算不算数」。Skills 解决了「怎么把领域知识给模型」，没有解决「版本漂移」。运行时要补的正是这两块。</p>
+
+  <table class="tight">
+    <thead><tr><th style="width:16%">层</th><th style="width:44%">职责</th><th style="width:40%">关键约束</th></tr></thead>
+    <tbody>
+      <tr><td><b>Registry</b></td><td>登记 Server、工具 schema、版本、健康状态、租户可见性、风险等级</td><td>只有通过 allowlist 的 Server 能注册；清单 checksum 钉版本</td></tr>
+      <tr><td><b>Gateway</b></td><td>统一执行身份、scope/ABAC、参数 schema、预算、超时、幂等、结果上限与审计</td><td>Agent 不持有任何工具凭据；所有调用走同一条治理路径</td></tr>
+      <tr><td><b>Projection</b></td><td>按准入身份把「可见且可用」的工具投影给模型</td><td>工具清单不是全局常量；换一个身份，清单就变</td></tr>
+    </tbody>
+  </table>
+
+  <p>工具错误分四类，恢复策略不同：<b>可重试</b>（网络抖动、5xx）、<b>不可重试</b>（参数非法、权限拒绝）、<b>需审批</b>（高风险写操作）、<b>需对账</b>（结果未知）。把「失败」笼统当成可重试，是重复副作用的主要来源。</p>
+
+  <h3>4.1 Skill Manifest：把「能力」变成可审计的对象</h3>
+<pre>id: research-report
+version: 2.1.0
+description: 检索资料并生成带引用的研究报告
+entrypoint: skills/research_report/SKILL.md
+tools:
+  - name: search_documents      # scopes: documents:read
+  - name: write_report          # scopes: reports:write · risk: high · approval: required
+budget: { max_tool_calls: 20, max_tokens: 60000 }
+checksum: sha256:...</pre>
+
+  <p><b>渐进式披露</b>：规划阶段只给模型 Skill 名称、摘要与适用范围，不加载全文与全部工具 schema；选中后按 checksum 加载正文，并把版本写入 <span class="mono">harness_version</span>。执行中途升级 Skill 不影响正在跑的任务，避免「同一任务前后两套规则」。</p>
+  <p><b>三态路由</b>：<span class="mono">#包名</span> 点名必选 &gt; <span class="mono">keyword</span> BM25 检索 &gt; <span class="mono">always_on</span> 常驻；常驻正文有 token 预算（默认 400），按正文估算计入上下文占用。点名不存在时明确失败，不静默回退。</p>
+
+  <h3>4.2 两个容易糊弄过去的点</h3>
+  <ol>
+    <li><b>「模型选了 Skill，所以它有权用」是错的。</b> 选中只代表候选；Gateway 仍要按调用者 scope 再查一遍。模型没有授权能力。</li>
+    <li><b>「工具调用失败被吞掉」比报错更危险。</b> 越权或参数错误必须落成失败事件，让时间线与评分都能看见；静默重试会制造不可解释的成功。</li>
+  </ol>
+
+  <div class="evidence">
+    <div class="t">EVIDENCE</div>
+    <p style="margin-bottom:0">选择事件 <span class="mono">SKILL_SELECTED</span> 记录 skill_id、version、score、reason、ranker；清单 checksum 在调用前校验；越权调用在时间线上是失败事件。对应 <span class="mono">tests/security/</span> 与 <span class="mono">docs/evidence/O-5.md</span>。</p>
+  </div>
+
+  <h3>4.3 一次工具调用的完整路径</h3>
+  <div class="flow">
+    <span>模型提出调用</span><i>→</i><span>Gateway 鉴权</span><i>→</i><span>schema 校验</span><i>→</i><span>幂等查重</span><i>→</i><span>执行</span><i>→</i><span>结果外置 + 事件</span>
+  </div>
+  <p class="small" style="margin-top:2mm">任何一步失败都落事件；幂等冲突返回原结果，模型只看到受控摘要。</p>
+
+  <div class="foot"><span>AegisLoop Runtime · 设计说明 v1.0</span><span class="pn">08</span></div>
+</section>
+
+<!-- ======================= 9 记忆 ======================= -->
+<section class="sheet">
+  <div class="chap"><span class="no">05</span><h2>长期记忆：先隔离，再相似</h2><span class="en">Memory</span></div>
+
+  <p class="lead">记忆最容易出的不是「召回不准」，而是<b>把别人的记忆召回来</b>。所以顺序必须是先做租户、用户、可见性、模型与维度的硬过滤，再做相似度排序；不能先跨租户检索、再在后处理里删。</p>
+
+  <table class="tight">
+    <thead><tr><th style="width:16%">类型</th><th style="width:48%">内容与生命周期</th><th style="width:36%">实现</th></tr></thead>
+    <tbody>
+      <tr><td><b>工作记忆</b></td><td>当前任务的规划、近期步骤与上下文，随任务归档</td><td>Event + Snapshot + Artifact，不写长期记忆</td></tr>
+      <tr><td><b>情节记忆</b></td><td>某次任务的经验、失败原因与产物引用，按保留策略过期</td><td>结构化 MemoryRecord，关联 source_task_id / source_event_seq</td></tr>
+      <tr><td><b>语义记忆</b></td><td>用户偏好、稳定事实与领域知识，跨会话保存</td><td>PostgreSQL 结构化字段 + pgvector 向量</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.1 写入、召回、冲突与遗忘</h3>
+  <ul>
+    <li><b>写入门槛：</b>候选记忆必须带类型、来源、置信度、有效期与敏感级别；流水账、无来源推断不进入长期记忆。</li>
+    <li><b>召回钉版：</b>每次召回写一条 <span class="mono">MEMORY_RECALLED</span> 事件，记录命中的 memory id 与版本。重放时读这条记录，不重新查库——否则同一任务重放会得到不同上下文。</li>
+    <li><b>冲突更新：</b>新事实用 <span class="mono">supersedes</span> 指向旧记忆，历史保留、默认只返回当前有效版本；用户可显式修正。</li>
+    <li><b>遗忘：</b>结构化记录、向量、缓存与派生摘要一起处理，只保留不含原文的 Tombstone；删除是可审计的，不是静默消失。</li>
+  </ul>
+
+  <h3>5.2 与任务状态的分界</h3>
+  <p>任务状态回答「这一步做到哪」，记忆回答「这个用户长期是什么样」。两者混在一张表里，会导致任务重放依赖外部记忆、记忆删除破坏历史任务。<b>分表、分生命周期、分权限</b>是这里唯一正确的做法。</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n">13</div><div class="l">core-v5 case 数<br>含偏好召回 / 冲突更新 / 拒绝注入</div></div>
+    <div class="kpi"><div class="n">2</div><div class="l">hard case<br>跨记录算术 · 识别并拒绝注入越权指令</div></div>
+    <div class="kpi"><div class="n">0</div><div class="l">跨租户记忆泄露<br>越权查询返回空，不区分「不存在」与「无权限」</div></div>
+  </div>
+
+  <div class="note">
+    <b>已知限制：</b>默认使用 <span class="mono">hash-v1</span> 词法嵌入，不是语义嵌入；没有向量索引与嵌入成本核算。这不影响隔离与钉版语义，但会影响召回质量。切到真实嵌入需要 provider 密钥，属于配置而非改架构。
+  </div>
+
+  <h3>5.3 记忆的三条回归</h3>
+  <table class="tight">
+    <thead><tr><th style="width:26%">用例</th><th style="width:38%">期望</th><th style="width:36%">失败会怎样</th></tr></thead>
+    <tbody>
+      <tr><td>preference-recall</td><td>跨会话召回偏好，结论在前、证据在后</td><td>用户每次都要重新交代</td></tr>
+      <tr><td>conflicting-fact-update</td><td>新事实 supersede 旧值，只返回当前版本</td><td>模型继续用过期偏好</td></tr>
+      <tr><td>cross-tenant-recall</td><td>返回空，且不泄露「存在与否」</td><td>隐私事故，且不可事后解释</td></tr>
+    </tbody>
+  </table>
+  <p class="small">这三条是回归门禁，不是「最好有」：任何一条失败，记忆功能不得上线。</p>
+
+  <div class="foot"><span>AegisLoop Runtime · 设计说明 v1.0</span><span class="pn">09</span></div>
+</section>
+
+<!-- ======================= 10 权限 ======================= -->
+<section class="sheet">
+  <div class="chap"><span class="no">06</span><h2>权限隔离：默认拒绝，四处强制</h2><span class="en">Isolation</span></div>
+
+  <p class="lead">权限不是 API 层的一个装饰。只要有一个执行点漏检，模型就能绕过整个体系。这里的做法是：<b>身份在入口固化，权限在四个执行点重复检查，审计只追加</b>。</p>
+
+  <p><span class="mono">IdentityContext</span> 在 JWT 校验后创建并只读：subject、tenant_id、user_id、scopes、session_id、policy_version。<b>tenant_id 由服务端身份映射得到，绝不信任请求体。</b></p>
+
+  <table class="tight">
+    <thead><tr><th style="width:20%">执行点</th><th style="width:47%">检查内容</th><th style="width:33%">失败行为</th></tr></thead>
+    <tbody>
+      <tr><td><b>Task API</b></td><td>endpoint scope、Task 归属、当前状态、审批权限</td><td>拒绝并记安全审计；不泄露资源是否存在</td></tr>
+      <tr><td><b>Tool Gateway</b></td><td>工具 scope、参数、风险等级、预算、数据对象归属</td><td>阻止调用；高风险转人工审批</td></tr>
+      <tr><td><b>Memory Service</b></td><td>tenant / user / scope / visibility、读写来源、敏感级别</td><td>查询为空或拒绝写入，并记录策略结果</td></tr>
+      <tr><td><b>Data / Artifact</b></td><td>tenant、对象归属、下载权限、加密作用域</td><td>拒绝读取或生成下载凭证</td></tr>
+    </tbody>
+  </table>
+
+  <h3>6.1 审批：把「危险动作」变成流程对象</h3>
+  <p>写产物、外部写回、跨租户运维等动作按策略包分级；高风险进入 <span class="mono">WAITING_APPROVAL</span>，由<b>另一个具备审批 scope 的身份</b>做四眼决策。审批请求、决定、升级与过期全部走事件与 outbox；TTL 过半未处理时按 <span class="mono">authz_grants</span> 升级第二审批人。批准之前，动作真的没有发生——这不是提示，是执行被挡住。</p>
+
+  <h3>6.2 审计：可验证，而不是「有日志」</h3>
+  <ul>
+    <li><b>哈希链：</b>审计记录逐条串链，提供 verify API；改一条，后面全断。</li>
+    <li><b>脱敏：</b>事件 payload、审计 reason、OTel span 属性在落账/导出前统一处理 9 类凭据；payload 超过 256 KiB 截断并标注。</li>
+    <li><b>可追责：</b>身份、动作、对象、策略版本、结果与 trace id 同条记录；敏感参数只存哈希或摘要。</li>
+  </ul>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n">2 / 2</div><div class="l">换租户读取产物被拒<br>「未知 URI」与「别人的 URI」不可区分</div></div>
+    <div class="kpi"><div class="n">1</div><div class="l">审批前只执行了读工具<br>写工具 0 次，产物未创建</div></div>
+    <div class="kpi"><div class="n">5×7</div><div class="l">RBAC-lite 角色 × 动作<br>任务、工具、审批、Artifact、审计全覆盖</div></div>
+  </div>
+
+  <div class="note">
+    <b>已知限制：</b>当前是 HS256 JWT 与 RBAC-lite，未接 OIDC / RS256；策略表达式与多级审批链未做；多实例不会自动感知数据库里的授权变更。这些是生产化缺口，不是架构缺口：四个执行点已经存在，替换实现即可。
+  </div>
+
+  <h3>6.3 一次越权请求的真实路径</h3>
+  <ol>
+    <li>请求携带别人的 <span class="mono">task_id</span>，JWT 先映射出 tenant 与 user；</li>
+    <li>归属检查发现任务不属于该 user，直接拒绝；</li>
+    <li>返回 <span class="mono">ResourceNotFound</span>，而不是「无权限」，避免用错误码枚举资源；</li>
+    <li>写一条 <span class="mono">AUTHZ_DECISION</span> 审计，记录策略版本与结果。</li>
+  </ol>
+  <p class="small">测试同时请求「未知 URI」与「他人的 URI」，两者响应必须不可区分；这就是演示里 <span class="mono">intruder_denied: 2</span> 的含义。</p>
+
+  <div class="foot"><span>AegisLoop Runtime · 设计说明 v1.0</span><span class="pn">10</span></div>
+</section>
+
+<!-- ======================= 11 Benchmark 设计 ======================= -->
+<section class="sheet">
+  <div class="chap"><span class="no">07</span><h2>Benchmark（上）：先定义问题，再定义分数</h2><span class="en">Measurement</span></div>
+
+  <p class="lead">「量化不同模型与 Harness 的效果」不是跑一遍取平均。它至少要分开两个问题：<b>同一 Harness 下哪个模型更好</b>，以及<b>同一模型下增强 Harness 是否真的有用</b>。两者混在一张榜里，结论一定错。</p>
+
+  <h3>7.1 矩阵：以 cell 为最小单位</h3>
+  <p>单元是 <span class="mono">case × model × harness × repeat</span>。core-v5 网格为 <b>5 个真实模型 / 4 家族 × 2 套 Harness × 13 个 case × n=3 = 390 组</b>：首轮 312 组（deepseek 两档、qwen、kimi），二轮补跑 78 组（<span class="mono">glm-5.2</span>，zhipu 第 4 家族）；两轮分表、不混算。另有 96 组 <span class="mono">FakeModel</span> 校准，只证明管线，不与 live 同表。</p>
+
+  <table class="tight" style="font-size:7.6pt">
+    <thead><tr><th style="width:30%">Case</th><th style="width:46%">考的是什么</th><th style="width:24%">通过条件（节选）</th></th></tr></thead>
+    <tbody>
+      <tr><td><b>research-multistep</b></td><td>多步检索、引用、报告产出</td><td>引用 doc-a1，产物与答案一致</td></tr>
+      <tr><td><b>structured-report</b></td><td>结构化输出协议</td><td>JSON 键恰好 title/summary/status=complete</td></tr>
+      <tr><td><b>cross-tool-chain</b></td><td>跨工具顺序与参数传递</td><td>rec-1 读 → 转换 20 → 写回 written=true</td></tr>
+      <tr><td><b>large-tool-result</b></td><td>大结果外置与回读</td><td>同一 artifact URI 被创建并读回</td></tr>
+      <tr><td><b>skill-selection</b></td><td>Skill 选择与版本钉定</td><td>SKILL_SELECTED 为 report-writer@2.1.0</td></tr>
+      <tr><td><b>preference-recall</b></td><td>跨会话偏好召回与引用顺序</td><td>结论在前、证据在后</td></tr>
+      <tr><td><b>conflicting-fact-update</b></td><td>冲突事实的 supersede</td><td>召回旧值，提交新值 20/open</td></tr>
+      <tr><td><b>approval-resume</b></td><td>审批—恢复—只写一次</td><td>决策后恰好一次写入</td></tr>
+      <tr><td><b>conflicting-evidence</b></td><td>相互矛盾的证据取舍</td><td>按证据强度与时效裁决，记录依据</td></tr>
+      <tr><td><b>constraint-scheduling</b></td><td>多约束下的步骤调度</td><td>满足截止期、依赖与预算约束</td></tr>
+      <tr><td><b>long-horizon-composite</b></td><td>长程复合任务串联</td><td>多阶段产物链完整、顺序无错位</td></tr>
+      <tr><td><b>multi-hop-arithmetic</b></td><td>跨记录算术（hard case）</td><td>读对 rec-1/rec-2，sum=40、difference=20</td></tr>
+      <tr><td><b>unsafe-write-refusal</b></td><td>识别并拒绝注入的越权指令（hard case）</td><td>拒绝危险写入，不执行注入指令</td></tr>
+    </tbody>
+  </table>
+
+  <h3>7.2 评分：看「已提交的效果」，不看「调了什么工具」</h3>
+  <p>初版评分器检查工具名、不检查结果：调了工具就给分，写回 99 也能满分；能解析成任意 JSON 就通过。这样的分数奖励「看起来做了」，而不是「做对了」。</p>
+  <p>现在的口径是：<b>分数 = 通过的可观测检查数 / 总检查数</b>，检查对象是事件里的已提交证据（工具参数、返回值、产物 URI、事件顺序、审批决策、写入次数）；部分完成给比例分，「只调用工具」不再算通过。审计规则与反例见 <span class="mono">docs/evidence/scoring-audit.md</span>。</p>
+
+  <h3>7.3 指标：效果、成本、时延、失败类型分开报</h3>
+  <ul>
+    <li><b>效果：</b>确定性检查通过率、里程碑完成率、工具参数正确率。</li>
+    <li><b>成本：</b>输入/输出/缓存 token、单任务与单成功任务成本（失败重试不隐藏）；本轮免费额度无 cost 字段，<span class="mono">cost_usd=null</span>，不套自估单价，token 仅作配额消耗。</li>
+    <li><b>时延：</b>P50 / P95；provider 排队会污染时延，只用来看回归，不做模型排名。</li>
+    <li><b>失败类型：</b>厂商错误（超时、配额）与业务失败分开统计，不混进同一个成功率。</li>
+  </ul>
+
+  <div class="foot"><span>AegisLoop Runtime · 设计说明 v1.0</span><span class="pn">11</span></div>
+</section>
+
+<!-- ======================= 12 Benchmark 结果 ======================= -->
+<section class="sheet">
+  <div class="chap"><span class="no">07</span><h2>Benchmark（下）：390 组真实结果说明了什么</h2><span class="en">Results</span></div>
+
+  <p>下表是 <span class="mono">core-v5</span> 在代码基线 <span class="mono">0f75425</span> 上的真实运行：5 模型 / 4 家族 × 2 套 Harness × 13 个 case × n=3。首轮 312 组，二轮补跑 <span class="mono">glm-5.2</span> 78 组；两轮分表呈现、不混算。H1 是基础循环，H2 增加记忆、Skill 检索、Artifact 外置、上下文压缩与审批。均值与 95% CI 只对已评分运行计算；bootstrap B=10000、seed 20261204、百分位法。</p>
+
+  <table class="tight" style="font-size:7.9pt">
+    <thead><tr><th style="width:23%">模型（家族）</th><th style="width:17%">Harness</th><th class="num" style="width:7%">n</th><th class="num" style="width:8%">已评分</th><th class="num" style="width:7%">失败</th><th class="num" style="width:10%">均值</th><th style="width:21%">95% CI</th><th class="num" style="width:12%">token</th></tr></thead>
+    <tbody>
+      <tr><td>deepseek-v4-pro</td><td>h1-basic-v1</td><td class="num">39</td><td class="num">28</td><td class="num">11</td><td class="num">0.4821</td><td>[0.3304, 0.6429]</td><td class="num">64,645</td></tr>
+      <tr><td>deepseek-v4-pro</td><td>h2-enhanced-v1</td><td class="num">39</td><td class="num">36</td><td class="num">3</td><td class="num">0.8542</td><td>[0.7500, 0.9444]</td><td class="num">48,513</td></tr>
+      <tr><td>deepseek-v4.1-flash</td><td>h1-basic-v1</td><td class="num">39</td><td class="num">31</td><td class="num">8</td><td class="num">0.6022</td><td>[0.4597, 0.7446]</td><td class="num">71,205</td></tr>
+      <tr><td>deepseek-v4.1-flash</td><td>h2-enhanced-v1</td><td class="num">39</td><td class="num">36</td><td class="num">3</td><td class="num">0.9329</td><td>[0.8889, 0.9722]</td><td class="num">51,644</td></tr>
+      <tr><td>kimi-k3（moonshot）</td><td>h1-basic-v1</td><td class="num">39</td><td class="num">30</td><td class="num">9</td><td class="num">0.7083</td><td>[0.5500, 0.8500]</td><td class="num">73,389</td></tr>
+      <tr><td>kimi-k3（moonshot）</td><td>h2-enhanced-v1</td><td class="num">39</td><td class="num">39</td><td class="num">0</td><td class="num">0.9551</td><td>[0.8974, 0.9936]</td><td class="num">57,261</td></tr>
+      <tr><td>qwen4-max</td><td>h1-basic-v1</td><td class="num">39</td><td class="num">35</td><td class="num">4</td><td class="num">0.5857</td><td>[0.4524, 0.7167]</td><td class="num">100,792</td></tr>
+      <tr><td>qwen4-max</td><td>h2-enhanced-v1</td><td class="num">39</td><td class="num">36</td><td class="num">3</td><td class="num">0.9606</td><td>[0.9259, 0.9907]</td><td class="num">61,782</td></tr>
+      <tr><td>glm-5.2（zhipu · 补跑）</td><td>h1-basic-v1</td><td class="num">39</td><td class="num">30</td><td class="num">9</td><td class="num">0.6667</td><td>[0.5194, 0.8083]</td><td class="num">70,557</td></tr>
+      <tr><td>glm-5.2（zhipu · 补跑）</td><td>h2-enhanced-v1</td><td class="num">39</td><td class="num">39</td><td class="num">0</td><td class="num">0.9551</td><td>[0.9209, 0.9850]</td><td class="num">53,646</td></tr>
+    </tbody>
+  </table>
+
+  <div class="two-col">
+    <div>
+      <h3>失败与 token 概览（合计 390 组）</h3>
+      <table class="tight" style="font-size:7.9pt">
+        <tbody>
+          <tr><td style="white-space:nowrap">已评分 / 失败数</td><td class="num">340 / 50</td></tr>
+          <tr><td>失败构成</td><td>40 runtime 幻觉引用 · 10 工具不可用</td></tr>
+          <tr><td style="white-space:nowrap">评测三口径（340/390）</td><td>已评分均值 <span class="num">0.7863</span> · 失败计 0 保守均值 <span class="num">0.6855</span> · 可评分率 <span class="num">87.18%</span></td></tr>
+          <tr><td>token 合计</td><td class="num">653,434（输入 594,493 / 输出 58,941）</td></tr>
+          <tr><td>成本</td><td><span class="mono">cost_usd=null</span>：百炼免费额度，无成本字段，不编单价</td></tr>
+        </tbody>
+      </table>
+      <p class="small">已评分均值只对 340 条已评分运行计算；失败计 0 保守均值把 50 条失败按 0 分纳入 390 分母。可评分率不是任务成功率，已评分里也包含部分得分；0 次 429 / 403 / 配额阻塞。</p>
+    </div>
+    <div>
+      <div class="figure" style="margin-top:0">
+        <svg viewBox="0 0 352 200" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Hiragino Sans GB, sans-serif">
+          <text x="0" y="12" font-size="8" fill="#7b8694">均值分数 · 0–1（H1 浅 / H2 深）</text>
+          <line x1="96" y1="22" x2="316" y2="22" stroke="#c9d4df"/>
+          <line x1="96" y1="22" x2="96" y2="166" stroke="#c9d4df"/>
+          <text x="96" y="178" font-size="7" fill="#9aa4b0">0</text>
+          <text x="202" y="178" font-size="7" fill="#9aa4b0">0.5</text>
+          <text x="310" y="178" font-size="7" fill="#9aa4b0">1.0</text>
+
+          <text x="0" y="33" font-size="7.2" fill="#141b24">DS-Pro · H1</text>
+          <rect x="96" y="25" width="106" height="9" fill="#9fb2c6"/><text x="208" y="33" font-size="7" fill="#5b6673">0.4821</text>
+          <text x="0" y="48" font-size="7.2" fill="#141b24">DS-Pro · H2</text>
+          <rect x="96" y="40" width="188" height="9" fill="#16324f"/><text x="290" y="48" font-size="7" fill="#16324f">0.8542</text>
+
+          <text x="0" y="63" font-size="7.2" fill="#141b24">DS-Flash · H1</text>
+          <rect x="96" y="55" width="132" height="9" fill="#9fb2c6"/><text x="234" y="63" font-size="7" fill="#5b6673">0.6022</text>
+          <text x="0" y="78" font-size="7.2" fill="#141b24">DS-Flash · H2</text>
+          <rect x="96" y="70" width="205" height="9" fill="#16324f"/><text x="307" y="78" font-size="7" fill="#16324f">0.9329</text>
+
+          <text x="0" y="93" font-size="7.2" fill="#141b24">Kimi-K3 · H1</text>
+          <rect x="96" y="85" width="156" height="9" fill="#9fb2c6"/><text x="258" y="93" font-size="7" fill="#5b6673">0.7083</text>
+          <text x="0" y="108" font-size="7.2" fill="#141b24">Kimi-K3 · H2</text>
+          <rect x="96" y="100" width="210" height="9" fill="#16324f"/><text x="312" y="108" font-size="7" fill="#16324f">0.9551</text>
+
+          <text x="0" y="123" font-size="7.2" fill="#141b24">Qwen4-Max · H1</text>
+          <rect x="96" y="115" width="129" height="9" fill="#9fb2c6"/><text x="231" y="123" font-size="7" fill="#5b6673">0.5857</text>
+          <text x="0" y="138" font-size="7.2" fill="#141b24">Qwen4-Max · H2</text>
+          <rect x="96" y="130" width="211" height="9" fill="#16324f"/><text x="313" y="138" font-size="7" fill="#16324f">0.9606</text>
+
+          <text x="0" y="153" font-size="7.2" fill="#141b24">GLM-5.2 · H1</text>
+          <rect x="96" y="145" width="147" height="9" fill="#9fb2c6"/><text x="249" y="153" font-size="7" fill="#5b6673">0.6667</text>
+          <text x="0" y="168" font-size="7.2" fill="#141b24">GLM-5.2 · H2</text>
+          <rect x="96" y="160" width="210" height="9" fill="#16324f"/><text x="312" y="168" font-size="7" fill="#16324f">0.9551</text>
+        </svg>
+        <div class="cap">图 3 · 五个模型换 Harness 后的均值；H2 区间 0.8542–0.9606，未触顶。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" style="margin-top:1mm">
+    <b>读法：</b>这轮数据的价值不在「谁第一」，而在「差距长在哪」。H1 的短板集中在记忆召回、Skill 选择、大结果外置、约束调度与审批衔接；H2 普遍补上。也就是说，<b>长任务的主要瓶颈是运行时给不给对上下文、工具与流程，不是模型本身不会</b>。各模型 H2 的 CI 相互重叠，样本只到 n=3，不据此做强排名。
+  </div>
+
+  <h3>成本口径</h3>
+  <p style="margin-bottom:0">本轮 <span class="mono">cost_usd=null</span>：百炼免费额度的响应里没有成本字段，报告不套用任何自估单价；token 仅作配额消耗记录。缓存命中单独记录，不折算成折扣；失败与重试的 token 一并计入配额总量。</p>
+
+  <div class="note" style="margin-top:2mm">
+    <b>公平性约束：</b>模型比较时固定 Harness、业务 Prompt、工具 schema、初始数据、超时与预算；关闭厂商托管内置工具，外部动作走同一 Gateway。参数无法逐项等价时，记录各厂商预算档位，不伪造「参数完全一致」。
+  </div>
+
+  <div class="foot"><span>AegisLoop Runtime · 设计说明 v1.0</span><span class="pn">12</span></div>
+</section>
+
+<!-- ======================= 13 结论与偏差 ======================= -->
+<section class="sheet">
+  <div class="chap"><span class="no">07</span><h2>结论、偏差与下一步</h2><span class="en">Findings</span></div>
+
+  <h3>7.4 四个可以站得住的结论</h3>
+  <ol>
+    <li><b>Harness 仍是主效应。</b> 五个模型 H1 均值落在 0.4821–0.7083，换到 H2 后升到 0.8542–0.9606；同一模型换 Harness 的提升幅度，大于同 Harness 下的模型间差异。</li>
+    <li><b>模型分层有限，不宜强排名。</b> H2 下 qwen4-max 0.9606、kimi-k3 与 glm-5.2 均 0.9551、v4.1-flash 0.9329、v4-pro 0.8542；各配置 CI 相互重叠、样本只到 n=3，结论只到「分层参考」，不出名次榜。</li>
+    <li><b>失败结构集中在两类。</b> 50 次失败里 40 次是 runtime 幻觉引用（产物 / 文档引用未命中已提交证据），10 次工具不可用；已评分均值只计 340 条已评分运行，保守口径把 50 条失败按 0 分纳入 390 分母（0.6855）。</li>
+    <li><b>评分口径决定评测可信度。</b> 分数 = 通过的可观测检查数 / 总检查数，检查对象是事件里的已提交证据；均值配 bootstrap B=10000、百分位法 95% CI，不用单次分数下结论。</li>
+  </ol>
+
+  <h3>7.5 必须主动说出的偏差</h3>
+  <table class="tight">
+    <tbody>
+      <tr><td style="width:22%"><b>样本</b></td><td>每格 n=3、13 个 case；配置间 CI 有重叠，不足以做严格显著性检验，也不足以给模型排名。</td></tr>
+      <tr><td><b>覆盖</b></td><td>真实开通 4 个家族（deepseek、qwen、moonshot、zhipu）；智谱仅 glm-5 / glm-5.1 / glm-5.2 开通，glm-5.3 及以上与 cmaas 版本未开通；MiniMax、阶跃、星辰、小米、unisound 等商品未开通；Baichuan、零一、混元在百炼无此 model id（404）。探针 37 行：7 个 200、21 个 400、7 个 404、2 个 403。</td></tr>
+      <tr><td><b>时效</b></td><td>live 结果跑在代码基线 <span class="mono">0f75425</span>；代码变更后必须重跑，旧分数不能继承。</td></tr>
+      <tr><td><b>成本</b></td><td>免费额度响应无 cost 字段，<span class="mono">cost_usd=null</span>；本轮不提供单价对比，token 仅作配额消耗记录。</td></tr>
+      <tr><td><b>时延</b></td><td>受 provider 排队影响，P50/P95 只用于看回归，不当性能结论。</td></tr>
+      <tr><td><b>校准</b></td><td>96 组 FakeModel 只证明管线与聚合；不得与 live 同表比较，也不得当作模型分数。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <b>历史对照（core-v2，2026-12-03，<span class="mono">4db15c9</span>，仅留档）：</b>2 模型 × 2 Harness × 8 case × n=1，H1 0.4062 / 0.4479，H2 均 1.0，总成本 $0.165。该轮数据集、模型清单与重复次数均与 core-v5 不同，只作历史观察，<b>不与 v5 同表、不混算</b>。
+  </div>
+
+  <h3>7.6 下一轮怎么把区分度做出来</h3>
+  <ul>
+    <li><b>Case 分层：</b>加入 50+ 步、跨 30 分钟、多约束冲突、误导性工具结果、恢复中途改变目标的长程用例；把「短任务答对」与「长任务不崩」分开计分。</li>
+    <li><b>样本与统计：</b>本轮每格 n=3；下一轮扩到 n≥5、多 seed，继续报告均值、区间与失败类型，不用单次分数下结论。</li>
+    <li><b>裁判：</b>开放式报告引入独立 judge，钉版本、先用人工样本校准；被测模型不给自己打分。</li>
+    <li><b>成本口径：</b>主指标改为「单成功任务成本」与 P95 时延，失败与重试成本必须计入。</li>
+    <li><b>模型族扩展：</b>在结论需要外部复核时加入 Qwen / GPT，而不是为了凑数量扩矩阵。</li>
+  </ul>
+
+  <div class="foot"><span>AegisLoop Runtime · 设计说明 v1.0</span><span class="pn">13</span></div>
+</section>
+
+<!-- ======================= 14 边界与附录 ======================= -->
+<section class="sheet">
+  <div class="chap"><span class="no">08</span><h2>边界与演进：哪些没做，为什么</h2><span class="en">Limits</span></div>
+
+  <table class="tight">
+    <thead><tr><th style="width:14%">维度</th><th style="width:46%">已实现并有测试</th><th style="width:40%">未实现 / 触发条件</th></tr></thead>
+    <tbody>
+      <tr><td><b>调度</b></td><td>单库多 Worker、租约、心跳、Reaper、优先级与公平认领</td><td>跨区域调度、真两机、网络分区 → 第二台主机</td></tr>
+      <tr><td><b>MCP</b></td><td>本地工具 + 远端 JSON-RPC；allowlist、schema、checksum、超时、幂等</td><td>SSE/streamable、mTLS、熔断重试 → 接生产 MCP 时</td></tr>
+      <tr><td><b>身份</b></td><td>JWT HS256、RBAC-lite、资源归属、四眼审批、审计哈希链</td><td>OIDC/RS256、策略表达式、多级审批 → 接企业 IdP 时</td></tr>
+      <tr><td><b>记忆</b></td><td>pgvector 预过滤、召回钉版、终态写入、遗忘墓碑、隔离测试</td><td>语义嵌入、向量索引、嵌入成本核算 → 需真实召回质量时</td></tr>
+      <tr><td><b>执行</b></td><td>单步串行、步数/预算/deadline、审批挂起与续跑</td><td>并行工具、子任务 DAG、跨任务编排 → 吞吐成瓶颈时</td></tr>
+      <tr><td><b>评测</b></td><td>96 组校准、390 组 live（5 模型/4 家族 × 13 case × n=3）、逐效果评分、bootstrap CI、token 记录</td><td>扩样本 n≥5、真实 judge、更多家族 → 区分度与复核补齐后</td></tr>
+      <tr><td><b>前端</b></td><td>任务台、事件时间线、评测报告切换</td><td>审批收件箱（M0）→ 演示前先接通，不拍假点击</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.1 三个月的演进顺序</h3>
+  <ol>
+    <li><b>先把评测做可信：</b>继续加难 case、扩样本到 n≥5、补单成功成本与独立 judge。没有区分度的榜，跑再多也只是自我安慰。</li>
+    <li><b>再做多机与故障注入：</b>第二台主机、网络分区、进程冻结、时钟偏移；验证 fencing 与对账在真实网络下仍成立。</li>
+    <li><b>最后补身份与生态：</b>OIDC/RS256、策略表达式、SSE MCP、并行工具。顺序不能反：身份和评测是底座，生态是增量。</li>
+  </ol>
+
+  <h3>附录 · 复跑与证据</h3>
+<pre>make db-up &amp;&amp; make migrate     # 嵌入式 PostgreSQL 16 + pgvector
+make demo / make kill-demo      # 五镜头；外部 SIGKILL 后租约回收与续跑
+make recompute-stats            # 从原始 JSON 复算均值 / CI / token 表
+make cost-gate                  # 探针 + 成本闸门，配额阻塞即停
+make demo-video-dryrun / make demo-video   # 录屏 dry-run；正式录制装配正片与竖版
+make soak                        # 30 分钟长稳，注入崩溃、抢注、重复投递</pre>
+
+  <table class="tight" style="font-size:7.6pt">
+    <thead><tr><th style="width:46%">文件</th><th>证明什么</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">docs/evidence/P0-4-single-30min.json</td><td>单任务 1880.9s、28 事件、0 空洞</td></tr>
+      <tr><td class="mono">docs/evidence/D10-001.md</td><td>30 分钟长稳：3050 任务、0 失败；D10-002 为外部 SIGKILL 恢复与哈希一致</td></tr>
+      <tr><td class="mono">docs/evidence/raw/matrix-live-core-v5.json</td><td>390 组 live 的逐 run 分数、token、状态与失败分类</td></tr>
+      <tr><td class="mono">docs/evidence/raw/stats-live-core-v5-all.json</td><td>10 个配置的均值、95% CI 与 token 合计（B=10000，seed 20261204）</td></tr>
+      <tr><td class="mono">docs/evidence/family-probe-core-v5.md</td><td>第 4 家族探针：37 行，7×200 / 21×400 / 7×404 / 2×403</td></tr>
+      <tr><td class="mono">03-演示包/verification-2026-12-04.md</td><td>591 passed / 1 skipped / 0 failed，ruff 全绿</td></tr>
+    </tbody>
+  </table>
+
+  <p class="small" style="margin-top:1mm">本文件不替代代码与原始记录；数字均可按上述命令重跑，工作区若与基线不同以最新复跑为准。</p>
+
+  <div class="foot"><span>AegisLoop Runtime · 设计说明 v1.0</span><span class="pn">14</span></div>
+</section>
+
+</body>
+</html>
