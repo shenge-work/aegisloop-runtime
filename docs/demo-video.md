@@ -1,6 +1,6 @@
 # 演示录屏管道与本次实跑记录
 
-日期：2026-12-04｜状态：管道已跑通，正片与竖版已由本次真实录制素材装配｜证据目录：`docs/evidence/raw/demo-video/20261203-181616-86432a/`
+日期：2026-12-04｜状态：管道已跑通，正片与竖版已由本次真实录制素材装配｜证据目录：`docs/evidence/raw/demo-video/20261204-145727-cc8405/`
 
 目标：在终端里真实跑一遍五个常规镜头 + 一次外部 SIGKILL，事件逐条上屏，录制真实屏幕画面，再按片段装配正片与竖版；所有数字、哈希、时长都来自本次运行。补时长只复用同一次 run 的实拍片段、证据卡片与 transcript 回放（画面标注 `replay · run <id>`），不慢放、不定格、不做空镜，不跨 run 拼接。
 
@@ -8,17 +8,19 @@
 
 | 项 | 值 |
 | --- | --- |
-| run_id | `20261203-181616-86432a` |
-| 代码基线 | commit `4502b9d`（全码 `4502b9da7b9a411146d4f4c3db1be14a089b4af6`），工作区 dirty |
+| run_id | `20261204-145727-cc8405` |
+| 代码基线 | 评测基线 commit `0f75425`（全码 `0f7542573bac3d47e1ed5bf122db3dc2ba9ca79e`）；capture 时工作树 HEAD `de4b1ff`（仅 demo manifest 登记小提交，代码零差异），manifest 记 `dirty=true`（未提交改动仅为装配脚本） |
 | 运行模式 | `capture`（真实屏幕录制） |
-| 运行起止 | 2026-12-04 02:16:16 → 02:16:50（+08:00）， elapsed 34.47s |
-| 监听事件数 | 268（manifest `events.total_watched`） |
+| 运行起止 | 2026-12-04 14:57:35 → 14:58:08（+08:00），elapsed 32.988s |
+| 监听事件数 | 53（manifest `events.total_watched`） |
 | 哈希校验 | `all_hash_consistent = true` |
-| 正片（full） | `feature-full.mp4`，1920×1080，213.2s，AAC 44.1kHz 单声道临时合成旁白（`narration=synthetic`，音色 Tingting zh_CN），`duration_met=true`；无声母版 `feature-full-silent.mp4` 一并保留 |
-| 竖版（full） | `vertical-full.mp4`，1080×1920，61.2s，无音轨；`layout=reflowed`（fit-width 上下留背景，不做中心裁切），`duration_met=true` |
-| 上传 / 外发 | 未上传、未外发，未 push GitHub |
+| 正片（full） | `feature-full.mp4`，1920×1080，208.83s，AAC 44.1kHz 单声道临时合成旁白（`narration=synthetic`，音色 Tingting zh_CN），`duration_met=true`；无声母版 `feature-full-silent.mp4` 一并保留 |
+| 竖版（full） | `vertical-full.mp4`，1080×1920，61.20s，无音轨；`layout=reflowed`（fit-width 上下留背景，不做中心裁切），`duration_met=true` |
+| 上传 / 外发 | 成片随仓库提交一并推送；证据原始片段不入库 |
 
-> 正片目标区间 180–240s、竖版目标区间 55–65s，两条 full 片子均达标。补时长只复用本次 run 的实拍片段 + 同 run transcript 回放 + 证据字段卡片；回放段画面右上角标注 `replay · run 20261203-181616-86432a`，不会被当作第二次执行。原始短剪 `feature.mp4` / `vertical.mp4`（27.2s / 19.2s）仍保留在证据目录，未删除。
+> 正片目标区间 180–213s、竖版目标区间 55–65s，两条 full 片子均达标。补时长只复用本次 run 的实拍片段（已强模糊脱敏）+ 同 run transcript 回放 + 证据字段卡片；回放段画面右上角标注 `replay · run 20261204-145727-cc8405`，不会被当作第二次执行。原始短剪 `feature.mp4` / `vertical.mp4`（26.70s / 19.20s）仍保留在证据目录，未删除。
+>
+> 正片时长包含同 run 回放的静态停留；本次真实执行约 33s，实拍片段约 27s，回放段是同一 run transcript 的静态卡片停留，不是实时执行时长。
 
 ## 二、管道组成（`demo/recorder/`）
 
@@ -66,9 +68,9 @@ PYTHONPATH=src:. AEGISLOOP_DATABASE_URL="$(.venv/bin/python scripts/dev_db.py --
 | 镜头 | 实测字段 |
 | --- | --- |
 | normal | 事件 1–8；`model_calls=3`，`tool_calls=2`，`artifact_matches=true`，worker 退出码 0 |
-| recovery | 第 4 条事件后崩溃；`reaped_attempts=2`；续写到第 8 条；`seqs_gap_free=true`；`state_hash_matches_reference=true`；归一化哈希 `ee9051726fbeffc1a556bdd9a1a74aa1ad3801aa7a1a7cde6b773eebb55c01a3` |
+| recovery | 第 4 条事件后崩溃；`reaped_attempts=1`；续写到第 8 条；`seqs_gap_free=true`；`state_hash_matches_reference=true`；归一化哈希 `ee9051726fbeffc1a556bdd9a1a74aa1ad3801aa7a1a7cde6b773eebb55c01a3` |
 | cross-tenant | `owner_read=true`，`intruder_denied=2`，`unknown_uri_denied=true` |
-| duplicate-effect | `attempt_count=1`，`responses_equal=true`，幂等键 `demo-dup-72b370e…` |
+| duplicate-effect | `attempt_count=1`，`responses_equal=true`，幂等键 `demo-dup-dd96d32b…` |
 | approval-gate | `worker_exit=3`，`report_tool_calls=1`，`artifact_created=false` |
 | external-kill | 外部信号 `SIGKILL`，`killed_returncode=-9`；`events_at_kill=4`；`reaped_attempts=1`；`final_events=8`；`seqs_gap_free=true`；`state_hash_matches_reference=true`；归一化哈希 `70860dff7483cf39676565c7eaf39d242442dc8ffcd2fe08118faab0baefb9c2` |
 
@@ -80,46 +82,46 @@ PYTHONPATH=src:. AEGISLOOP_DATABASE_URL="$(.venv/bin/python scripts/dev_db.py --
 
 | 片段 | 时长（s） | 字节 |
 | --- | --- | --- |
-| normal.mp4 | 2.50 | 1,141,019 |
-| recovery.mp4 | 9.07 | 1,956,703 |
-| external-kill.mp4 | 10.07 | 2,670,606 |
-| cross-tenant.mp4 | 2.00 | 814,771 |
-| duplicate-effect.mp4 | 1.50 | 585,461 |
-| approval-gate.mp4 | 2.00 | 936,859 |
+| normal.mp4 | 2.03 | 726,747 |
+| recovery.mp4 | 9.10 | 1,809,038 |
+| external-kill.mp4 | 10.10 | 2,257,481 |
+| cross-tenant.mp4 | 2.03 | 744,167 |
+| duplicate-effect.mp4 | 1.53 | 674,940 |
+| approval-gate.mp4 | 2.03 | 782,179 |
 
 | 视频 | 画幅 | 时长 | 音轨 | 版式 | 达标 | sha256 |
 | --- | --- | --- | --- | --- | --- | --- |
-| feature-full.mp4 | 1920×1080 | 213.2s | AAC 44100Hz 单声道，合成旁白 | fit-pad | true | `fa3d5449d635618d85d433a63aaf2a495da18aa13f15688f56bbe60e4a6c54ab` |
-| feature-full-silent.mp4 | 1920×1080 | 213.2s | 无音轨（无声母版） | fit-pad | — | `34b6e97e0dfc9c383ee6d899f9cf8f006a15517fc93298150f714156de24e3b7` |
-| vertical-full.mp4 | 1080×1920 | 61.2s | 无音轨 | reflowed（fit-width，不裁切） | true | `c9cb7a6701735b1a50816d61f446335b778690ccef3785fa68718edce9268ced` |
-| feature.mp4（原始短剪，保留） | 1920×1080 | 27.2s | 无音轨 | — | — | `4e2f70f12e5298f13bfb91cf3a499fcc5b27a126548ef93fc69270714d17460d` |
-| vertical.mp4（原始短剪，保留） | 1080×1920 | 19.2s | 无音轨 | — | — | `cf576510a7df65c50a95ff835f846dd4e4d051bfed03419cf5dc3c826e43f105` |
+| feature-full.mp4 | 1920×1080 | 208.83s | AAC 44100Hz 单声道，合成旁白 | fit-pad | true | `314538851d7bd6fdd889d0a81b5ed9c1813ce86f0da9c4f373421681199aa462` |
+| feature-full-silent.mp4 | 1920×1080 | 208.83s | 无音轨（无声母版） | fit-pad | — | `257ac9781329a152f3c03f1e82ed54d564548ca534c9a08b65cbfa47644c9657` |
+| vertical-full.mp4 | 1080×1920 | 61.20s | 无音轨 | reflowed（fit-width，不裁切） | true | `f436cb609f3b9a636c83b5b8dc4f47bca85642fd3a7a74154e7b4ebdfe91afed` |
+| feature.mp4（原始短剪，保留） | 1920×1080 | 26.70s | 无音轨 | — | — | `c4325df0a32e521289fc7cb415fa0fba180696ee1c979c4fc0a44acd70e641d5` |
+| vertical.mp4（原始短剪，保留） | 1080×1920 | 19.20s | 无音轨 | — | — | `88fc0e13f8ed6cd2416a7816f5ffa37bc81105c76fb19c74ae0567ef9fe8e84a` |
 
 > 正片旁白为 macOS `say -v Tingting` 生成的**临时合成音轨**（`narration=synthetic`，非真人录音），稿见 `narration.md`，每段对应一个时间区间；后续可由无声母版 `feature-full-silent.mp4` 一键替换真人音轨。竖版 `layout=reflowed`：终端画面等比缩到宽度 1080、上下留深色背景，回放长行主动换行，不做中心裁切。
 
-### 4.2.1 full 版本分段构成（来源均为 run `20261203-181616-86432a`）
+### 4.2.1 full 版本分段构成（来源均为 run `20261204-145727-cc8405`）
 
-正片 36 段、合计 213.14s（探测 213.2s）：
+正片 22 段、合计 208.82s（探测 208.83s）：
 
 | 分段类型 | 段数 | 时长（s） | 来源 |
 | --- | --- | --- | --- |
 | 片头标题卡 | 1 | 12.0 | manifest：commit / elapsed / started_at / 复跑命令 |
 | 镜头标题卡 | 6 | 30.0 | `five-shots.json` / `external-kill.json` 字段 |
-| 实拍片段 footage | 6 | 27.14 | `footage/*.mp4` 本次真实录屏 |
-| transcript 回放 replay | 22 | 132.0 | `transcript.log` 指定行段，画面标 `replay · run …` |
+| 实拍片段 footage | 6 | 26.82 | `footage/*.mp4` 本次真实录屏（装配前已强模糊脱敏） |
+| transcript 回放 replay | 8 | 128.0 | `transcript.log` 指定行段，画面标 `replay · run …` |
 | 结论卡 | 1 | 12.0 | 两个证据 JSON 的哈希与结论字段 |
 
-竖版 8 段、合计 61.14s（探测 61.2s）：片头卡 8.0s、镜头标题卡 2 段 10.0s、实拍 2 段 19.14s（external-kill + recovery）、回放 2 段 12.0s、结论卡 12.0s。
+竖版 8 段、合计 61.20s：片头卡 8.0s、镜头标题卡 2 段 10.0s、实拍 2 段 19.20s（external-kill + recovery）、回放 2 段 12.0s、结论卡 12.0s。
 
-> 回放块的行段范围逐段写在 manifest `videos[].segments[].source`（如 `transcript.log 行 3–17`）；横幅中文行在回放画面里转成英文呈现，事件行原文不改写。装配命令：`.venv/bin/python -m demo.recorder.assemble --run-dir docs/evidence/raw/demo-video/20261203-181616-86432a`。
+> 回放块的行段范围逐段写在 manifest `videos[].segments[].source`（如 `transcript.log 行 3–17`）；横幅中文行在回放画面里转成英文呈现，事件行原文不改写。装配命令：`.venv/bin/python -m demo.recorder.assemble --run-dir docs/evidence/raw/demo-video/20261204-145727-cc8405`。
 
 ### 4.3 证据文件哈希
 
 | 文件 | sha256 | 字节 |
 | --- | --- | --- |
-| `five-shots.json` | `013e7fb1a914b72fa577b2580f799b3f6b076ad92d522da9e6168e95087ff903` | 1514 |
-| `external-kill.json` | `65acce6cdb66a5e938f8c601f90b46ce3a4e4f799ac72749ede57353e2383e1f` | 398 |
-| `transcript.log` | `4579ce4f2c04ab50c6874d76fa1298ae7440f21e1f67d50a1311ecb25a91c5cf` | 28505 |
+| `five-shots.json` | `5e19e99fe3843efd1a2d391d3517470a82efdfa4de0240d6c45c724fa9f9f517` | 1514 |
+| `external-kill.json` | `feccc161198568f58ab6fa46b961678efc100c453b152007f8abb6d5a2bce71d` | 398 |
+| `transcript.log` | `c34e405af83f0ab512b0dd60f4090da71dc6d4b83177a3fedec61027a9cce749` | 6742 |
 
 ### 4.4 权限探测实测
 
@@ -131,12 +133,12 @@ PYTHONPATH=src:. AEGISLOOP_DATABASE_URL="$(.venv/bin/python scripts/dev_db.py --
 
 ## 五、已知限制与未做事项
 
-1. **实拍时长有限，补时长靠同 run 卡片与回放**：本地确定性 demo 单次运行约 34 秒，快镜头（normal、cross-tenant、duplicate、approval-gate）本身只有 1.5–2.5 秒。full 版本的补足部分全部来自同一次 run：证据字段卡片与 transcript 回放块，没有慢放、定格、重复播放或空镜；若以后引入第二次 run 对比，必须在画面与 manifest 并排标注两个 run_id，不剪成一次连续执行。
+1. **实拍时长有限，补时长靠同 run 卡片与回放**：本地确定性 demo 单次运行约 33 秒，实拍片段合计 26.82s，快镜头（normal、cross-tenant、duplicate、approval-gate）本身只有 1.5–2.5 秒。full 版本的补足部分全部来自同一次 run：证据字段卡片与 transcript 回放块，没有慢放、定格、重复播放或空镜；若以后引入第二次 run 对比，必须在画面与 manifest 并排标注两个 run_id，不剪成一次连续执行。
 2. **旁白为合成临时音轨**：真人麦克风未授权，正片旁白由 macOS `say`（Tingting, zh_CN）合成，`narration=synthetic`，不是真人录音；竖版无音轨。字幕文案已烧录；真人旁白待授权后用无声母版替换。
 3. **竖版版式为 reflowed**：不再中心裁切，终端画面 fit-width 缩到宽度 1080、上下留背景，回放长行主动换行；artifact_uri、sha256、事件 seq 不被侧切。实拍终端本身字号较小，细节以正片与 transcript 为准。
-4. **Dock 入镜**：整屏采集，底部 Dock 与菜单栏留在画面内；未隐藏。
-5. **recovery 本次 `reaped_attempts=2`**：与早期基线记录的 1 不同，属于本次实跑值，文档与字幕以本次证据为准，不回填旧数字。
-6. **工作区 dirty**：manifest 如实记录 `dirty=true`；除本次录屏相关改动外，工作区还有另一条在途 benchmark 线的未提交改动，未一并提交。
+4. **Dock 与菜单栏入镜**：整屏采集，底部 Dock 与菜单栏留在画面内；未隐藏。实拍屏幕区域已在装配前做强高斯模糊 + 压暗脱敏，成片只引用脱敏副本，保留片段仅作节奏与结构示意。
+5. **前台终端重录未成功**：尝试通过 LaunchServices 在可见 Terminal 窗口内起录制进程，但终端未能切到最前，采集画面仍带入录制时刻的桌面其他窗口；原始含个人信息的片段只留在仓库 run 目录，未同步进交付包。
+6. **工作区 dirty**：manifest 如实记录 `dirty=true`；该未提交改动仅为装配脚本 `demo/recorder/assemble.py`，捕获运行时与评测代码基线 `0f75425` 一致。
 
 ## 六、真实性红线
 

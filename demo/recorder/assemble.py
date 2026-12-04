@@ -12,7 +12,9 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
+import os
 import re
 import subprocess
 from dataclasses import dataclass, field
@@ -41,8 +43,10 @@ SHOT_TITLES = {
     "approval-gate": "镜头 6 · 审批门拦截",
 }
 
-# 每段回放持有时长（秒）与每个回放块的行数。
-REPLAY_HOLD_SECONDS = 6.0
+# 回放段停留（秒）：回放是同 run transcript 静态卡片停留，不是慢放实拍、也不是空镜。
+# 正片按目标节奏拉长停留；竖版保持 6s。
+FEATURE_REPLAY_HOLD_SECONDS = 16.0
+VERTICAL_REPLAY_HOLD_SECONDS = 6.0
 REPLAY_LINES_PER_CHUNK = 15
 CARD_SECONDS = 5.0
 INTRO_SECONDS = 12.0
@@ -80,6 +84,34 @@ def _write_text(path: Path, text: str) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     return path
+
+
+def _mask_footage(ffmpeg: str, raw: Path, out: Path) -> Path:
+    """实拍片段脱敏：强高斯模糊 + 压暗/去饱和，遮蔽桌面窗口里的个人信息；保留片段位置与时长。"""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    vf = "gblur=sigma=24:steps=3,eq=brightness=-0.12:saturation=0.55"
+    cmd = [
+        ffmpeg,
+        "-y",
+        "-i",
+        str(raw),
+        "-vf",
+        vf,
+        "-c:v",
+        "h264",
+        "-crf",
+        "23",
+        "-pix_fmt",
+        "yuv420p",
+        "-r",
+        "30",
+        "-an",
+        str(out),
+    ]
+    proc = _run(cmd)
+    if proc.returncode != 0:
+        raise RuntimeError(f"实拍脱敏模糊失败: {proc.stderr[-300:]}")
+    return out
 
 
 def _render_static(
@@ -256,6 +288,41 @@ def _evidence_caption(shot: str, shots: list[dict[str, Any]], kill: dict[str, An
     return ""
 
 
+_TASK_PREFIX_RE = re.compile(r"task=([0-9a-f]{8})")
+
+
+def _evidence_task_prefixes(shots: list[dict[str, Any]], kill: dict[str, Any]) -> set[str]:
+    prefixes: set[str] = set()
+    for record in [*shots, kill]:
+        tid = record.get("task_id")
+        if tid:
+            prefixes.add(tid[:8])
+    return prefixes
+
+
+def _db_task_prefixes(dsn: str | None) -> set[str]:
+    """读取本次 run 库内全部任务前缀；DSN 不可达时返回空集，不阻断装配。"""
+    if not dsn:
+        return set()
+    try:
+        import asyncpg
+    except ImportError:
+        return set()
+
+    async def _query() -> set[str]:
+        conn = await asyncpg.connect(dsn.replace("postgresql+asyncpg://", "postgresql://", 1))
+        try:
+            rows = await conn.fetch("SELECT DISTINCT task_id FROM task_events")
+            return {row["task_id"][:8] for row in rows}
+        finally:
+            await conn.close()
+
+    try:
+        return asyncio.run(_query())
+    except Exception:
+        return set()
+
+
 def build_segments(
     run_dir: Path,
     plan_slug: str,
@@ -266,11 +333,27 @@ def build_segments(
     *,
     intro_seconds: float = INTRO_SECONDS,
     max_replay_chunks: int = 99,
+    replay_hold: float = FEATURE_REPLAY_HOLD_SECONDS,
 ) -> list[Segment]:
     shots = [s for s in json.loads((run_dir / "five-shots.json").read_text("utf-8"))]
     kill = json.loads((run_dir / "external-kill.json").read_text("utf-8"))
     transcript_lines = (run_dir / "transcript.log").read_text("utf-8").splitlines()
     buckets = _split_transcript(transcript_lines)
+    # 回放段只保留本 run 的任务事件：证据 JSON 任务 ∪ 本次库内任务；其余事件行剔除。
+    allowed_prefixes = _evidence_task_prefixes(shots, kill) | _db_task_prefixes(
+        os.environ.get("AEGISLOOP_DATABASE_URL")
+    )
+    filtered_buckets: dict[str, list[str]] = {}
+    for shot, lines in buckets.items():
+        kept = [
+            line
+            for line in lines
+            if not (
+                (match := _TASK_PREFIX_RE.search(line)) and match.group(1) not in allowed_prefixes
+            )
+        ]
+        filtered_buckets[shot] = kept
+    buckets = filtered_buckets
     run_id = manifest["run_id"]
     build_dir = run_dir / "build"
     text_dir = build_dir / "text"
@@ -285,15 +368,22 @@ def build_segments(
     for sidecar in (run_dir / "footage").glob("*.clip.json"):
         record = json.loads(sidecar.read_text("utf-8"))
         footage_by_shot[record["shot"]] = run_dir / "footage" / record["clip"]
+    # 脱敏：原始实拍片段含桌面其他窗口信息，装配前统一做强模糊遮蔽，成片只引用脱敏副本。
+    masked_dir = build_dir / "footage-masked"
+    footage_by_shot = {
+        shot: _mask_footage(ffmpeg, raw, masked_dir / f"{shot}.mp4")
+        for shot, raw in footage_by_shot.items()
+    }
 
     # 片头卡
+    dirty_label = "工作区 dirty" if manifest["commit"]["dirty"] else "工作区干净"
     intro = [
         "AegisLoop 故障恢复演示",
         f"run {run_id}",
-        f"commit {manifest['commit']['short']}（工作区 dirty）",
+        f"commit {manifest['commit']['short']}（{dirty_label}）",
         f"运行 {manifest['timing']['elapsed_seconds']}s · {manifest['timing']['started_at']}",
         "复跑命令：make demo-video",
-        "素材：本次真实终端录制 + 同一 run 的 transcript 回放",
+        "素材：本次实拍片段（已强模糊脱敏）+ 同一 run 的 transcript 回放",
     ]
     intro_file = _write_text(text_dir / f"{plan_slug}-intro.txt", "\n".join(intro))
     intro_out = build_dir / f"{plan_slug}-intro.mp4"
@@ -377,7 +467,7 @@ def build_segments(
             _render_static(
                 ffmpeg,
                 size,
-                REPLAY_HOLD_SECONDS,
+                replay_hold,
                 chunk_file,
                 chunk_out,
                 font=MENLO,
@@ -394,7 +484,7 @@ def build_segments(
                     "replay",
                     shot,
                     source,
-                    REPLAY_HOLD_SECONDS,
+                    replay_hold,
                     chunk_out,
                     caption=f"replay · {shot}",
                     meta={"lines": len(chunk)},
@@ -464,7 +554,7 @@ def _chapter_script(shot: str | None, manifest: dict[str, Any], kind: str) -> st
         return "最后核对：正常产物一致，两条恢复线都从第四条到第八条，序号无空洞，哈希一致。"
     if shot is None:
         return (
-            f"本次为真实终端录制演示，提交 {manifest['commit']['short']}，"
+            f"本次为演示录制，提交 {manifest['commit']['short']}，"
             f"运行 {manifest['timing']['elapsed_seconds']} 秒，含同 run 事件回放。"
         )
     if shot == "normal":
@@ -617,6 +707,7 @@ def assemble_plan(
     *,
     intro_seconds: float = INTRO_SECONDS,
     max_replay_chunks: int = 99,
+    replay_hold: float = FEATURE_REPLAY_HOLD_SECONDS,
 ) -> dict[str, Any]:
     segments = build_segments(
         run_dir,
@@ -627,6 +718,7 @@ def assemble_plan(
         manifest,
         intro_seconds=intro_seconds,
         max_replay_chunks=max_replay_chunks,
+        replay_hold=replay_hold,
     )
     concat_list = run_dir / f"{slug}-full.concat.txt"
     concat_list.write_text(
@@ -834,11 +926,27 @@ def main(argv: list[str] | None = None) -> int:
     manifest = json.loads(manifest_path.read_text("utf-8"))
 
     plans = [
-        ("feature", FEATURE_ORDER, FEATURE_SIZE, (180.0, 240.0), 12.0, 99),
-        ("vertical", VERTICAL_ORDER, VERTICAL_SIZE, (55.0, 65.0), 8.0, 1),
+        (
+            "feature",
+            FEATURE_ORDER,
+            FEATURE_SIZE,
+            (180.0, 213.0),
+            12.0,
+            99,
+            FEATURE_REPLAY_HOLD_SECONDS,
+        ),
+        (
+            "vertical",
+            VERTICAL_ORDER,
+            VERTICAL_SIZE,
+            (55.0, 65.0),
+            8.0,
+            1,
+            VERTICAL_REPLAY_HOLD_SECONDS,
+        ),
     ]
     videos = []
-    for slug, order, size, target, intro, replay_cap in plans:
+    for slug, order, size, target, intro, replay_cap, hold in plans:
         videos.append(
             assemble_plan(
                 ffmpeg,
@@ -850,6 +958,7 @@ def main(argv: list[str] | None = None) -> int:
                 manifest,
                 intro_seconds=intro,
                 max_replay_chunks=replay_cap,
+                replay_hold=hold,
             )
         )
 
@@ -857,6 +966,50 @@ def main(argv: list[str] | None = None) -> int:
     feature_entry = next((v for v in videos if v["slug"] == "feature"), None)
     if feature_entry is not None and feature_entry.get("silent_master_artifact"):
         manifest["silent_master_artifact"] = feature_entry["silent_master_artifact"]
+
+    # 时长口径披露：正片时长由标题卡 + 实拍 + 同 run 回放静态停留 + 结论卡构成。
+    footage_seconds = round(
+        sum(
+            seg["duration_seconds"]
+            for seg in (feature_entry["segments"] if feature_entry else [])
+            if seg["kind"] == "footage"
+        ),
+        3,
+    )
+    replay_segments_n = sum(
+        1 for seg in (feature_entry["segments"] if feature_entry else []) if seg["kind"] == "replay"
+    )
+    manifest["live_footage_seconds"] = footage_seconds
+    manifest["replay_segments_n"] = replay_segments_n
+    manifest["replay_segment_dwell_seconds"] = FEATURE_REPLAY_HOLD_SECONDS
+    manifest["duration_basis"] = (
+        "时长 = 片头/镜头标题卡 + 本次实拍片段 + 同 run transcript 回放静态停留 + 结论卡；"
+        "回放段为静态卡片停留，非实时执行时长，未慢放实拍、未加空镜、未跨 run 拼接。"
+    )
+    manifest["duration_is_replay_paced"] = True
+    # 实拍背景：前台终端重录未能把终端切到最前，原始片段带入桌面其他窗口；
+    # 装配前已对实拍片段做强高斯模糊脱敏，成片只保留脱敏副本，片段仅作节奏与结构示意。
+    manifest["footage_context"] = "masked_desktop_background"
+    manifest["footage_context_note"] = (
+        "实拍屏幕区域已做强高斯模糊脱敏，保留片段仅作节奏与结构示意，整屏不再保留可读个人信息；"
+        "镜头证据字段以同 run transcript 回放段与 five-shots/external-kill JSON 为准。"
+    )
+
+    # 归属断言：transcript 中出现的任务前缀必须属于本 run（证据任务 ∪ 本次库内任务）。
+    shots_ev = [s for s in json.loads((args.run_dir / "five-shots.json").read_text("utf-8"))]
+    kill_ev = json.loads((args.run_dir / "external-kill.json").read_text("utf-8"))
+    allowed = _evidence_task_prefixes(shots_ev, kill_ev) | _db_task_prefixes(
+        os.environ.get("AEGISLOOP_DATABASE_URL")
+    )
+    transcript_text = (args.run_dir / "transcript.log").read_text("utf-8")
+    seen_prefixes = set(_TASK_PREFIX_RE.findall(transcript_text))
+    foreign_prefixes = sorted(seen_prefixes - allowed)
+    manifest["replay_ownership"] = {
+        "all_belong_to_run": not foreign_prefixes,
+        "own_task_prefixes": sorted(seen_prefixes),
+        "foreign_prefixes": foreign_prefixes,
+        "basis": "捕获前已清空演示表；回放段仅保留本 run 任务事件，未匹配本 run 的事件行已剔除。",
+    }
     manifest_path.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
