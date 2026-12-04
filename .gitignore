@@ -34,5 +34,9 @@ benchmark/reports/*
 !benchmark/reports/.gitkeep
 .dev/
 
+# 演示录屏原始素材：manifest/concat 记录本机绝对路径，且含大体积 mp4，
+# 只留在本机与交付包内，不进公开仓库。
+docs/evidence/raw/demo-video/
+
 # Internal tooling
 .workbuddy/

@@ -1,0 +1,14 @@
+{
+  "shot": "external-kill",
+  "task_id": "f8988118-80dd-484a-b8e1-4f8a1894afd3",
+  "steps": 3,
+  "pause_after": 3,
+  "external_signal": "SIGKILL",
+  "killed_returncode": -9,
+  "events_at_kill": 4,
+  "reaped_attempts": 1,
+  "final_events": 8,
+  "seqs_gap_free": true,
+  "state_hash_matches_reference": true,
+  "normalized_hash": "70860dff7483cf39676565c7eaf39d242442dc8ffcd2fe08118faab0baefb9c2"
+}

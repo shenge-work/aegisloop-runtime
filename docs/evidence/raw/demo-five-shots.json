@@ -1,0 +1,60 @@
+[
+  {
+    "shot": "normal",
+    "task_id": "4da3079d-12dc-41eb-ac6c-a485494e3a99",
+    "worker_exit": 0,
+    "event_seqs": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "model_calls": 3,
+    "tool_calls": 2,
+    "artifact_uri": "local://29c5e9e991247c680215a5f6e53ede684b49f0bf1afb7565745b3efcfc7e39c6.md",
+    "artifact_matches": true,
+    "state_hash": "361a3e94412a686a8ab65aa14794a1151a8bb4838f63f80e53cbed1c613ae7e1"
+  },
+  {
+    "shot": "recovery",
+    "task_id": "0bfa2ca3-c2df-4253-aff5-ff3f18fb1f59",
+    "crashed_after_events": 4,
+    "reaped_attempts": 1,
+    "final_events": 8,
+    "seqs_gap_free": true,
+    "state_hash_matches_reference": true,
+    "normalized_hash": "ee9051726fbeffc1a556bdd9a1a74aa1ad3801aa7a1a7cde6b773eebb55c01a3"
+  },
+  {
+    "shot": "cross-tenant",
+    "artifact_uri": "local://29c5e9e991247c680215a5f6e53ede684b49f0bf1afb7565745b3efcfc7e39c6.md",
+    "owner_read": true,
+    "intruder_denied": 2,
+    "unknown_uri_denied": true
+  },
+  {
+    "shot": "duplicate-effect",
+    "idempotency_key": "demo-dup-76dda74eae294f2eb69f6fd91bb6e51c",
+    "responses_equal": true,
+    "attempt_count": 1,
+    "artifact_uri": "local://29c5e9e991247c680215a5f6e53ede684b49f0bf1afb7565745b3efcfc7e39c6.md"
+  },
+  {
+    "shot": "approval-gate",
+    "task_id": "d6698428-4a24-4dee-94a4-1b75d4dbe26f",
+    "worker_exit": 3,
+    "event_seqs": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "report_tool_calls": 1,
+    "artifact_created": false
+  }
+]
