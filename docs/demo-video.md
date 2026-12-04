@@ -91,9 +91,9 @@ PYTHONPATH=src:. AEGISLOOP_DATABASE_URL="$(.venv/bin/python scripts/dev_db.py --
 
 | 视频 | 画幅 | 时长 | 音轨 | 版式 | 达标 | sha256 |
 | --- | --- | --- | --- | --- | --- | --- |
-| feature-full.mp4 | 1920×1080 | 212.80s | AAC 44100Hz 单声道，Edge TTS AI 旁白 | fit-pad | true | `5ff54f1445baca13b982f19c9db52f4f9a4fc5747978b2e029f9362d34a6f244` |
-| feature-full-silent.mp4 | 1920×1080 | 212.80s | 无音轨（无声母版，供后期配音或替换音轨） | fit-pad | — | `6bb6d27c1f43c85560da4511d1ceaf2d8cf5489de8cb1fae8e3b6bfb490805fe` |
-| vertical-full.mp4 | 1080×1920 | 61.20s | AAC 44100Hz 单声道，Edge TTS AI 旁白 | reflowed（fit-width，不裁切） | true | `62f4c3a8e62af2a1da5ef62d605864087b67f07b1d2e654356e8f8025b65437f` |
+| feature-full.mp4 | 1920×1080 | 212.80s | AAC 44100Hz 单声道，Edge TTS AI 旁白 | fit-pad | true | `1d449cbbac876fe4fd05820a47e3c04061bd71b5c0a742d666ac71f143446fde` |
+| feature-full-silent.mp4 | 1920×1080 | 212.80s | 无音轨（无声母版，供后期配音或替换音轨） | fit-pad | — | `cb405298fa1c99f14cddfd37d6e94f7808c2abf652be5ff560e79358b4b15aab` |
+| vertical-full.mp4 | 1080×1920 | 61.20s | AAC 44100Hz 单声道，Edge TTS AI 旁白 | reflowed（fit-width，不裁切） | true | `fe7f80281b0494bceae0e74424e7fff3d3fb97c8a0b97db0dced7f29433d61b0` |
 | feature.mp4（原始短剪，保留） | 1920×1080 | 26.80s | 无音轨 | — | — | `68e8993ad17f7ae4de9c5d08efb73cd9e51452b3026aab1dfe27b6cfc8a5b45f` |
 | vertical.mp4（原始短剪，保留） | 1080×1920 | 19.20s | 无音轨 | — | — | `f3e1e8440cedd8a0da94c5fb39efc0b908c2370c4f98c85a54385e143f9b96c9` |
 

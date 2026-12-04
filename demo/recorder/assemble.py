@@ -610,11 +610,11 @@ def write_ass_cues(
 ) -> Path:
     """写 ASS 字幕：底部安全区、最多两行。
 
-    BorderStyle=3 半透明黑底衬只包住文字行，保留 1px 描边保证边缘锐利，
-    避免遮挡终端关键数字。
+    BorderStyle=1 描边+阴影，3px 黑描边、1.5 阴影，不用黑块底衬；
+    白字在浅色脱敏背景上清晰且专业，避免遮挡终端关键数字。
     """
     width, height = size
-    font_size = 36 if slug == "vertical" else 38
+    font_size = 38 if slug == "vertical" else 40
     margin_v = 150 if slug == "vertical" else 96
     header = [
         "[Script Info]",
@@ -633,7 +633,7 @@ def write_ass_cues(
         ),
         (
             f"Style: Default,STHeiti Medium,{font_size},&H00FFFFFF,&H000000FF,"
-            f"&H00000000,&H80000000,0,0,0,0,100,100,0,0,3,1,0,2,60,60,{margin_v},1"
+            f"&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,3,1.5,2,60,60,{margin_v},1"
         ),
         "",
         "[Events]",
