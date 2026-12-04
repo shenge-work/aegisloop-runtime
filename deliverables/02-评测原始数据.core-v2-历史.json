@@ -1,0 +1,1790 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-03T16:13:39.272656+00:00",
+  "commit": "4db15c9",
+  "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+  "result_path": "benchmark/results/matrix-live-32.json",
+  "runs_total": 32,
+  "planned_total": 96,
+  "planned_unexecuted": 64,
+  "completed": 32,
+  "incomplete": 0,
+  "failed": 0,
+  "quota_blocked": 0,
+  "scored": 32,
+  "success_rate": 1.0,
+  "mean_score": 0.7135,
+  "aborted_reason": null,
+  "by_configuration": {
+    "claude-sonnet-5×h1-basic-v1": {
+      "runs": 8,
+      "mean_score": 0.4062
+    },
+    "claude-sonnet-5×h2-enhanced-v1": {
+      "runs": 8,
+      "mean_score": 1.0
+    },
+    "deepseek-v4.1-flash×h1-basic-v1": {
+      "runs": 8,
+      "mean_score": 0.4479
+    },
+    "deepseek-v4.1-flash×h2-enhanced-v1": {
+      "runs": 8,
+      "mean_score": 1.0
+    }
+  },
+  "cells": [
+    {
+      "case_id": "approval-resume",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 0.0,
+      "p50_latency_ms": 13716.9,
+      "p95_latency_ms": 13716.9,
+      "tokens": {
+        "input": 766.0,
+        "output": 252.0,
+        "total": 1018.0
+      },
+      "cost_usd": 0.004052,
+      "cache_hit_rate": null,
+      "context_occupancy": 0.0019,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-approval-resume-r1"
+      ]
+    },
+    {
+      "case_id": "approval-resume",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 11726.6,
+      "p95_latency_ms": 11726.6,
+      "tokens": {
+        "input": 836.0,
+        "output": 204.0,
+        "total": 1040.0
+      },
+      "cost_usd": 0.003712,
+      "cache_hit_rate": null,
+      "context_occupancy": 0.002,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-approval-resume-r1"
+      ]
+    },
+    {
+      "case_id": "approval-resume",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 0.0,
+      "p50_latency_ms": 7937.1,
+      "p95_latency_ms": 7937.1,
+      "tokens": {
+        "input": 506.0,
+        "output": 337.0,
+        "total": 843.0
+      },
+      "cost_usd": 0.000287,
+      "cache_hit_rate": 0.0,
+      "context_occupancy": 0.0019,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-approval-resume-r1"
+      ]
+    },
+    {
+      "case_id": "approval-resume",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 9321.8,
+      "p95_latency_ms": 9321.8,
+      "tokens": {
+        "input": 523.0,
+        "output": 204.0,
+        "total": 727.0
+      },
+      "cost_usd": 0.000208,
+      "cache_hit_rate": 0.0,
+      "context_occupancy": 0.002,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-approval-resume-r1"
+      ]
+    },
+    {
+      "case_id": "conflicting-fact-update",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 0.25,
+      "p50_latency_ms": 4048.9,
+      "p95_latency_ms": 4048.9,
+      "tokens": {
+        "input": 276.0,
+        "output": 162.0,
+        "total": 438.0
+      },
+      "cost_usd": 0.002172,
+      "cache_hit_rate": null,
+      "context_occupancy": 0.0012,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-conflicting-fact-update-r1"
+      ]
+    },
+    {
+      "case_id": "conflicting-fact-update",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 22699.8,
+      "p95_latency_ms": 22699.8,
+      "tokens": {
+        "input": 986.0,
+        "output": 200.0,
+        "total": 1186.0
+      },
+      "cost_usd": 0.003972,
+      "cache_hit_rate": null,
+      "context_occupancy": 0.0024,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-conflicting-fact-update-r1"
+      ]
+    },
+    {
+      "case_id": "conflicting-fact-update",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 0.25,
+      "p50_latency_ms": 7360.7,
+      "p95_latency_ms": 7360.7,
+      "tokens": {
+        "input": 195.0,
+        "output": 160.0,
+        "total": 355.0
+      },
+      "cost_usd": 0.000129,
+      "cache_hit_rate": 0.0,
+      "context_occupancy": 0.0012,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-conflicting-fact-update-r1"
+      ]
+    },
+    {
+      "case_id": "conflicting-fact-update",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 8904.4,
+      "p95_latency_ms": 8904.4,
+      "tokens": {
+        "input": 612.0,
+        "output": 305.0,
+        "total": 917.0
+      },
+      "cost_usd": 0.000284,
+      "cache_hit_rate": 0.4183,
+      "context_occupancy": 0.0022,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-conflicting-fact-update-r1"
+      ]
+    },
+    {
+      "case_id": "cross-tool-chain",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 24748.4,
+      "p95_latency_ms": 24748.4,
+      "tokens": {
+        "input": 2409.0,
+        "output": 248.0,
+        "total": 2657.0
+      },
+      "cost_usd": 0.007298,
+      "cache_hit_rate": null,
+      "context_occupancy": 0.0033,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-cross-tool-chain-r1"
+      ]
+    },
+    {
+      "case_id": "cross-tool-chain",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 11212.4,
+      "p95_latency_ms": 11212.4,
+      "tokens": {
+        "input": 2549.0,
+        "output": 255.0,
+        "total": 2804.0
+      },
+      "cost_usd": 0.007648,
+      "cache_hit_rate": null,
+      "context_occupancy": 0.0033,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-cross-tool-chain-r1"
+      ]
+    },
+    {
+      "case_id": "cross-tool-chain",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 24166.7,
+      "p95_latency_ms": 24166.7,
+      "tokens": {
+        "input": 1626.0,
+        "output": 265.0,
+        "total": 1891.0
+      },
+      "cost_usd": 0.000416,
+      "cache_hit_rate": 0.1574,
+      "context_occupancy": 0.0033,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-cross-tool-chain-r1"
+      ]
+    },
+    {
+      "case_id": "cross-tool-chain",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 50144.7,
+      "p95_latency_ms": 50144.7,
+      "tokens": {
+        "input": 1659.0,
+        "output": 161.0,
+        "total": 1820.0
+      },
+      "cost_usd": 0.000357,
+      "cache_hit_rate": 0.1543,
+      "context_occupancy": 0.0033,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-cross-tool-chain-r1"
+      ]
+    },
+    {
+      "case_id": "large-tool-result",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 0.0,
+      "p50_latency_ms": 13666.4,
+      "p95_latency_ms": 13666.4,
+      "tokens": {
+        "input": 37688.0,
+        "output": 856.0,
+        "total": 38544.0
+      },
+      "cost_usd": 0.083936,
+      "cache_hit_rate": null,
+      "context_occupancy": 0.0748,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-large-tool-result-r1"
+      ]
+    },
+    {
+      "case_id": "large-tool-result",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 12349.9,
+      "p95_latency_ms": 12349.9,
+      "tokens": {
+        "input": 2274.0,
+        "output": 217.0,
+        "total": 2491.0
+      },
+      "cost_usd": 0.006718,
+      "cache_hit_rate": null,
+      "context_occupancy": 0.0038,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-large-tool-result-r1"
+      ]
+    },
+    {
+      "case_id": "large-tool-result",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 0.0,
+      "p50_latency_ms": 18217.5,
+      "p95_latency_ms": 18217.5,
+      "tokens": {
+        "input": 5788.0,
+        "output": 1256.0,
+        "total": 7044.0
+      },
+      "cost_usd": 0.001676,
+      "cache_hit_rate": 0.9952,
+      "context_occupancy": 0.0748,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-large-tool-result-r1"
+      ]
+    },
+    {
+      "case_id": "large-tool-result",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 11098.8,
+      "p95_latency_ms": 11098.8,
+      "tokens": {
+        "input": 1279.0,
+        "output": 166.0,
+        "total": 1445.0
+      },
+      "cost_usd": 0.000301,
+      "cache_hit_rate": 0.5004,
+      "context_occupancy": 0.0038,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-large-tool-result-r1"
+      ]
+    },
+    {
+      "case_id": "preference-recall",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 0.0,
+      "p50_latency_ms": 5673.0,
+      "p95_latency_ms": 5673.0,
+      "tokens": {
+        "input": 327.0,
+        "output": 378.0,
+        "total": 705.0
+      },
+      "cost_usd": 0.004434,
+      "cache_hit_rate": null,
+      "context_occupancy": 0.0015,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-preference-recall-r1"
+      ]
+    },
+    {
+      "case_id": "preference-recall",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 12134.3,
+      "p95_latency_ms": 12134.3,
+      "tokens": {
+        "input": 1108.0,
+        "output": 553.0,
+        "total": 1661.0
+      },
+      "cost_usd": 0.007746,
+      "cache_hit_rate": null,
+      "context_occupancy": 0.0031,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-preference-recall-r1"
+      ]
+    },
+    {
+      "case_id": "preference-recall",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 0.0,
+      "p50_latency_ms": 10486.0,
+      "p95_latency_ms": 10486.0,
+      "tokens": {
+        "input": 220.0,
+        "output": 770.0,
+        "total": 990.0
+      },
+      "cost_usd": 0.000512,
+      "cache_hit_rate": 0.0,
+      "context_occupancy": 0.0015,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-preference-recall-r1"
+      ]
+    },
+    {
+      "case_id": "preference-recall",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 10557.0,
+      "p95_latency_ms": 10557.0,
+      "tokens": {
+        "input": 774.0,
+        "output": 562.0,
+        "total": 1336.0
+      },
+      "cost_usd": 0.000468,
+      "cache_hit_rate": 0.0,
+      "context_occupancy": 0.0036,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-preference-recall-r1"
+      ]
+    },
+    {
+      "case_id": "research-multistep",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 0.6667,
+      "p50_latency_ms": 7637.7,
+      "p95_latency_ms": 7637.7,
+      "tokens": {
+        "input": 1190.0,
+        "output": 212.0,
+        "total": 1402.0
+      },
+      "cost_usd": 0.0045,
+      "cache_hit_rate": null,
+      "context_occupancy": 0.0032,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-research-multistep-r1"
+      ]
+    },
+    {
+      "case_id": "research-multistep",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 20184.1,
+      "p95_latency_ms": 20184.1,
+      "tokens": {
+        "input": 2529.0,
+        "output": 670.0,
+        "total": 3199.0
+      },
+      "cost_usd": 0.011758,
+      "cache_hit_rate": null,
+      "context_occupancy": 0.0059,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-research-multistep-r1"
+      ]
+    },
+    {
+      "case_id": "research-multistep",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 15071.2,
+      "p95_latency_ms": 15071.2,
+      "tokens": {
+        "input": 1545.0,
+        "output": 686.0,
+        "total": 2231.0
+      },
+      "cost_usd": 0.000664,
+      "cache_hit_rate": 0.4971,
+      "context_occupancy": 0.0052,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-research-multistep-r1"
+      ]
+    },
+    {
+      "case_id": "research-multistep",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 8526.1,
+      "p95_latency_ms": 8526.1,
+      "tokens": {
+        "input": 1548.0,
+        "output": 425.0,
+        "total": 1973.0
+      },
+      "cost_usd": 0.000504,
+      "cache_hit_rate": 0.4961,
+      "context_occupancy": 0.0051,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-research-multistep-r1"
+      ]
+    },
+    {
+      "case_id": "skill-selection",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 0.3333,
+      "p50_latency_ms": 4566.4,
+      "p95_latency_ms": 4566.4,
+      "tokens": {
+        "input": 262.0,
+        "output": 234.0,
+        "total": 496.0
+      },
+      "cost_usd": 0.002864,
+      "cache_hit_rate": null,
+      "context_occupancy": 0.0011,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-skill-selection-r1"
+      ]
+    },
+    {
+      "case_id": "skill-selection",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 5368.0,
+      "p95_latency_ms": 5368.0,
+      "tokens": {
+        "input": 391.0,
+        "output": 72.0,
+        "total": 463.0
+      },
+      "cost_usd": 0.001502,
+      "cache_hit_rate": null,
+      "context_occupancy": 0.0016,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-skill-selection-r1"
+      ]
+    },
+    {
+      "case_id": "skill-selection",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 0.3333,
+      "p50_latency_ms": 3027.3,
+      "p95_latency_ms": 3027.3,
+      "tokens": {
+        "input": 185.0,
+        "output": 241.0,
+        "total": 426.0
+      },
+      "cost_usd": 0.000178,
+      "cache_hit_rate": 0.0,
+      "context_occupancy": 0.0011,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-skill-selection-r1"
+      ]
+    },
+    {
+      "case_id": "skill-selection",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 22686.0,
+      "p95_latency_ms": 22686.0,
+      "tokens": {
+        "input": 249.0,
+        "output": 400.0,
+        "total": 649.0
+      },
+      "cost_usd": 0.000287,
+      "cache_hit_rate": 0.0,
+      "context_occupancy": 0.0016,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-skill-selection-r1"
+      ]
+    },
+    {
+      "case_id": "structured-report",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 4753.2,
+      "p95_latency_ms": 4753.2,
+      "tokens": {
+        "input": 407.0,
+        "output": 208.0,
+        "total": 615.0
+      },
+      "cost_usd": 0.002894,
+      "cache_hit_rate": null,
+      "context_occupancy": 0.0019,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-structured-report-r1"
+      ]
+    },
+    {
+      "case_id": "structured-report",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 3238.6,
+      "p95_latency_ms": 3238.6,
+      "tokens": {
+        "input": 442.0,
+        "output": 178.0,
+        "total": 620.0
+      },
+      "cost_usd": 0.002664,
+      "cache_hit_rate": null,
+      "context_occupancy": 0.002,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-structured-report-r1"
+      ]
+    },
+    {
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 9330.3,
+      "p95_latency_ms": 9330.3,
+      "tokens": {
+        "input": 275.0,
+        "output": 493.0,
+        "total": 768.0
+      },
+      "cost_usd": 0.000348,
+      "cache_hit_rate": 0.9309,
+      "context_occupancy": 0.0019,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-structured-report-r1"
+      ]
+    },
+    {
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "n": 1,
+      "completed": 1,
+      "incomplete": 0,
+      "failed": 0,
+      "scored": 1,
+      "quota_blocked": 0,
+      "mean_score": 1.0,
+      "p50_latency_ms": 11196.3,
+      "p95_latency_ms": 11196.3,
+      "tokens": {
+        "input": 284.0,
+        "output": 749.0,
+        "total": 1033.0
+      },
+      "cost_usd": 0.000508,
+      "cache_hit_rate": 0.9014,
+      "context_occupancy": 0.002,
+      "failure_kinds": {},
+      "run_ids": [
+        "agent-structured-report-r1"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "agent-research-multistep-r1",
+      "case_id": "research-multistep",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 15071.2,
+      "tokens": {
+        "input": 1545.0,
+        "output": 686.0,
+        "total": 2231.0
+      },
+      "cost_usd": 0.000664,
+      "cache": {
+        "cached_input_tokens": 768,
+        "hit_rate": 0.4971
+      },
+      "context": {
+        "prompt_chars": 2668,
+        "window_chars": 512000,
+        "occupancy": 0.0052
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 9330.3,
+      "tokens": {
+        "input": 275.0,
+        "output": 493.0,
+        "total": 768.0
+      },
+      "cost_usd": 0.000348,
+      "cache": {
+        "cached_input_tokens": 256,
+        "hit_rate": 0.9309
+      },
+      "context": {
+        "prompt_chars": 978,
+        "window_chars": 512000,
+        "occupancy": 0.0019
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-r1",
+      "case_id": "cross-tool-chain",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 24166.7,
+      "tokens": {
+        "input": 1626.0,
+        "output": 265.0,
+        "total": 1891.0
+      },
+      "cost_usd": 0.000416,
+      "cache": {
+        "cached_input_tokens": 256,
+        "hit_rate": 0.1574
+      },
+      "context": {
+        "prompt_chars": 1676,
+        "window_chars": 512000,
+        "occupancy": 0.0033
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-large-tool-result-r1",
+      "case_id": "large-tool-result",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 0.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 18217.5,
+      "tokens": {
+        "input": 5788.0,
+        "output": 1256.0,
+        "total": 7044.0
+      },
+      "cost_usd": 0.001676,
+      "cache": {
+        "cached_input_tokens": 5760,
+        "hit_rate": 0.9952
+      },
+      "context": {
+        "prompt_chars": 38276,
+        "window_chars": 512000,
+        "occupancy": 0.0748
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-skill-selection-r1",
+      "case_id": "skill-selection",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 0.3333,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 3027.3,
+      "tokens": {
+        "input": 185.0,
+        "output": 241.0,
+        "total": 426.0
+      },
+      "cost_usd": 0.000178,
+      "cache": {
+        "cached_input_tokens": 0,
+        "hit_rate": 0.0
+      },
+      "context": {
+        "prompt_chars": 572,
+        "window_chars": 512000,
+        "occupancy": 0.0011
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-preference-recall-r1",
+      "case_id": "preference-recall",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 0.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 10486.0,
+      "tokens": {
+        "input": 220.0,
+        "output": 770.0,
+        "total": 990.0
+      },
+      "cost_usd": 0.000512,
+      "cache": {
+        "cached_input_tokens": 0,
+        "hit_rate": 0.0
+      },
+      "context": {
+        "prompt_chars": 757,
+        "window_chars": 512000,
+        "occupancy": 0.0015
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-conflicting-fact-update-r1",
+      "case_id": "conflicting-fact-update",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 0.25,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 7360.7,
+      "tokens": {
+        "input": 195.0,
+        "output": 160.0,
+        "total": 355.0
+      },
+      "cost_usd": 0.000129,
+      "cache": {
+        "cached_input_tokens": 0,
+        "hit_rate": 0.0
+      },
+      "context": {
+        "prompt_chars": 610,
+        "window_chars": 512000,
+        "occupancy": 0.0012
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-approval-resume-r1",
+      "case_id": "approval-resume",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 0.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 7937.1,
+      "tokens": {
+        "input": 506.0,
+        "output": 337.0,
+        "total": 843.0
+      },
+      "cost_usd": 0.000287,
+      "cache": {
+        "cached_input_tokens": 0,
+        "hit_rate": 0.0
+      },
+      "context": {
+        "prompt_chars": 996,
+        "window_chars": 512000,
+        "occupancy": 0.0019
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-research-multistep-r1",
+      "case_id": "research-multistep",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 8526.1,
+      "tokens": {
+        "input": 1548.0,
+        "output": 425.0,
+        "total": 1973.0
+      },
+      "cost_usd": 0.000504,
+      "cache": {
+        "cached_input_tokens": 768,
+        "hit_rate": 0.4961
+      },
+      "context": {
+        "prompt_chars": 2590,
+        "window_chars": 512000,
+        "occupancy": 0.0051
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 11196.3,
+      "tokens": {
+        "input": 284.0,
+        "output": 749.0,
+        "total": 1033.0
+      },
+      "cost_usd": 0.000508,
+      "cache": {
+        "cached_input_tokens": 256,
+        "hit_rate": 0.9014
+      },
+      "context": {
+        "prompt_chars": 1002,
+        "window_chars": 512000,
+        "occupancy": 0.002
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-r1",
+      "case_id": "cross-tool-chain",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 50144.7,
+      "tokens": {
+        "input": 1659.0,
+        "output": 161.0,
+        "total": 1820.0
+      },
+      "cost_usd": 0.000357,
+      "cache": {
+        "cached_input_tokens": 256,
+        "hit_rate": 0.1543
+      },
+      "context": {
+        "prompt_chars": 1700,
+        "window_chars": 512000,
+        "occupancy": 0.0033
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-large-tool-result-r1",
+      "case_id": "large-tool-result",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 11098.8,
+      "tokens": {
+        "input": 1279.0,
+        "output": 166.0,
+        "total": 1445.0
+      },
+      "cost_usd": 0.000301,
+      "cache": {
+        "cached_input_tokens": 640,
+        "hit_rate": 0.5004
+      },
+      "context": {
+        "prompt_chars": 1932,
+        "window_chars": 512000,
+        "occupancy": 0.0038
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-skill-selection-r1",
+      "case_id": "skill-selection",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 22686.0,
+      "tokens": {
+        "input": 249.0,
+        "output": 400.0,
+        "total": 649.0
+      },
+      "cost_usd": 0.000287,
+      "cache": {
+        "cached_input_tokens": 0,
+        "hit_rate": 0.0
+      },
+      "context": {
+        "prompt_chars": 823,
+        "window_chars": 512000,
+        "occupancy": 0.0016
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-preference-recall-r1",
+      "case_id": "preference-recall",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 10557.0,
+      "tokens": {
+        "input": 774.0,
+        "output": 562.0,
+        "total": 1336.0
+      },
+      "cost_usd": 0.000468,
+      "cache": {
+        "cached_input_tokens": 0,
+        "hit_rate": 0.0
+      },
+      "context": {
+        "prompt_chars": 1835,
+        "window_chars": 512000,
+        "occupancy": 0.0036
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-conflicting-fact-update-r1",
+      "case_id": "conflicting-fact-update",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 8904.4,
+      "tokens": {
+        "input": 612.0,
+        "output": 305.0,
+        "total": 917.0
+      },
+      "cost_usd": 0.000284,
+      "cache": {
+        "cached_input_tokens": 256,
+        "hit_rate": 0.4183
+      },
+      "context": {
+        "prompt_chars": 1147,
+        "window_chars": 512000,
+        "occupancy": 0.0022
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-approval-resume-r1",
+      "case_id": "approval-resume",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 9321.8,
+      "tokens": {
+        "input": 523.0,
+        "output": 204.0,
+        "total": 727.0
+      },
+      "cost_usd": 0.000208,
+      "cache": {
+        "cached_input_tokens": 0,
+        "hit_rate": 0.0
+      },
+      "context": {
+        "prompt_chars": 1020,
+        "window_chars": 512000,
+        "occupancy": 0.002
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-research-multistep-r1",
+      "case_id": "research-multistep",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 0.6667,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 7637.7,
+      "tokens": {
+        "input": 1190.0,
+        "output": 212.0,
+        "total": 1402.0
+      },
+      "cost_usd": 0.0045,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": 1623,
+        "window_chars": 512000,
+        "occupancy": 0.0032
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4753.2,
+      "tokens": {
+        "input": 407.0,
+        "output": 208.0,
+        "total": 615.0
+      },
+      "cost_usd": 0.002894,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": 978,
+        "window_chars": 512000,
+        "occupancy": 0.0019
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-r1",
+      "case_id": "cross-tool-chain",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 24748.4,
+      "tokens": {
+        "input": 2409.0,
+        "output": 248.0,
+        "total": 2657.0
+      },
+      "cost_usd": 0.007298,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": 1676,
+        "window_chars": 512000,
+        "occupancy": 0.0033
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-large-tool-result-r1",
+      "case_id": "large-tool-result",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 0.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 13666.4,
+      "tokens": {
+        "input": 37688.0,
+        "output": 856.0,
+        "total": 38544.0
+      },
+      "cost_usd": 0.083936,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": 38276,
+        "window_chars": 512000,
+        "occupancy": 0.0748
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-skill-selection-r1",
+      "case_id": "skill-selection",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 0.3333,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4566.4,
+      "tokens": {
+        "input": 262.0,
+        "output": 234.0,
+        "total": 496.0
+      },
+      "cost_usd": 0.002864,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": 572,
+        "window_chars": 512000,
+        "occupancy": 0.0011
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-preference-recall-r1",
+      "case_id": "preference-recall",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 0.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 5673.0,
+      "tokens": {
+        "input": 327.0,
+        "output": 378.0,
+        "total": 705.0
+      },
+      "cost_usd": 0.004434,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": 757,
+        "window_chars": 512000,
+        "occupancy": 0.0015
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-conflicting-fact-update-r1",
+      "case_id": "conflicting-fact-update",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 0.25,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4048.9,
+      "tokens": {
+        "input": 276.0,
+        "output": 162.0,
+        "total": 438.0
+      },
+      "cost_usd": 0.002172,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": 610,
+        "window_chars": 512000,
+        "occupancy": 0.0012
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-approval-resume-r1",
+      "case_id": "approval-resume",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 0.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 13716.9,
+      "tokens": {
+        "input": 766.0,
+        "output": 252.0,
+        "total": 1018.0
+      },
+      "cost_usd": 0.004052,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": 996,
+        "window_chars": 512000,
+        "occupancy": 0.0019
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-research-multistep-r1",
+      "case_id": "research-multistep",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 20184.1,
+      "tokens": {
+        "input": 2529.0,
+        "output": 670.0,
+        "total": 3199.0
+      },
+      "cost_usd": 0.011758,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": 3019,
+        "window_chars": 512000,
+        "occupancy": 0.0059
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 3238.6,
+      "tokens": {
+        "input": 442.0,
+        "output": 178.0,
+        "total": 620.0
+      },
+      "cost_usd": 0.002664,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": 1002,
+        "window_chars": 512000,
+        "occupancy": 0.002
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-r1",
+      "case_id": "cross-tool-chain",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 11212.4,
+      "tokens": {
+        "input": 2549.0,
+        "output": 255.0,
+        "total": 2804.0
+      },
+      "cost_usd": 0.007648,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": 1700,
+        "window_chars": 512000,
+        "occupancy": 0.0033
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-large-tool-result-r1",
+      "case_id": "large-tool-result",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 12349.9,
+      "tokens": {
+        "input": 2274.0,
+        "output": 217.0,
+        "total": 2491.0
+      },
+      "cost_usd": 0.006718,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": 1933,
+        "window_chars": 512000,
+        "occupancy": 0.0038
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-skill-selection-r1",
+      "case_id": "skill-selection",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 5368.0,
+      "tokens": {
+        "input": 391.0,
+        "output": 72.0,
+        "total": 463.0
+      },
+      "cost_usd": 0.001502,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": 823,
+        "window_chars": 512000,
+        "occupancy": 0.0016
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-preference-recall-r1",
+      "case_id": "preference-recall",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 12134.3,
+      "tokens": {
+        "input": 1108.0,
+        "output": 553.0,
+        "total": 1661.0
+      },
+      "cost_usd": 0.007746,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": 1562,
+        "window_chars": 512000,
+        "occupancy": 0.0031
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-conflicting-fact-update-r1",
+      "case_id": "conflicting-fact-update",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 22699.8,
+      "tokens": {
+        "input": 986.0,
+        "output": 200.0,
+        "total": 1186.0
+      },
+      "cost_usd": 0.003972,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": 1212,
+        "window_chars": 512000,
+        "occupancy": 0.0024
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    },
+    {
+      "run_id": "agent-approval-resume-r1",
+      "case_id": "approval-resume",
+      "requested_model": "claude-sonnet-5",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "status": "COMPLETED",
+      "score": 1.0,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 11726.6,
+      "tokens": {
+        "input": 836.0,
+        "output": 204.0,
+        "total": 1040.0
+      },
+      "cost_usd": 0.003712,
+      "cache": {
+        "cached_input_tokens": null,
+        "hit_rate": null
+      },
+      "context": {
+        "prompt_chars": 1020,
+        "window_chars": 512000,
+        "occupancy": 0.002
+      },
+      "raw_result_path": "benchmark/results/matrix-live-32.json"
+    }
+  ],
+  "probe": {
+    "run_id": "agent-research-multistep-r1",
+    "case_id": "research-multistep",
+    "status": "COMPLETED",
+    "latency_ms": 15071.2,
+    "tokens": {
+      "input": 1545.0,
+      "output": 686.0,
+      "total": 2231.0
+    },
+    "cost_usd": 0.000664,
+    "cache": {
+      "cached_input_tokens": 768,
+      "hit_rate": 0.4971
+    },
+    "context": {
+      "prompt_chars": 2668,
+      "window_chars": 512000,
+      "occupancy": 0.0052
+    }
+  },
+  "note": "First live matrix pass: 2 models × 2 harnesses × 8 cases × 1 repeat. Directional only; 3-repeat variance is still unexecuted."
+}
