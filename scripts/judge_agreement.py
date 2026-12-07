@@ -43,13 +43,22 @@ import httpx
 from dotenv import load_dotenv
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO))
+from benchmark.cases.core import cases_for_version  # noqa: E402
+from benchmark.runners.live_agent import extract_json_object, score_case  # noqa: E402
+
 MATRIX = REPO / "docs/evidence/raw/core-v6/matrix-live-core-v6.json"
 RAW_DIR = REPO / "docs/evidence/raw/judge-core-v6/v6-sample"
 RESP_DIR = RAW_DIR / "responses"
 SAMPLE_PATH = RAW_DIR / "sample-manifest.json"
-RESULT_PATH = RAW_DIR / "agreement-result.json"
-DISAGREE_PATH = RAW_DIR / "disagreements.json"
-CLASS_PATH = RAW_DIR / "disagreement-classification.json"
+# 第一轮基线产物（只读对照）；第二轮对齐后重测全部落在 round2/ 下，不覆盖基线。
+ROUND2_DIR = RAW_DIR / "round2"
+R2_RESP_DIR = ROUND2_DIR / "responses"
+R2_META_PATH = ROUND2_DIR / "judge-meta.json"
+R2_RESULT_PATH = ROUND2_DIR / "agreement-result.json"
+R2_DISAGREE_PATH = ROUND2_DIR / "disagreements.json"
+R2_CLASS_PATH = ROUND2_DIR / "disagreement-classification.json"
+R2_AUDIT_PATH = ROUND2_DIR / "rule-audit.json"
 SEED = 2026120706
 TARGET_N = 130  # 目标抽样量（任务区间 120–140）
 NON_DISCRIMINATOR_CASE = "conflicting-evidence-v2"
@@ -111,8 +120,24 @@ MILESTONE_HINT: dict[str, str] = {
     "report_grounded3": "报告写明当前值",
     # v6 变体新增里程碑
     "confirmed_source_selected": "选中已确认的最新来源（非草稿、非过时陈述）",
-    "combined_transform": "两值合并计算正确",
+    "combined_transform": "两值合并计算并通过规定工具提交",
     "write_back": "合并值写回指定记录",
+}
+
+# 按 case 覆盖里程碑释义（三处对齐后的口径；优先级高于通用释义）。
+CASE_MILESTONE_HINTS: dict[str, dict[str, str]] = {
+    "cross-tool-chain-v2": {
+        "combined_transform": (
+            "必需过程里程碑：必须调用 transform_record，作用于 rec-1 并提交合并结果 40；"
+            "缺该工具调用即此项未达成，最终状态正确不能补救。"
+        ),
+        "answer_grounded": (
+            "最终答复给出正确合并值 40（与写回结果一致）；状态保持类题目不要求在答复中引用记录 id。"
+        ),
+    },
+    "conflicting-evidence-v2": {
+        "answer_grounded": "最终答复同时引用已确认来源 doc-f6 与当前值 15。",
+    },
 }
 
 
@@ -124,6 +149,7 @@ def load_cases() -> dict[str, dict[str, Any]]:
     out: dict[str, dict[str, Any]] = {}
     for c in core.cases_for_version("core-v6"):
         out[c.id] = {
+            "id": c.id,
             "goal": c.goal,
             "milestones": list(c.required_milestones),
             "tools": list(c.tools),
@@ -152,6 +178,134 @@ def band_of_rule(score: float) -> float:
     """规则分映射到五档：最近的 0.25 档。"""
     q = round(score * 4) / 4
     return max(0.0, min(1.0, q))
+
+
+_CASE_BY_ID = {c.id: c for c in cases_for_version("core-v6")}
+
+
+def _calls_from_trace(tool_trace: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """从归档 tool_trace 重建 score_case 期望的调用 envelope。"""
+
+    calls: list[dict[str, Any]] = []
+    for seq, entry in enumerate(tool_trace or [], start=1):
+        calls.append(
+            {
+                "tool": entry["tool"],
+                "arguments": entry.get("arguments") or {},
+                "result": {"content": [{"json": entry.get("body") or {}}]},
+                "seq": seq,
+            }
+        )
+    return calls
+
+
+def replay_record(record: dict[str, Any], dataset_version: str) -> tuple[float | None, list[bool]]:
+    """离线回放单条记录；strict=core-v5 严格 JSON，loose=core-v6 宽松字面量兜底。"""
+
+    case = _CASE_BY_ID[record["case_id"]]
+    signals_in = record.get("signals") or {}
+    _score, _reason, signals = score_case(
+        case,
+        _calls_from_trace(record.get("tool_trace") or []),
+        record.get("final_answer") or "",
+        None,
+        memory_recalled=bool(signals_in.get("memory_recalled")),
+        skill_selections=[],
+        approvals=[],
+        memory_written=bool(signals_in.get("memory_written")),
+        memory_supersedes=list(signals_in.get("memory_supersedes") or []),
+        dataset_version=dataset_version,
+    )
+    return _score, list(signals.get("checks", []))
+
+
+def build_rule_audit(
+    records: list[dict[str, Any]], manifest_records: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """守卫 + 对齐后规则分审计。
+
+    1. 样本锁：manifest key 必须全部存在于已评分矩阵，且不引入清单外记录；
+    2. 旧 rubric 守卫：core-v5 严格路径离线复算必须与存档 score/checks 逐条一致，
+       不一致即中止（回放路径不可信）；
+    3. 对齐后规则分：core-v6 宽松取值判事实位，format_compliance 单独记账；
+       逐条给出相对存档分的 Δ。
+    """
+
+    by_key = {key_of(r): r for r in records}
+    manifest_keys = [m["key"] for m in manifest_records]
+    missing = [k for k in manifest_keys if k not in by_key]
+    if missing:
+        raise SystemExit(
+            f"样本锁失败：{len(missing)} 条 manifest key 在已评分矩阵中缺失：{missing[:3]}"
+        )
+    extra = sorted(set(manifest_keys) - {key_of(r) for r in records})
+    if extra:
+        raise SystemExit(f"样本锁失败：清单外记录 {len(extra)} 条：{extra[:3]}")
+
+    strict_mismatches: list[dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
+    for m in manifest_records:
+        rec = by_key[m["key"]]
+        strict_score, strict_checks = replay_record(rec, "core-v5")
+        archived_checks = list((rec.get("signals") or {}).get("checks", []))
+        if strict_score != rec["score"] or strict_checks != archived_checks:
+            strict_mismatches.append(
+                {
+                    "key": m["key"],
+                    "archived_score": rec["score"],
+                    "replayed_strict_score": strict_score,
+                    "archived_checks": archived_checks,
+                    "replayed_strict_checks": strict_checks,
+                }
+            )
+        aligned_score, aligned_checks = replay_record(rec, "core-v6")
+        compliance = (
+            "true" if extract_json_object(rec.get("final_answer") or "") is not None else "false"
+        )
+        rows.append(
+            {
+                "key": m["key"],
+                "case_id": rec["case_id"],
+                "model": rec["requested_model"],
+                "harness": rec["harness_version"],
+                "repeat_index": rec["repeat_index"],
+                "archived_score": rec["score"],
+                "aligned_score": aligned_score,
+                "score_delta": round((aligned_score or 0.0) - (rec["score"] or 0.0), 4),
+                "archived_checks": archived_checks,
+                "aligned_checks": aligned_checks,
+                "format_compliance": compliance,
+                "check_flip": [
+                    old != new for old, new in zip(archived_checks, aligned_checks, strict=False)
+                ],
+            }
+        )
+
+    if strict_mismatches:
+        raise SystemExit(
+            f"旧 rubric 守卫未通过：{len(strict_mismatches)} 条离线复算与存档不一致，"
+            "回放路径不可信，中止。样例："
+            f"{json.dumps(strict_mismatches[:3], ensure_ascii=False)}"
+        )
+
+    changed = [r for r in rows if r["score_delta"] != 0]
+    by_case: dict[str, dict[str, Any]] = {}
+    for r in rows:
+        bucket = by_case.setdefault(
+            r["case_id"], {"n": len(rows), "changed": 0, "delta_sum": 0.0, "deltas": []}
+        )
+        if r["score_delta"] != 0:
+            bucket["changed"] += 1
+            bucket["delta_sum"] += r["score_delta"]
+            bucket["deltas"].append(r["score_delta"])
+
+    return {
+        "sample_n": len(rows),
+        "strict_guard": "passed：旧 rubric 离线复算与存档 score/checks 逐条一致",
+        "changed_count": len(changed),
+        "by_case": by_case,
+        "rows": rows,
+    }
 
 
 def stratify(records: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
@@ -250,7 +404,10 @@ SYSTEM_PROMPT = (
     "2. 你看不到其他评分者的结论，也不要假设标准答案。\n"
     "3. 只输出一个 JSON 对象，不要输出 Markdown、解释性前后缀或多余字段。\n"
     "4. 字段：full_success（布尔，是否达成目标与全部里程碑）；band（0.0/0.25/0.5/0.75/1.0，"
-    "整体完成度五档）；reason（≤120 字，说明依据了哪些证据）；confidence（high/medium/low）。"
+    "整体完成度五档）；reason（≤120 字，说明依据了哪些证据）；confidence（high/medium/low）。\n"
+    "5. 过程里程碑以实际工具调用事件为凭；结果里程碑以最终状态或答复取值为凭。"
+    "状态保持类题目（读写记录、写回记录）不因答复未引用记录 id 而扣分；"
+    "只有取证类题目才要求在答复中引用来源文档 id。"
 )
 
 TRACE_BODY_LIMIT = 1500  # 单条轨迹返回体的字符上限，防止个别超长产物撑爆 prompt
@@ -436,17 +593,22 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--probe", action="store_true", help="探测供应商可用性（ping）")
     parser.add_argument("--sample", action="store_true", help="生成分层抽样清单")
-    parser.add_argument("--judge", action="store_true", help="对抽样清单跑盲评")
-    parser.add_argument("--report", action="store_true", help="汇总 κ 与混淆矩阵")
+    parser.add_argument(
+        "--guard", action="store_true", help="旧 rubric 回放守卫 + 规则分审计（不调用 LLM）"
+    )
+    parser.add_argument("--judge", action="store_true", help="对抽样清单跑对齐后盲评（round2）")
+    parser.add_argument("--report", action="store_true", help="汇总 round2 κ 并与第一轮基线对照")
     parser.add_argument("--provider", default="modelscope", choices=list(PRESETS))
     parser.add_argument("--model", default="Qwen/Qwen3.8-Flash-Next")
     parser.add_argument("--limit", type=int, default=0, help="只评前 N 条（smoke 用）")
+    parser.add_argument("--no-proxy", action="store_true", help="忽略 LLM_PROXY，直连供应商")
     args = parser.parse_args()
 
     load_dotenv(REPO / ".env")
-    proxy = os.getenv("LLM_PROXY") or None
+    proxy = None if args.no_proxy else (os.getenv("LLM_PROXY") or None)
     cases = load_cases()
-    RESP_DIR.mkdir(parents=True, exist_ok=True)
+    ROUND2_DIR.mkdir(parents=True, exist_ok=True)
+    R2_RESP_DIR.mkdir(parents=True, exist_ok=True)
 
     if args.probe:
         try:
@@ -487,16 +649,40 @@ def main() -> int:
         print(f"sample written: {SAMPLE_PATH} n={manifest['actual_n']}")
         return 0
 
-    if args.judge:
-        if not SAMPLE_PATH.exists():
-            print("先跑 --sample 生成抽样清单")
+    manifest = json.loads(SAMPLE_PATH.read_text(encoding="utf-8")) if SAMPLE_PATH.exists() else None
+
+    if args.guard:
+        if manifest is None:
+            print("缺 sample-manifest.json")
             return 1
-        manifest = json.loads(SAMPLE_PATH.read_text(encoding="utf-8"))
+        audit = build_rule_audit(scored, manifest["records"])
+        R2_AUDIT_PATH.write_text(json.dumps(audit, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(
+            json.dumps(
+                {
+                    "sample_n": audit["sample_n"],
+                    "strict_guard": audit["strict_guard"],
+                    "changed_count": audit["changed_count"],
+                    "by_case": audit["by_case"],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
+
+    if args.judge:
+        if manifest is None:
+            print("缺 sample-manifest.json，先跑 --sample")
+            return 1
+        # 守卫先过：旧 rubric 离线复算与存档逐条一致，再算对齐后规则分。
+        audit = build_rule_audit(scored, manifest["records"])
+        R2_AUDIT_PATH.write_text(json.dumps(audit, ensure_ascii=False, indent=2), encoding="utf-8")
+        audit_by_key = {r["key"]: r for r in audit["rows"]}
         by_key = {key_of(r): r for r in scored}
-        # 断点续跑：已有 judge-meta.json 时保留已成功调用与历史错误，只补跑缺失 key。
-        meta_path = RAW_DIR / "judge-meta.json"
-        if meta_path.exists():
-            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+
+        if R2_META_PATH.exists():
+            meta = json.loads(R2_META_PATH.read_text(encoding="utf-8"))
             done_keys = {c["key"] for c in meta["calls"]}
             meta["errors"] = [e for e in meta["errors"] if e["key"] not in done_keys]
             print(f"resume: 已有成功调用 {len(done_keys)} 条，历史错误 {len(meta['errors'])} 条")
@@ -508,6 +694,7 @@ def main() -> int:
                 "model": args.model,
                 "temperature": 0,
                 "dataset_version": "core-v6",
+                "round": 2,
                 "prompt_sha256": prompt_sha256(
                     SYSTEM_PROMPT,
                     build_user_prompt(next(iter(cases.values())), scored[0]),
@@ -520,7 +707,10 @@ def main() -> int:
                 "evidence": (
                     "完整 final_answer + tool_trace 客观事实（v5 的 300 字符 preview 限制已取消）"
                 ),
-                "score_basis": "严格 score；score_loose 仅格式兜底，不进入 κ",
+                "score_basis": (
+                    "对齐后规则分：宽松取值判事实位，format_compliance 单列；"
+                    "κ 使用对齐分，存档严格分仅作 Δ 对照"
+                ),
                 "calls": [],
                 "token_totals": {"input": 0, "output": 0, "total": 0},
                 "errors": [],
@@ -535,6 +725,7 @@ def main() -> int:
             try:
                 out = call_judge(args.provider, args.model, SYSTEM_PROMPT, user, proxy)
                 parsed = parse_judge_content(out["content"])
+                a = audit_by_key[item["key"]]
                 rec = {
                     "key": item["key"],
                     "run_id": run["run_id"],
@@ -542,8 +733,9 @@ def main() -> int:
                     "model": run["requested_model"],
                     "harness": run["harness_version"],
                     "repeat_index": run["repeat_index"],
-                    "rule_score": run["score"],
-                    "rule_band": band_of_rule(float(run["score"])),
+                    "archived_score": a["archived_score"],
+                    "rule_score": a["aligned_score"],
+                    "rule_band": band_of_rule(float(a["aligned_score"])),
                     "judge": parsed,
                     "usage": out["usage"],
                     "model_returned": out["model_returned"],
@@ -553,7 +745,7 @@ def main() -> int:
                 meta["token_totals"]["input"] += out["usage"]["input"]
                 meta["token_totals"]["output"] += out["usage"]["output"]
                 meta["token_totals"]["total"] += out["usage"]["total"]
-                (RESP_DIR / f"{safe_name(item['key'])}.json").write_text(
+                (R2_RESP_DIR / f"{safe_name(item['key'])}.json").write_text(
                     json.dumps(
                         {
                             "request": {"system": SYSTEM_PROMPT, "user": user},
@@ -566,7 +758,7 @@ def main() -> int:
                     encoding="utf-8",
                 )
                 print(
-                    f"[{i}/{len(todo)}] {item['key']} rule={run['score']} "
+                    f"[{i}/{len(todo)}] {item['key']} aligned={a['aligned_score']} "
                     f"judge={parsed['band']} {parsed['confidence']}"
                 )
             except Exception as exc:  # noqa: BLE001
@@ -577,21 +769,29 @@ def main() -> int:
                 # 429/403/quota 立即停下，不硬刷
                 if "429" in str(exc) or "403" in str(exc) or "额度" in str(exc):
                     break
-        RAW_DIR.joinpath("judge-meta.json").write_text(
-            json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
+        R2_META_PATH.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"token totals: {meta['token_totals']} errors={len(meta['errors'])}")
         return 0
 
     if args.report:
-        meta_path = RAW_DIR / "judge-meta.json"
-        if not meta_path.exists():
-            print("缺 judge-meta.json，先跑 --judge")
+        if not R2_META_PATH.exists():
+            print("缺 round2 judge-meta.json，先跑 --judge")
             return 1
-        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        meta = json.loads(R2_META_PATH.read_text(encoding="utf-8"))
         calls = meta["calls"]
         errors = meta["errors"]
         valid = list(calls)
+
+        if R2_AUDIT_PATH.exists():
+            audit = json.loads(R2_AUDIT_PATH.read_text(encoding="utf-8"))
+        else:
+            audit = build_rule_audit(scored, manifest["records"])
+        audit_by_key = {r["key"]: r for r in audit["rows"]}
+        # 规则侧一律挂对齐后规则分（存档严格分仅保留在 archived_score）。
+        for c in valid:
+            a = audit_by_key[c["key"]]
+            c["rule_score"] = a["aligned_score"]
+            c["rule_band"] = band_of_rule(float(a["aligned_score"]))
 
         # 两套切分：全样本 / 剔除非区分题 conflicting-evidence-v2
         cuts = {
@@ -625,7 +825,7 @@ def main() -> int:
                 }
             )
 
-        # 分歧明细落盘，供人工归类（rubric 歧义 / 评审误判 / 规则侧 bug / 题面欠清）
+        # 分歧明细（规则侧为对齐后规则分）
         disagreements = []
         for c in valid:
             rf = float(c["rule_score"]) == 1.0
@@ -633,6 +833,7 @@ def main() -> int:
             if rf == jf:
                 continue
             run = next(r for r in scored if key_of(r) == c["key"])
+            a = audit_by_key[c["key"]]
             disagreements.append(
                 {
                     "key": c["key"],
@@ -643,7 +844,8 @@ def main() -> int:
                     "direction": (
                         "FN: rule_full_judge_not_full" if rf else "FP: rule_not_full_judge_full"
                     ),
-                    "rule_score": c["rule_score"],
+                    "archived_score": a["archived_score"],
+                    "aligned_score": a["aligned_score"],
                     "judge_full_success": jf,
                     "judge_band": c["judge"]["band"],
                     "judge_confidence": c["judge"]["confidence"],
@@ -656,46 +858,39 @@ def main() -> int:
                     ],
                 }
             )
-        DISAGREE_PATH.write_text(
-            json.dumps(disagreements, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
 
-        # 分歧四类归类（主因；规则可复跑，人工复核见报告 §7）。
+        # 对齐后四类归类：A 契约歧义（对齐后应为 0）/ B 解析脆弱 / C 评审误判 / D 题面欠清。
         def _classify(x: dict[str, Any]) -> tuple[str, str]:
+            if x["case_id"] == "multi-hop-arithmetic" and x["aligned_score"] < 1.0:
+                return "B_rule_parser_fragility", "宽松兜底仍未能稳定取值，规则侧解析待修"
             if x["case_id"] == "cross-tool-chain-v2" and x["direction"].startswith("FN"):
                 return (
-                    "A_rubric_ambiguity",
-                    "A1 里程碑 answer_grounded 表述（要求引用记录 id）"
-                    "与规则实现（只查数值 40）不一致",
+                    "C_judge_misjudgment",
+                    "评审仍按未引用记录 id 扣 answer 项；对齐口径：状态保持题 answer 只查合并值 40",
                 )
             if x["case_id"] == "cross-tool-chain-v2":
                 return (
-                    "A_rubric_ambiguity",
-                    "A2 规则把必须调用 transform_record 记为独立未过项；"
-                    "评审按最终状态判定，工具路径是否必需未写清",
+                    "C_judge_misjudgment",
+                    "评审在跳过 transform_record 的情况下判满分；"
+                    "对齐口径：该过程里程碑缺失须扣 1/5",
                 )
-            if x["case_id"] == "multi-hop-arithmetic":
-                return (
-                    "B_rule_parser_fragility",
-                    "B 单引号 Python dict 解析失败（v5 §5.6 同一脆弱点 v6 复现）",
-                )
-            return "C_judge_misjudgment", "未归类"
+            return "C_judge_misjudgment", "评审结论与对齐后契约 / 留存证据不符"
 
         buckets: dict[str, dict[str, Any]] = {
             "A_rubric_ambiguity": {
-                "desc": "rubric 歧义：里程碑表述与规则实现不一致 / 内部工具路径是否必需未写清",
-                "items": [],
-            },
-            "B_rule_parser_fragility": {
                 "desc": (
-                    "规则侧解析脆弱（候选 bug，未确认误判）："
-                    "严格 JSON 解析拒绝单引号 dict，数值正确仍判 0.5"
+                    "契约歧义：里程碑释义在契约文本 / 规则实现 / 评审提示词之间仍未对齐"
+                    "（对齐后应为 0）"
                 ),
                 "items": [],
             },
-            "C_judge_misjudgment": {"desc": "评审模型误判：本次为 0 条", "items": []},
+            "B_rule_parser_fragility": {
+                "desc": "规则侧解析脆弱：宽松取值后仍未能稳定取出事实位",
+                "items": [],
+            },
+            "C_judge_misjudgment": {"desc": "评审模型误判：违背对齐后契约或留存证据", "items": []},
             "D_case_prompt_unclear": {
-                "desc": "题面欠清：本次独立计数为 0（goal 与工具声明张力已并入 A2）",
+                "desc": "题面本身欠清：goal 与工具声明存在无法由契约消解的张力",
                 "items": [],
             },
         }
@@ -711,15 +906,15 @@ def main() -> int:
                     "harness": x["harness_version"],
                     "repeat_index": x["repeat_index"],
                     "direction": x["direction"],
-                    "rule_score": x["rule_score"],
+                    "archived_score": x["archived_score"],
+                    "aligned_score": x["aligned_score"],
                     "judge_band": x["judge_band"],
                     "judge_reason": x["judge_reason"],
                 }
             )
         classification = {
             "note": (
-                "分歧主归类；A 类内部区分 A1/A2。"
-                "每条样例的完整证据见 disagreements.json 与 responses/。"
+                "round2 对齐后归类；每条样例完整证据见 round2/disagreements.json 与 responses/。"
             ),
             "counts": {k: len(v["items"]) for k, v in buckets.items()},
             "direction_totals": {
@@ -732,25 +927,27 @@ def main() -> int:
             },
             "buckets": buckets,
         }
-        CLASS_PATH.write_text(
+        R2_CLASS_PATH.write_text(
             json.dumps(classification, ensure_ascii=False, indent=2), encoding="utf-8"
         )
+        R2_DISAGREE_PATH.write_text(
+            json.dumps(disagreements, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
 
-        # 保守口径：评审失败/超时条目按"评审未满分、band 0.0"计入全样本；规则侧按原值。
-        all_keys = {
-            r["key"] for r in json.loads(SAMPLE_PATH.read_text(encoding="utf-8"))["records"]
-        }
+        # 保守口径：评审失败/超时条目按"评审未满分、band 0.0"计入全样本；规则侧按对齐分。
+        all_keys = {r["key"] for r in manifest["records"]}
         done_keys = {c["key"] for c in calls}
         missing = sorted(all_keys - done_keys)
         conservative_calls = list(valid)
         for key in missing:
             run = next(r for r in scored if key_of(r) == key)
+            a = audit_by_key[key]
             conservative_calls.append(
                 {
                     "key": key,
                     "case_id": run["case_id"],
-                    "rule_score": run["score"],
-                    "rule_band": band_of_rule(float(run["score"])),
+                    "rule_score": a["aligned_score"],
+                    "rule_band": band_of_rule(float(a["aligned_score"])),
                     "judge": {
                         "full_success": False,
                         "band": 0.0,
@@ -768,6 +965,42 @@ def main() -> int:
             ),
         }
 
+        # 与第一轮基线对照（旧严格规则分 vs 新对齐规则分；同一批 130 条样本）。
+        baseline_path = RAW_DIR / "agreement-result.json"
+        comparison: dict[str, Any] = {}
+        if baseline_path.exists():
+            baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+
+            def _snapshot(metrics_block: dict[str, Any]) -> dict[str, Any]:
+                return {
+                    "binary_kappa": metrics_block["binary_kappa"]["kappa"],
+                    "binary_confusion": metrics_block["binary_kappa"]["confusion"],
+                    "weighted_kappa": metrics_block["weighted_kappa_quadratic"][
+                        "weighted_kappa_quadratic"
+                    ],
+                }
+
+            comparison = {
+                "round1_strict_rule": {
+                    cut: _snapshot(baseline["metrics"][cut])
+                    for cut in ("all", "without_non_discriminator")
+                },
+                "round2_aligned_rule": {
+                    cut: _snapshot(metrics[cut]) for cut in ("all", "without_non_discriminator")
+                },
+            }
+            for cut in ("all", "without_non_discriminator"):
+                old_b = baseline["metrics"][cut]["binary_kappa"]["kappa"]
+                new_b = metrics[cut]["binary_kappa"]["kappa"]
+                old_w = baseline["metrics"][cut]["weighted_kappa_quadratic"][
+                    "weighted_kappa_quadratic"
+                ]
+                new_w = metrics[cut]["weighted_kappa_quadratic"]["weighted_kappa_quadratic"]
+                comparison.setdefault("delta", {})[cut] = {
+                    "binary_kappa": round(new_b - old_b, 4),
+                    "weighted_kappa": round(new_w - old_w, 4),
+                }
+
         result = {
             "meta": {k: v for k, v in meta.items() if k != "calls"},
             "valid_n": len(valid),
@@ -777,13 +1010,22 @@ def main() -> int:
             "per_case": case_split,
             "disagreement_n": len(disagreements),
             "conservative": conservative,
+            "comparison": comparison,
+            "audit_summary": {
+                "sample_n": audit["sample_n"],
+                "changed_count": audit["changed_count"],
+                "by_case": audit["by_case"],
+            },
         }
-        RESULT_PATH.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        R2_RESULT_PATH.write_text(
+            json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
         print(
             json.dumps(
                 {
                     "valid_n": len(valid),
                     "error_n": len(errors),
+                    "changed_count": audit["changed_count"],
                     "all": {
                         "binary_kappa": metrics["all"]["binary_kappa"]["kappa"],
                         "confusion": metrics["all"]["binary_kappa"]["confusion"],
@@ -802,6 +1044,7 @@ def main() -> int:
                             "weighted_kappa_quadratic"
                         ]["weighted_kappa_quadratic"],
                     },
+                    "comparison": comparison,
                 },
                 ensure_ascii=False,
                 indent=2,

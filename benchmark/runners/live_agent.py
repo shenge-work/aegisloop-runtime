@@ -1261,6 +1261,9 @@ def score_case(
         rec2 = _v2_record("rec-2")
         rec1_ok = _ok(rec1 or {}) and _body(rec1 or {}).get("value") == 10
         rec2_ok = _ok(rec2 or {}) and _body(rec2 or {}).get("value") == 30
+        # 过程里程碑：transform_record 是必需的可观测步骤（见 core-v6-cases.md §3.2/§3.3）。
+        # 跳过该调用即使读对、算对、写回对、答对，combined_transform 项仍判未通过；
+        # 结果正确不抵消过程缺失，按 1/5 扣分。
         transform = _first(tool_calls, "transform_record")
         transform_value = _body(transform or {}).get("value")
         transform_ok = (
@@ -1275,7 +1278,11 @@ def score_case(
             and _body(write or {}).get("written") is True
             and _body(write or {}).get("value") == 40
         )
+        # 结果里程碑：答复给出正确合并值 40 即达标；状态保持类题目不要求答复引用记录 id
+        # （与取证类题目必须引用来源文档 id 的口径不同）。
         answer_ok = "40" in final_text
+        signals["transform_required"] = True
+        signals["transform_skipped"] = not transform_ok
         checks = [rec1_ok, rec2_ok, transform_ok, write_ok, answer_ok]
         return _ratio(
             checks,

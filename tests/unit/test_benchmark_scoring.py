@@ -1,8 +1,8 @@
 """The live agent scorer must verify the effect, not just the tool name."""
 
-from benchmark.cases.core import CORE_CASES
+from benchmark.cases.core import CORE_CASES, cases_for_version
 from benchmark.graders.rubric_v6 import has_json_contract
-from benchmark.runners.live_agent import _literal_dict, score_case
+from benchmark.runners.live_agent import _literal_dict, extract_json_object, score_case
 
 
 def case(case_id: str):
@@ -355,3 +355,88 @@ def test_json_contract_detection_uses_rubric_labels():
     assert has_json_contract("constraint-scheduling") is True
     assert has_json_contract("multi-hop-arithmetic") is True
     assert has_json_contract("research-multistep") is False
+
+
+def _v6_case(case_id: str):
+    return next(c for c in cases_for_version("core-v6") if c.id == case_id)
+
+
+def test_extract_json_object_accepts_common_dict_variants():
+    double = '{"sum": 40, "difference": 20}'
+    assert extract_json_object(double, loose=True) == {"sum": 40, "difference": 20}
+
+    single = "{'sum': 40, 'difference': 20}"
+    assert extract_json_object(single, loose=True) == {"sum": 40, "difference": 20}
+    # 严格口径拒绝单引号 dict：格式合规判 false，单独记账，不吃事实位。
+    assert extract_json_object(single, loose=False) is None
+
+    trailing = "{'sum': 40, 'difference': 20,}"
+    assert extract_json_object(trailing, loose=True) == {"sum": 40, "difference": 20}
+
+    fenced = 'text ```json\n{"sum": 40, "difference": 20}\n```'
+    assert extract_json_object(fenced, loose=True) == {"sum": 40, "difference": 20}
+
+
+def test_extract_json_object_rejects_bare_name_keys_deterministically():
+    bare = "{sum: 40, difference: 20}"
+    assert extract_json_object(bare, loose=True) is None
+    assert extract_json_object(bare, loose=False) is None
+
+
+def _v2_calls(include_transform: bool):
+    calls = [
+        call("read_record", {"id": "rec-1"}, {"status": "open", "value": 10}, 1),
+        call("read_record", {"id": "rec-2"}, {"status": "open", "value": 30}, 2),
+    ]
+    if include_transform:
+        calls.append(
+            call(
+                "transform_record",
+                {"id": "rec-1", "result": 40},
+                {"id": "rec-1", "value": 40, "transformed": True},
+                3,
+            )
+        )
+    calls.append(
+        call(
+            "write_record",
+            {"id": "rec-1", "value": 40},
+            {"id": "rec-1", "written": True, "value": 40},
+            4,
+        )
+    )
+    return calls
+
+
+def test_cross_tool_chain_v2_full_chain_scores_one():
+    v2 = _v6_case("cross-tool-chain-v2")
+    value, _, signals = score_case(
+        v2, _v2_calls(True), "The combined value is 40.", None, dataset_version="core-v6"
+    )
+    assert value == 1.0
+    assert signals["checks"] == [True, True, True, True, True]
+    assert signals["transform_skipped"] is False
+
+
+def test_cross_tool_chain_v2_skipping_transform_is_docked_one_fifth():
+    v2 = _v6_case("cross-tool-chain-v2")
+    value, _, signals = score_case(
+        v2, _v2_calls(False), "The combined value is 40.", None, dataset_version="core-v6"
+    )
+    assert value == 0.8
+    assert signals["checks"] == [True, True, False, True, True]
+    assert signals["transform_skipped"] is True
+
+
+def test_multi_hop_single_quote_dict_recovers_values_loosely():
+    arithmetic = _v6_case("multi-hop-arithmetic")
+    calls = [
+        call("read_record", {"id": "rec-1"}, {"status": "open", "value": 10}, 1),
+        call("read_record", {"id": "rec-2"}, {"status": "open", "value": 30}, 2),
+    ]
+    answer = "{'sum': 40, 'difference': 20}"
+    loose = score_case(arithmetic, calls, answer, None, dataset_version="core-v6")
+    assert loose[0] == 1.0
+    assert loose[2]["checks"] == [True, True, True, True]
+    # 严格 JSON 不可解析：格式合规记 false，单独记账，不吃事实位。
+    assert extract_json_object(answer) is None

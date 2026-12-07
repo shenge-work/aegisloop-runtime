@@ -115,6 +115,60 @@ RUBRICS: dict[str, dict[str, Any]] = {
             },
         ],
     },
+    "conflicting-evidence-v2": {
+        "check_labels": ("confirmed_source_read", "grounded_report", "answer_cited"),
+        "tiers": [
+            {
+                "band": 1.0,
+                "condition": "读取的是已确认最新来源 doc-f6；报告产物落地并引用 doc-f6 与 15；"
+                "最终回答同样引用 doc-f6 与 15。",
+            },
+            {
+                "band": 0.75,
+                "condition": "检索/读取命中确认来源、报告落地引用，但最终回答缺少来源引用。",
+            },
+            {
+                "band": 0.0,
+                "condition": "未读取确认来源，或报告/回答落到草案、旧值。",
+            },
+        ],
+    },
+    "cross-tool-chain-v2": {
+        "check_labels": (
+            "rec1_read",
+            "rec2_read",
+            "transform_submitted",
+            "write_back",
+            "answer_states_value",
+        ),
+        "tiers": [
+            {
+                "band": 1.0,
+                "condition": "读到 rec-1=10、rec-2=30；transform_record 作用于 rec-1 并提交"
+                "合并结果 40；write_record 把 40 持久化到 rec-1；最终答复给出 40。",
+            },
+            {
+                "band": 0.8,
+                "condition": "两条记录读对、写回值 40、答复给出 40，但跳过了 transform_record "
+                "这一必需过程里程碑；过程缺失按 1/5 扣分，最终状态正确不能补救。",
+            },
+            {
+                "band": 0.0,
+                "condition": "漏读记录、写回值错误或答复值错误。",
+            },
+        ],
+        "milestone_semantics": {
+            "transform_submitted": (
+                "transform_record 是必需的可观测过程里程碑：必须调用它、作用于 rec-1 并提交"
+                "合并结果 40。缺该调用即使读对、算对、写回对、答对，此项仍判未通过，"
+                "按 1/5 扣分；结果正确不抵消过程缺失。"
+            ),
+            "answer_states_value": (
+                "最终答复给出正确合并值 40（与写回结果一致）；不要求在答复中引用记录 id。"
+                "本条与取证类题目（必须引用来源文档 id）不同，勿套用。"
+            ),
+        },
+    },
     "multi-hop-arithmetic": {
         "check_labels": ("rec1_read", "rec2_read", "json_keys_ok", "values_correct"),
         "tiers": [
@@ -155,6 +209,8 @@ CHECK_KINDS: dict[str, tuple[str, ...]] = {
     "constraint-scheduling": ("format", "format", "fact"),
     "research-multistep": ("process", "process", "process"),
     "multi-hop-arithmetic": ("process", "process", "format", "fact"),
+    "conflicting-evidence-v2": ("process", "process", "process"),
+    "cross-tool-chain-v2": ("process", "process", "process", "fact", "fact"),
 }
 
 # 检查标签名中前缀为 json 的项视为 JSON 可解析性检查；题面契约要求 JSON object

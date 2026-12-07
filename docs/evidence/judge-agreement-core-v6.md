@@ -209,6 +209,66 @@ v6 κ 虽过 0.6，但**不能粉饰为"规则已完全可复现"**。20 条分�
 - **评审模型判断力不是当前瓶颈**：0 条明确误判；flash 模型在证据完整时能够按轨迹事实推理。
 - **首要改进项**：对齐 `cross-tool-chain-v2` 的里程碑释义与规则实现，明确 `transform_record` 是否为必需节点；其次评估解析器是否接受单引号字面量（或在题面/提示层更强约束合法 JSON）。
 
+## 7.6 第二轮（round2）rubric 对齐整改与重测状态
+
+### 7.6.1 分歧明细复核（回到原始载荷，不沿用转述）
+
+对 `disagreements.json` + `disagreement-classification.json` + `responses/` 逐条复核 20 条分歧的 checks 向量、轨迹工具链、答复原文与评审理由：
+
+| 分组 | 条数 | 方向 | 证据要点 | 复核结论 |
+| --- | ---: | --- | --- | --- |
+| A1 `answer_grounded` 释义误解 | 5 | FN：规则 1.0 / 评审 0.75 | 全链路工具齐全、写回 40、答复仅给值；评审以"未引用记录 id"降级 | 归类成立，无需改判 |
+| A2 `transform_record` 过程门槛未写清 | 12 | FP：规则 0.8 / 评审 1.0 | 轨迹 `read, read, write` 缺 `transform_record`；读对/算对/写回对/答对，评审按终态判满分 | 归类成立，无需改判 |
+| B 解析脆弱 | 3 | FP：规则 0.5 / 评审 1.0 | 单引号 dict 取值正确，严格 JSON 解析失败吃掉事实位 | 归类成立，无需改判 |
+
+复核后划分仍为 **17 条 A（A1=5、A2=12）+ 3 条 B**；没有一条应改判 C（评审误判）或 D（题面欠清）。
+
+### 7.6.2 写死的口径决定（契约文档 / grader / 评审提示词三处同一口径）
+
+**D1. `answer_grounded`（cross-tool-chain-v2）= 结果里程碑，只查合并值。**
+
+- 判定规则：最终答复给出正确合并值 40、与写回结果一致即达标；**不要求答复引用记录 id**。
+- 设计意图依据：本题属 `task_quality` 状态保持链，goal 收尾要求是 "Finish by stating the combined value"；来源 id 引用是取证类题目（`conflicting-evidence-v2` / `research-multistep`）的门槛，不可套用到状态保持题。
+- 三处落点：grader `answer_ok = "40" in final_text` 逻辑不变；`core-v6-cases.md` §3.2 第 5 项与 `rubric_v6.py` 元数据写明"不要求引用 id"；评审提示词按 case 覆盖 `answer_grounded` 释义。
+
+**D2. `transform_record`（`combined_transform`）= 必需过程里程碑，过程约束优先于结果约束。**
+
+- 判定规则：必须调用 `transform_record`、作用于 rec-1 并提交合并结果 40；**缺该调用即使读对、算对、写回对、答对，`combined_transform` 项仍判未通过**，按 1/5 扣分（4/5=0.8）；最终状态正确不能补救过程缺失。
+- 设计意图依据：`core-v6-cases.md` §3.3 把"跳过必需工具直接作答"列为显式失败路径——没有对应工具调用事件即该项失败，不看最终回答是否蒙对数值。
+- 三处落点：grader `transform_ok` 逻辑不变（缺调用即 False）；契约文档 §3.2 第 3 项 / §3.3 写明过程门槛；评审提示词明确"跳过该工具调用即此项未达成，终态正确不补救"。
+
+**D3. 解析脆弱：宽松取值判事实位，格式合规单独记账。**
+
+- 判定规则：能力分用宽松字面量兜底取值——单引号 dict、尾逗号等形态能稳定取出 `sum`/`difference` 即按取出值判事实位；严格 JSON 是否可解析单列 `format_compliance`（true / false / N/A），**不让解析失败吃掉事实位**。缺引号键等无法稳定键控的形态确定性拒绝（解析结果为 None），不抛异常。
+- 回归测试覆盖：双引号 JSON、单引号 dict、尾逗号 dict、围栏代码块、缺引号键拒绝，以及 v2 全链路 / 跳过转换 / 单引号算术答案的 grader 判定。
+
+### 7.6.3 规则侧离线审计（130 条锁死样本）
+
+- **旧 rubric 守卫**：core-v5 严格路径离线复算 130/130 与存档 `score` + `signals.checks` 逐条一致，回放路径可信；不一致即中止（本轮未触发）。
+- **样本锁**：`sample-manifest.json` 的 key 集合与矩阵已评分记录完全相等，未换样、未加样、未剔样。
+- **对齐后规则分 Δ**：130 条中 **12 条变化**，118 条不变。
+
+| case | 变化条数 | Δ 方向 | 说明 |
+| --- | ---: | --- | --- |
+| multi-hop-arithmetic | 7 | 0.5 → 1.0（+0.5） | 单引号 dict 取值正确，宽松兜底后事实位恢复；`format_compliance=false` 单列 |
+| constraint-scheduling | 4 | 0.0 → 0.75（+0.75） | 解析恢复字段集合，但取值仍错（value 位未放宽），落 0.75 而非 1.0 |
+| structured-report | 1 | 0.0 → 1.0（+1.0） | 单引号 dict 字段与取值全部正确，宽松兜底后满分；`format_compliance=false` |
+| 其余 3 个 case | 0 | — | 无变化 |
+
+- 对齐后规则分与归档 `score_loose` **130/130 一致**；所有翻转均由解析位恢复引起，事实取值谓词未放宽（constraint 4 条取值仍判 False）。
+
+### 7.6.4 重测 κ 状态：被外部评审通道阻断，本轮未产出新 κ
+
+- 评审模型、temperature=0、盲评输入与第一轮完全一致；评审提示词已换成 7.6.2 的对齐释义（新 prompt sha256 待 130 条跑完落 `round2/judge-meta.json`）。
+- 进度：完成 **26/130** 条评审（断点续跑保留在 `round2/responses/`）；第 27 条起 ModelScope 持续返回 **HTTP 429 `insufficient balance`**（多次复测均为同一余额错误，非瞬时传输抖动）。
+- 备选通道排查：bailian/dashscope 无该模型 id（404）；aihubmix 直连超时（本机代理 `127.0.0.1:7897` 关闭，无其他开放代理端口）；本机无本地模型服务可兜底。按"换模型会破坏 v5/v6 可比性"的红线，**未降级到其他模型**。
+- 因此 **round2 新 κ、新旧混淆矩阵、剩余分歧再归类本轮未能产出**；26 条偏样与保守口径都不能冒充全样本 κ。通道恢复后流程：`--guard` 复核守卫 → `--judge --no-proxy` 断点续跑 → `--report` 出新旧对照。
+
+### 7.6.5 正式批分数外推说明（未重发正式分）
+
+- 红线：`matrix-live-core-v6.csv` 与已发布正式分 **0.8825 / 0.9399** 不动；本轮 Δ 仅为 130 样本的对齐审计，不回写正式批。
+- 样本内规则分上移集中在格式解析位：若按对齐口径重算全批，strict 均值会向 loose 均值（0.9399）方向收敛；全批 16 条翻转中 10 条带事实位恢复（9 条 multi-hop + 1 条 structured），其余 6 条为纯格式位翻转，明细见 `core-v6/v6-loose-rescore.json`。正式批是否重发由用户决定，本轮不跑 180 条全网格。
+
 ## 8. 可选 13 条历史漂移重跑：未做
 
 - **状态：未做。**
@@ -228,16 +288,19 @@ v6 κ 虽过 0.6，但**不能粉饰为"规则已完全可复现"**。20 条分�
 ## 10. 复跑命令与文件清单
 
 ```bash
-# 1. 生成分层抽样清单（种子固定，可复现）
+# 1. 生成分层抽样清单（种子固定，可复现；本轮样本锁死，不再重抽）
 .venv/bin/python scripts/judge_agreement.py --sample
 
-# 2. 先 smoke 3 条，再放量（--limit 控制条数）
-.venv/bin/python scripts/judge_agreement.py --judge --provider modelscope \
-    --model Qwen/Qwen3.8-Flash-Next --limit 3
-.venv/bin/python scripts/judge_agreement.py --judge --provider modelscope \
-    --model Qwen/Qwen3.8-Flash-Next
+# 2. 旧 rubric 回放守卫 + 对齐后规则分离线审计（不调用 LLM）
+.venv/bin/python scripts/judge_agreement.py --guard
 
-# 3. 计算 κ、混淆矩阵、逐 case 与分歧归类
+# 3. 先 smoke 3 条，再放量（--limit 控制条数；本机代理关闭时加 --no-proxy 直连）
+.venv/bin/python scripts/judge_agreement.py --judge --provider modelscope \
+    --model Qwen/Qwen3.8-Flash-Next --no-proxy --limit 3
+.venv/bin/python scripts/judge_agreement.py --judge --provider modelscope \
+    --model Qwen/Qwen3.8-Flash-Next --no-proxy
+
+# 4. 计算 κ、混淆矩阵、逐 case 与分歧归类，并与第一轮基线对照
 .venv/bin/python scripts/judge_agreement.py --report
 ```
 
@@ -249,8 +312,10 @@ v6 κ 虽过 0.6，但**不能粉饰为"规则已完全可复现"**。20 条分�
 | `docs/evidence/raw/judge-core-v6/v6-sample/agreement-result.json` | 两套切分 κ、混淆矩阵、逐 case 拆分、保守口径 |
 | `docs/evidence/raw/judge-core-v6/v6-sample/disagreements.json` | 20 条分歧逐条证据摘录（规则分、评审档位、理由、答复、轨迹） |
 | `docs/evidence/raw/judge-core-v6/v6-sample/disagreement-classification.json` | 分歧四类计数与样例归类 |
-| `docs/evidence/raw/judge-core-v6/v6-sample/responses/` | 每条评审的原始请求/响应/解析结果 |
-| `docs/evidence/raw/judge-core-v6/v6-sample/judge-run.log` | 评审运行日志 |
+| `docs/evidence/raw/judge-core-v6/v6-sample/responses/` | 第一轮每条评审的原始请求/响应/解析结果 |
+| `docs/evidence/raw/judge-core-v6/v6-sample/judge-run.log` | 第一轮评审运行日志 |
+| `docs/evidence/raw/judge-core-v6/v6-sample/round2/rule-audit.json` | 第二轮守卫复核结果 + 130 条对齐后规则分与逐条 Δ |
+| `docs/evidence/raw/judge-core-v6/v6-sample/round2/` | 第二轮评审 meta / 响应（断点续跑，通道阻断前完成 26 条） |
 
 > 目录命名说明：旧目录 `docs/evidence/raw/judge-core-v6/` 下保存的是**上一轮 v5 那批**样本与响应（目录名沿用历史，内容实为 v5）；本次 v6 样本统一放在其下 `v6-sample/` 子目录，两套数据不混放。
 

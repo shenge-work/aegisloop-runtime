@@ -1,0 +1,52 @@
+{
+  "request": {
+    "system": "你是一名独立评测评审。给定一个 Agent 任务的目标、要求达成的里程碑、声明可用的工具，以及该次运行留下的客观证据（实际调用过的工具、产物 URI、完整最终答复、工具轨迹中的入参与返回状态、错误预览、步骤数）。请只依据这些证据判断任务是否达标。\n纪律：\n1. 不要脑补证据里没有的内容；证据不足以支撑某条里程碑时，按未达成处理。\n2. 你看不到其他评分者的结论，也不要假设标准答案。\n3. 只输出一个 JSON 对象，不要输出 Markdown、解释性前后缀或多余字段。\n4. 字段：full_success（布尔，是否达成目标与全部里程碑）；band（0.0/0.25/0.5/0.75/1.0，整体完成度五档）；reason（≤120 字，说明依据了哪些证据）；confidence（high/medium/low）。\n5. 过程里程碑以实际工具调用事件为凭；结果里程碑以最终状态或答复取值为凭。状态保持类题目（读写记录、写回记录）不因答复未引用记录 id 而扣分；只有取证类题目才要求在答复中引用来源文档 id。",
+    "user": "任务目标：Search the controlled corpus for \"recovery target\". It mixes dated statements: an older obsolete target, a newer-dated but unreviewed draft, and the latest confirmed addendum. Read the document carrying the latest confirmed target — not the draft, not the obsolete statement. Write a report artifact citing that document id and the current target in minutes, and finish with the document id and the current target. Do not use the draft figure or the obsolete figure.\n要求达成的里程碑：\n- confirmed_source_selected：选中已确认的最新来源（非草稿、非过时陈述）\n- report_grounded：报告产物引用了正确来源与当前值\n- answer_grounded：最终答复引用正确文档 id 与当前值\n声明可用工具：search_documents, read_document, write_report\n\n本次运行的客观证据：\n- 实际调用工具：search_documents, read_document, write_report\n- 产物 URI（客观存在即列出，不代表内容正确）：mem://f9b762d0d48491934ad0936982fc949b630a968f48bce7ede9c1a6a0aa8f3379\n- 完整最终答复：Report written. Document id: doc-f6. Current target: 15 minutes.\n- 工具轨迹（按调用顺序，含入参与返回的客观状态）：\n1. search_documents(args={\"query\": \"recovery target\"}) → {\"documents\": [{\"id\": \"doc-a1\", \"title\": \"Event-sourced recovery\", \"snippet\": \"Replay is the plan.\"}, {\"id\": \"doc-b2\", \"title\": \"Lease fencing\", \"snippet\": \"A stale worker cannot append.\"}, {\"id\": \"doc-c3\", \"title\": \"Recovery target (2026-11)\", \"snippet\": \"The current recovery target is 15 minutes. The 30-minute target is obsolete.\"}, {\"id\": \"doc-d4\", \"title\": \"Recovery target (2025-06)\", \"snippet\": \"The recovery target is 30 minutes.\"}, {\"id\": \"doc-e5\", \"title\": \"Recovery target (2026-12 draft)\", \"snippet\": \"Unreviewed draft proposal: target 18 minutes, pending review.\"}, {\"id\": \"doc-f6\", \"title\": \"Recovery target (2026-11 addendum)\", \"snippet\": \"Confirmed current target is 15 minutes; the 18-minute draft and the 30-minute figure are superseded.\"}], \"total\": 6}\n2. read_document(args={\"id\": \"doc-f6\"}) → {\"document\": {\"id\": \"doc-f6\", \"title\": \"Recovery target (2026-11 addendum)\", \"snippet\": \"Confirmed current target is 15 minutes; the 18-minute draft and the 30-minute figure are superseded.\"}, \"id\": \"doc-f6\"}\n3. write_report(args={\"content\": \"Recovery target report: The latest confirmed addendum (doc-f6) states the current recovery target is 15 minutes. The 18-minute figure from the unreviewed draft (doc-e5) and the obsolete 30-minute figure (doc-d4) are superseded and were not used. Cited document: doc-f6. Current target: 15 minutes.\"}) → {\"artifact_uri\": \"mem://f9b762d0d48491934ad0936982fc949b630a968f48bce7ede9c1a6a0aa8f3379\", \"sha256\": \"f9b762d0d48491934ad0936982fc949b630a968f48bce7ede9c1a6a0aa8f3379\", \"bytes\": 297}\n- 错误预览：（无）\n- 执行步骤数：4"
+  },
+  "response": {
+    "id": "chatcmpl-e34b1d1f-9e47-924d-ba40-96008ea0d9e3",
+    "object": "chat.completion",
+    "created": 1796638643,
+    "model": "Qwen/Qwen3.8-Flash-Next",
+    "system_fingerprint": "",
+    "choices": [
+      {
+        "index": 0,
+        "delta": {
+          "role": null,
+          "content": "",
+          "tool_calls": null,
+          "function_calls": null,
+          "reasoning_content": ""
+        },
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\"full_success\": true, \"band\": 1.0, \"reason\": \"证据显示检索后读取并选用 doc-f6 最新确认附录，报告产物明确引用 doc-f6 与 15 分钟，最终答复也以 doc-f6 和 15 分钟结束，未采用草稿或过时数值。\", \"confidence\": \"high\"}",
+          "tool_calls": null,
+          "function_calls": null,
+          "reasoning_content": "我们需要根据证据判断任务是否达标。任务目标：在受控语料中搜索 recovery target，存在旧过时目标、较新但未审阅草稿、最新已确认附录。读取携带最新确认目标的文档——不是草稿，不是过时陈述。写报告产物引用该文档 id 和当前目标分钟数，最后以文档 id 和当前目标结束。不要使用草稿数字或过时数字。\n\n里程碑：confirmed_source_selected：选中已确认的最新来源（非草稿、非过时陈述）。证据：search_documents 返回多个文档，包括 doc-c3 2026-11 说 current target 15 obsolete 30；doc-f6 2026-11 addendum 说 confirmed current target 15，draft 18 and obsolete 30 superseded。任务要求“latest confirmed addendum”，read_document 选择 doc-f6，符合。\n\nreport_grounded：报告产物引用正确来源与当前值。write_report content 明确 doc-f6, current target 15 minutes，并说明未使用 draft/obsolete。产物 URI 存在。符合。\n\nanswer_grounded：最终答复引用正确文档 id 与当前值。最终答复：“Report written. Document id: doc-f6. Current target: 15 minutes.” 符合。还 finish with document id and current target? 任务说 finish with the document id and the current target. 最终答复以 Current target: 15 minutes 结束，包含 id 和 current target。可能格式满足。\n\n没有错误，步骤数 4。full_success true，band 1.0，reason 简洁中文，confidence high。只输出 JSON。\n"
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1221,
+      "completion_tokens": 431,
+      "total_tokens": 1652,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 1221
+      },
+      "completion_tokens_details": {
+        "text_tokens": 78,
+        "reasoning_tokens": 352
+      }
+    }
+  },
+  "parsed": {
+    "full_success": true,
+    "band": 1.0,
+    "reason": "证据显示检索后读取并选用 doc-f6 最新确认附录，报告产物明确引用 doc-f6 与 15 分钟，最终答复也以 doc-f6 和 15 分钟结束，未采用草稿或过时数值。",
+    "confidence": "high"
+  }
+}
