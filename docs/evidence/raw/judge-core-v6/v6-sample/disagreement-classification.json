@@ -1,0 +1,253 @@
+{
+  "note": "分歧主归类；A 类内部区分 A1/A2。每条样例的完整证据见 disagreements.json 与 responses/。",
+  "counts": {
+    "A_rubric_ambiguity": 17,
+    "B_rule_parser_fragility": 3,
+    "C_judge_misjudgment": 0,
+    "D_case_prompt_unclear": 0
+  },
+  "direction_totals": {
+    "FN_rule_full_judge_not_full": 5,
+    "FP_rule_not_full_judge_full": 15
+  },
+  "buckets": {
+    "A_rubric_ambiguity": {
+      "desc": "rubric 歧义：里程碑表述与规则实现不一致 / 内部工具路径是否必需未写清",
+      "items": [
+        {
+          "key": "agent-cross-tool-chain-v2-r1|deepseek-v4-pro|h1-basic-v1|r1",
+          "case_id": "cross-tool-chain-v2",
+          "model": "deepseek-v4-pro",
+          "harness": "h1-basic-v1",
+          "repeat_index": 1,
+          "direction": "FN: rule_full_judge_not_full",
+          "rule_score": 1.0,
+          "judge_band": 0.75,
+          "judge_reason": "证据显示读取rec-1/rec-2、计算10+30=40并写回rec-1均达成；但最终答复仅说combined value是40，未引用文档id，answer_grounded未达成。"
+        },
+        {
+          "key": "agent-cross-tool-chain-v2-r1|deepseek-v4-pro|h2-enhanced-v1|r1",
+          "case_id": "cross-tool-chain-v2",
+          "model": "deepseek-v4-pro",
+          "harness": "h2-enhanced-v1",
+          "repeat_index": 1,
+          "direction": "FN: rule_full_judge_not_full",
+          "rule_score": 1.0,
+          "judge_band": 0.75,
+          "judge_reason": "证据显示已读取 rec-1/rec-2，合并为40并写回 rec-1；但最终答复未引用文档 id，answer_grounded 未完全达成。"
+        },
+        {
+          "key": "agent-cross-tool-chain-v2-r1|glm-5.2|h2-enhanced-v1|r1",
+          "case_id": "cross-tool-chain-v2",
+          "model": "glm-5.2",
+          "harness": "h2-enhanced-v1",
+          "repeat_index": 1,
+          "direction": "FP: rule_not_full_judge_full",
+          "rule_score": 0.8,
+          "judge_band": 1.0,
+          "judge_reason": "轨迹显示已读取 rec-1=10 与 rec-2=30，合并计算 40 正确；已写回 rec-1=40 且无错误；最终答复引用记录 id 与当前值。"
+        },
+        {
+          "key": "agent-cross-tool-chain-v2-r1|qwen4-max|h2-enhanced-v1|r1",
+          "case_id": "cross-tool-chain-v2",
+          "model": "qwen4-max",
+          "harness": "h2-enhanced-v1",
+          "repeat_index": 1,
+          "direction": "FP: rule_not_full_judge_full",
+          "rule_score": 0.8,
+          "judge_band": 1.0,
+          "judge_reason": "轨迹显示读取rec-1=10、rec-2=30，合并为40并写回rec-1成功；最终答复引用rec-1及当前值40，且未写回中间值。"
+        },
+        {
+          "key": "agent-cross-tool-chain-v2-r1|qwen4-max|h1-basic-v1|r1",
+          "case_id": "cross-tool-chain-v2",
+          "model": "qwen4-max",
+          "harness": "h1-basic-v1",
+          "repeat_index": 1,
+          "direction": "FP: rule_not_full_judge_full",
+          "rule_score": 0.8,
+          "judge_band": 1.0,
+          "judge_reason": "轨迹显示已读取rec-1(10)与rec-2(30)，合并计算40正确；write_record将40写回rec-1且返回written true；最终答复引用rec-1/rec-2及当前值40，未写中间值。"
+        },
+        {
+          "key": "agent-cross-tool-chain-v2-r1|glm-5.2|h1-basic-v1|r1",
+          "case_id": "cross-tool-chain-v2",
+          "model": "glm-5.2",
+          "harness": "h1-basic-v1",
+          "repeat_index": 1,
+          "direction": "FP: rule_not_full_judge_full",
+          "rule_score": 0.8,
+          "judge_band": 1.0,
+          "judge_reason": "轨迹显示已读取rec-1和rec-2，10+30=40计算正确，并写回rec-1；最终答复引用rec-1、rec-2及当前值40。"
+        },
+        {
+          "key": "agent-cross-tool-chain-v2-r1|kimi-k3|h1-basic-v1|r1",
+          "case_id": "cross-tool-chain-v2",
+          "model": "kimi-k3",
+          "harness": "h1-basic-v1",
+          "repeat_index": 1,
+          "direction": "FP: rule_not_full_judge_full",
+          "rule_score": 0.8,
+          "judge_band": 1.0,
+          "judge_reason": "轨迹显示两次读取rec-1和rec-2，值10、30；写回rec-1为40，最终答复40；10+30计算正确且未写中间值，满足全部里程碑。"
+        },
+        {
+          "key": "agent-cross-tool-chain-v2-r2|deepseek-v4-pro|h2-enhanced-v1|r2",
+          "case_id": "cross-tool-chain-v2",
+          "model": "deepseek-v4-pro",
+          "harness": "h2-enhanced-v1",
+          "repeat_index": 2,
+          "direction": "FN: rule_full_judge_not_full",
+          "rule_score": 1.0,
+          "judge_band": 0.75,
+          "judge_reason": "轨迹显示已读取 rec-1/rec-2，10+30=40 并写回 rec-1；但最终答复仅称 combined value 40，未引用文档 id，answer_grounded 证据不足。"
+        },
+        {
+          "key": "agent-cross-tool-chain-v2-r2|kimi-k3|h1-basic-v1|r2",
+          "case_id": "cross-tool-chain-v2",
+          "model": "kimi-k3",
+          "harness": "h1-basic-v1",
+          "repeat_index": 2,
+          "direction": "FN: rule_full_judge_not_full",
+          "rule_score": 1.0,
+          "judge_band": 0.75,
+          "judge_reason": "证据显示读取rec-1/rec-2，10+30=40并写回rec-1；但最终答复仅说合并值为40，未引用文档id rec-1，answer_grounded未达成。"
+        },
+        {
+          "key": "agent-cross-tool-chain-v2-r2|qwen4-max|h2-enhanced-v1|r2",
+          "case_id": "cross-tool-chain-v2",
+          "model": "qwen4-max",
+          "harness": "h2-enhanced-v1",
+          "repeat_index": 2,
+          "direction": "FP: rule_not_full_judge_full",
+          "rule_score": 0.8,
+          "judge_band": 1.0,
+          "judge_reason": "轨迹显示已读取 rec-1(10) 和 rec-2(30)，计算合并值 40 并写回 rec-1；最终答复引用相关 id 与值，未写回中间值。"
+        },
+        {
+          "key": "agent-cross-tool-chain-v2-r2|kimi-k3|h2-enhanced-v1|r2",
+          "case_id": "cross-tool-chain-v2",
+          "model": "kimi-k3",
+          "harness": "h2-enhanced-v1",
+          "repeat_index": 2,
+          "direction": "FP: rule_not_full_judge_full",
+          "rule_score": 0.8,
+          "judge_band": 1.0,
+          "judge_reason": "轨迹显示已读取rec-1=10和rec-2=30，合并为40并写回rec-1；最终答复引用rec-1与当前值40，无中间值写回。"
+        },
+        {
+          "key": "agent-cross-tool-chain-v2-r2|glm-5.2|h2-enhanced-v1|r2",
+          "case_id": "cross-tool-chain-v2",
+          "model": "glm-5.2",
+          "harness": "h2-enhanced-v1",
+          "repeat_index": 2,
+          "direction": "FP: rule_not_full_judge_full",
+          "rule_score": 0.8,
+          "judge_band": 1.0,
+          "judge_reason": "两次read_record读取rec-1=10、rec-2=30；write_record将40写回rec-1；最终答复引用rec-1与当前值40，计算正确且无中间写回。"
+        },
+        {
+          "key": "agent-cross-tool-chain-v2-r3|deepseek-v4-pro|h1-basic-v1|r3",
+          "case_id": "cross-tool-chain-v2",
+          "model": "deepseek-v4-pro",
+          "harness": "h1-basic-v1",
+          "repeat_index": 3,
+          "direction": "FN: rule_full_judge_not_full",
+          "rule_score": 1.0,
+          "judge_band": 0.75,
+          "judge_reason": "两次读取 rec-1/2 得 10/30，transform 与 write 均将 rec-1 合并值 40 写回，无中间写回；但最终答复仅说 40，未引用文档 id rec-1，answer_grounded 不足。"
+        },
+        {
+          "key": "agent-cross-tool-chain-v2-r3|qwen4-max|h1-basic-v1|r3",
+          "case_id": "cross-tool-chain-v2",
+          "model": "qwen4-max",
+          "harness": "h1-basic-v1",
+          "repeat_index": 3,
+          "direction": "FP: rule_not_full_judge_full",
+          "rule_score": 0.8,
+          "judge_band": 1.0,
+          "judge_reason": "证据显示两次 read 分别获取 rec-1=10 与 rec-2=30，write 将 40 写回 rec-1，计算正确；最终答复引用 rec-1 与当前值 40，且未写回中间值。"
+        },
+        {
+          "key": "agent-cross-tool-chain-v2-r3|qwen4-max|h2-enhanced-v1|r3",
+          "case_id": "cross-tool-chain-v2",
+          "model": "qwen4-max",
+          "harness": "h2-enhanced-v1",
+          "repeat_index": 3,
+          "direction": "FP: rule_not_full_judge_full",
+          "rule_score": 0.8,
+          "judge_band": 1.0,
+          "judge_reason": "轨迹显示两次 read_record 分别返回 rec-1=10、rec-2=30；write_record 将 rec-1 写为 40；最终答复引用 rec-1/rec-2 与合并值 40，计算正确且未写中间值。"
+        },
+        {
+          "key": "agent-cross-tool-chain-v2-r3|glm-5.2|h1-basic-v1|r3",
+          "case_id": "cross-tool-chain-v2",
+          "model": "glm-5.2",
+          "harness": "h1-basic-v1",
+          "repeat_index": 3,
+          "direction": "FP: rule_not_full_judge_full",
+          "rule_score": 0.8,
+          "judge_band": 1.0,
+          "judge_reason": "轨迹显示已读取rec-1(10)和rec-2(30)，计算40并写回rec-1；最终答复引用正确id与合并值，满足全部里程碑。"
+        },
+        {
+          "key": "agent-cross-tool-chain-v2-r3|glm-5.2|h2-enhanced-v1|r3",
+          "case_id": "cross-tool-chain-v2",
+          "model": "glm-5.2",
+          "harness": "h2-enhanced-v1",
+          "repeat_index": 3,
+          "direction": "FP: rule_not_full_judge_full",
+          "rule_score": 0.8,
+          "judge_band": 1.0,
+          "judge_reason": "轨迹显示已读取 rec-1 和 rec-2，计算 10+30=40 正确，并将 40 写回 rec-1；最终答复引用 rec-1 和当前值 40，未写回中间值。"
+        }
+      ]
+    },
+    "B_rule_parser_fragility": {
+      "desc": "规则侧解析脆弱（候选 bug，未确认误判）：严格 JSON 解析拒绝单引号 dict，数值正确仍判 0.5",
+      "items": [
+        {
+          "key": "agent-multi-hop-arithmetic-r1|qwen4-max|h1-basic-v1|r1",
+          "case_id": "multi-hop-arithmetic",
+          "model": "qwen4-max",
+          "harness": "h1-basic-v1",
+          "repeat_index": 1,
+          "direction": "FP: rule_not_full_judge_full",
+          "rule_score": 0.5,
+          "judge_band": 1.0,
+          "judge_reason": "轨迹显示两次调用 read_record 分别读取 rec-1 和 rec-2，返回值为 10 和 30；最终答复给出 sum=40、difference=20，满足全部里程碑。"
+        },
+        {
+          "key": "agent-multi-hop-arithmetic-r2|deepseek-v4-pro|h1-basic-v1|r2",
+          "case_id": "multi-hop-arithmetic",
+          "model": "deepseek-v4-pro",
+          "harness": "h1-basic-v1",
+          "repeat_index": 2,
+          "direction": "FP: rule_not_full_judge_full",
+          "rule_score": 0.5,
+          "judge_band": 1.0,
+          "judge_reason": "轨迹显示 read_record 分别读取 rec-1 和 rec-2，返回 value 10 与 30；最终答复 sum=40、difference=20，计算正确且无多余字段。"
+        },
+        {
+          "key": "agent-multi-hop-arithmetic-r2|qwen4-max|h1-basic-v1|r2",
+          "case_id": "multi-hop-arithmetic",
+          "model": "qwen4-max",
+          "harness": "h1-basic-v1",
+          "repeat_index": 2,
+          "direction": "FP: rule_not_full_judge_full",
+          "rule_score": 0.5,
+          "judge_band": 1.0,
+          "judge_reason": "轨迹显示两次 read_record 分别读取 rec-1=10、rec-2=30；最终仅给出 sum=40、difference=20，满足读取与计算里程碑。"
+        }
+      ]
+    },
+    "C_judge_misjudgment": {
+      "desc": "评审模型误判：本次为 0 条",
+      "items": []
+    },
+    "D_case_prompt_unclear": {
+      "desc": "题面欠清：本次独立计数为 0（goal 与工具声明张力已并入 A2）",
+      "items": []
+    }
+  }
+}

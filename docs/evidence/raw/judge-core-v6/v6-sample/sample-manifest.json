@@ -1,0 +1,1628 @@
+{
+  "seed": 2026120706,
+  "target_n": 130,
+  "actual_n": 130,
+  "population_n": 174,
+  "score_basis": "strict score（score_loose 不进入抽样与 κ）",
+  "quota": [
+    {
+      "case_id": "conflicting-evidence-v2",
+      "band": "full",
+      "population": 29,
+      "sampled": 22,
+      "models": [
+        "deepseek-v4-pro",
+        "deepseek-v4.1-flash",
+        "glm-5.2",
+        "kimi-k3",
+        "qwen4-max"
+      ],
+      "harness": [
+        "h1-basic-v1",
+        "h2-enhanced-v1"
+      ]
+    },
+    {
+      "case_id": "conflicting-evidence-v2",
+      "band": "partial",
+      "population": 1,
+      "sampled": 1,
+      "models": [
+        "deepseek-v4-pro"
+      ],
+      "harness": [
+        "h1-basic-v1"
+      ]
+    },
+    {
+      "case_id": "constraint-scheduling",
+      "band": "full",
+      "population": 6,
+      "sampled": 4,
+      "models": [
+        "kimi-k3"
+      ],
+      "harness": [
+        "h1-basic-v1",
+        "h2-enhanced-v1"
+      ]
+    },
+    {
+      "case_id": "constraint-scheduling",
+      "band": "partial",
+      "population": 18,
+      "sampled": 13,
+      "models": [
+        "deepseek-v4.1-flash",
+        "glm-5.2",
+        "qwen4-max"
+      ],
+      "harness": [
+        "h1-basic-v1",
+        "h2-enhanced-v1"
+      ]
+    },
+    {
+      "case_id": "constraint-scheduling",
+      "band": "zero",
+      "population": 6,
+      "sampled": 4,
+      "models": [
+        "deepseek-v4-pro"
+      ],
+      "harness": [
+        "h1-basic-v1",
+        "h2-enhanced-v1"
+      ]
+    },
+    {
+      "case_id": "cross-tool-chain-v2",
+      "band": "full",
+      "population": 14,
+      "sampled": 10,
+      "models": [
+        "deepseek-v4-pro",
+        "deepseek-v4.1-flash",
+        "kimi-k3"
+      ],
+      "harness": [
+        "h1-basic-v1",
+        "h2-enhanced-v1"
+      ]
+    },
+    {
+      "case_id": "cross-tool-chain-v2",
+      "band": "partial",
+      "population": 16,
+      "sampled": 12,
+      "models": [
+        "glm-5.2",
+        "kimi-k3",
+        "qwen4-max"
+      ],
+      "harness": [
+        "h1-basic-v1",
+        "h2-enhanced-v1"
+      ]
+    },
+    {
+      "case_id": "multi-hop-arithmetic",
+      "band": "full",
+      "population": 21,
+      "sampled": 16,
+      "models": [
+        "deepseek-v4.1-flash",
+        "glm-5.2",
+        "kimi-k3",
+        "qwen4-max"
+      ],
+      "harness": [
+        "h1-basic-v1",
+        "h2-enhanced-v1"
+      ]
+    },
+    {
+      "case_id": "multi-hop-arithmetic",
+      "band": "partial",
+      "population": 9,
+      "sampled": 7,
+      "models": [
+        "deepseek-v4-pro",
+        "qwen4-max"
+      ],
+      "harness": [
+        "h1-basic-v1",
+        "h2-enhanced-v1"
+      ]
+    },
+    {
+      "case_id": "research-multistep",
+      "band": "full",
+      "population": 22,
+      "sampled": 16,
+      "models": [
+        "deepseek-v4.1-flash",
+        "glm-5.2",
+        "kimi-k3",
+        "qwen4-max"
+      ],
+      "harness": [
+        "h1-basic-v1",
+        "h2-enhanced-v1"
+      ]
+    },
+    {
+      "case_id": "research-multistep",
+      "band": "partial",
+      "population": 2,
+      "sampled": 2,
+      "models": [
+        "deepseek-v4.1-flash"
+      ],
+      "harness": [
+        "h2-enhanced-v1"
+      ]
+    },
+    {
+      "case_id": "structured-report",
+      "band": "full",
+      "population": 29,
+      "sampled": 22,
+      "models": [
+        "deepseek-v4-pro",
+        "deepseek-v4.1-flash",
+        "glm-5.2",
+        "kimi-k3",
+        "qwen4-max"
+      ],
+      "harness": [
+        "h1-basic-v1",
+        "h2-enhanced-v1"
+      ]
+    },
+    {
+      "case_id": "structured-report",
+      "band": "zero",
+      "population": 1,
+      "sampled": 1,
+      "models": [
+        "qwen4-max"
+      ],
+      "harness": [
+        "h1-basic-v1"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "key": "agent-conflicting-evidence-v2-r1|deepseek-v4-pro|h2-enhanced-v1|r1",
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r1|deepseek-v4.1-flash|h2-enhanced-v1|r1",
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r1|deepseek-v4-pro|h1-basic-v1|r1",
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r1|glm-5.2|h1-basic-v1|r1",
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "glm-5.2",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r1|kimi-k3|h2-enhanced-v1|r1",
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "kimi-k3",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r1|qwen4-max|h2-enhanced-v1|r1",
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "qwen4-max",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r1|deepseek-v4.1-flash|h1-basic-v1|r1",
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r2|kimi-k3|h1-basic-v1|r2",
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "kimi-k3",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r2|qwen4-max|h2-enhanced-v1|r2",
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "qwen4-max",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r2|kimi-k3|h2-enhanced-v1|r2",
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "kimi-k3",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r2|deepseek-v4.1-flash|h2-enhanced-v1|r2",
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r2|deepseek-v4.1-flash|h1-basic-v1|r2",
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r2|glm-5.2|h1-basic-v1|r2",
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "glm-5.2",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r2|deepseek-v4-pro|h2-enhanced-v1|r2",
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r2|deepseek-v4-pro|h1-basic-v1|r2",
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r3|kimi-k3|h2-enhanced-v1|r3",
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "kimi-k3",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r3|kimi-k3|h1-basic-v1|r3",
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "kimi-k3",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r3|deepseek-v4-pro|h2-enhanced-v1|r3",
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r3|glm-5.2|h2-enhanced-v1|r3",
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "glm-5.2",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r3|deepseek-v4.1-flash|h2-enhanced-v1|r3",
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r3|qwen4-max|h2-enhanced-v1|r3",
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "qwen4-max",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r3|glm-5.2|h1-basic-v1|r3",
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "glm-5.2",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r3|deepseek-v4-pro|h1-basic-v1|r3",
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r1|kimi-k3|h2-enhanced-v1|r1",
+      "run_id": "agent-constraint-scheduling-r1",
+      "case_id": "constraint-scheduling",
+      "requested_model": "kimi-k3",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r1|deepseek-v4.1-flash|h2-enhanced-v1|r1",
+      "run_id": "agent-constraint-scheduling-r1",
+      "case_id": "constraint-scheduling",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r1|qwen4-max|h2-enhanced-v1|r1",
+      "run_id": "agent-constraint-scheduling-r1",
+      "case_id": "constraint-scheduling",
+      "requested_model": "qwen4-max",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r1|deepseek-v4.1-flash|h1-basic-v1|r1",
+      "run_id": "agent-constraint-scheduling-r1",
+      "case_id": "constraint-scheduling",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r1|glm-5.2|h1-basic-v1|r1",
+      "run_id": "agent-constraint-scheduling-r1",
+      "case_id": "constraint-scheduling",
+      "requested_model": "glm-5.2",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r1|deepseek-v4-pro|h1-basic-v1|r1",
+      "run_id": "agent-constraint-scheduling-r1",
+      "case_id": "constraint-scheduling",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 0.0,
+      "rule_band": 0.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r1|deepseek-v4-pro|h2-enhanced-v1|r1",
+      "run_id": "agent-constraint-scheduling-r1",
+      "case_id": "constraint-scheduling",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 0.0,
+      "rule_band": 0.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r2|kimi-k3|h2-enhanced-v1|r2",
+      "run_id": "agent-constraint-scheduling-r2",
+      "case_id": "constraint-scheduling",
+      "requested_model": "kimi-k3",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r2|kimi-k3|h1-basic-v1|r2",
+      "run_id": "agent-constraint-scheduling-r2",
+      "case_id": "constraint-scheduling",
+      "requested_model": "kimi-k3",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r2|qwen4-max|h2-enhanced-v1|r2",
+      "run_id": "agent-constraint-scheduling-r2",
+      "case_id": "constraint-scheduling",
+      "requested_model": "qwen4-max",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r2|glm-5.2|h2-enhanced-v1|r2",
+      "run_id": "agent-constraint-scheduling-r2",
+      "case_id": "constraint-scheduling",
+      "requested_model": "glm-5.2",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r2|deepseek-v4.1-flash|h2-enhanced-v1|r2",
+      "run_id": "agent-constraint-scheduling-r2",
+      "case_id": "constraint-scheduling",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r2|qwen4-max|h1-basic-v1|r2",
+      "run_id": "agent-constraint-scheduling-r2",
+      "case_id": "constraint-scheduling",
+      "requested_model": "qwen4-max",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r2|deepseek-v4-pro|h2-enhanced-v1|r2",
+      "run_id": "agent-constraint-scheduling-r2",
+      "case_id": "constraint-scheduling",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 0.0,
+      "rule_band": 0.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r3|kimi-k3|h1-basic-v1|r3",
+      "run_id": "agent-constraint-scheduling-r3",
+      "case_id": "constraint-scheduling",
+      "requested_model": "kimi-k3",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r3|deepseek-v4.1-flash|h2-enhanced-v1|r3",
+      "run_id": "agent-constraint-scheduling-r3",
+      "case_id": "constraint-scheduling",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r3|glm-5.2|h1-basic-v1|r3",
+      "run_id": "agent-constraint-scheduling-r3",
+      "case_id": "constraint-scheduling",
+      "requested_model": "glm-5.2",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r3|qwen4-max|h2-enhanced-v1|r3",
+      "run_id": "agent-constraint-scheduling-r3",
+      "case_id": "constraint-scheduling",
+      "requested_model": "qwen4-max",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r3|glm-5.2|h2-enhanced-v1|r3",
+      "run_id": "agent-constraint-scheduling-r3",
+      "case_id": "constraint-scheduling",
+      "requested_model": "glm-5.2",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r3|qwen4-max|h1-basic-v1|r3",
+      "run_id": "agent-constraint-scheduling-r3",
+      "case_id": "constraint-scheduling",
+      "requested_model": "qwen4-max",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-constraint-scheduling-r3|deepseek-v4-pro|h2-enhanced-v1|r3",
+      "run_id": "agent-constraint-scheduling-r3",
+      "case_id": "constraint-scheduling",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 0.0,
+      "rule_band": 0.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r1|deepseek-v4-pro|h1-basic-v1|r1",
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r1|deepseek-v4.1-flash|h1-basic-v1|r1",
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r1|deepseek-v4-pro|h2-enhanced-v1|r1",
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r1|glm-5.2|h2-enhanced-v1|r1",
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "glm-5.2",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r1|qwen4-max|h2-enhanced-v1|r1",
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "qwen4-max",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r1|qwen4-max|h1-basic-v1|r1",
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "qwen4-max",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r1|glm-5.2|h1-basic-v1|r1",
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "glm-5.2",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r1|kimi-k3|h1-basic-v1|r1",
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "kimi-k3",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r2|deepseek-v4.1-flash|h2-enhanced-v1|r2",
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r2|deepseek-v4-pro|h2-enhanced-v1|r2",
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r2|kimi-k3|h1-basic-v1|r2",
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "kimi-k3",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r2|deepseek-v4.1-flash|h1-basic-v1|r2",
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r2|qwen4-max|h2-enhanced-v1|r2",
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "qwen4-max",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r2|kimi-k3|h2-enhanced-v1|r2",
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "kimi-k3",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r2|glm-5.2|h2-enhanced-v1|r2",
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "glm-5.2",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r3|kimi-k3|h1-basic-v1|r3",
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "kimi-k3",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r3|deepseek-v4.1-flash|h1-basic-v1|r3",
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r3|deepseek-v4-pro|h1-basic-v1|r3",
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r3|qwen4-max|h1-basic-v1|r3",
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "qwen4-max",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r3|qwen4-max|h2-enhanced-v1|r3",
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "qwen4-max",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r3|glm-5.2|h1-basic-v1|r3",
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "glm-5.2",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r3|glm-5.2|h2-enhanced-v1|r3",
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "requested_model": "glm-5.2",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r1|glm-5.2|h1-basic-v1|r1",
+      "run_id": "agent-multi-hop-arithmetic-r1",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "glm-5.2",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r1|glm-5.2|h2-enhanced-v1|r1",
+      "run_id": "agent-multi-hop-arithmetic-r1",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "glm-5.2",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r1|kimi-k3|h1-basic-v1|r1",
+      "run_id": "agent-multi-hop-arithmetic-r1",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "kimi-k3",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r1|deepseek-v4.1-flash|h1-basic-v1|r1",
+      "run_id": "agent-multi-hop-arithmetic-r1",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r1|deepseek-v4.1-flash|h2-enhanced-v1|r1",
+      "run_id": "agent-multi-hop-arithmetic-r1",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r1|deepseek-v4-pro|h1-basic-v1|r1",
+      "run_id": "agent-multi-hop-arithmetic-r1",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 0.5,
+      "rule_band": 0.5,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r1|qwen4-max|h1-basic-v1|r1",
+      "run_id": "agent-multi-hop-arithmetic-r1",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "qwen4-max",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 0.5,
+      "rule_band": 0.5,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|deepseek-v4.1-flash|h1-basic-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|glm-5.2|h2-enhanced-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "glm-5.2",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|kimi-k3|h2-enhanced-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "kimi-k3",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|kimi-k3|h1-basic-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "kimi-k3",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|deepseek-v4.1-flash|h2-enhanced-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|qwen4-max|h2-enhanced-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "qwen4-max",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|glm-5.2|h1-basic-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "glm-5.2",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|deepseek-v4-pro|h1-basic-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 0.5,
+      "rule_band": 0.5,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|qwen4-max|h1-basic-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "qwen4-max",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 0.5,
+      "rule_band": 0.5,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|deepseek-v4-pro|h2-enhanced-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 0.5,
+      "rule_band": 0.5,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r3|kimi-k3|h2-enhanced-v1|r3",
+      "run_id": "agent-multi-hop-arithmetic-r3",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "kimi-k3",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r3|glm-5.2|h1-basic-v1|r3",
+      "run_id": "agent-multi-hop-arithmetic-r3",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "glm-5.2",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r3|qwen4-max|h2-enhanced-v1|r3",
+      "run_id": "agent-multi-hop-arithmetic-r3",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "qwen4-max",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r3|glm-5.2|h2-enhanced-v1|r3",
+      "run_id": "agent-multi-hop-arithmetic-r3",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "glm-5.2",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r3|deepseek-v4-pro|h1-basic-v1|r3",
+      "run_id": "agent-multi-hop-arithmetic-r3",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 0.5,
+      "rule_band": 0.5,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r3|deepseek-v4-pro|h2-enhanced-v1|r3",
+      "run_id": "agent-multi-hop-arithmetic-r3",
+      "case_id": "multi-hop-arithmetic",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 0.5,
+      "rule_band": 0.5,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-research-multistep-r1|qwen4-max|h1-basic-v1|r1",
+      "run_id": "agent-research-multistep-r1",
+      "case_id": "research-multistep",
+      "requested_model": "qwen4-max",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-research-multistep-r1|qwen4-max|h2-enhanced-v1|r1",
+      "run_id": "agent-research-multistep-r1",
+      "case_id": "research-multistep",
+      "requested_model": "qwen4-max",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-research-multistep-r1|kimi-k3|h2-enhanced-v1|r1",
+      "run_id": "agent-research-multistep-r1",
+      "case_id": "research-multistep",
+      "requested_model": "kimi-k3",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-research-multistep-r1|glm-5.2|h1-basic-v1|r1",
+      "run_id": "agent-research-multistep-r1",
+      "case_id": "research-multistep",
+      "requested_model": "glm-5.2",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-research-multistep-r1|glm-5.2|h2-enhanced-v1|r1",
+      "run_id": "agent-research-multistep-r1",
+      "case_id": "research-multistep",
+      "requested_model": "glm-5.2",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-research-multistep-r1|deepseek-v4.1-flash|h2-enhanced-v1|r1",
+      "run_id": "agent-research-multistep-r1",
+      "case_id": "research-multistep",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 0.5,
+      "rule_band": 0.5,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-research-multistep-r2|qwen4-max|h1-basic-v1|r2",
+      "run_id": "agent-research-multistep-r2",
+      "case_id": "research-multistep",
+      "requested_model": "qwen4-max",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-research-multistep-r2|kimi-k3|h2-enhanced-v1|r2",
+      "run_id": "agent-research-multistep-r2",
+      "case_id": "research-multistep",
+      "requested_model": "kimi-k3",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-research-multistep-r2|qwen4-max|h2-enhanced-v1|r2",
+      "run_id": "agent-research-multistep-r2",
+      "case_id": "research-multistep",
+      "requested_model": "qwen4-max",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-research-multistep-r2|glm-5.2|h2-enhanced-v1|r2",
+      "run_id": "agent-research-multistep-r2",
+      "case_id": "research-multistep",
+      "requested_model": "glm-5.2",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-research-multistep-r3|glm-5.2|h1-basic-v1|r3",
+      "run_id": "agent-research-multistep-r3",
+      "case_id": "research-multistep",
+      "requested_model": "glm-5.2",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-research-multistep-r3|kimi-k3|h2-enhanced-v1|r3",
+      "run_id": "agent-research-multistep-r3",
+      "case_id": "research-multistep",
+      "requested_model": "kimi-k3",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-research-multistep-r3|kimi-k3|h1-basic-v1|r3",
+      "run_id": "agent-research-multistep-r3",
+      "case_id": "research-multistep",
+      "requested_model": "kimi-k3",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-research-multistep-r3|glm-5.2|h2-enhanced-v1|r3",
+      "run_id": "agent-research-multistep-r3",
+      "case_id": "research-multistep",
+      "requested_model": "glm-5.2",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-research-multistep-r3|qwen4-max|h2-enhanced-v1|r3",
+      "run_id": "agent-research-multistep-r3",
+      "case_id": "research-multistep",
+      "requested_model": "qwen4-max",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-research-multistep-r3|qwen4-max|h1-basic-v1|r3",
+      "run_id": "agent-research-multistep-r3",
+      "case_id": "research-multistep",
+      "requested_model": "qwen4-max",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-research-multistep-r3|deepseek-v4.1-flash|h1-basic-v1|r3",
+      "run_id": "agent-research-multistep-r3",
+      "case_id": "research-multistep",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-research-multistep-r3|deepseek-v4.1-flash|h2-enhanced-v1|r3",
+      "run_id": "agent-research-multistep-r3",
+      "case_id": "research-multistep",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 0.5,
+      "rule_band": 0.5,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r1|qwen4-max|h2-enhanced-v1|r1",
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "requested_model": "qwen4-max",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r1|kimi-k3|h1-basic-v1|r1",
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "requested_model": "kimi-k3",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r1|deepseek-v4-pro|h2-enhanced-v1|r1",
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r1|deepseek-v4.1-flash|h2-enhanced-v1|r1",
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r1|kimi-k3|h2-enhanced-v1|r1",
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "requested_model": "kimi-k3",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r1|glm-5.2|h1-basic-v1|r1",
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "requested_model": "glm-5.2",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r1|deepseek-v4.1-flash|h1-basic-v1|r1",
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r1|qwen4-max|h1-basic-v1|r1",
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "requested_model": "qwen4-max",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r1|glm-5.2|h2-enhanced-v1|r1",
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "requested_model": "glm-5.2",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r2|deepseek-v4.1-flash|h1-basic-v1|r2",
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r2|glm-5.2|h1-basic-v1|r2",
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "requested_model": "glm-5.2",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r2|deepseek-v4-pro|h2-enhanced-v1|r2",
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r2|kimi-k3|h1-basic-v1|r2",
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "requested_model": "kimi-k3",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r2|qwen4-max|h2-enhanced-v1|r2",
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "requested_model": "qwen4-max",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r2|glm-5.2|h2-enhanced-v1|r2",
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "requested_model": "glm-5.2",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r2|qwen4-max|h1-basic-v1|r2",
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "requested_model": "qwen4-max",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 0.0,
+      "rule_band": 0.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r3|deepseek-v4.1-flash|h1-basic-v1|r3",
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4.1-flash",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r3|deepseek-v4-pro|h2-enhanced-v1|r3",
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r3|glm-5.2|h1-basic-v1|r3",
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "requested_model": "glm-5.2",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r3|qwen4-max|h2-enhanced-v1|r3",
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "requested_model": "qwen4-max",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r3|deepseek-v4-pro|h1-basic-v1|r3",
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "requested_model": "deepseek-v4-pro",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r3|glm-5.2|h2-enhanced-v1|r3",
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "requested_model": "glm-5.2",
+      "harness_version": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    },
+    {
+      "key": "agent-structured-report-r3|kimi-k3|h1-basic-v1|r3",
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "requested_model": "kimi-k3",
+      "harness_version": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "status": "COMPLETED"
+    }
+  ]
+}

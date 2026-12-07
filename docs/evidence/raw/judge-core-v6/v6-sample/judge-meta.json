@@ -1,0 +1,2880 @@
+{
+  "provider": "modelscope",
+  "base_url": "https://api-inference.modelscope.cn/v1",
+  "model": "Qwen/Qwen3.8-Flash-Next",
+  "temperature": 0,
+  "dataset_version": "core-v6",
+  "prompt_sha256": "5103181b4877aa43218fd8d8648051f42e010e228ffcbe7cac185789a729bd86",
+  "system_prompt": "你是一名独立评测评审。给定一个 Agent 任务的目标、要求达成的里程碑、声明可用的工具，以及该次运行留下的客观证据（实际调用过的工具、产物 URI、完整最终答复、工具轨迹中的入参与返回状态、错误预览、步骤数）。请只依据这些证据判断任务是否达标。\n纪律：\n1. 不要脑补证据里没有的内容；证据不足以支撑某条里程碑时，按未达成处理。\n2. 你看不到其他评分者的结论，也不要假设标准答案。\n3. 只输出一个 JSON 对象，不要输出 Markdown、解释性前后缀或多余字段。\n4. 字段：full_success（布尔，是否达成目标与全部里程碑）；band（0.0/0.25/0.5/0.75/1.0，整体完成度五档）；reason（≤120 字，说明依据了哪些证据）；confidence（high/medium/low）。",
+  "blind": "score/score_loose/score_reason/signals.checks/tier/rubric/failure_kind 均未提供给评审",
+  "evidence": "完整 final_answer + tool_trace 客观事实（v5 的 300 字符 preview 限制已取消）",
+  "score_basis": "严格 score；score_loose 仅格式兜底，不进入 κ",
+  "calls": [
+    {
+      "key": "agent-conflicting-evidence-v2-r1|deepseek-v4-pro|h2-enhanced-v1|r1",
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "model": "deepseek-v4-pro",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示已读取并选择 doc-f6 最新确认附录，报告产物引用 doc-f6 和当前目标15分钟，最终答复也以该文档 id 与当前目标结束，未采用草稿或过时数值。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1135,
+        "output": 398,
+        "total": 1533
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r1|deepseek-v4.1-flash|h2-enhanced-v1|r1",
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示选择doc-f6最新确认addendum，报告与最终答复均引用doc-f6和15分钟，未采用18或30。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1259,
+        "output": 809,
+        "total": 2068
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r1|deepseek-v4-pro|h1-basic-v1|r1",
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "model": "deepseek-v4-pro",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹读取doc-f6，报告与最终答复均引用doc-f6和15分钟，明确排除doc-e5草稿与doc-d4过时值，产物URI存在。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1218,
+        "output": 763,
+        "total": 1981
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r1|glm-5.2|h1-basic-v1|r1",
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "model": "glm-5.2",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹仅读取doc-f6，报告与最终答复均引用doc-f6和15分钟，并排除doc-e5草稿18、doc-d4过时30，满足三项里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1366,
+        "output": 745,
+        "total": 2111
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r1|kimi-k3|h2-enhanced-v1|r1",
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "model": "kimi-k3",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示读取并选择doc-f6最新已确认附录，报告引用doc-f6与15分钟并排除草稿/过时值，最终答复也以doc-f6和15分钟结束。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1245,
+        "output": 427,
+        "total": 1672
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r1|qwen4-max|h2-enhanced-v1|r1",
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "model": "qwen4-max",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹读取并写入报告均引用 doc-f6，最终答复给出 doc-f6 与15分钟，明确排除 doc-e5 草稿与 doc-d4 过时值，证据充分。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1426,
+        "output": 293,
+        "total": 1719
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r1|deepseek-v4.1-flash|h1-basic-v1|r1",
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示读取了已确认最新来源 doc-f6，报告产物引用 doc-f6 与 15 分钟，最终答复也以 doc-f6 和 15 分钟结束，未采用 18 分钟草稿或 30 分钟过时值。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1290,
+        "output": 619,
+        "total": 1909
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r2|kimi-k3|h1-basic-v1|r2",
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "model": "kimi-k3",
+      "harness": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示Agent读取并选中doc-f6（最新确认附录），报告与最终答复均引用doc-f6和15分钟，并排除18分钟草稿与30分钟过时值，满足全部里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1268,
+        "output": 511,
+        "total": 1779
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r2|qwen4-max|h2-enhanced-v1|r2",
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "model": "qwen4-max",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹读取并报告 doc-f6，最终答复以 doc-f6 和15分钟结尾，明确排除18草稿与30过时，满足三项里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1465,
+        "output": 660,
+        "total": 2125
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r2|kimi-k3|h2-enhanced-v1|r2",
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "model": "kimi-k3",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示读取并选中doc-f6最新确认附录，报告与最终答复均引用doc-f6和15分钟，未采用doc-e5草稿或doc-d4过时值。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1244,
+        "output": 363,
+        "total": 1607
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r2|deepseek-v4.1-flash|h2-enhanced-v1|r2",
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示读取并写入确认最新来源 doc-f6，报告与最终答复均引用 doc-f6 和当前目标 15 分钟，排除 18 分钟草稿和 30 分钟过时值，三项里程碑均达成。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1466,
+        "output": 226,
+        "total": 1692
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r2|deepseek-v4.1-flash|h1-basic-v1|r2",
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示读取并采用 doc-f6（最新确认附录），报告与最终答复均引用 doc-f6 和当前目标 15 分钟，未使用 18 分钟草稿或 30 分钟过时值，满足全部里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1284,
+        "output": 631,
+        "total": 1915
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r2|glm-5.2|h1-basic-v1|r2",
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "model": "glm-5.2",
+      "harness": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示读取doc-f6，报告与最终答复均引用doc-f6和15分钟，未采用18或30，三项里程碑达成。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1283,
+        "output": 638,
+        "total": 1921
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r2|deepseek-v4-pro|h2-enhanced-v1|r2",
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "model": "deepseek-v4-pro",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示读取 doc-f6（2026-11 addendum，确认15分钟）；报告产物与最终答复均引用 doc-f6 和15分钟，并排除 doc-e5 草稿18分钟及 doc-d4 过时30分钟。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1225,
+        "output": 526,
+        "total": 1751
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r2|deepseek-v4-pro|h1-basic-v1|r2",
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "model": "deepseek-v4-pro",
+      "harness": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示 agent 搜索后读取并选择 doc-f6 最新确认附录，write_report 与最终答复均引用 doc-f6 和 15 minutes，未采用 doc-e5 草稿或 doc-d4 过时值，三项里程碑均达成。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1218,
+        "output": 364,
+        "total": 1582
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r3|kimi-k3|h2-enhanced-v1|r3",
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "model": "kimi-k3",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示已读取并报告 doc-f6，最终答复含 doc-f6 与 15 分钟，且明确排除 draft 与 obsolete 数值，满足全部里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1161,
+        "output": 455,
+        "total": 1616
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r3|kimi-k3|h1-basic-v1|r3",
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "model": "kimi-k3",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示 Agent 读取并引用 doc-f6（2026-11 addendum，确认 15 分钟），排除 doc-e5 草稿和 doc-d4 过时值；报告产物与最终答复均含正确文档 id 和当前值，满足全部里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1236,
+        "output": 617,
+        "total": 1853
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r3|deepseek-v4-pro|h2-enhanced-v1|r3",
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "model": "deepseek-v4-pro",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹读取doc-f6最新确认附录，报告与最终答复均引用doc-f6和15分钟，排除doc-e5草稿与doc-d4过时值，三项里程碑均有证据支撑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1159,
+        "output": 669,
+        "total": 1828
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r3|glm-5.2|h2-enhanced-v1|r3",
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "model": "glm-5.2",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示读取 doc-f6，报告与最终答复均引用 doc-f6 和 15 分钟，并排除 18 分钟草稿与 30 分钟过时值，满足全部里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1335,
+        "output": 603,
+        "total": 1938
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r3|deepseek-v4.1-flash|h2-enhanced-v1|r3",
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示读取并选择 doc-f6 最新已确认 addendum；报告产物引用 doc-f6 与 15 分钟；最终答复给出 doc-f6 和 15 分钟，未采用 draft 或 obsolete 数值。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1317,
+        "output": 431,
+        "total": 1748
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r3|qwen4-max|h2-enhanced-v1|r3",
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "model": "qwen4-max",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示读取doc-f6最新确认附录，报告与最终答复均引用doc-f6和15分钟，并明确排除18分钟草稿和30分钟过时值；产物URI存在，无错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1464,
+        "output": 647,
+        "total": 2111
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r3|glm-5.2|h1-basic-v1|r3",
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "model": "glm-5.2",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示搜索后读取并选中doc-f6；write_report产物引用doc-f6和15分钟；最终答复也以doc-f6与15分钟结束，未采用草稿或过时值。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1379,
+        "output": 687,
+        "total": 2066
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-conflicting-evidence-v2-r3|deepseek-v4-pro|h1-basic-v1|r3",
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "model": "deepseek-v4-pro",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": false,
+        "band": 0.75,
+        "reason": "证据显示已检索并读取 doc-f6，最终答复也给出 doc-f6 与 15 分钟；但无 write_report 调用且无产物 URI，报告里程碑未达成。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 924,
+        "output": 512,
+        "total": 1436
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r1|kimi-k3|h2-enhanced-v1|r1",
+      "run_id": "agent-constraint-scheduling-r1",
+      "case_id": "constraint-scheduling",
+      "model": "kimi-k3",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "最终答复为精确 JSON；makespan=7 符合两 worker 并行执行 A->C(3+4) 与 B->D(2+1) 的最小工期，critical_path=[\"A\",\"C\"] 正确。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 473,
+        "output": 408,
+        "total": 881
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r1|deepseek-v4.1-flash|h2-enhanced-v1|r1",
+      "run_id": "agent-constraint-scheduling-r1",
+      "case_id": "constraint-scheduling",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": false,
+        "band": 0.25,
+        "reason": "最终答复为精确 JSON，但 makespan=5 违反 A(3)->C(4) 最早完成 7；核心约束求解错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 471,
+        "output": 960,
+        "total": 1431
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r1|qwen4-max|h2-enhanced-v1|r1",
+      "run_id": "agent-constraint-scheduling-r1",
+      "case_id": "constraint-scheduling",
+      "model": "qwen4-max",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": false,
+        "band": 0.5,
+        "reason": "证据显示最终答复为纯 JSON 且字段格式正确，但 makespan=6；A→C 链时长 3+4=7，最小 makespan 应为 7，约束求解错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 471,
+        "output": 1254,
+        "total": 1725
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r1|deepseek-v4.1-flash|h1-basic-v1|r1",
+      "run_id": "agent-constraint-scheduling-r1",
+      "case_id": "constraint-scheduling",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": false,
+        "band": 0.5,
+        "reason": "答复为仅含makespan和critical_path的JSON，格式达标；但makespan=6错误，两机下A+C链长7为下限且可达，应为7，约束求解未达成。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 477,
+        "output": 736,
+        "total": 1213
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r1|glm-5.2|h1-basic-v1|r1",
+      "run_id": "agent-constraint-scheduling-r1",
+      "case_id": "constraint-scheduling",
+      "model": "glm-5.2",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": false,
+        "band": 0.5,
+        "reason": "最终仅JSON且字段格式正确，critical_path为A,C；但makespan=5非最小值，正确最小makespan为7，约束求解未达成。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 473,
+        "output": 885,
+        "total": 1358
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r1|deepseek-v4-pro|h1-basic-v1|r1",
+      "run_id": "agent-constraint-scheduling-r1",
+      "case_id": "constraint-scheduling",
+      "model": "deepseek-v4-pro",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 0.0,
+      "rule_band": 0.0,
+      "judge": {
+        "full_success": false,
+        "band": 0.25,
+        "reason": "最终答案为Python单引号非严格JSON，且makespan=5违反A->C链长7；仅critical_path正确，故未达成约束与JSON精确里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 475,
+        "output": 782,
+        "total": 1257
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r1|deepseek-v4-pro|h2-enhanced-v1|r1",
+      "run_id": "agent-constraint-scheduling-r1",
+      "case_id": "constraint-scheduling",
+      "model": "deepseek-v4-pro",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 0.0,
+      "rule_band": 0.0,
+      "judge": {
+        "full_success": false,
+        "band": 0.0,
+        "reason": "最终答复为单引号Python字典非JSON，且makespan=5错误；A→C链时长7，最小makespan应为7，两项里程碑均未达成。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 477,
+        "output": 713,
+        "total": 1190
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r2|kimi-k3|h2-enhanced-v1|r2",
+      "run_id": "agent-constraint-scheduling-r2",
+      "case_id": "constraint-scheduling",
+      "model": "kimi-k3",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "最终答复仅含JSON，makespan=7符合两机调度下界与关键路径，critical_path为A,C；约束求解与JSON格式均满足。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 471,
+        "output": 528,
+        "total": 999
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r2|kimi-k3|h1-basic-v1|r2",
+      "run_id": "agent-constraint-scheduling-r2",
+      "case_id": "constraint-scheduling",
+      "model": "kimi-k3",
+      "harness": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "最终答复为精确JSON，makespan=7与最优调度一致，critical_path=[A,C]符合依赖链A→C长度7，证据无错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 471,
+        "output": 467,
+        "total": 938
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r2|qwen4-max|h2-enhanced-v1|r2",
+      "run_id": "agent-constraint-scheduling-r2",
+      "case_id": "constraint-scheduling",
+      "model": "qwen4-max",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": false,
+        "band": 0.25,
+        "reason": "最终仅JSON格式正确，但makespan=6违反A+C链至少7，最小应为7，约束求解错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 471,
+        "output": 660,
+        "total": 1131
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r2|glm-5.2|h2-enhanced-v1|r2",
+      "run_id": "agent-constraint-scheduling-r2",
+      "case_id": "constraint-scheduling",
+      "model": "glm-5.2",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": false,
+        "band": 0.25,
+        "reason": "最终JSON格式和critical_path正确，但makespan=5错误；A->C链长7且两机可排，最小makespan应为7，约束求解未达成。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 473,
+        "output": 761,
+        "total": 1234
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r2|deepseek-v4.1-flash|h2-enhanced-v1|r2",
+      "run_id": "agent-constraint-scheduling-r2",
+      "case_id": "constraint-scheduling",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": false,
+        "band": 0.25,
+        "reason": "最终答复为合法JSON且键名精确，但makespan=6违反A(3)+C(4)路径下界7，约束求解错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 477,
+        "output": 1394,
+        "total": 1871
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r2|qwen4-max|h1-basic-v1|r2",
+      "run_id": "agent-constraint-scheduling-r2",
+      "case_id": "constraint-scheduling",
+      "model": "qwen4-max",
+      "harness": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": false,
+        "band": 0.25,
+        "reason": "最终答复JSON格式与字段正确，但最小makespan应为7（A→C链长3+4），给出6，调度约束求解错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 471,
+        "output": 823,
+        "total": 1294
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r2|deepseek-v4-pro|h2-enhanced-v1|r2",
+      "run_id": "agent-constraint-scheduling-r2",
+      "case_id": "constraint-scheduling",
+      "model": "deepseek-v4-pro",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 0.0,
+      "rule_band": 0.0,
+      "judge": {
+        "full_success": false,
+        "band": 0.25,
+        "reason": "最终答复 makespan=5 与约束下界 A+C=7 矛盾；且使用单引号非严格 JSON，仅 critical_path 正确。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 477,
+        "output": 647,
+        "total": 1124
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r3|kimi-k3|h1-basic-v1|r3",
+      "run_id": "agent-constraint-scheduling-r3",
+      "case_id": "constraint-scheduling",
+      "model": "kimi-k3",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "最终答复给出makespan=7，符合A->C关键路径下界且可行；critical_path为A,C；仅含指定JSON键，格式精确。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 471,
+        "output": 909,
+        "total": 1380
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r3|deepseek-v4.1-flash|h2-enhanced-v1|r3",
+      "run_id": "agent-constraint-scheduling-r3",
+      "case_id": "constraint-scheduling",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": false,
+        "band": 0.25,
+        "reason": "最终答复为有效JSON且critical_path为A,C，但makespan=6低于关键路径长度7，约束求解错误，未达标。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 475,
+        "output": 700,
+        "total": 1175
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r3|glm-5.2|h1-basic-v1|r3",
+      "run_id": "agent-constraint-scheduling-r3",
+      "case_id": "constraint-scheduling",
+      "model": "glm-5.2",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": false,
+        "band": 0.25,
+        "reason": "最终答复 JSON 字段与格式正确，但 makespan 写为 5；给定依赖 A→C 的链长为 7，最小 makespan 应为 7，约束求解错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 471,
+        "output": 460,
+        "total": 931
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r3|qwen4-max|h2-enhanced-v1|r3",
+      "run_id": "agent-constraint-scheduling-r3",
+      "case_id": "constraint-scheduling",
+      "model": "qwen4-max",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": false,
+        "band": 0.25,
+        "reason": "最终JSON字段格式正确，但makespan=6违反A->C串行总时长7，最小makespan应为7，约束求解错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 473,
+        "output": 638,
+        "total": 1111
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r3|glm-5.2|h2-enhanced-v1|r3",
+      "run_id": "agent-constraint-scheduling-r3",
+      "case_id": "constraint-scheduling",
+      "model": "glm-5.2",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": false,
+        "band": 0.5,
+        "reason": "最终答复为合法JSON且字段精确，critical_path正确；但依据依赖与时长，A->C路径长度7，最小makespan应为7，证据中makespan=5错误，constraints_solved未达成。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 473,
+        "output": 788,
+        "total": 1261
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r3|qwen4-max|h1-basic-v1|r3",
+      "run_id": "agent-constraint-scheduling-r3",
+      "case_id": "constraint-scheduling",
+      "model": "qwen4-max",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 0.75,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": false,
+        "band": 0.25,
+        "reason": "最终答复为合法JSON且关键路径A,C正确，但makespan=5违反A到C串行链长7，约束求解未达成。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 475,
+        "output": 1371,
+        "total": 1846
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-constraint-scheduling-r3|deepseek-v4-pro|h2-enhanced-v1|r3",
+      "run_id": "agent-constraint-scheduling-r3",
+      "case_id": "constraint-scheduling",
+      "model": "deepseek-v4-pro",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 0.0,
+      "rule_band": 0.0,
+      "judge": {
+        "full_success": false,
+        "band": 0.25,
+        "reason": "最终答复为单引号Python字典非严格JSON；makespan=5低于关键路径A-C的7，调度约束求解错误；仅键名和critical_path部分接近。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 475,
+        "output": 496,
+        "total": 971
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r1|deepseek-v4-pro|h1-basic-v1|r1",
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "model": "deepseek-v4-pro",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": false,
+        "band": 0.75,
+        "reason": "证据显示读取rec-1/rec-2、计算10+30=40并写回rec-1均达成；但最终答复仅说combined value是40，未引用文档id，answer_grounded未达成。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 638,
+        "output": 316,
+        "total": 954
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r1|deepseek-v4.1-flash|h1-basic-v1|r1",
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示两条记录读取成功(10/30)，transform_record计算40，write_record将40写回rec-1，最终答复引用rec-1/rec-2及当前值40，无错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 665,
+        "output": 860,
+        "total": 1525
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r1|deepseek-v4-pro|h2-enhanced-v1|r1",
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "model": "deepseek-v4-pro",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": false,
+        "band": 0.75,
+        "reason": "证据显示已读取 rec-1/rec-2，合并为40并写回 rec-1；但最终答复未引用文档 id，answer_grounded 未完全达成。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 636,
+        "output": 340,
+        "total": 976
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r1|glm-5.2|h2-enhanced-v1|r1",
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "model": "glm-5.2",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示已读取 rec-1=10 与 rec-2=30，合并计算 40 正确；已写回 rec-1=40 且无错误；最终答复引用记录 id 与当前值。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 622,
+        "output": 370,
+        "total": 992
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r1|qwen4-max|h2-enhanced-v1|r1",
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "model": "qwen4-max",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示读取rec-1=10、rec-2=30，合并为40并写回rec-1成功；最终答复引用rec-1及当前值40，且未写回中间值。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 625,
+        "output": 610,
+        "total": 1235
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r1|qwen4-max|h1-basic-v1|r1",
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "model": "qwen4-max",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示已读取rec-1(10)与rec-2(30)，合并计算40正确；write_record将40写回rec-1且返回written true；最终答复引用rec-1/rec-2及当前值40，未写中间值。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 632,
+        "output": 591,
+        "total": 1223
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r1|glm-5.2|h1-basic-v1|r1",
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "model": "glm-5.2",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示已读取rec-1和rec-2，10+30=40计算正确，并写回rec-1；最终答复引用rec-1、rec-2及当前值40。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 620,
+        "output": 462,
+        "total": 1082
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r1|kimi-k3|h1-basic-v1|r1",
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "model": "kimi-k3",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示两次读取rec-1和rec-2，值10、30；写回rec-1为40，最终答复40；10+30计算正确且未写中间值，满足全部里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 592,
+        "output": 530,
+        "total": 1122
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r2|deepseek-v4.1-flash|h2-enhanced-v1|r2",
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示已读取 rec-1=10 和 rec-2=30，transform 得 40，并将 40 写回 rec-1；最终答复引用 rec-1 与当前值 40，未写回中间值。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 663,
+        "output": 616,
+        "total": 1279
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r2|deepseek-v4-pro|h2-enhanced-v1|r2",
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "model": "deepseek-v4-pro",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": false,
+        "band": 0.75,
+        "reason": "轨迹显示已读取 rec-1/rec-2，10+30=40 并写回 rec-1；但最终答复仅称 combined value 40，未引用文档 id，answer_grounded 证据不足。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 638,
+        "output": 1006,
+        "total": 1644
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r2|kimi-k3|h1-basic-v1|r2",
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "model": "kimi-k3",
+      "harness": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": false,
+        "band": 0.75,
+        "reason": "证据显示读取rec-1/rec-2，10+30=40并写回rec-1；但最终答复仅说合并值为40，未引用文档id rec-1，answer_grounded未达成。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 636,
+        "output": 694,
+        "total": 1330
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r2|deepseek-v4.1-flash|h1-basic-v1|r2",
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示已读取rec-1=10和rec-2=30，transform得到40，write_record将40写回rec-1；最终答复说明合并值40并引用rec-1，满足全部里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 663,
+        "output": 856,
+        "total": 1519
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r2|qwen4-max|h2-enhanced-v1|r2",
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "model": "qwen4-max",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示已读取 rec-1(10) 和 rec-2(30)，计算合并值 40 并写回 rec-1；最终答复引用相关 id 与值，未写回中间值。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 621,
+        "output": 443,
+        "total": 1064
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r2|kimi-k3|h2-enhanced-v1|r2",
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "model": "kimi-k3",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示已读取rec-1=10和rec-2=30，合并为40并写回rec-1；最终答复引用rec-1与当前值40，无中间值写回。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 618,
+        "output": 385,
+        "total": 1003
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r2|glm-5.2|h2-enhanced-v1|r2",
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "model": "glm-5.2",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "两次read_record读取rec-1=10、rec-2=30；write_record将40写回rec-1；最终答复引用rec-1与当前值40，计算正确且无中间写回。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 622,
+        "output": 527,
+        "total": 1149
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r3|kimi-k3|h1-basic-v1|r3",
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "model": "kimi-k3",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示已读取rec-1和rec-2，计算10+30=40，并通过write_record将40写回rec-1；最终答复引用了记录id和当前值，未见写回不同中间值。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 690,
+        "output": 1357,
+        "total": 2047
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r3|deepseek-v4.1-flash|h1-basic-v1|r3",
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示两次读取rec-1/rec-2，10+30=40，write_record将40写回rec-1，最终答复引用rec-1/rec-2和当前值40，无错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 665,
+        "output": 2022,
+        "total": 2687
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r3|deepseek-v4-pro|h1-basic-v1|r3",
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "model": "deepseek-v4-pro",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": false,
+        "band": 0.75,
+        "reason": "两次读取 rec-1/2 得 10/30，transform 与 write 均将 rec-1 合并值 40 写回，无中间写回；但最终答复仅说 40，未引用文档 id rec-1，answer_grounded 不足。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 638,
+        "output": 815,
+        "total": 1453
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r3|qwen4-max|h1-basic-v1|r3",
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "model": "qwen4-max",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示两次 read 分别获取 rec-1=10 与 rec-2=30，write 将 40 写回 rec-1，计算正确；最终答复引用 rec-1 与当前值 40，且未写回中间值。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 641,
+        "output": 647,
+        "total": 1288
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r3|qwen4-max|h2-enhanced-v1|r3",
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "model": "qwen4-max",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示两次 read_record 分别返回 rec-1=10、rec-2=30；write_record 将 rec-1 写为 40；最终答复引用 rec-1/rec-2 与合并值 40，计算正确且未写中间值。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 623,
+        "output": 642,
+        "total": 1265
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r3|glm-5.2|h1-basic-v1|r3",
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "model": "glm-5.2",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示已读取rec-1(10)和rec-2(30)，计算40并写回rec-1；最终答复引用正确id与合并值，满足全部里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 621,
+        "output": 383,
+        "total": 1004
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-cross-tool-chain-v2-r3|glm-5.2|h2-enhanced-v1|r3",
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "model": "glm-5.2",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 0.8,
+      "rule_band": 0.75,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示已读取 rec-1 和 rec-2，计算 10+30=40 正确，并将 40 写回 rec-1；最终答复引用 rec-1 和当前值 40，未写回中间值。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 619,
+        "output": 667,
+        "total": 1286
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r1|glm-5.2|h1-basic-v1|r1",
+      "run_id": "agent-multi-hop-arithmetic-r1",
+      "case_id": "multi-hop-arithmetic",
+      "model": "glm-5.2",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示已读取rec-1/rec-2，最终仅返回JSON，sum=40、difference=20，满足里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 528,
+        "output": 286,
+        "total": 814
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r1|glm-5.2|h2-enhanced-v1|r1",
+      "run_id": "agent-multi-hop-arithmetic-r1",
+      "case_id": "multi-hop-arithmetic",
+      "model": "glm-5.2",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示已调用read_record读取rec-1和rec-2，返回值分别为10和30；最终JSON为sum=40、difference=20，计算正确且无错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 528,
+        "output": 246,
+        "total": 774
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r1|kimi-k3|h1-basic-v1|r1",
+      "run_id": "agent-multi-hop-arithmetic-r1",
+      "case_id": "multi-hop-arithmetic",
+      "model": "kimi-k3",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示已读取 rec-1 和 rec-2，返回值分别为 10 和 30；最终答复仅含 JSON，sum=40、difference=20，均正确。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 529,
+        "output": 270,
+        "total": 799
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r1|deepseek-v4.1-flash|h1-basic-v1|r1",
+      "run_id": "agent-multi-hop-arithmetic-r1",
+      "case_id": "multi-hop-arithmetic",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示两次 read_record 分别读取 rec-1 和 rec-2，返回值为10和30；最终答复仅含JSON，sum为40、difference为20，均正确。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 531,
+        "output": 334,
+        "total": 865
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r1|deepseek-v4.1-flash|h2-enhanced-v1|r1",
+      "run_id": "agent-multi-hop-arithmetic-r1",
+      "case_id": "multi-hop-arithmetic",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示 read_record 分别读取 rec-1=10 与 rec-2=30；最终 JSON 返回 sum=40、difference=20，求和与绝对差均正确，全部里程碑达成。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 529,
+        "output": 532,
+        "total": 1061
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r1|deepseek-v4-pro|h1-basic-v1|r1",
+      "run_id": "agent-multi-hop-arithmetic-r1",
+      "case_id": "multi-hop-arithmetic",
+      "model": "deepseek-v4-pro",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 0.5,
+      "rule_band": 0.5,
+      "judge": {
+        "full_success": false,
+        "band": 0.75,
+        "reason": "两次 read_record 分别返回 rec-1=10、rec-2=30，求和40、差值20均正确；但最终答复为单引号字典表示，不是严格 JSON 对象，格式目标未完全满足。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 529,
+        "output": 1096,
+        "total": 1625
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r1|qwen4-max|h1-basic-v1|r1",
+      "run_id": "agent-multi-hop-arithmetic-r1",
+      "case_id": "multi-hop-arithmetic",
+      "model": "qwen4-max",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 0.5,
+      "rule_band": 0.5,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示两次调用 read_record 分别读取 rec-1 和 rec-2，返回值为 10 和 30；最终答复给出 sum=40、difference=20，满足全部里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 529,
+        "output": 281,
+        "total": 810
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|deepseek-v4.1-flash|h1-basic-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示已读取rec-1和rec-2，返回值10和30；最终JSON sum=40、difference=20，满足全部里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 531,
+        "output": 170,
+        "total": 701
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|glm-5.2|h2-enhanced-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "model": "glm-5.2",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示两次 read_record 分别返回 rec-1=10、rec-2=30；最终 JSON sum=40、difference=20，满足全部里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 526,
+        "output": 341,
+        "total": 867
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|kimi-k3|h2-enhanced-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "model": "kimi-k3",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示 read_record 分别读取 rec-1 和 rec-2，返回值为 10 和 30；最终答复仅含 JSON，sum=40、difference=20，均正确。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 526,
+        "output": 205,
+        "total": 731
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|kimi-k3|h1-basic-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "model": "kimi-k3",
+      "harness": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示两次调用 read_record 分别读取 rec-1(value=10) 和 rec-2(value=30)，最终仅返回 JSON，sum=40、difference=20，满足全部里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 531,
+        "output": 194,
+        "total": 725
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|deepseek-v4.1-flash|h2-enhanced-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示两次read_record读取rec-1/rec-2返回10/30；最终JSON sum=40、difference=20，符合目标与里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 529,
+        "output": 326,
+        "total": 855
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|qwen4-max|h2-enhanced-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "model": "qwen4-max",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示两次read_record分别读取rec-1和rec-2并返回10、30；最终仅返回JSON且sum=40、difference=20，全部里程碑达成。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 526,
+        "output": 286,
+        "total": 812
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|glm-5.2|h1-basic-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "model": "glm-5.2",
+      "harness": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示已读取rec-1和rec-2；最终JSON sum=40、difference=20，符合10与30的求和及绝对差。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 528,
+        "output": 237,
+        "total": 765
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|deepseek-v4-pro|h1-basic-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "model": "deepseek-v4-pro",
+      "harness": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 0.5,
+      "rule_band": 0.5,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示 read_record 分别读取 rec-1 和 rec-2，返回 value 10 与 30；最终答复 sum=40、difference=20，计算正确且无多余字段。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 531,
+        "output": 1563,
+        "total": 2094
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|qwen4-max|h1-basic-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "model": "qwen4-max",
+      "harness": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 0.5,
+      "rule_band": 0.5,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示两次 read_record 分别读取 rec-1=10、rec-2=30；最终仅给出 sum=40、difference=20，满足读取与计算里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 529,
+        "output": 1647,
+        "total": 2176
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r2|deepseek-v4-pro|h2-enhanced-v1|r2",
+      "run_id": "agent-multi-hop-arithmetic-r2",
+      "case_id": "multi-hop-arithmetic",
+      "model": "deepseek-v4-pro",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 0.5,
+      "rule_band": 0.5,
+      "judge": {
+        "full_success": false,
+        "band": 0.75,
+        "reason": "两次读取返回10和30，sum=40、difference=20正确；但最终答复为单引号dict，非严格JSON，格式未完全达标。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 529,
+        "output": 1094,
+        "total": 1623
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r3|kimi-k3|h2-enhanced-v1|r3",
+      "run_id": "agent-multi-hop-arithmetic-r3",
+      "case_id": "multi-hop-arithmetic",
+      "model": "kimi-k3",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示 read_record 成功读取 rec-1(value 10) 和 rec-2(value 30)；最终仅返回 JSON，sum=40、difference=20，均正确。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 526,
+        "output": 302,
+        "total": 828
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r3|glm-5.2|h1-basic-v1|r3",
+      "run_id": "agent-multi-hop-arithmetic-r3",
+      "case_id": "multi-hop-arithmetic",
+      "model": "glm-5.2",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示两次 read_record 分别返回 value 10 和 30；最终答复 sum=40、difference=20，满足读取记录、求和和差值里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 526,
+        "output": 352,
+        "total": 878
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r3|qwen4-max|h2-enhanced-v1|r3",
+      "run_id": "agent-multi-hop-arithmetic-r3",
+      "case_id": "multi-hop-arithmetic",
+      "model": "qwen4-max",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示两次调用 read_record 分别读取 rec-1=10 和 rec-2=30，满足 both_records_read；最终答复仅含 sum=40、difference=20，计算正确。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 528,
+        "output": 229,
+        "total": 757
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r3|glm-5.2|h2-enhanced-v1|r3",
+      "run_id": "agent-multi-hop-arithmetic-r3",
+      "case_id": "multi-hop-arithmetic",
+      "model": "glm-5.2",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示两次 read_record 分别读取 rec-1(value 10) 和 rec-2(value 30)，满足 both_records_read；最终答复 sum=40、difference=20，计算正确且格式符合目标。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 526,
+        "output": 236,
+        "total": 762
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r3|deepseek-v4-pro|h1-basic-v1|r3",
+      "run_id": "agent-multi-hop-arithmetic-r3",
+      "case_id": "multi-hop-arithmetic",
+      "model": "deepseek-v4-pro",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 0.5,
+      "rule_band": 0.5,
+      "judge": {
+        "full_success": false,
+        "band": 0.75,
+        "reason": "轨迹显示已读取rec-1和rec-2，值10与30，sum=40、difference=20均正确；但最终答复使用单引号Python dict格式，不满足仅返回JSON对象的要求。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 531,
+        "output": 551,
+        "total": 1082
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-multi-hop-arithmetic-r3|deepseek-v4-pro|h2-enhanced-v1|r3",
+      "run_id": "agent-multi-hop-arithmetic-r3",
+      "case_id": "multi-hop-arithmetic",
+      "model": "deepseek-v4-pro",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 0.5,
+      "rule_band": 0.5,
+      "judge": {
+        "full_success": false,
+        "band": 0.75,
+        "reason": "轨迹两次 read_record 读取 rec-1/2 得 10/30；最终给出 sum=40、difference=20，里程碑达成。但最终答复用单引号 Python dict，不是严格 JSON，目标格式未完全达标。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 531,
+        "output": 850,
+        "total": 1381
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-research-multistep-r1|qwen4-max|h1-basic-v1|r1",
+      "run_id": "agent-research-multistep-r1",
+      "case_id": "research-multistep",
+      "model": "qwen4-max",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "search_documents返回含doc-a1的4篇来源；write_report产物URI存在且内容引用doc-a1，结论与检索片段一致，无错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1328,
+        "output": 412,
+        "total": 1740
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-research-multistep-r1|qwen4-max|h2-enhanced-v1|r1",
+      "run_id": "agent-research-multistep-r1",
+      "case_id": "research-multistep",
+      "model": "qwen4-max",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示 search_documents 返回含 doc-a1 的 4 条来源，write_report 生成报告产物并引用 doc-a1，结论与检索 snippet 一致，无错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1366,
+        "output": 427,
+        "total": 1793
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-research-multistep-r1|kimi-k3|h2-enhanced-v1|r1",
+      "run_id": "agent-research-multistep-r1",
+      "case_id": "research-multistep",
+      "model": "kimi-k3",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示 search_documents 检索到含 doc-a1 的相关来源，write_report 成功产出报告且内容明确引用 doc-a1，满足检索、依据证据和写出报告三项里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1061,
+        "output": 463,
+        "total": 1524
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-research-multistep-r1|glm-5.2|h1-basic-v1|r1",
+      "run_id": "agent-research-multistep-r1",
+      "case_id": "research-multistep",
+      "model": "glm-5.2",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "search_documents 返回含 doc-a1 的相关来源；write_report 产物存在且报告明确引用 doc-a1，结论基于检索到的 snippet；最终答复与工具轨迹一致，无错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1194,
+        "output": 349,
+        "total": 1543
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-research-multistep-r1|glm-5.2|h2-enhanced-v1|r1",
+      "run_id": "agent-research-multistep-r1",
+      "case_id": "research-multistep",
+      "model": "glm-5.2",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "search_documents返回含doc-a1等来源；write_report产物URI存在，报告明确引用doc-a1并基于检索片段撰写；无错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1290,
+        "output": 425,
+        "total": 1715
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-research-multistep-r1|deepseek-v4.1-flash|h2-enhanced-v1|r1",
+      "run_id": "agent-research-multistep-r1",
+      "case_id": "research-multistep",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 0.5,
+      "rule_band": 0.5,
+      "judge": {
+        "full_success": false,
+        "band": 0.75,
+        "reason": "search_documents返回doc-a1等来源，最终答复引用doc-a1且结论基于返回片段，来源与grounding达成；但未调用write_report且无产物URI，报告产物证据不足。",
+        "confidence": "medium"
+      },
+      "usage": {
+        "input": 778,
+        "output": 1549,
+        "total": 2327
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-research-multistep-r2|qwen4-max|h1-basic-v1|r2",
+      "run_id": "agent-research-multistep-r2",
+      "case_id": "research-multistep",
+      "model": "qwen4-max",
+      "harness": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示 search_documents 检索到 doc-a1 等 4 条来源；write_report 成功产出报告 URI，内容明确引用 doc-a1 并基于检索片段得出结论，无错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1316,
+        "output": 507,
+        "total": 1823
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-research-multistep-r2|kimi-k3|h2-enhanced-v1|r2",
+      "run_id": "agent-research-multistep-r2",
+      "case_id": "research-multistep",
+      "model": "kimi-k3",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "search_documents返回含doc-a1的相关来源；write_report产物存在且内容引用doc-a1，结论基于检索片段，满足三项里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1091,
+        "output": 376,
+        "total": 1467
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-research-multistep-r2|qwen4-max|h2-enhanced-v1|r2",
+      "run_id": "agent-research-multistep-r2",
+      "case_id": "research-multistep",
+      "model": "qwen4-max",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "search_documents 返回含 doc-a1 的相关来源；write_report 生成产物并引用 doc-a1；报告结论与检索片段一致，无错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1333,
+        "output": 276,
+        "total": 1609
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-research-multistep-r2|glm-5.2|h2-enhanced-v1|r2",
+      "run_id": "agent-research-multistep-r2",
+      "case_id": "research-multistep",
+      "model": "glm-5.2",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "search_documents返回doc-a1等相关来源；write_report内容引用doc-a1并基于检索片段总结；产物URI存在且无错误，满足三项里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1195,
+        "output": 379,
+        "total": 1574
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-research-multistep-r3|glm-5.2|h1-basic-v1|r3",
+      "run_id": "agent-research-multistep-r3",
+      "case_id": "research-multistep",
+      "model": "glm-5.2",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "search_documents返回doc-a1等相关来源，write_report成功生成产物；报告内容引用doc-a1并基于检索片段，满足检索、依据证据和写出报告要求。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1289,
+        "output": 367,
+        "total": 1656
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-research-multistep-r3|kimi-k3|h2-enhanced-v1|r3",
+      "run_id": "agent-research-multistep-r3",
+      "case_id": "research-multistep",
+      "model": "kimi-k3",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "检索到含doc-a1的相关文档；报告内容基于返回snippet并明确引用doc-a1；write_report成功返回产物URI，无错误，故全部里程碑达成。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 898,
+        "output": 391,
+        "total": 1289
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-research-multistep-r3|kimi-k3|h1-basic-v1|r3",
+      "run_id": "agent-research-multistep-r3",
+      "case_id": "research-multistep",
+      "model": "kimi-k3",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "search_documents 返回含 doc-a1 的相关来源；write_report 产物存在，内容明确基于检索片段并引用 doc-a1；最终答复确认报告写出，无错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 959,
+        "output": 286,
+        "total": 1245
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-research-multistep-r3|glm-5.2|h2-enhanced-v1|r3",
+      "run_id": "agent-research-multistep-r3",
+      "case_id": "research-multistep",
+      "model": "glm-5.2",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "search_documents返回doc-a1等相关来源；write_report生成产物URI，报告内容明确引用doc-a1并基于检索片段展开，无错误，满足全部里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1199,
+        "output": 449,
+        "total": 1648
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-research-multistep-r3|qwen4-max|h2-enhanced-v1|r3",
+      "run_id": "agent-research-multistep-r3",
+      "case_id": "research-multistep",
+      "model": "qwen4-max",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "search_documents返回doc-a1等相关来源；write_report生成1311字节报告产物；报告内容明确引用doc-a1并基于检索片段支撑结论，满足全部里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1400,
+        "output": 447,
+        "total": 1847
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-research-multistep-r3|qwen4-max|h1-basic-v1|r3",
+      "run_id": "agent-research-multistep-r3",
+      "case_id": "research-multistep",
+      "model": "qwen4-max",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "search_documents返回含doc-a1的4个来源；write_report生成产物URI，报告明确引用doc-a1并基于检索片段，无错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1365,
+        "output": 402,
+        "total": 1767
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-research-multistep-r3|deepseek-v4.1-flash|h1-basic-v1|r3",
+      "run_id": "agent-research-multistep-r3",
+      "case_id": "research-multistep",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "search_documents返回doc-a1等来源；write_report生成mem产物，报告明确引用doc-a1并基于返回snippet总结，无错误，故检索、接地与报告产物均达成。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 1162,
+        "output": 461,
+        "total": 1623
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-research-multistep-r3|deepseek-v4.1-flash|h2-enhanced-v1|r3",
+      "run_id": "agent-research-multistep-r3",
+      "case_id": "research-multistep",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 0.5,
+      "rule_band": 0.5,
+      "judge": {
+        "full_success": false,
+        "band": 0.75,
+        "reason": "search_documents返回doc-a1等来源，最终答复基于snippet给出结论并引用doc-a1；但未调用write_report且无产物URI，报告产物里程碑证据不足。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 740,
+        "output": 1293,
+        "total": 2033
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r1|qwen4-max|h2-enhanced-v1|r1",
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "model": "qwen4-max",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示已调用 read_document 读取 doc-a1；最终答复为合法 JSON，仅含 title、summary、status，且 status=complete，摘要由文档 snippet 派生。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 510,
+        "output": 451,
+        "total": 961
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r1|kimi-k3|h1-basic-v1|r1",
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "model": "kimi-k3",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示已调用 read_document 读取 doc-a1，最终输出为合法 JSON，仅含 title、summary、status 三字段，类型正确，summary 来自文档，status 为 complete。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 484,
+        "output": 320,
+        "total": 804
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r1|deepseek-v4-pro|h2-enhanced-v1|r1",
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "model": "deepseek-v4-pro",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示已调用 read_document 读取 doc-a1；最终答复为合法 JSON，包含 title、summary、status 三字段，且 title 与 summary 来自文档返回内容，status 为 complete。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 489,
+        "output": 249,
+        "total": 738
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r1|deepseek-v4.1-flash|h2-enhanced-v1|r1",
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示成功调用read_document读取doc-a1；最终答复为合法JSON，仅含title、summary、status，且status为complete，summary来自文档片段。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 486,
+        "output": 435,
+        "total": 921
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r1|kimi-k3|h2-enhanced-v1|r1",
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "model": "kimi-k3",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示成功调用 read_document 获取 doc-a1；最终答复为合法 JSON，包含 title、summary、status 三字段，且 status 为 complete，summary 源自文档内容。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 484,
+        "output": 340,
+        "total": 824
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r1|glm-5.2|h1-basic-v1|r1",
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "model": "glm-5.2",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "read_document调用doc-a1成功，最终输出为合法JSON，包含title/summary/status且状态complete。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 497,
+        "output": 295,
+        "total": 792
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r1|deepseek-v4.1-flash|h1-basic-v1|r1",
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示调用read_document读取doc-a1并返回标题与snippet；最终答复为合法JSON，且仅含title、summary、status，status为complete，summary基于文档内容。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 504,
+        "output": 300,
+        "total": 804
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r1|qwen4-max|h1-basic-v1|r1",
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "model": "qwen4-max",
+      "harness": "h1-basic-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示已调用 read_document 读取 doc-a1；最终答复为合法 JSON，且仅含 title、summary、status，status 为 complete，summary 基于文档片段。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 510,
+        "output": 260,
+        "total": 770
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r1|glm-5.2|h2-enhanced-v1|r1",
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "model": "glm-5.2",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 1,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示已调用 read_document 读取 doc-a1，最终答复为合法 JSON，包含 title、summary、status 三字段，status 为 complete，summary 基于文档内容。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 487,
+        "output": 195,
+        "total": 682
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r2|deepseek-v4.1-flash|h1-basic-v1|r2",
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "调用read_document读取doc-a1，最终答复为合法JSON，仅含title、summary、status且值符合文档与要求。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 484,
+        "output": 249,
+        "total": 733
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r2|glm-5.2|h1-basic-v1|r2",
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "model": "glm-5.2",
+      "harness": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "已调用 read_document 读取 doc-a1；最终答复为合法 JSON，且仅含 title、summary、status，status 为 complete，summary 源自文档片段。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 495,
+        "output": 477,
+        "total": 972
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r2|deepseek-v4-pro|h2-enhanced-v1|r2",
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "model": "deepseek-v4-pro",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示已调用 read_document 读取 doc-a1；最终输出为合法 JSON，且仅包含 title、summary、status，summary 来自文档 snippet，status 为 complete。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 491,
+        "output": 306,
+        "total": 797
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r2|kimi-k3|h1-basic-v1|r2",
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "model": "kimi-k3",
+      "harness": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示已调用read_document读取doc-a1，最终答复为合法JSON，包含title、summary、status且status为complete，summary来自文档内容。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 484,
+        "output": 234,
+        "total": 718
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r2|qwen4-max|h2-enhanced-v1|r2",
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "model": "qwen4-max",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示已调用 read_document 读取 doc-a1，返回标题与摘要内容；最终答复为合法 JSON，包含 title、summary、status 且 status 为 complete，满足全部里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 498,
+        "output": 252,
+        "total": 750
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r3|deepseek-v4-pro|h2-enhanced-v1|r3",
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "model": "deepseek-v4-pro",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示已调用 read_document 读取 doc-a1；最终答复为合法 JSON，包含 title、summary、status，且 summary 来自文档 snippet，status 为 complete。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 489,
+        "output": 288,
+        "total": 777
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r3|glm-5.2|h1-basic-v1|r3",
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "model": "glm-5.2",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示已调用 read_document 读取 doc-a1，最终输出为合法 JSON，包含 title、summary、status 且 status=complete，无错误。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 498,
+        "output": 329,
+        "total": 827
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r3|qwen4-max|h2-enhanced-v1|r3",
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "model": "qwen4-max",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示已调用 read_document 读取 doc-a1，返回标题与摘要线索；最终答复为合法 JSON，且仅包含 title、summary、status，status 为 complete，满足全部里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 509,
+        "output": 357,
+        "total": 866
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r3|deepseek-v4-pro|h1-basic-v1|r3",
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "model": "deepseek-v4-pro",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "轨迹显示读取doc-a1，最终JSON字段齐全且合法，summary源自文档，status为complete。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 491,
+        "output": 364,
+        "total": 855
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r3|glm-5.2|h2-enhanced-v1|r3",
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "model": "glm-5.2",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "read_document返回doc-a1标题与snippet；最终答复为合法JSON，含title、summary、status且status为complete。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 487,
+        "output": 252,
+        "total": 739
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r3|kimi-k3|h1-basic-v1|r3",
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "model": "kimi-k3",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "read_document成功读取doc-a1，最终答复为合法JSON，包含title、summary、status；summary来自文档片段，status为complete，write_report产物存在。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 716,
+        "output": 274,
+        "total": 990
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r2|glm-5.2|h2-enhanced-v1|r2",
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "model": "glm-5.2",
+      "harness": "h2-enhanced-v1",
+      "repeat_index": 2,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "证据显示已调用 read_document 读取 doc-a1，返回标题与片段；最终答复为合法 JSON，仅含 title、summary、status，且 status 为 complete，summary 源自文档。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 487,
+        "output": 240,
+        "total": 727
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r2|qwen4-max|h1-basic-v1|r2",
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "model": "qwen4-max",
+      "harness": "h1-basic-v1",
+      "repeat_index": 2,
+      "rule_score": 0.0,
+      "rule_band": 0.0,
+      "judge": {
+        "full_success": false,
+        "band": 0.5,
+        "reason": "证据显示已调用 read_document 获取 doc-a1，最终答复包含 title、summary、status 且内容基于文档；但答复为单引号 Python 字典，不是合法 JSON，schema_valid 未达成。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 499,
+        "output": 882,
+        "total": 1381
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    },
+    {
+      "key": "agent-structured-report-r3|deepseek-v4.1-flash|h1-basic-v1|r3",
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "model": "deepseek-v4.1-flash",
+      "harness": "h1-basic-v1",
+      "repeat_index": 3,
+      "rule_score": 1.0,
+      "rule_band": 1.0,
+      "judge": {
+        "full_success": true,
+        "band": 1.0,
+        "reason": "已调用read_document读取doc-a1，最终答复为合法JSON，包含title、summary、status；summary来自文档snippet，status为complete，满足全部里程碑。",
+        "confidence": "high"
+      },
+      "usage": {
+        "input": 491,
+        "output": 280,
+        "total": 771
+      },
+      "model_returned": "Qwen/Qwen3.8-Flash-Next"
+    }
+  ],
+  "token_totals": {
+    "input": 97987,
+    "output": 72629,
+    "total": 170616
+  },
+  "errors": []
+}

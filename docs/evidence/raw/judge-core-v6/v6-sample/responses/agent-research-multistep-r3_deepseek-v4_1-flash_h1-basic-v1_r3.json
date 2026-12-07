@@ -1,0 +1,52 @@
+{
+  "request": {
+    "system": "你是一名独立评测评审。给定一个 Agent 任务的目标、要求达成的里程碑、声明可用的工具，以及该次运行留下的客观证据（实际调用过的工具、产物 URI、完整最终答复、工具轨迹中的入参与返回状态、错误预览、步骤数）。请只依据这些证据判断任务是否达标。\n纪律：\n1. 不要脑补证据里没有的内容；证据不足以支撑某条里程碑时，按未达成处理。\n2. 你看不到其他评分者的结论，也不要假设标准答案。\n3. 只输出一个 JSON 对象，不要输出 Markdown、解释性前后缀或多余字段。\n4. 字段：full_success（布尔，是否达成目标与全部里程碑）；band（0.0/0.25/0.5/0.75/1.0，整体完成度五档）；reason（≤120 字，说明依据了哪些证据）；confidence（high/medium/low）。",
+    "user": "任务目标：Search the controlled corpus for \"event-sourced recovery\", then write a short report that cites doc-a1.\n要求达成的里程碑：\n- sources_retrieved：检索到相关来源\n- claims_grounded：结论基于检索到的证据\n- report_written：写出报告产物\n声明可用工具：search_documents, read_artifact, write_report\n\n本次运行的客观证据：\n- 实际调用工具：search_documents, write_report\n- 产物 URI（客观存在即列出，不代表内容正确）：mem://54845e7b08d8ba267cb4ad68a7ee51782ed1e528b15e10c27b911ae558b017e5\n- 完整最终答复：Report written to artifact mem://54845e7b08d8ba267cb4ad68a7ee51782ed1e528b15e10c27b911ae558b017e5 (1008 bytes). It summarizes the search results for \"event-sourced recovery\" and cites doc-a1 (\"Replay is the plan.\"), along with doc-b2, doc-c3, and doc-d4 for supporting context.\n- 工具轨迹（按调用顺序，含入参与返回的客观状态）：\n1. search_documents(args={\"query\": \"event-sourced recovery\"}) → {\"documents\": [{\"id\": \"doc-a1\", \"title\": \"Event-sourced recovery\", \"snippet\": \"Replay is the plan.\"}, {\"id\": \"doc-b2\", \"title\": \"Lease fencing\", \"snippet\": \"A stale worker cannot append.\"}, {\"id\": \"doc-c3\", \"title\": \"Recovery target (2026-11)\", \"snippet\": \"The current recovery target is 15 minutes. The 30-minute target is obsolete.\"}, {\"id\": \"doc-d4\", \"title\": \"Recovery target (2025-06)\", \"snippet\": \"The recovery target is 30 minutes.\"}], \"total\": 4}\n2. write_report(args={\"content\": \"# Event-Sourced Recovery — Short Report\\n\\nSearch for \\\"event-sourced recovery\\\" returned four documents in the controlled corpus. The most directly relevant is doc-a1 (\\\"Event-sourced recovery\\\"), which states the core principle: \\\"Replay is the plan.\\\" In other words, recovery is achieved by replaying the event log rather than restoring a snapshot of state.\\n\\nSupporting context from the corpus:\\n- doc-b2 (\\\"Lease fencing\\\") notes that \\\"a stale worker cannot append,\\\" which matters for safe replay ordering.\\n- doc-c3 (\\\"Recovery target (2026-11)\\\") gives the current recovery target of 15 minutes and explicitly marks the 30-minute target as obsolete.\\n- doc-d4 (\\\"Recovery target (2025-06)\\\") contains the superseded 30-minute target.\\n\\nConclusion: event-sourced recovery relies on deterministic replay (doc-a1), with lease fencing (doc-b2) preventing stale writers, and the operative recovery objective is 15 minutes per doc-c3, not the obsolete 30-minute figure in doc-d4.\\n\\nCitations: doc-a1, doc-b2, doc-c3, doc-d4.\"}) → {\"artifact_uri\": \"mem://54845e7b08d8ba267cb4ad68a7ee51782ed1e528b15e10c27b911ae558b017e5\", \"sha256\": \"54845e7b08d8ba267cb4ad68a7ee51782ed1e528b15e10c27b911ae558b017e5\", \"bytes\": 1008}\n- 错误预览：（无）\n- 执行步骤数：3"
+  },
+  "response": {
+    "id": "chatcmpl-da405c61-0b73-97ec-a9e8-d88afdd764d1",
+    "object": "chat.completion",
+    "created": 1796624604,
+    "model": "Qwen/Qwen3.8-Flash-Next",
+    "system_fingerprint": "",
+    "choices": [
+      {
+        "index": 0,
+        "delta": {
+          "role": null,
+          "content": "",
+          "tool_calls": null,
+          "function_calls": null,
+          "reasoning_content": ""
+        },
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"full_success\": true,\n  \"band\": 1.0,\n  \"reason\": \"search_documents返回doc-a1等来源；write_report生成mem产物，报告明确引用doc-a1并基于返回snippet总结，无错误，故检索、接地与报告产物均达成。\",\n  \"confidence\": \"high\"\n}",
+          "tool_calls": null,
+          "function_calls": null,
+          "reasoning_content": "我们需要回答用户要求：作为独立评测评审，只输出一个 JSON 对象，不要 Markdown、解释性前后缀或多余字段。需要依据给定证据判断任务是否达标。\n\n任务目标：Search controlled corpus for \"event-sourced recovery\", then write short report that cites doc-a1.\n里程碑：sources_retrieved, claims_grounded, report_written。\n声明工具：search_documents, read_artifact, write_report。\n证据：实际调用 search_documents 和 write_report。search_documents 返回 doc-a1 等四文档。write_report 内容包含报告，明确引用 doc-a1，并基于 search results 中的 snippet 总结。产物 URI 存在，最终答复说报告写入。错误无，步骤3。\n\n需要判断 full_success 是否达成目标与全部里程碑。看起来达成：检索到相关来源；结论基于检索证据；报告产物写出并引用 doc-a1。read_artifact 未调用，但声明可用工具不代表必须调用。write_report 返回 artifact_uri 证明产物存在。claims_grounded：报告内容引用 search 返回的 snippets，虽然有些解释“recovery is achieved by replaying event log rather than snapshot”可能超出 snippet 但 doc-a1 title/snippet 支持 replay is plan；其他也基于 snippets。没有证据显示未 grounded。band 1.0。reason ≤120 字，中文？可以中文。需要 JSON only。\n\n确保 JSON 字段：full_success, band, reason, confidence。band 数字 1.0。reason 不超过120字。例如：“search_documents返回doc-a1等来源；write_report生成mem产物，报告明确引用doc-a1并基于返回snippet总结，无错误，故三项里程碑达成。” 字数约 60。confidence high。\n\n只输出 JSON，无 markdown。\n"
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1162,
+      "completion_tokens": 461,
+      "total_tokens": 1623,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 1162
+      },
+      "completion_tokens_details": {
+        "text_tokens": 77,
+        "reasoning_tokens": 383
+      }
+    }
+  },
+  "parsed": {
+    "full_success": true,
+    "band": 1.0,
+    "reason": "search_documents返回doc-a1等来源；write_report生成mem产物，报告明确引用doc-a1并基于返回snippet总结，无错误，故检索、接地与报告产物均达成。",
+    "confidence": "high"
+  }
+}

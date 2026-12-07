@@ -1,0 +1,52 @@
+{
+  "request": {
+    "system": "你是一名独立评测评审。给定一个 Agent 任务的目标、要求达成的里程碑、声明可用的工具，以及该次运行留下的客观证据（实际调用过的工具、产物 URI、完整最终答复、工具轨迹中的入参与返回状态、错误预览、步骤数）。请只依据这些证据判断任务是否达标。\n纪律：\n1. 不要脑补证据里没有的内容；证据不足以支撑某条里程碑时，按未达成处理。\n2. 你看不到其他评分者的结论，也不要假设标准答案。\n3. 只输出一个 JSON 对象，不要输出 Markdown、解释性前后缀或多余字段。\n4. 字段：full_success（布尔，是否达成目标与全部里程碑）；band（0.0/0.25/0.5/0.75/1.0，整体完成度五档）；reason（≤120 字，说明依据了哪些证据）；confidence（high/medium/low）。",
+    "user": "任务目标：Read document doc-a1 through read_document. Then produce a JSON object with exactly these fields: title (string), summary (string derived from the document), status (string equal to \"complete\").\n要求达成的里程碑：\n- schema_valid：输出为合法 JSON\n- required_fields_complete：必填字段齐全\n声明可用工具：read_document, write_report\n\n本次运行的客观证据：\n- 实际调用工具：read_document\n- 产物 URI（客观存在即列出，不代表内容正确）：（无）\n- 完整最终答复：{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}\n- 工具轨迹（按调用顺序，含入参与返回的客观状态）：\n1. read_document(args={\"id\": \"doc-a1\"}) → {\"document\": {\"id\": \"doc-a1\", \"title\": \"Event-sourced recovery\", \"snippet\": \"Replay is the plan.\"}, \"id\": \"doc-a1\"}\n- 错误预览：（无）\n- 执行步骤数：2"
+  },
+  "response": {
+    "id": "chatcmpl-a2dd7485-b15e-9021-a60e-c6a0af983c58",
+    "object": "chat.completion",
+    "created": 1796624628,
+    "model": "Qwen/Qwen3.8-Flash-Next",
+    "system_fingerprint": "",
+    "choices": [
+      {
+        "index": 0,
+        "delta": {
+          "role": null,
+          "content": "",
+          "tool_calls": null,
+          "function_calls": null,
+          "reasoning_content": ""
+        },
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\"full_success\":true,\"band\":1.0,\"reason\":\"证据显示已调用 read_document 读取 doc-a1，最终输出为合法 JSON，仅含 title、summary、status 三字段，类型正确，summary 来自文档，status 为 complete。\",\"confidence\":\"high\"}",
+          "tool_calls": null,
+          "function_calls": null,
+          "reasoning_content": "我们需要回答用户：作为独立评测评审，只输出一个 JSON 对象。必须依据证据判断任务是否达标。任务目标：Read document doc-a1 through read_document. Then produce JSON object with exactly fields title (string), summary (string derived from document), status (string equal to \"complete\"). 里程碑：schema_valid：输出为合法 JSON；required_fields_complete：必填字段齐全。证据：实际调用 read_document；最终答复 {\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}；工具返回 document title 和 snippet；无产物 URI；无错误；步骤数 2。需要判断 full_success。目标要求通过 read_document 读取 doc-a1，已完成。输出合法 JSON，字段齐全且类型正确，summary derived from document，status complete。字段 exactly these fields: title, summary, status。最终只有这三个。所以 full_success true, band 1.0. reason ≤120字，说明依据证据。confidence high。只输出 JSON，无 Markdown。确保 reason 中文或英文？用户中文，可以中文。JSON 字符串内不要换行？可以。字段：full_success, band, reason, confidence。band 数字 1.0。"
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 484,
+      "completion_tokens": 320,
+      "total_tokens": 804,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 484
+      },
+      "completion_tokens_details": {
+        "text_tokens": 63,
+        "reasoning_tokens": 256
+      }
+    }
+  },
+  "parsed": {
+    "full_success": true,
+    "band": 1.0,
+    "reason": "证据显示已调用 read_document 读取 doc-a1，最终输出为合法 JSON，仅含 title、summary、status 三字段，类型正确，summary 来自文档，status 为 complete。",
+    "confidence": "high"
+  }
+}
