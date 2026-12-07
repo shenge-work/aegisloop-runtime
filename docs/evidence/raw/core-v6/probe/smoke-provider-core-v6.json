@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "dataset_version": "core-v5",
+  "provider": "bailian",
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "generated_at": "2026-12-07T04:39:45.546625+00:00",
+  "repeat": 1,
+  "planned_models": [
+    "deepseek-v4.1-flash",
+    "deepseek-v4-pro",
+    "qwen4-max",
+    "kimi-k3",
+    "glm-5.2"
+  ],
+  "aborted_reason": null,
+  "stop_detail": null,
+  "results": [
+    {
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "FAILED",
+      "score": 0.0,
+      "score_reason": "ValueError: document not found: doc-1",
+      "signals": {
+        "tools_called": [],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": false,
+        "required_fields_complete": false,
+        "checks": [
+          false,
+          false,
+          false
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 1,
+      "tools_called": [],
+      "event_count": 4,
+      "state_hash": "f91ea9addfc0b603293714870760d55e60aaba35a9fefd1f4fb9f8d554cf4fd4",
+      "artifact_uris": [],
+      "final_chars": 0,
+      "final_preview": "",
+      "error_preview": "ValueError: document not found: doc-1",
+      "quota_blocked": false,
+      "failure_kind": "runtime",
+      "latency_ms": 979.0,
+      "tokens": {
+        "input": 250,
+        "output": 26,
+        "total": 276
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 978,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0019,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:39:44.066088+00:00",
+      "finished_at": "2026-12-07T04:39:45.045140+00:00"
+    }
+  ]
+}

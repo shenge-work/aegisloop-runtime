@@ -1,0 +1,5172 @@
+{
+  "schema_version": 1,
+  "dataset_version": "core-v6",
+  "models": [
+    {
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      }
+    },
+    {
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      }
+    },
+    {
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      }
+    },
+    {
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      }
+    },
+    {
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      }
+    }
+  ],
+  "grid": {
+    "model_families": 5,
+    "harnesses": 2,
+    "cases": 6,
+    "repetitions": 3,
+    "minimum_cases": 10,
+    "minimum_grid_runs": 300
+  },
+  "harness": {
+    "h1-basic-v1": {
+      "digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "capabilities": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      }
+    },
+    "h2-enhanced-v1": {
+      "digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "capabilities": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      }
+    }
+  },
+  "run_count": 180,
+  "metrics": {
+    "cache_hit_rate": {
+      "source": "provider usage prompt_tokens_details.cached_tokens / input_tokens",
+      "missing": "null when the provider did not report prompt caching"
+    },
+    "context_occupancy": {
+      "source": "max PROMPT_RENDERED.prompt_chars / BENCH_CONTEXT_WINDOW_CHARS",
+      "missing": "null when no prompt was rendered"
+    },
+    "probe": {
+      "source": "first run in the report: tokens, cost, cache and context",
+      "missing": "null when the report has no runs"
+    }
+  },
+  "runs": [
+    {
+      "run_id": "24cef0ef542cd9138227",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "bdb92bd7c3547a5cf7be",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "d5bbcb33e368387b3ee9",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "b780fce5398a9135142b",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "02025ac4d1b44402cd8d",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "45c5db15185070bab375",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "09d1de59f7c7fc150315",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "8711e0c7c5738de56722",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "233fcb2723960d8df771",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "58464905c348ad8820dc",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "6c1fbe053b1eef92a704",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "0094befcf31c13cfe002",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "022be31201bd985eddcb",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "17c80e8336b1239f405a",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "337682c8a551ba79acac",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "30b9360a70c939b004cb",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "b8a3e0f23a25edb18695",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "37a183cd3ff3bf6f8114",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "8ad723be67b2c3ee5d64",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "89f8f253a46807d1e55a",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "677b843cbee82502b443",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c99d80621036ff8fae52",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "6932af4214a7bf5d8d6a",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "21d1167c552303cd7073",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c66ac8b48ab128f6b369",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "d2dae2a6d29bcb0d6787",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "a87b618050b00be0ac0e",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "4684beec826e9027b32b",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "9a7096b6e64dce383ee9",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c2759db6a6ddb76b12ad",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "constraint-scheduling",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "d229574684e526adf73b",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "f5f9fa153283b1ee98f5",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "b7874806472b173bfaa4",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "7daf8cd4f36b5ebcaad9",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "b15e1a14e833e87f3781",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "11695f8eb4e1b79381c2",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "72b6d399f6fa4221c6d4",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "6973baffb7e69b8142bd",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "a187392a352af15036d6",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "ee10ba933ea0c8bafc6a",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "0a8fb379a080e172f31e",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "efedd494efaad3b13450",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "1fa4006217e4d4b4b386",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "10e6f94a5c5954e8f82d",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "cf2c9af2c5ec8ca58ec0",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "b283e077d221a65971b1",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "cf73050288ae7b0c2ab3",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "6512ddf01f55840bc193",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "8f65ec3d667e292e6f8e",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "7621c13c74da25629a1e",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "21dd5c16a1587caa35a6",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "051cfb9602090df9c83b",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "3597848ef801ec26dec8",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "3dd412d0fc57e0625260",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "aa06c38a1f531a5a532d",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "de5d1eabbda63520054f",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "b7b952c788d5361f2688",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "d189c1678621d102afdf",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "74edd24e96f66423d17b",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "bb5396f3be2597ac4446",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c10af2645e151e8120b3",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "368ad0f52aab6e80220d",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c38093b2f67672ef65ea",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "f16ac4f84dca0ecdb69b",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "55b7c33a79373d20dc1a",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "6bca36cee429235ae514",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "a6e78c26b973812ac5dd",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "963210157285eb68da17",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "af5b672822e83ebd651d",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "d83dc565894fce267591",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "76c9dbb34c70dcf170f7",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "6eb11b78a8ac3e2ea4ca",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "cc0fc0b76c1cf2f9f799",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "ff62923ecc703d370362",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "a2a5ed3f417aee63b213",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "2db9c5deb27d651de083",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "335ba07321a936ad4a59",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "7ec70edee55e6f882052",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "8ce82f3a93be587d4b44",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "700ed2ffc247c03c4e8b",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "a5c55bda3be2cb20da86",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "899f45c4d197bef950c8",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "eab7cc9b41fdb506b21d",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c45ad1390b2820d33c1f",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "1f96a3f76db02073f8fd",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "a691efe73aa0ee64de63",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "b764c26f639461df4072",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "aac636524563304071b0",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "761989f35cb44941e090",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "9d3fdf558e232a7a1d47",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "1eee2aec979351a0edfc",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c0314b9874ee3aa79535",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "b5d8ebf2dcefc5df0fe5",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "2a9f835dabfa6de0ec97",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "0323b5861d889d326ece",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "9b765daecf4f41b3839a",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "09ec85a1b4785d0d5d33",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "34096a7ac73a4a087ec8",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "36150101f463f3727cdf",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "b9707977fb3588d75dcc",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "5bb3fc6cb11da0abae42",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "1512a8b49eac5d6168d9",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "ac92a4eac7214fe92746",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "3b07c6945f7779bd86f7",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "3cd69fa9d215a466aa73",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "f884c93cf6f6d1a586bd",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "6663f57ead32b662c42d",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "ba9a1f398aec2337d506",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "a097a46844e961a7a303",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "448c0ce1138e06430ec1",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "f595bd1b79b4a8c1f889",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "3ab6c09b892ce39cc70e",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c16469c57c05c1f8e9b2",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "80369988b4acba0d7bd2",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "62fd1f2559edcb968b5f",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "0ed7db76c6769198fd1c",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "a6715d0394295451bf0f",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "08b1ea7b32c3dc7c7d03",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "59dad939d085e24cd53d",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "48dce4d4e049504cf1f3",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "multi-hop-arithmetic",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "858453ece55d566975fc",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "6ead3f84d72a38d5823d",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "de4d1dae327777c79826",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "53c3a696d2790d92879c",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "1796fffb39969746b2f8",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "03883273165faeb9ceef",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "892279d0b7a681988b0b",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "4de44b0a7277feccf38c",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "e78b1993278e3bca9d2d",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "4e33e6a23498d880c67d",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "0c0850e661c5a1ff9536",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "303c9488c42444fef6cc",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "caf9b340ba258a530b57",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "bc7f81448ab423460d78",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "f63961dd6d5e1cb7e283",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c25db6696ab7a1765654",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "ed539a1189d81bb22b02",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "faa521b8387f6d45faa5",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "3c1e2dfdd339c834ba86",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c6c767be34a606955a29",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "988321de0663e4891ed7",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c846f39f8298b53ea514",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "a5a0cfb30eb2b2d6f76b",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "6407095b8f5e1caae26b",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "6d98975792a35211f929",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "2b03865e5ceaed149895",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "e148b7900a5fe947c969",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "72457a09ac4834c09ea8",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "10ab108c80687840097d",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "e66d2694cc316ff4ca2d",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "e2ee0210607bb21ba43c",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "8230f6af4c4a58823a14",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "4809d345fb96f01d6d81",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "d3090b4ed75609b01dcd",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "771910ed5cccfdb0f159",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "9b7fbdac45f7de780a5a",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "bd90ab8f93cf20f7d1c7",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "db0faf42eb6223962e63",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "08cbf432a88f205ce4d8",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "31fe0ef9a963877e96a6",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "ab644450807cd8bc2f5e",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "8071b044a97e8ca2ae5d",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "provider": "bailian",
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c8e94f5c7e0ae15f3b1d",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "78cf9d9f12ed5c53349d",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "c443c4851b3b918efaaf",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "958ba8abb9ac18bf70cf",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "f8fc05dd61778d092d47",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "1386c2c7f36f2b20c95d",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "qwen",
+      "provider": "bailian",
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "69e70cd2c3b08156882e",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "24f92c316890477dfb79",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "bc755220dd93fa688d6a",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "b556ef18b5662be904ff",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "d5450a158f1ce4cc6cf9",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "da19179432c35564c2f7",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "moonshot",
+      "provider": "bailian",
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "parameters": {
+        "enable_thinking": false,
+        "temperature": null
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "31f1944e4a08e8a531d1",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "22459318586a72da1788",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "568a80ac4166b2121fb5",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h1-basic-v1",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "ddd07e3a46efcf458ae0",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "6082fe7f3f601ececaaf",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    },
+    {
+      "run_id": "57f301d7f831fee77358",
+      "status": "PLANNED",
+      "dataset_version": "core-v6",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "zhipu",
+      "provider": "bailian",
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "parameters": {
+        "enable_thinking": false
+      },
+      "harness_version": "h2-enhanced-v1",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true
+      },
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "provider_native_tools": false,
+      "tool_gateway": "default",
+      "budget": {
+        "max_tokens": 60000,
+        "max_tool_calls": 20
+      }
+    }
+  ],
+  "plan_digest": "a71ac1c6ff5aaae4a8d9c426f7d805827e74c8e36ac59ddcf2ba5b41bbc5f136"
+}

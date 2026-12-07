@@ -1,0 +1,300 @@
+{
+  "run_count": 180,
+  "status": {
+    "COMPLETED": 174,
+    "FAILED": 6
+  },
+  "failure_kind": {
+    "None": 174,
+    "runtime": 6
+  },
+  "quota_blocked": {
+    "false": 180
+  },
+  "tokens": {
+    "total": 279959,
+    "input": 251511,
+    "output": 28448
+  },
+  "case": {
+    "conflicting-evidence-v2": {
+      "n": 30,
+      "n_scored": 30,
+      "mean_scored_only": 0.9917,
+      "mean_conservative": 0.9917,
+      "tiers": {
+        "1.0": 29,
+        "0.75": 1
+      },
+      "loose": {
+        "n": 30,
+        "n_scored": 30,
+        "mean_scored_only": 0.9917,
+        "mean_conservative": 0.9917
+      }
+    },
+    "constraint-scheduling": {
+      "n": 30,
+      "n_scored": 30,
+      "mean_scored_only": 0.65,
+      "mean_conservative": 0.65,
+      "tiers": {
+        "0.75": 18,
+        "0.0": 6,
+        "1.0": 6
+      },
+      "loose": {
+        "n": 30,
+        "n_scored": 30,
+        "mean_scored_only": 0.8,
+        "mean_conservative": 0.8
+      }
+    },
+    "cross-tool-chain-v2": {
+      "n": 30,
+      "n_scored": 30,
+      "mean_scored_only": 0.8933,
+      "mean_conservative": 0.8933,
+      "tiers": {
+        "1.0": 14,
+        "0.8": 16
+      },
+      "loose": {
+        "n": 30,
+        "n_scored": 30,
+        "mean_scored_only": 0.8933,
+        "mean_conservative": 0.8933
+      }
+    },
+    "multi-hop-arithmetic": {
+      "n": 30,
+      "n_scored": 30,
+      "mean_scored_only": 0.85,
+      "mean_conservative": 0.85,
+      "tiers": {
+        "1.0": 21,
+        "0.5": 9
+      },
+      "loose": {
+        "n": 30,
+        "n_scored": 30,
+        "mean_scored_only": 1.0,
+        "mean_conservative": 1.0
+      }
+    },
+    "research-multistep": {
+      "n": 30,
+      "n_scored": 24,
+      "mean_scored_only": 0.9583,
+      "mean_conservative": 0.7667,
+      "tiers": {
+        "1.0": 22,
+        "0.5": 2,
+        "0.25": 6
+      },
+      "loose": {
+        "n": 30,
+        "n_scored": 24,
+        "mean_scored_only": 0.9583,
+        "mean_conservative": 0.7667
+      }
+    },
+    "structured-report": {
+      "n": 30,
+      "n_scored": 30,
+      "mean_scored_only": 0.9667,
+      "mean_conservative": 0.9667,
+      "tiers": {
+        "1.0": 29,
+        "0.0": 1
+      },
+      "loose": {
+        "n": 30,
+        "n_scored": 30,
+        "mean_scored_only": 1.0,
+        "mean_conservative": 1.0
+      }
+    }
+  },
+  "config": {
+    "deepseek-v4-pro|h1-basic-v1": {
+      "n": 18,
+      "n_scored": 15,
+      "mean_scored_only": 0.6833,
+      "mean_conservative": 0.5694,
+      "loose": {
+        "n": 18,
+        "n_scored": 15,
+        "mean_scored_only": 0.9333,
+        "mean_conservative": 0.7778
+      }
+    },
+    "deepseek-v4-pro|h2-enhanced-v1": {
+      "n": 18,
+      "n_scored": 15,
+      "mean_scored_only": 0.7,
+      "mean_conservative": 0.5833,
+      "loose": {
+        "n": 18,
+        "n_scored": 15,
+        "mean_scored_only": 0.95,
+        "mean_conservative": 0.7917
+      }
+    },
+    "deepseek-v4.1-flash|h1-basic-v1": {
+      "n": 18,
+      "n_scored": 18,
+      "mean_scored_only": 0.9583,
+      "mean_conservative": 0.9583,
+      "loose": {
+        "n": 18,
+        "n_scored": 18,
+        "mean_scored_only": 0.9583,
+        "mean_conservative": 0.9583
+      }
+    },
+    "deepseek-v4.1-flash|h2-enhanced-v1": {
+      "n": 18,
+      "n_scored": 18,
+      "mean_scored_only": 0.9028,
+      "mean_conservative": 0.9028,
+      "loose": {
+        "n": 18,
+        "n_scored": 18,
+        "mean_scored_only": 0.9028,
+        "mean_conservative": 0.9028
+      }
+    },
+    "glm-5.2|h1-basic-v1": {
+      "n": 18,
+      "n_scored": 18,
+      "mean_scored_only": 0.925,
+      "mean_conservative": 0.925,
+      "loose": {
+        "n": 18,
+        "n_scored": 18,
+        "mean_scored_only": 0.925,
+        "mean_conservative": 0.925
+      }
+    },
+    "glm-5.2|h2-enhanced-v1": {
+      "n": 18,
+      "n_scored": 18,
+      "mean_scored_only": 0.925,
+      "mean_conservative": 0.925,
+      "loose": {
+        "n": 18,
+        "n_scored": 18,
+        "mean_scored_only": 0.925,
+        "mean_conservative": 0.925
+      }
+    },
+    "kimi-k3|h1-basic-v1": {
+      "n": 18,
+      "n_scored": 18,
+      "mean_scored_only": 0.9889,
+      "mean_conservative": 0.9889,
+      "loose": {
+        "n": 18,
+        "n_scored": 18,
+        "mean_scored_only": 0.9889,
+        "mean_conservative": 0.9889
+      }
+    },
+    "kimi-k3|h2-enhanced-v1": {
+      "n": 18,
+      "n_scored": 18,
+      "mean_scored_only": 0.9667,
+      "mean_conservative": 0.9667,
+      "loose": {
+        "n": 18,
+        "n_scored": 18,
+        "mean_scored_only": 0.9667,
+        "mean_conservative": 0.9667
+      }
+    },
+    "qwen4-max|h1-basic-v1": {
+      "n": 18,
+      "n_scored": 18,
+      "mean_scored_only": 0.7861,
+      "mean_conservative": 0.7861,
+      "loose": {
+        "n": 18,
+        "n_scored": 18,
+        "mean_scored_only": 0.925,
+        "mean_conservative": 0.925
+      }
+    },
+    "qwen4-max|h2-enhanced-v1": {
+      "n": 18,
+      "n_scored": 18,
+      "mean_scored_only": 0.925,
+      "mean_conservative": 0.925,
+      "loose": {
+        "n": 18,
+        "n_scored": 18,
+        "mean_scored_only": 0.925,
+        "mean_conservative": 0.925
+      }
+    }
+  },
+  "compliance": {
+    "contract": {
+      "compliant": 74,
+      "non_compliant": 16,
+      "denominator_scored": 90,
+      "rate": 0.8222
+    },
+    "grid_reference": {
+      "compliant": 74,
+      "non_compliant": 16,
+      "na": 90,
+      "scored_total": 174,
+      "planned_total": 180,
+      "note": "叙述类 / 工具轨迹题记 N/A；本参考值不能当作模型格式能力指标。"
+    }
+  },
+  "compliance_by_case": {
+    "conflicting-evidence-v2": {
+      "denominator": 0,
+      "compliant": 0,
+      "non_compliant": 0,
+      "rate": null
+    },
+    "constraint-scheduling": {
+      "denominator": 30,
+      "compliant": 24,
+      "non_compliant": 6,
+      "rate": 0.8
+    },
+    "cross-tool-chain-v2": {
+      "denominator": 0,
+      "compliant": 0,
+      "non_compliant": 0,
+      "rate": null
+    },
+    "multi-hop-arithmetic": {
+      "denominator": 30,
+      "compliant": 21,
+      "non_compliant": 9,
+      "rate": 0.7
+    },
+    "research-multistep": {
+      "denominator": 0,
+      "compliant": 0,
+      "non_compliant": 0,
+      "rate": null
+    },
+    "structured-report": {
+      "denominator": 30,
+      "compliant": 29,
+      "non_compliant": 1,
+      "rate": 0.9667
+    }
+  },
+  "token_schema_sample": {
+    "input": 2852,
+    "output": 279,
+    "total": 3131
+  }
+}

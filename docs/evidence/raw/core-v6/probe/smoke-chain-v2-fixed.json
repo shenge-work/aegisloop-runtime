@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "dataset_version": "core-v6",
+  "provider": "bailian",
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "generated_at": "2026-12-07T05:05:20.277333+00:00",
+  "repeat": 1,
+  "planned_models": [
+    "deepseek-v4.1-flash",
+    "deepseek-v4-pro",
+    "qwen4-max",
+    "kimi-k3",
+    "glm-5.2"
+  ],
+  "aborted_reason": null,
+  "stop_detail": null,
+  "results": [
+    {
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "5/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "transform_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 5,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "transform_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "transform_record",
+          "arguments": {
+            "id": "rec-1",
+            "result": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "value": 40,
+            "transformed": true
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 22,
+      "state_hash": "c82dc2762116cd04f153d68210cfb3e6f34db479458a77eba6a0b8ed1155bace",
+      "artifact_uris": [],
+      "final_chars": 74,
+      "final_preview": "The combined value is 40 (rec-1's 10 + rec-2's 30), written back to rec-1.",
+      "final_answer": "The combined value is 40 (rec-1's 10 + rec-2's 30), written back to rec-1.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 5017.6,
+      "tokens": {
+        "input": 2466,
+        "output": 144,
+        "total": 2610
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 2223,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0043,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:05:14.758486+00:00",
+      "finished_at": "2026-12-07T05:05:19.776121+00:00"
+    }
+  ]
+}

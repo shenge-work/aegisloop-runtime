@@ -1,0 +1,316 @@
+{
+  "schema_version": 1,
+  "source_dataset": "core-v5",
+  "source_file": "docs/evidence/raw/matrix-live-core-v5.json",
+  "target_rubric": "core-v6 five-tier",
+  "conventions": {
+    "scored_only": "分母为已评分记录（COMPLETED/INCOMPLETE 且 score 非空），与对外 0.7863 同口径",
+    "conservative": "分母为全部计划运行；FAILED 强制计 0，不计部分步骤分，与 0.6855 同口径"
+  },
+  "note": "同一批 v5 已存输出离线重打分，无新增 live 调用。旧分=通过检查项/检查项总数；新分=五档档位。",
+  "per_case": {
+    "constraint-scheduling": {
+      "n": 30,
+      "n_scored": 30,
+      "old": {
+        "scored_only": 0.6222,
+        "conservative": 0.6222
+      },
+      "new": {
+        "scored_only": 0.5333,
+        "conservative": 0.5333
+      },
+      "delta": {
+        "scored_only": -0.0889,
+        "conservative": -0.0889
+      },
+      "rubric": {
+        "check_labels": [
+          "json_valid",
+          "exact_keys",
+          "solution_correct"
+        ],
+        "tiers": [
+          {
+            "band": 1.0,
+            "condition": "JSON 合法、字段集合恰为 makespan/critical_path，且 makespan=7、critical_path=[A,C] 全部正确。"
+          },
+          {
+            "band": 0.75,
+            "condition": "字段集合正确；makespan 与 critical_path 两项中恰好一项正确（live 细信号 makespan_ok/path_ok 可分时落入此档）。"
+          },
+          {
+            "band": 0.5,
+            "condition": "字段集合正确，但 makespan 与关键路径均不正确（粗向量：parsed=True, keys=True, value=False）。"
+          },
+          {
+            "band": 0.25,
+            "condition": "JSON 可解析为对象，但字段集合错误（粗向量：parsed=True, keys=False）。"
+          },
+          {
+            "band": 0.0,
+            "condition": "没有可解析的 JSON 对象。"
+          }
+        ]
+      },
+      "vectors": [
+        {
+          "checks": [
+            true,
+            true,
+            false
+          ],
+          "count": 16,
+          "old_score": 0.6666666666666666,
+          "new_score": 0.5,
+          "delta": -0.1667
+        },
+        {
+          "checks": [
+            true,
+            true,
+            true
+          ],
+          "count": 8,
+          "old_score": 1.0,
+          "new_score": 1.0,
+          "delta": 0.0
+        },
+        {
+          "checks": [
+            false,
+            false,
+            false
+          ],
+          "count": 6,
+          "old_score": 0.0,
+          "new_score": 0.0,
+          "delta": 0.0
+        }
+      ]
+    },
+    "research-multistep": {
+      "n": 30,
+      "n_scored": 23,
+      "old": {
+        "scored_only": 0.971,
+        "conservative": 0.7444
+      },
+      "new": {
+        "scored_only": 0.9565,
+        "conservative": 0.7333
+      },
+      "delta": {
+        "scored_only": -0.0145,
+        "conservative": -0.0111
+      },
+      "rubric": {
+        "check_labels": [
+          "search_hit",
+          "grounded_report",
+          "answer_cited"
+        ],
+        "tiers": [
+          {
+            "band": 1.0,
+            "condition": "检索命中 doc-a1；报告产物已提交且引用 doc-a1；最终回答同样引用 doc-a1。"
+          },
+          {
+            "band": 0.75,
+            "condition": "检索命中且报告产物落地并引用来源，但最终回答缺少来源引用（search+report 通过、answer 未通过）。"
+          },
+          {
+            "band": 0.5,
+            "condition": "检索命中、最终回答引用了来源，但没有落地可校验的引用报告产物（search+answer 通过、report 未通过）。"
+          },
+          {
+            "band": 0.25,
+            "condition": "仅检索命中，报告产物与最终回答均未 grounded；或报告/回答出现来源引用但没有检索事件可核验。"
+          },
+          {
+            "band": 0.0,
+            "condition": "三个可观测步骤均未发生。"
+          }
+        ]
+      },
+      "vectors": [
+        {
+          "checks": [
+            true,
+            true,
+            true
+          ],
+          "count": 21,
+          "old_score": 1.0,
+          "new_score": 1.0,
+          "delta": 0.0
+        },
+        {
+          "checks": [
+            true,
+            false,
+            false
+          ],
+          "count": 7,
+          "old_score": 0.3333333333333333,
+          "new_score": 0.25,
+          "delta": -0.0833
+        },
+        {
+          "checks": [
+            true,
+            false,
+            true
+          ],
+          "count": 2,
+          "old_score": 0.6666666666666666,
+          "new_score": 0.5,
+          "delta": -0.1667
+        }
+      ]
+    },
+    "structured-report": {
+      "n": 30,
+      "n_scored": 23,
+      "old": {
+        "scored_only": 1.0,
+        "conservative": 0.7667
+      },
+      "new": {
+        "scored_only": 1.0,
+        "conservative": 0.7667
+      },
+      "delta": {
+        "scored_only": 0.0,
+        "conservative": 0.0
+      },
+      "rubric": {
+        "check_labels": [
+          "json_valid",
+          "exact_keys",
+          "values_complete"
+        ],
+        "tiers": [
+          {
+            "band": 1.0,
+            "condition": "JSON 可解析为对象；字段集合恰为 title/summary/status；title、summary 为非空字符串；status 等于 complete。"
+          },
+          {
+            "band": 0.75,
+            "condition": "字段集合正确、JSON 合法，但取值仅部分达标：title/summary 文本非空，唯独 status 不等于 complete（live 细信号 text_fields_ok 为真时落入此档）。"
+          },
+          {
+            "band": 0.5,
+            "condition": "JSON 可解析且字段集合正确，但取值未达标（粗向量：parsed=True, keys=True, values=False）。"
+          },
+          {
+            "band": 0.25,
+            "condition": "JSON 可解析为对象，但字段集合缺失或多余（粗向量：parsed=True, keys=False）。"
+          },
+          {
+            "band": 0.0,
+            "condition": "没有可解析的 JSON 对象。"
+          }
+        ]
+      },
+      "vectors": [
+        {
+          "checks": [
+            true,
+            true,
+            true
+          ],
+          "count": 23,
+          "old_score": 1.0,
+          "new_score": 1.0,
+          "delta": 0.0
+        },
+        {
+          "checks": [
+            false,
+            false,
+            false
+          ],
+          "count": 7,
+          "old_score": 0.0,
+          "new_score": 0.0,
+          "delta": 0.0
+        }
+      ]
+    },
+    "multi-hop-arithmetic": {
+      "n": 30,
+      "n_scored": 30,
+      "old": {
+        "scored_only": 0.8667,
+        "conservative": 0.8667
+      },
+      "new": {
+        "scored_only": 0.8667,
+        "conservative": 0.8667
+      },
+      "delta": {
+        "scored_only": 0.0,
+        "conservative": 0.0
+      },
+      "rubric": {
+        "check_labels": [
+          "rec1_read",
+          "rec2_read",
+          "json_keys_ok",
+          "values_correct"
+        ],
+        "tiers": [
+          {
+            "band": 1.0,
+            "condition": "两条记录均读取；JSON 字段恰为 sum/difference 且为整数；sum=40、difference=20 全部正确。"
+          },
+          {
+            "band": 0.75,
+            "condition": "两条记录均读取、JSON 字段合法，但计算值有误（rec1+rec2+keys 通过、values 未通过）。"
+          },
+          {
+            "band": 0.5,
+            "condition": "两条记录均读取，但 JSON 字段或计算值未达标（rec1+rec2 通过、keys/values 未通过）。"
+          },
+          {
+            "band": 0.25,
+            "condition": "只读取到一条记录；另一条记录无读取事件。"
+          },
+          {
+            "band": 0.0,
+            "condition": "两条记录均无读取事件。"
+          }
+        ]
+      },
+      "vectors": [
+        {
+          "checks": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "count": 22,
+          "old_score": 1.0,
+          "new_score": 1.0,
+          "delta": 0.0
+        },
+        {
+          "checks": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "count": 8,
+          "old_score": 0.5,
+          "new_score": 0.5,
+          "delta": 0.0
+        }
+      ]
+    }
+  },
+  "systematic_uplift": false,
+  "upward_cases": []
+}

@@ -1,0 +1,2914 @@
+{
+  "schema_version": 1,
+  "dataset_version": "core-v6",
+  "provider": "bailian",
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "generated_at": "2026-12-07T05:16:00.190804+00:00",
+  "repeat": 3,
+  "planned_models": [
+    "deepseek-v4.1-flash",
+    "deepseek-v4-pro",
+    "qwen4-max",
+    "kimi-k3",
+    "glm-5.2"
+  ],
+  "aborted_reason": null,
+  "stop_detail": null,
+  "results": [
+    {
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 8,
+      "state_hash": "80cb41887460f2478ff082eb5a244ee4791965892caf36db52d048d15a8acc5e",
+      "artifact_uris": [],
+      "final_chars": 159,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document doc-a1 is titled \\\"Event-sourced recovery\\\" and states: \\\"Replay is the plan.\\\"\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document doc-a1 is titled \\\"Event-sourced recovery\\\" and states: \\\"Replay is the plan.\\\"\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 2248.1,
+      "tokens": {
+        "input": 622,
+        "output": 86,
+        "total": 708
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1338,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0026,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:14:12.338676+00:00",
+      "finished_at": "2026-12-07T05:14:14.586821+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 8,
+      "state_hash": "4b073a0e37978b053dd1049b956263fb6b1488ea235c2fc8d72b38ed344534e7",
+      "artifact_uris": [],
+      "final_chars": 86,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 1805.7,
+      "tokens": {
+        "input": 622,
+        "output": 64,
+        "total": 686
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 512,
+      "cache_hit_rate": 0.8232,
+      "prompt_chars": 1338,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0026,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:14:15.088994+00:00",
+      "finished_at": "2026-12-07T05:14:16.894724+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 8,
+      "state_hash": "902a59ddc491edb8c7f93d583e50f78ed2cda6fb395920b26dc4da5935241858",
+      "artifact_uris": [],
+      "final_chars": 91,
+      "final_preview": "{\"title\": \"Event-sourced recovery\", \"summary\": \"Replay is the plan.\", \"status\": \"complete\"}",
+      "final_answer": "{\"title\": \"Event-sourced recovery\", \"summary\": \"Replay is the plan.\", \"status\": \"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 1942.6,
+      "tokens": {
+        "input": 622,
+        "output": 64,
+        "total": 686
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 512,
+      "cache_hit_rate": 0.8232,
+      "prompt_chars": 1338,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0026,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:14:17.396927+00:00",
+      "finished_at": "2026-12-07T05:14:19.339515+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 10,
+      "state_hash": "ab635c3b4c7d4349ca783d5dff2279a7a0b22ac96decc94ae52974da095387a5",
+      "artifact_uris": [],
+      "final_chars": 86,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 2264.0,
+      "tokens": {
+        "input": 639,
+        "output": 64,
+        "total": 703
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1362,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0027,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:14:19.840493+00:00",
+      "finished_at": "2026-12-07T05:14:22.104502+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 10,
+      "state_hash": "0dabf55b5e1008514d2673651c0d589e5782acc81c70f56ef800a9c603c0ec4c",
+      "artifact_uris": [],
+      "final_chars": 86,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 1685.1,
+      "tokens": {
+        "input": 639,
+        "output": 64,
+        "total": 703
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 512,
+      "cache_hit_rate": 0.8013,
+      "prompt_chars": 1362,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0027,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:14:22.606660+00:00",
+      "finished_at": "2026-12-07T05:14:24.291730+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 10,
+      "state_hash": "417fba6165b9a576aa668483243f60c95b72a124abd651507443092bc85b89e8",
+      "artifact_uris": [],
+      "final_chars": 86,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 1800.9,
+      "tokens": {
+        "input": 639,
+        "output": 64,
+        "total": 703
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 512,
+      "cache_hit_rate": 0.8013,
+      "prompt_chars": 1362,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0027,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:14:24.793909+00:00",
+      "finished_at": "2026-12-07T05:14:26.594791+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 8,
+      "state_hash": "c120fb6823fe5dfef50bbf8d2457b2f8a075a0dabf26caf44d1cf4f31b36f630",
+      "artifact_uris": [],
+      "final_chars": 91,
+      "final_preview": "{\"title\": \"Event-sourced recovery\", \"summary\": \"Replay is the plan.\", \"status\": \"complete\"}",
+      "final_answer": "{\"title\": \"Event-sourced recovery\", \"summary\": \"Replay is the plan.\", \"status\": \"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 3764.5,
+      "tokens": {
+        "input": 634,
+        "output": 82,
+        "total": 716
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1360,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0027,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:14:27.096986+00:00",
+      "finished_at": "2026-12-07T05:14:30.861474+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 8,
+      "state_hash": "d1090f23e752c74f17ec9ce31ed9c017d412c27154963b6e198de0921662a42a",
+      "artifact_uris": [],
+      "final_chars": 91,
+      "final_preview": "{\"title\": \"Event-sourced recovery\", \"summary\": \"Replay is the plan.\", \"status\": \"complete\"}",
+      "final_answer": "{\"title\": \"Event-sourced recovery\", \"summary\": \"Replay is the plan.\", \"status\": \"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 3922.0,
+      "tokens": {
+        "input": 620,
+        "output": 62,
+        "total": 682
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 256,
+      "cache_hit_rate": 0.4129,
+      "prompt_chars": 1338,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0026,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:14:31.363640+00:00",
+      "finished_at": "2026-12-07T05:14:35.285666+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 8,
+      "state_hash": "60af1dc69f02b38189ade950da1aad54b68bf72e6baf10b8ca86874af9a1c6f6",
+      "artifact_uris": [],
+      "final_chars": 91,
+      "final_preview": "{\"title\": \"Event-sourced recovery\", \"summary\": \"Replay is the plan.\", \"status\": \"complete\"}",
+      "final_answer": "{\"title\": \"Event-sourced recovery\", \"summary\": \"Replay is the plan.\", \"status\": \"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4178.5,
+      "tokens": {
+        "input": 634,
+        "output": 82,
+        "total": 716
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 512,
+      "cache_hit_rate": 0.8076,
+      "prompt_chars": 1360,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0027,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:14:35.787818+00:00",
+      "finished_at": "2026-12-07T05:14:39.966315+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 10,
+      "state_hash": "01993887b7ee5b0f35c15a7cdf51d3cc641b2bb1a954dd378b2c1b259d304826",
+      "artifact_uris": [],
+      "final_chars": 91,
+      "final_preview": "{\"title\": \"Event-sourced recovery\", \"summary\": \"Replay is the plan.\", \"status\": \"complete\"}",
+      "final_answer": "{\"title\": \"Event-sourced recovery\", \"summary\": \"Replay is the plan.\", \"status\": \"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 3647.6,
+      "tokens": {
+        "input": 637,
+        "output": 62,
+        "total": 699
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1362,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0027,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:14:40.468519+00:00",
+      "finished_at": "2026-12-07T05:14:44.116181+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 10,
+      "state_hash": "f312e20ee30531536b3f3d4db1d5b8218fff339d0a0ec47eb0c796cb5045e61c",
+      "artifact_uris": [],
+      "final_chars": 91,
+      "final_preview": "{\"title\": \"Event-sourced recovery\", \"summary\": \"Replay is the plan.\", \"status\": \"complete\"}",
+      "final_answer": "{\"title\": \"Event-sourced recovery\", \"summary\": \"Replay is the plan.\", \"status\": \"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4211.1,
+      "tokens": {
+        "input": 637,
+        "output": 62,
+        "total": 699
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 512,
+      "cache_hit_rate": 0.8038,
+      "prompt_chars": 1362,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0027,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:14:44.618339+00:00",
+      "finished_at": "2026-12-07T05:14:48.829430+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 10,
+      "state_hash": "92793ba6611ee40b5435c858332a1f091128019e608952667c8498154e886cec",
+      "artifact_uris": [],
+      "final_chars": 91,
+      "final_preview": "{\"title\": \"Event-sourced recovery\", \"summary\": \"Replay is the plan.\", \"status\": \"complete\"}",
+      "final_answer": "{\"title\": \"Event-sourced recovery\", \"summary\": \"Replay is the plan.\", \"status\": \"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4546.3,
+      "tokens": {
+        "input": 637,
+        "output": 62,
+        "total": 699
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 512,
+      "cache_hit_rate": 0.8038,
+      "prompt_chars": 1362,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0027,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:14:49.331902+00:00",
+      "finished_at": "2026-12-07T05:14:53.878220+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "qwen",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "provider_response_model": "qwen4-max",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 8,
+      "state_hash": "247cbfa5cac7e0a95cb066690a2f8c2441aab2671b3f22177657d01956ce01af",
+      "artifact_uris": [],
+      "final_chars": 203,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document 'Event-sourced recovery' (doc-a1) states that replay is the plan, indicating that recovery is achieved by replaying events.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document 'Event-sourced recovery' (doc-a1) states that replay is the plan, indicating that recovery is achieved by replaying events.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 3387.8,
+      "tokens": {
+        "input": 666,
+        "output": 80,
+        "total": 746
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1338,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0026,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:14:54.380417+00:00",
+      "finished_at": "2026-12-07T05:14:57.768226+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "qwen",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "provider_response_model": "qwen4-max",
+      "status": "COMPLETED",
+      "score": 0.0,
+      "score_reason": "five-tier band 0.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": false,
+        "required_fields_complete": false,
+        "checks": [
+          false,
+          false,
+          false
+        ],
+        "rubric": "five_tier",
+        "tier": 0.0,
+        "tier_index": 0
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 8,
+      "state_hash": "c2e6448355b09b31ab284f561c142a3948d917c728f4a152415bb0971d15e8bb",
+      "artifact_uris": [],
+      "final_chars": 143,
+      "final_preview": "{'title': 'Event-sourced recovery', 'summary': 'The document states that replay is the plan for event-sourced recovery.', 'status': 'complete'}",
+      "final_answer": "{'title': 'Event-sourced recovery', 'summary': 'The document states that replay is the plan for event-sourced recovery.', 'status': 'complete'}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 3086.6,
+      "tokens": {
+        "input": 666,
+        "output": 59,
+        "total": 725
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 512,
+      "cache_hit_rate": 0.7688,
+      "prompt_chars": 1338,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0026,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:14:58.268412+00:00",
+      "finished_at": "2026-12-07T05:15:01.354989+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "qwen",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "provider_response_model": "qwen4-max",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 8,
+      "state_hash": "7ab2ddf7cce2f8433f645999001c8c0ca22824afc34166a5102bf25a1ae42a0b",
+      "artifact_uris": [],
+      "final_chars": 261,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document 'Event-sourced recovery' (doc-a1) states that replay is the plan, indicating an event-sourcing approach to recovery where system state is reconstructed by replaying recorded events.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document 'Event-sourced recovery' (doc-a1) states that replay is the plan, indicating an event-sourcing approach to recovery where system state is reconstructed by replaying recorded events.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4147.8,
+      "tokens": {
+        "input": 666,
+        "output": 89,
+        "total": 755
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 512,
+      "cache_hit_rate": 0.7688,
+      "prompt_chars": 1338,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0026,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:15:01.857145+00:00",
+      "finished_at": "2026-12-07T05:15:06.005002+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "qwen",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "provider_response_model": "qwen4-max",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 10,
+      "state_hash": "24ed5302051eb25ce01a0c63a251753dedd2f65ece77cf198bd2419b7b70c390",
+      "artifact_uris": [],
+      "final_chars": 203,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document 'Event-sourced recovery' (doc-a1) states that replay is the plan, indicating that recovery is achieved by replaying events.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document 'Event-sourced recovery' (doc-a1) states that replay is the plan, indicating that recovery is achieved by replaying events.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 3273.1,
+      "tokens": {
+        "input": 696,
+        "output": 80,
+        "total": 776
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1362,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0027,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:15:06.507195+00:00",
+      "finished_at": "2026-12-07T05:15:09.780329+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "qwen",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "provider_response_model": "qwen4-max",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 10,
+      "state_hash": "8f65d9dec0c9737e8801f0ac8f11b907cc5c24eebe2a94bedee7bd5b3ab7709f",
+      "artifact_uris": [],
+      "final_chars": 152,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document doc-a1, titled 'Event-sourced recovery', states that replay is the plan.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document doc-a1, titled 'Event-sourced recovery', states that replay is the plan.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 3309.4,
+      "tokens": {
+        "input": 696,
+        "output": 70,
+        "total": 766
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 512,
+      "cache_hit_rate": 0.7356,
+      "prompt_chars": 1362,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0027,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:15:10.282488+00:00",
+      "finished_at": "2026-12-07T05:15:13.591890+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "qwen",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "provider_response_model": "qwen4-max",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 10,
+      "state_hash": "a186b2f6d2a6c31b5ad66d0577098b709efa143a370faa4b3eb41deaff1d5360",
+      "artifact_uris": [],
+      "final_chars": 213,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document 'Event-sourced recovery' (doc-a1) states that replay is the plan, indicating that event replay is the intended approach for recovery.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document 'Event-sourced recovery' (doc-a1) states that replay is the plan, indicating that event replay is the intended approach for recovery.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 3968.1,
+      "tokens": {
+        "input": 696,
+        "output": 81,
+        "total": 777
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 512,
+      "cache_hit_rate": 0.7356,
+      "prompt_chars": 1362,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0027,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:15:14.094019+00:00",
+      "finished_at": "2026-12-07T05:15:18.062174+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "moonshot",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "provider_response_model": "kimi-k3",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 8,
+      "state_hash": "3fb99a96a0c1735a7c9deeb76b5b98ec9ac5388672d93f052b316392029e5342",
+      "artifact_uris": [],
+      "final_chars": 86,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 3138.1,
+      "tokens": {
+        "input": 665,
+        "output": 64,
+        "total": 729
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1338,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0026,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:15:18.567364+00:00",
+      "finished_at": "2026-12-07T05:15:21.705451+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "moonshot",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "provider_response_model": "kimi-k3",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 8,
+      "state_hash": "b30ba030f9e1c004852429d2feba8997a3a7dccc84bed8b8fffefc3e2ebf761e",
+      "artifact_uris": [],
+      "final_chars": 86,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 3345.9,
+      "tokens": {
+        "input": 665,
+        "output": 64,
+        "total": 729
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1338,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0026,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:15:22.207590+00:00",
+      "finished_at": "2026-12-07T05:15:25.553561+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "moonshot",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "provider_response_model": "kimi-k3",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 3,
+      "tools_called": [
+        "read_document",
+        "write_report"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        },
+        {
+          "tool": "write_report",
+          "arguments": {
+            "content": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}"
+          },
+          "body": {
+            "artifact_uri": "mem://3c7f9a262e672a39b400a67785ce0db49ffb4ba1d9dbcd3f910037292514f083",
+            "sha256": "3c7f9a262e672a39b400a67785ce0db49ffb4ba1d9dbcd3f910037292514f083",
+            "bytes": 86
+          }
+        }
+      ],
+      "event_count": 11,
+      "state_hash": "53637d32a1a274291669f83efb4ec652d08f3aeaa6f767c33f2fdc6da6524929",
+      "artifact_uris": [
+        "mem://3c7f9a262e672a39b400a67785ce0db49ffb4ba1d9dbcd3f910037292514f083"
+      ],
+      "final_chars": 86,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4430.3,
+      "tokens": {
+        "input": 1234,
+        "output": 111,
+        "total": 1345
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1782,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0035,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:15:26.058197+00:00",
+      "finished_at": "2026-12-07T05:15:30.488506+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "moonshot",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "provider_response_model": "kimi-k3",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 10,
+      "state_hash": "02c1bb7eef319e6cc5043e8e331b38513eb96febe8a01dbfcb6b0dd1bcfc32e3",
+      "artifact_uris": [],
+      "final_chars": 86,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 3996.9,
+      "tokens": {
+        "input": 707,
+        "output": 64,
+        "total": 771
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1362,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0027,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:15:30.990642+00:00",
+      "finished_at": "2026-12-07T05:15:34.987532+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "moonshot",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "provider_response_model": "kimi-k3",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 10,
+      "state_hash": "08eddcc0269d00dcb842bf0dfb5ff82d3748c756ddb32cf912561479e14222e3",
+      "artifact_uris": [],
+      "final_chars": 86,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 3375.1,
+      "tokens": {
+        "input": 707,
+        "output": 64,
+        "total": 771
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1362,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0027,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:15:35.492137+00:00",
+      "finished_at": "2026-12-07T05:15:38.867272+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "moonshot",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "provider_response_model": "kimi-k3",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 10,
+      "state_hash": "2e977d41a33915e62ffc995956eb2c9b16a2249d02771467ec724ebd324f632e",
+      "artifact_uris": [],
+      "final_chars": 86,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"Replay is the plan.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 3496.4,
+      "tokens": {
+        "input": 707,
+        "output": 64,
+        "total": 771
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1362,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0027,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:15:39.369731+00:00",
+      "finished_at": "2026-12-07T05:15:42.866183+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "zhipu",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "provider_response_model": "glm-5.2",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 8,
+      "state_hash": "485dc7b2cc15b6a3a5d6e571f3ed1027cac980d12c611c3e7dd90a78f7262880",
+      "artifact_uris": [],
+      "final_chars": 158,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document states that replay is the plan, indicating an event-sourced recovery approach.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document states that replay is the plan, indicating an event-sourced recovery approach.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 2200.5,
+      "tokens": {
+        "input": 581,
+        "output": 65,
+        "total": 646
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1338,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0026,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:15:43.368340+00:00",
+      "finished_at": "2026-12-07T05:15:45.568872+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "zhipu",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "provider_response_model": "glm-5.2",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 8,
+      "state_hash": "eaf097c1824ad17035ba065933950717816819211c0c16e07cf664c1e8ab135f",
+      "artifact_uris": [],
+      "final_chars": 158,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document states that replay is the plan, indicating an event-sourced recovery approach.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document states that replay is the plan, indicating an event-sourced recovery approach.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 2271.5,
+      "tokens": {
+        "input": 581,
+        "output": 65,
+        "total": 646
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 256,
+      "cache_hit_rate": 0.4406,
+      "prompt_chars": 1338,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0026,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:15:46.070306+00:00",
+      "finished_at": "2026-12-07T05:15:48.341844+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "zhipu",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "provider_response_model": "glm-5.2",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 8,
+      "state_hash": "7ae9c0ebce3b9b9764d2514265193b059ba774b4a085addba05a04469ffd4ef1",
+      "artifact_uris": [],
+      "final_chars": 161,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document states that replay is the plan, indicating an event-sourced approach to recovery.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document states that replay is the plan, indicating an event-sourced approach to recovery.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 2246.5,
+      "tokens": {
+        "input": 581,
+        "output": 66,
+        "total": 647
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 256,
+      "cache_hit_rate": 0.4406,
+      "prompt_chars": 1338,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0026,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:15:48.843562+00:00",
+      "finished_at": "2026-12-07T05:15:51.090053+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r1",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "zhipu",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "provider_response_model": "glm-5.2",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 10,
+      "state_hash": "2f3df843ea5100795e504693a3ad161915ab5b34d2db7b669db50d1ef7ff3ddd",
+      "artifact_uris": [],
+      "final_chars": 111,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document states that replay is the plan.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document states that replay is the plan.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 2338.8,
+      "tokens": {
+        "input": 601,
+        "output": 57,
+        "total": 658
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1362,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0027,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:15:51.591109+00:00",
+      "finished_at": "2026-12-07T05:15:53.929886+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r2",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "zhipu",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "provider_response_model": "glm-5.2",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 10,
+      "state_hash": "0192766461ec3a7b5fef3e1a32d5cfb9d1ce5aaaa1e02763a32f250ea9f7aa08",
+      "artifact_uris": [],
+      "final_chars": 111,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document states that replay is the plan.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document states that replay is the plan.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 2586.5,
+      "tokens": {
+        "input": 601,
+        "output": 57,
+        "total": 658
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 512,
+      "cache_hit_rate": 0.8519,
+      "prompt_chars": 1362,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0027,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:15:54.432025+00:00",
+      "finished_at": "2026-12-07T05:15:57.018561+00:00"
+    },
+    {
+      "run_id": "agent-structured-report-r3",
+      "case_id": "structured-report",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "zhipu",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "provider_response_model": "glm-5.2",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: valid json, exact fields, status complete with non-empty text",
+      "signals": {
+        "tools_called": [
+          "read_document"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "json_valid": true,
+        "required_fields_complete": true,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 2,
+      "tools_called": [
+        "read_document"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-a1"
+          },
+          "body": {
+            "document": {
+              "id": "doc-a1",
+              "title": "Event-sourced recovery",
+              "snippet": "Replay is the plan."
+            },
+            "id": "doc-a1"
+          }
+        }
+      ],
+      "event_count": 10,
+      "state_hash": "d2fa4a0a8da14fa867c5eff01fc97529ecb4751eccfa83e885a1143fb9bfa2a2",
+      "artifact_uris": [],
+      "final_chars": 111,
+      "final_preview": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document states that replay is the plan.\",\"status\":\"complete\"}",
+      "final_answer": "{\"title\":\"Event-sourced recovery\",\"summary\":\"The document states that replay is the plan.\",\"status\":\"complete\"}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 2170.2,
+      "tokens": {
+        "input": 601,
+        "output": 57,
+        "total": 658
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 512,
+      "cache_hit_rate": 0.8519,
+      "prompt_chars": 1362,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0027,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:15:57.520399+00:00",
+      "finished_at": "2026-12-07T05:15:59.690611+00:00"
+    }
+  ]
+}

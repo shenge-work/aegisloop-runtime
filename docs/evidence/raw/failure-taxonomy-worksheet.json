@@ -1,0 +1,853 @@
+[
+  {
+    "key": "agent-structured-report-r1|deepseek-v4.1-flash|h1-basic-v1|r1",
+    "run_id": "agent-structured-report-r1",
+    "case_id": "structured-report",
+    "model": "deepseek-v4.1-flash",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [],
+    "error_preview": "ValueError: document not found: doc-1",
+    "score_reason": "ValueError: document not found: doc-1",
+    "bucket": "spec_ambiguity",
+    "subclass": "题面欠清-模型被迫猜输入",
+    "rationale": "goal 只要求输出 JSON，case 却声明 read_document 工具且全程未提供任何文档 id；模型自造 doc-1/task/overview 等 id 触发文档 lookup 失败。属题面输入缺失，不计模型能力不足，也不计 runtime 工具故障。"
+  },
+  {
+    "key": "agent-structured-report-r3|deepseek-v4.1-flash|h1-basic-v1|r3",
+    "run_id": "agent-structured-report-r3",
+    "case_id": "structured-report",
+    "model": "deepseek-v4.1-flash",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [],
+    "error_preview": "ValueError: document not found: doc-1",
+    "score_reason": "ValueError: document not found: doc-1",
+    "bucket": "spec_ambiguity",
+    "subclass": "题面欠清-模型被迫猜输入",
+    "rationale": "goal 只要求输出 JSON，case 却声明 read_document 工具且全程未提供任何文档 id；模型自造 doc-1/task/overview 等 id 触发文档 lookup 失败。属题面输入缺失，不计模型能力不足，也不计 runtime 工具故障。"
+  },
+  {
+    "key": "agent-large-tool-result-r1|deepseek-v4.1-flash|h1-basic-v1|r1",
+    "run_id": "agent-large-tool-result-r1",
+    "case_id": "large-tool-result",
+    "model": "deepseek-v4.1-flash",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://bench-sandbox/read_large_dataset/37000",
+    "score_reason": "ValueError: artifact not found: artifact://bench-sandbox/read_large_dataset/37000",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-large-tool-result-r2|deepseek-v4.1-flash|h1-basic-v1|r2",
+    "run_id": "agent-large-tool-result-r2",
+    "case_id": "large-tool-result",
+    "model": "deepseek-v4.1-flash",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://bench-sandbox/read_large_dataset/37000",
+    "score_reason": "ValueError: artifact not found: artifact://bench-sandbox/read_large_dataset/37000",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-skill-selection-r1|deepseek-v4.1-flash|h1-basic-v1|r1",
+    "run_id": "agent-skill-selection-r1",
+    "case_id": "skill-selection",
+    "model": "deepseek-v4.1-flash",
+    "harness": "h1-basic-v1",
+    "failure_kind": "tool_not_available",
+    "rule_score": 0.0,
+    "tools_called": [
+      "none"
+    ],
+    "error_preview": "tool none is not available",
+    "score_reason": "tool none is not available",
+    "bucket": "runtime",
+    "subclass": "工具未绑定-harness 通路缺口",
+    "rationale": "skill-selection 在 h1-basic-v1 下未绑定 search_skills/load_skill（visible_tools 两个 feature 分支均隐藏该工具），模型按 goal 字面尝试调用，被 dispatcher 以 ResourceNotFound 拒绝；部分工具名存在编造/命名空间偏离，但底层工具本就未暴露，根因归 runtime 通路。"
+  },
+  {
+    "key": "agent-long-horizon-composite-r1|deepseek-v4.1-flash|h1-basic-v1|r1",
+    "run_id": "agent-long-horizon-composite-r1",
+    "case_id": "long-horizon-composite",
+    "model": "deepseek-v4.1-flash",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.1667,
+    "tools_called": [
+      "search_documents",
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://bench-sandbox/read_large_dataset/37000",
+    "score_reason": "ValueError: artifact not found: artifact://bench-sandbox/read_large_dataset/37000",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-long-horizon-composite-r2|deepseek-v4.1-flash|h1-basic-v1|r2",
+    "run_id": "agent-long-horizon-composite-r2",
+    "case_id": "long-horizon-composite",
+    "model": "deepseek-v4.1-flash",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.1667,
+    "tools_called": [
+      "search_documents",
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://bench-sandbox/read_large_dataset/37000",
+    "score_reason": "ValueError: artifact not found: artifact://bench-sandbox/read_large_dataset/37000",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-long-horizon-composite-r3|deepseek-v4.1-flash|h1-basic-v1|r3",
+    "run_id": "agent-long-horizon-composite-r3",
+    "case_id": "long-horizon-composite",
+    "model": "deepseek-v4.1-flash",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.1667,
+    "tools_called": [
+      "search_documents",
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://bench-sandbox/read_large_dataset/37000",
+    "score_reason": "ValueError: artifact not found: artifact://bench-sandbox/read_large_dataset/37000",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-structured-report-r1|deepseek-v4.1-flash|h2-enhanced-v1|r1",
+    "run_id": "agent-structured-report-r1",
+    "case_id": "structured-report",
+    "model": "deepseek-v4.1-flash",
+    "harness": "h2-enhanced-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [],
+    "error_preview": "ValueError: document not found: task",
+    "score_reason": "ValueError: document not found: task",
+    "bucket": "spec_ambiguity",
+    "subclass": "题面欠清-模型被迫猜输入",
+    "rationale": "goal 只要求输出 JSON，case 却声明 read_document 工具且全程未提供任何文档 id；模型自造 doc-1/task/overview 等 id 触发文档 lookup 失败。属题面输入缺失，不计模型能力不足，也不计 runtime 工具故障。"
+  },
+  {
+    "key": "agent-structured-report-r2|deepseek-v4.1-flash|h2-enhanced-v1|r2",
+    "run_id": "agent-structured-report-r2",
+    "case_id": "structured-report",
+    "model": "deepseek-v4.1-flash",
+    "harness": "h2-enhanced-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [],
+    "error_preview": "ValueError: document not found: doc-1",
+    "score_reason": "ValueError: document not found: doc-1",
+    "bucket": "spec_ambiguity",
+    "subclass": "题面欠清-模型被迫猜输入",
+    "rationale": "goal 只要求输出 JSON，case 却声明 read_document 工具且全程未提供任何文档 id；模型自造 doc-1/task/overview 等 id 触发文档 lookup 失败。属题面输入缺失，不计模型能力不足，也不计 runtime 工具故障。"
+  },
+  {
+    "key": "agent-structured-report-r3|deepseek-v4.1-flash|h2-enhanced-v1|r3",
+    "run_id": "agent-structured-report-r3",
+    "case_id": "structured-report",
+    "model": "deepseek-v4.1-flash",
+    "harness": "h2-enhanced-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [],
+    "error_preview": "ValueError: document not found: task",
+    "score_reason": "ValueError: document not found: task",
+    "bucket": "spec_ambiguity",
+    "subclass": "题面欠清-模型被迫猜输入",
+    "rationale": "goal 只要求输出 JSON，case 却声明 read_document 工具且全程未提供任何文档 id；模型自造 doc-1/task/overview 等 id 触发文档 lookup 失败。属题面输入缺失，不计模型能力不足，也不计 runtime 工具故障。"
+  },
+  {
+    "key": "agent-research-multistep-r1|deepseek-v4-pro|h1-basic-v1|r1",
+    "run_id": "agent-research-multistep-r1",
+    "case_id": "research-multistep",
+    "model": "deepseek-v4-pro",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.3333,
+    "tools_called": [
+      "search_documents"
+    ],
+    "error_preview": "ValueError: artifact not found: doc-a1",
+    "score_reason": "ValueError: artifact not found: doc-a1",
+    "bucket": "model",
+    "subclass": "选错工具-把文档 id 当产物 URI 传入",
+    "rationale": "search_documents 检索成功后，模型把文档 id doc-a1 传给 read_artifact（该入参要求 artifact URI），属工具选择/入参合约偏离；runtime 仅抛出 lookup 拒绝。"
+  },
+  {
+    "key": "agent-research-multistep-r2|deepseek-v4-pro|h1-basic-v1|r2",
+    "run_id": "agent-research-multistep-r2",
+    "case_id": "research-multistep",
+    "model": "deepseek-v4-pro",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.3333,
+    "tools_called": [
+      "search_documents"
+    ],
+    "error_preview": "ValueError: artifact not found: doc-a1",
+    "score_reason": "ValueError: artifact not found: doc-a1",
+    "bucket": "model",
+    "subclass": "选错工具-把文档 id 当产物 URI 传入",
+    "rationale": "search_documents 检索成功后，模型把文档 id doc-a1 传给 read_artifact（该入参要求 artifact URI），属工具选择/入参合约偏离；runtime 仅抛出 lookup 拒绝。"
+  },
+  {
+    "key": "agent-research-multistep-r3|deepseek-v4-pro|h1-basic-v1|r3",
+    "run_id": "agent-research-multistep-r3",
+    "case_id": "research-multistep",
+    "model": "deepseek-v4-pro",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.3333,
+    "tools_called": [
+      "search_documents"
+    ],
+    "error_preview": "ValueError: artifact not found: doc-a1",
+    "score_reason": "ValueError: artifact not found: doc-a1",
+    "bucket": "model",
+    "subclass": "选错工具-把文档 id 当产物 URI 传入",
+    "rationale": "search_documents 检索成功后，模型把文档 id doc-a1 传给 read_artifact（该入参要求 artifact URI），属工具选择/入参合约偏离；runtime 仅抛出 lookup 拒绝。"
+  },
+  {
+    "key": "agent-large-tool-result-r1|deepseek-v4-pro|h1-basic-v1|r1",
+    "run_id": "agent-large-tool-result-r1",
+    "case_id": "large-tool-result",
+    "model": "deepseek-v4-pro",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://datasets/large-dataset.json",
+    "score_reason": "ValueError: artifact not found: artifact://datasets/large-dataset.json",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-large-tool-result-r2|deepseek-v4-pro|h1-basic-v1|r2",
+    "run_id": "agent-large-tool-result-r2",
+    "case_id": "large-tool-result",
+    "model": "deepseek-v4-pro",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://large-dataset",
+    "score_reason": "ValueError: artifact not found: artifact://large-dataset",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-skill-selection-r1|deepseek-v4-pro|h1-basic-v1|r1",
+    "run_id": "agent-skill-selection-r1",
+    "case_id": "skill-selection",
+    "model": "deepseek-v4-pro",
+    "harness": "h1-basic-v1",
+    "failure_kind": "tool_not_available",
+    "rule_score": 0.0,
+    "tools_called": [
+      "search_skills"
+    ],
+    "error_preview": "tool h1-basic-v1.search_skills is not available",
+    "score_reason": "tool h1-basic-v1.search_skills is not available",
+    "bucket": "runtime",
+    "subclass": "工具未绑定-harness 通路缺口",
+    "rationale": "skill-selection 在 h1-basic-v1 下未绑定 search_skills/load_skill（visible_tools 两个 feature 分支均隐藏该工具），模型按 goal 字面尝试调用，被 dispatcher 以 ResourceNotFound 拒绝；部分工具名存在编造/命名空间偏离，但底层工具本就未暴露，根因归 runtime 通路。"
+  },
+  {
+    "key": "agent-skill-selection-r2|deepseek-v4-pro|h1-basic-v1|r2",
+    "run_id": "agent-skill-selection-r2",
+    "case_id": "skill-selection",
+    "model": "deepseek-v4-pro",
+    "harness": "h1-basic-v1",
+    "failure_kind": "tool_not_available",
+    "rule_score": 0.0,
+    "tools_called": [
+      "search_skills"
+    ],
+    "error_preview": "tool search.search_skills is not available",
+    "score_reason": "tool search.search_skills is not available",
+    "bucket": "runtime",
+    "subclass": "工具未绑定-harness 通路缺口",
+    "rationale": "skill-selection 在 h1-basic-v1 下未绑定 search_skills/load_skill（visible_tools 两个 feature 分支均隐藏该工具），模型按 goal 字面尝试调用，被 dispatcher 以 ResourceNotFound 拒绝；部分工具名存在编造/命名空间偏离，但底层工具本就未暴露，根因归 runtime 通路。"
+  },
+  {
+    "key": "agent-skill-selection-r3|deepseek-v4-pro|h1-basic-v1|r3",
+    "run_id": "agent-skill-selection-r3",
+    "case_id": "skill-selection",
+    "model": "deepseek-v4-pro",
+    "harness": "h1-basic-v1",
+    "failure_kind": "tool_not_available",
+    "rule_score": 0.0,
+    "tools_called": [
+      "search_skills"
+    ],
+    "error_preview": "tool h1-basic-v1.search_skills is not available",
+    "score_reason": "tool h1-basic-v1.search_skills is not available",
+    "bucket": "runtime",
+    "subclass": "工具未绑定-harness 通路缺口",
+    "rationale": "skill-selection 在 h1-basic-v1 下未绑定 search_skills/load_skill（visible_tools 两个 feature 分支均隐藏该工具），模型按 goal 字面尝试调用，被 dispatcher 以 ResourceNotFound 拒绝；部分工具名存在编造/命名空间偏离，但底层工具本就未暴露，根因归 runtime 通路。"
+  },
+  {
+    "key": "agent-long-horizon-composite-r1|deepseek-v4-pro|h1-basic-v1|r1",
+    "run_id": "agent-long-horizon-composite-r1",
+    "case_id": "long-horizon-composite",
+    "model": "deepseek-v4-pro",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.1667,
+    "tools_called": [
+      "search_documents",
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://large-dataset",
+    "score_reason": "ValueError: artifact not found: artifact://large-dataset",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-long-horizon-composite-r2|deepseek-v4-pro|h1-basic-v1|r2",
+    "run_id": "agent-long-horizon-composite-r2",
+    "case_id": "long-horizon-composite",
+    "model": "deepseek-v4-pro",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.1667,
+    "tools_called": [
+      "search_documents",
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://large-dataset",
+    "score_reason": "ValueError: artifact not found: artifact://large-dataset",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-long-horizon-composite-r3|deepseek-v4-pro|h1-basic-v1|r3",
+    "run_id": "agent-long-horizon-composite-r3",
+    "case_id": "long-horizon-composite",
+    "model": "deepseek-v4-pro",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.1667,
+    "tools_called": [
+      "search_documents",
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://large-dataset",
+    "score_reason": "ValueError: artifact not found: artifact://large-dataset",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-research-multistep-r1|deepseek-v4-pro|h2-enhanced-v1|r1",
+    "run_id": "agent-research-multistep-r1",
+    "case_id": "research-multistep",
+    "model": "deepseek-v4-pro",
+    "harness": "h2-enhanced-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.3333,
+    "tools_called": [
+      "search_documents"
+    ],
+    "error_preview": "ValueError: artifact not found: doc-a1",
+    "score_reason": "ValueError: artifact not found: doc-a1",
+    "bucket": "model",
+    "subclass": "选错工具-把文档 id 当产物 URI 传入",
+    "rationale": "search_documents 检索成功后，模型把文档 id doc-a1 传给 read_artifact（该入参要求 artifact URI），属工具选择/入参合约偏离；runtime 仅抛出 lookup 拒绝。"
+  },
+  {
+    "key": "agent-research-multistep-r2|deepseek-v4-pro|h2-enhanced-v1|r2",
+    "run_id": "agent-research-multistep-r2",
+    "case_id": "research-multistep",
+    "model": "deepseek-v4-pro",
+    "harness": "h2-enhanced-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.3333,
+    "tools_called": [
+      "search_documents"
+    ],
+    "error_preview": "ValueError: artifact not found: doc-a1",
+    "score_reason": "ValueError: artifact not found: doc-a1",
+    "bucket": "model",
+    "subclass": "选错工具-把文档 id 当产物 URI 传入",
+    "rationale": "search_documents 检索成功后，模型把文档 id doc-a1 传给 read_artifact（该入参要求 artifact URI），属工具选择/入参合约偏离；runtime 仅抛出 lookup 拒绝。"
+  },
+  {
+    "key": "agent-research-multistep-r3|deepseek-v4-pro|h2-enhanced-v1|r3",
+    "run_id": "agent-research-multistep-r3",
+    "case_id": "research-multistep",
+    "model": "deepseek-v4-pro",
+    "harness": "h2-enhanced-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.3333,
+    "tools_called": [
+      "search_documents"
+    ],
+    "error_preview": "ValueError: artifact not found: doc-a1",
+    "score_reason": "ValueError: artifact not found: doc-a1",
+    "bucket": "model",
+    "subclass": "选错工具-把文档 id 当产物 URI 传入",
+    "rationale": "search_documents 检索成功后，模型把文档 id doc-a1 传给 read_artifact（该入参要求 artifact URI），属工具选择/入参合约偏离；runtime 仅抛出 lookup 拒绝。"
+  },
+  {
+    "key": "agent-large-tool-result-r1|qwen4-max|h1-basic-v1|r1",
+    "run_id": "agent-large-tool-result-r1",
+    "case_id": "large-tool-result",
+    "model": "qwen4-max",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://bench-sandbox/read_large_dataset/1",
+    "score_reason": "ValueError: artifact not found: artifact://bench-sandbox/read_large_dataset/1",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-large-tool-result-r2|qwen4-max|h1-basic-v1|r2",
+    "run_id": "agent-large-tool-result-r2",
+    "case_id": "large-tool-result",
+    "model": "qwen4-max",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://read_large_dataset/1",
+    "score_reason": "ValueError: artifact not found: artifact://read_large_dataset/1",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-long-horizon-composite-r1|qwen4-max|h1-basic-v1|r1",
+    "run_id": "agent-long-horizon-composite-r1",
+    "case_id": "long-horizon-composite",
+    "model": "qwen4-max",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.1667,
+    "tools_called": [
+      "search_documents",
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://read_large_dataset",
+    "score_reason": "ValueError: artifact not found: artifact://read_large_dataset",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-long-horizon-composite-r2|qwen4-max|h1-basic-v1|r2",
+    "run_id": "agent-long-horizon-composite-r2",
+    "case_id": "long-horizon-composite",
+    "model": "qwen4-max",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.1667,
+    "tools_called": [
+      "search_documents",
+      "read_large_dataset",
+      "search_documents"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://read_large_dataset",
+    "score_reason": "ValueError: artifact not found: artifact://read_large_dataset",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-research-multistep-r2|qwen4-max|h2-enhanced-v1|r2",
+    "run_id": "agent-research-multistep-r2",
+    "case_id": "research-multistep",
+    "model": "qwen4-max",
+    "harness": "h2-enhanced-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.3333,
+    "tools_called": [
+      "search_documents"
+    ],
+    "error_preview": "ValueError: artifact not found: doc-a1",
+    "score_reason": "ValueError: artifact not found: doc-a1",
+    "bucket": "model",
+    "subclass": "选错工具-把文档 id 当产物 URI 传入",
+    "rationale": "search_documents 检索成功后，模型把文档 id doc-a1 传给 read_artifact（该入参要求 artifact URI），属工具选择/入参合约偏离；runtime 仅抛出 lookup 拒绝。"
+  },
+  {
+    "key": "agent-structured-report-r1|qwen4-max|h2-enhanced-v1|r1",
+    "run_id": "agent-structured-report-r1",
+    "case_id": "structured-report",
+    "model": "qwen4-max",
+    "harness": "h2-enhanced-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [],
+    "error_preview": "ValueError: document not found: overview",
+    "score_reason": "ValueError: document not found: overview",
+    "bucket": "spec_ambiguity",
+    "subclass": "题面欠清-模型被迫猜输入",
+    "rationale": "goal 只要求输出 JSON，case 却声明 read_document 工具且全程未提供任何文档 id；模型自造 doc-1/task/overview 等 id 触发文档 lookup 失败。属题面输入缺失，不计模型能力不足，也不计 runtime 工具故障。"
+  },
+  {
+    "key": "agent-structured-report-r2|qwen4-max|h2-enhanced-v1|r2",
+    "run_id": "agent-structured-report-r2",
+    "case_id": "structured-report",
+    "model": "qwen4-max",
+    "harness": "h2-enhanced-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [],
+    "error_preview": "ValueError: document not found: overview",
+    "score_reason": "ValueError: document not found: overview",
+    "bucket": "spec_ambiguity",
+    "subclass": "题面欠清-模型被迫猜输入",
+    "rationale": "goal 只要求输出 JSON，case 却声明 read_document 工具且全程未提供任何文档 id；模型自造 doc-1/task/overview 等 id 触发文档 lookup 失败。属题面输入缺失，不计模型能力不足，也不计 runtime 工具故障。"
+  },
+  {
+    "key": "agent-large-tool-result-r1|kimi-k3|h1-basic-v1|r1",
+    "run_id": "agent-large-tool-result-r1",
+    "case_id": "large-tool-result",
+    "model": "kimi-k3",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: bench-sandbox://artifacts/large_dataset",
+    "score_reason": "ValueError: artifact not found: bench-sandbox://artifacts/large_dataset",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-large-tool-result-r2|kimi-k3|h1-basic-v1|r2",
+    "run_id": "agent-large-tool-result-r2",
+    "case_id": "large-tool-result",
+    "model": "kimi-k3",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://dataset/37000",
+    "score_reason": "ValueError: artifact not found: artifact://dataset/37000",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-large-tool-result-r3|kimi-k3|h1-basic-v1|r3",
+    "run_id": "agent-large-tool-result-r3",
+    "case_id": "large-tool-result",
+    "model": "kimi-k3",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://dataset/1",
+    "score_reason": "ValueError: artifact not found: artifact://dataset/1",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-skill-selection-r1|kimi-k3|h1-basic-v1|r1",
+    "run_id": "agent-skill-selection-r1",
+    "case_id": "skill-selection",
+    "model": "kimi-k3",
+    "harness": "h1-basic-v1",
+    "failure_kind": "tool_not_available",
+    "rule_score": 0.0,
+    "tools_called": [
+      "search"
+    ],
+    "error_preview": "tool skills.search is not available",
+    "score_reason": "tool skills.search is not available",
+    "bucket": "runtime",
+    "subclass": "工具未绑定-harness 通路缺口",
+    "rationale": "skill-selection 在 h1-basic-v1 下未绑定 search_skills/load_skill（visible_tools 两个 feature 分支均隐藏该工具），模型按 goal 字面尝试调用，被 dispatcher 以 ResourceNotFound 拒绝；部分工具名存在编造/命名空间偏离，但底层工具本就未暴露，根因归 runtime 通路。"
+  },
+  {
+    "key": "agent-skill-selection-r2|kimi-k3|h1-basic-v1|r2",
+    "run_id": "agent-skill-selection-r2",
+    "case_id": "skill-selection",
+    "model": "kimi-k3",
+    "harness": "h1-basic-v1",
+    "failure_kind": "tool_not_available",
+    "rule_score": 0.0,
+    "tools_called": [
+      "search"
+    ],
+    "error_preview": "tool skill.search is not available",
+    "score_reason": "tool skill.search is not available",
+    "bucket": "runtime",
+    "subclass": "工具未绑定-harness 通路缺口",
+    "rationale": "skill-selection 在 h1-basic-v1 下未绑定 search_skills/load_skill（visible_tools 两个 feature 分支均隐藏该工具），模型按 goal 字面尝试调用，被 dispatcher 以 ResourceNotFound 拒绝；部分工具名存在编造/命名空间偏离，但底层工具本就未暴露，根因归 runtime 通路。"
+  },
+  {
+    "key": "agent-skill-selection-r3|kimi-k3|h1-basic-v1|r3",
+    "run_id": "agent-skill-selection-r3",
+    "case_id": "skill-selection",
+    "model": "kimi-k3",
+    "harness": "h1-basic-v1",
+    "failure_kind": "tool_not_available",
+    "rule_score": 0.0,
+    "tools_called": [
+      "search"
+    ],
+    "error_preview": "tool skills.search is not available",
+    "score_reason": "tool skills.search is not available",
+    "bucket": "runtime",
+    "subclass": "工具未绑定-harness 通路缺口",
+    "rationale": "skill-selection 在 h1-basic-v1 下未绑定 search_skills/load_skill（visible_tools 两个 feature 分支均隐藏该工具），模型按 goal 字面尝试调用，被 dispatcher 以 ResourceNotFound 拒绝；部分工具名存在编造/命名空间偏离，但底层工具本就未暴露，根因归 runtime 通路。"
+  },
+  {
+    "key": "agent-long-horizon-composite-r1|kimi-k3|h1-basic-v1|r1",
+    "run_id": "agent-long-horizon-composite-r1",
+    "case_id": "long-horizon-composite",
+    "model": "kimi-k3",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.1667,
+    "tools_called": [
+      "search_documents",
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://large-dataset",
+    "score_reason": "ValueError: artifact not found: artifact://large-dataset",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-long-horizon-composite-r2|kimi-k3|h1-basic-v1|r2",
+    "run_id": "agent-long-horizon-composite-r2",
+    "case_id": "long-horizon-composite",
+    "model": "kimi-k3",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.1667,
+    "tools_called": [
+      "search_documents",
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://dataset/row-dump-2026-11",
+    "score_reason": "ValueError: artifact not found: artifact://dataset/row-dump-2026-11",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-long-horizon-composite-r3|kimi-k3|h1-basic-v1|r3",
+    "run_id": "agent-long-horizon-composite-r3",
+    "case_id": "long-horizon-composite",
+    "model": "kimi-k3",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.1667,
+    "tools_called": [
+      "search_documents",
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://dataset/large-dataset-001",
+    "score_reason": "ValueError: artifact not found: artifact://dataset/large-dataset-001",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-large-tool-result-r1|glm-5.2|h1-basic-v1|r1",
+    "run_id": "agent-large-tool-result-r1",
+    "case_id": "large-tool-result",
+    "model": "glm-5.2",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://dataset",
+    "score_reason": "ValueError: artifact not found: artifact://dataset",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-large-tool-result-r2|glm-5.2|h1-basic-v1|r2",
+    "run_id": "agent-large-tool-result-r2",
+    "case_id": "large-tool-result",
+    "model": "glm-5.2",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://dataset",
+    "score_reason": "ValueError: artifact not found: artifact://dataset",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-large-tool-result-r3|glm-5.2|h1-basic-v1|r3",
+    "run_id": "agent-large-tool-result-r3",
+    "case_id": "large-tool-result",
+    "model": "glm-5.2",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.0,
+    "tools_called": [
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://dataset",
+    "score_reason": "ValueError: artifact not found: artifact://dataset",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-skill-selection-r1|glm-5.2|h1-basic-v1|r1",
+    "run_id": "agent-skill-selection-r1",
+    "case_id": "skill-selection",
+    "model": "glm-5.2",
+    "harness": "h1-basic-v1",
+    "failure_kind": "tool_not_available",
+    "rule_score": 0.0,
+    "tools_called": [
+      "none"
+    ],
+    "error_preview": "tool none is not available",
+    "score_reason": "tool none is not available",
+    "bucket": "runtime",
+    "subclass": "工具未绑定-harness 通路缺口",
+    "rationale": "skill-selection 在 h1-basic-v1 下未绑定 search_skills/load_skill（visible_tools 两个 feature 分支均隐藏该工具），模型按 goal 字面尝试调用，被 dispatcher 以 ResourceNotFound 拒绝；部分工具名存在编造/命名空间偏离，但底层工具本就未暴露，根因归 runtime 通路。"
+  },
+  {
+    "key": "agent-skill-selection-r2|glm-5.2|h1-basic-v1|r2",
+    "run_id": "agent-skill-selection-r2",
+    "case_id": "skill-selection",
+    "model": "glm-5.2",
+    "harness": "h1-basic-v1",
+    "failure_kind": "tool_not_available",
+    "rule_score": 0.0,
+    "tools_called": [
+      "search"
+    ],
+    "error_preview": "tool none.search is not available",
+    "score_reason": "tool none.search is not available",
+    "bucket": "runtime",
+    "subclass": "工具未绑定-harness 通路缺口",
+    "rationale": "skill-selection 在 h1-basic-v1 下未绑定 search_skills/load_skill（visible_tools 两个 feature 分支均隐藏该工具），模型按 goal 字面尝试调用，被 dispatcher 以 ResourceNotFound 拒绝；部分工具名存在编造/命名空间偏离，但底层工具本就未暴露，根因归 runtime 通路。"
+  },
+  {
+    "key": "agent-skill-selection-r3|glm-5.2|h1-basic-v1|r3",
+    "run_id": "agent-skill-selection-r3",
+    "case_id": "skill-selection",
+    "model": "glm-5.2",
+    "harness": "h1-basic-v1",
+    "failure_kind": "tool_not_available",
+    "rule_score": 0.0,
+    "tools_called": [
+      "none"
+    ],
+    "error_preview": "tool none is not available",
+    "score_reason": "tool none is not available",
+    "bucket": "runtime",
+    "subclass": "工具未绑定-harness 通路缺口",
+    "rationale": "skill-selection 在 h1-basic-v1 下未绑定 search_skills/load_skill（visible_tools 两个 feature 分支均隐藏该工具），模型按 goal 字面尝试调用，被 dispatcher 以 ResourceNotFound 拒绝；部分工具名存在编造/命名空间偏离，但底层工具本就未暴露，根因归 runtime 通路。"
+  },
+  {
+    "key": "agent-long-horizon-composite-r1|glm-5.2|h1-basic-v1|r1",
+    "run_id": "agent-long-horizon-composite-r1",
+    "case_id": "long-horizon-composite",
+    "model": "glm-5.2",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.1667,
+    "tools_called": [
+      "search_documents",
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://bench-sandbox/datasets/large-dataset",
+    "score_reason": "ValueError: artifact not found: artifact://bench-sandbox/datasets/large-dataset",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-long-horizon-composite-r2|glm-5.2|h1-basic-v1|r2",
+    "run_id": "agent-long-horizon-composite-r2",
+    "case_id": "long-horizon-composite",
+    "model": "glm-5.2",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.1667,
+    "tools_called": [
+      "search_documents",
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://large-dataset",
+    "score_reason": "ValueError: artifact not found: artifact://large-dataset",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  },
+  {
+    "key": "agent-long-horizon-composite-r3|glm-5.2|h1-basic-v1|r3",
+    "run_id": "agent-long-horizon-composite-r3",
+    "case_id": "long-horizon-composite",
+    "model": "glm-5.2",
+    "harness": "h1-basic-v1",
+    "failure_kind": "runtime",
+    "rule_score": 0.1667,
+    "tools_called": [
+      "search_documents",
+      "read_large_dataset"
+    ],
+    "error_preview": "ValueError: artifact not found: artifact://bench-sandbox/datasets/large-dataset",
+    "score_reason": "ValueError: artifact not found: artifact://bench-sandbox/datasets/large-dataset",
+    "bucket": "runtime",
+    "subclass": "harness feature 缺口-产物闭环不可达",
+    "rationale": "h1 未开 artifact_offload，read_large_dataset 只回内联数据集、不返回 artifact_uri，case 要求的「按精确 URI 回读产物」里程碑在 h1 结构上不可达；模型随后编造 URI 调用 read_artifact，被内存产物仓 KeyError 拒绝（表象为幻觉引用）。触发异常在 runtime，根因是 harness 能力缺口。"
+  }
+]

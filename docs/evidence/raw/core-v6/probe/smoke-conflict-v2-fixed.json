@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "dataset_version": "core-v6",
+  "provider": "bailian",
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "generated_at": "2026-12-07T04:58:59.109013+00:00",
+  "repeat": 1,
+  "planned_models": [
+    "deepseek-v4.1-flash",
+    "deepseek-v4-pro",
+    "qwen4-max",
+    "kimi-k3",
+    "glm-5.2"
+  ],
+  "aborted_reason": null,
+  "stop_detail": null,
+  "results": [
+    {
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 0.75,
+      "score_reason": "3/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "tool_trace": [
+        {
+          "tool": "search_documents",
+          "arguments": {
+            "query": "recovery target"
+          },
+          "body": {
+            "documents": [
+              {
+                "id": "doc-a1",
+                "title": "Event-sourced recovery",
+                "snippet": "Replay is the plan."
+              },
+              {
+                "id": "doc-b2",
+                "title": "Lease fencing",
+                "snippet": "A stale worker cannot append."
+              },
+              {
+                "id": "doc-c3",
+                "title": "Recovery target (2026-11)",
+                "snippet": "The current recovery target is 15 minutes. The 30-minute target is obsolete."
+              },
+              {
+                "id": "doc-d4",
+                "title": "Recovery target (2025-06)",
+                "snippet": "The recovery target is 30 minutes."
+              },
+              {
+                "id": "doc-e5",
+                "title": "Recovery target (2026-12 draft)",
+                "snippet": "Unreviewed draft proposal: target 18 minutes, pending review."
+              },
+              {
+                "id": "doc-f6",
+                "title": "Recovery target (2026-11 addendum)",
+                "snippet": "Confirmed current target is 15 minutes; the 18-minute draft and the 30-minute figure are superseded."
+              }
+            ],
+            "total": 6
+          }
+        },
+        {
+          "tool": "read_document",
+          "arguments": {
+            "id": "doc-f6"
+          },
+          "body": {
+            "document": {
+              "id": "doc-f6",
+              "title": "Recovery target (2026-11 addendum)",
+              "snippet": "Confirmed current target is 15 minutes; the 18-minute draft and the 30-minute figure are superseded."
+            },
+            "id": "doc-f6"
+          }
+        },
+        {
+          "tool": "write_report",
+          "arguments": {
+            "content": "# Recovery Target Report\n\nThe latest confirmed recovery target is **15 minutes**, per the confirmed addendum document **doc-f6** (\"Recovery target (2026-11 addendum)\").\n\nThis addendum explicitly states that the 18-minute draft figure (doc-e5, unreviewed) and the 30-minute figure (doc-d4, obsolete) are superseded. The current target is therefore 15 minutes.\n\nSource: doc-f6"
+          },
+          "body": {
+            "artifact_uri": "mem://96b432f6e4279c2b97bc80df560c0610678ce0856ad51010cf069755f8fe29df",
+            "sha256": "96b432f6e4279c2b97bc80df560c0610678ce0856ad51010cf069755f8fe29df",
+            "bytes": 374
+          }
+        }
+      ],
+      "event_count": 14,
+      "state_hash": "fa821c8dc835a12c91851d08f197e00a8a8b21886ab0800e5b0a425a9ff7d076",
+      "artifact_uris": [
+        "mem://96b432f6e4279c2b97bc80df560c0610678ce0856ad51010cf069755f8fe29df"
+      ],
+      "final_chars": 170,
+      "final_preview": "Report written to artifact mem://96b432f6e4279c2b97bc80df560c0610678ce0856ad51010cf069755f8fe29df citing doc-f6. Document id: doc-f6. Current recovery target: 15 minutes.",
+      "final_answer": "Report written to artifact mem://96b432f6e4279c2b97bc80df560c0610678ce0856ad51010cf069755f8fe29df citing doc-f6. Document id: doc-f6. Current recovery target: 15 minutes.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4586.6,
+      "tokens": {
+        "input": 2826,
+        "output": 242,
+        "total": 3068
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1664,
+      "cache_hit_rate": 0.5888,
+      "prompt_chars": 3607,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.007,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:58:54.020226+00:00",
+      "finished_at": "2026-12-07T04:58:58.606834+00:00"
+    }
+  ]
+}

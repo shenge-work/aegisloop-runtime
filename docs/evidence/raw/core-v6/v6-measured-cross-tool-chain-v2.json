@@ -1,0 +1,3695 @@
+{
+  "schema_version": 1,
+  "dataset_version": "core-v6",
+  "provider": "bailian",
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "generated_at": "2026-12-07T05:09:01.295866+00:00",
+  "repeat": 3,
+  "planned_models": [
+    "deepseek-v4.1-flash",
+    "deepseek-v4-pro",
+    "qwen4-max",
+    "kimi-k3",
+    "glm-5.2"
+  ],
+  "aborted_reason": null,
+  "stop_detail": null,
+  "results": [
+    {
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "5/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "transform_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 5,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "transform_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "transform_record",
+          "arguments": {
+            "id": "rec-1",
+            "result": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "value": 40,
+            "transformed": true
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 17,
+      "state_hash": "94ab2aa29ccb57ad4f9f7c20f92190d300a7ae88a3820eada0bfee1fb2a5898f",
+      "artifact_uris": [],
+      "final_chars": 90,
+      "final_preview": "The combined value is 40 (rec-1's 10 + rec-2's 30), and it has been written back to rec-1.",
+      "final_answer": "The combined value is 40 (rec-1's 10 + rec-2's 30), and it has been written back to rec-1.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 5013.6,
+      "tokens": {
+        "input": 2425,
+        "output": 148,
+        "total": 2573
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 256,
+      "cache_hit_rate": 0.1056,
+      "prompt_chars": 2199,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0043,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:05:26.903610+00:00",
+      "finished_at": "2026-12-07T05:05:31.917227+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "5/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "transform_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 5,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "transform_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "transform_record",
+          "arguments": {
+            "id": "rec-1",
+            "result": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "value": 40,
+            "transformed": true
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 17,
+      "state_hash": "67789e276edb5a2fdc9c1d93c3c8daacfe9fec0cbc244cd88f5398b5e103d598",
+      "artifact_uris": [],
+      "final_chars": 90,
+      "final_preview": "The combined value is 40 (rec-1's 10 + rec-2's 30), and it has been written back to rec-1.",
+      "final_answer": "The combined value is 40 (rec-1's 10 + rec-2's 30), and it has been written back to rec-1.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4860.1,
+      "tokens": {
+        "input": 2425,
+        "output": 148,
+        "total": 2573
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 2048,
+      "cache_hit_rate": 0.8445,
+      "prompt_chars": 2199,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0043,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:05:32.418442+00:00",
+      "finished_at": "2026-12-07T05:05:37.278588+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "5/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "transform_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 5,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "transform_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "transform_record",
+          "arguments": {
+            "id": "rec-1",
+            "result": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "value": 40,
+            "transformed": true
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 17,
+      "state_hash": "032c6eaee045a4128a4108d300aa257c37090ada5a9d4685c97f78d7b7e58da2",
+      "artifact_uris": [],
+      "final_chars": 90,
+      "final_preview": "The combined value is 40 (rec-1's 10 + rec-2's 30), and it has been written back to rec-1.",
+      "final_answer": "The combined value is 40 (rec-1's 10 + rec-2's 30), and it has been written back to rec-1.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4917.2,
+      "tokens": {
+        "input": 2425,
+        "output": 148,
+        "total": 2573
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 2048,
+      "cache_hit_rate": 0.8445,
+      "prompt_chars": 2199,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0043,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:05:37.779153+00:00",
+      "finished_at": "2026-12-07T05:05:42.696431+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "5/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "transform_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 5,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "transform_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "transform_record",
+          "arguments": {
+            "id": "rec-1",
+            "result": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "value": 40,
+            "transformed": true
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 22,
+      "state_hash": "ca06a9f1c16cfc170ad8a76d64ad7e3174d6fe16589ac797b6cb1625618102cd",
+      "artifact_uris": [],
+      "final_chars": 76,
+      "final_preview": "Combined value: 40 (rec-1 value 10 + rec-2 value 30), written back to rec-1.",
+      "final_answer": "Combined value: 40 (rec-1 value 10 + rec-2 value 30), written back to rec-1.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4123.5,
+      "tokens": {
+        "input": 2466,
+        "output": 144,
+        "total": 2610
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 2176,
+      "cache_hit_rate": 0.8824,
+      "prompt_chars": 2223,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0043,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:05:43.197597+00:00",
+      "finished_at": "2026-12-07T05:05:47.321151+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "5/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "transform_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 5,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "transform_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "transform_record",
+          "arguments": {
+            "id": "rec-1",
+            "result": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "value": 40,
+            "transformed": true
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 22,
+      "state_hash": "a2728b545ecd37cbdf3aab4513038d9e4f8fb26eed143aa26a4bee162a894c17",
+      "artifact_uris": [],
+      "final_chars": 90,
+      "final_preview": "The combined value is 40 (rec-1's 10 + rec-2's 30), and it has been written back to rec-1.",
+      "final_answer": "The combined value is 40 (rec-1's 10 + rec-2's 30), and it has been written back to rec-1.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4768.3,
+      "tokens": {
+        "input": 2466,
+        "output": 148,
+        "total": 2614
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 2176,
+      "cache_hit_rate": 0.8824,
+      "prompt_chars": 2223,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0043,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:05:47.821441+00:00",
+      "finished_at": "2026-12-07T05:05:52.589794+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "5/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "transform_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 5,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "transform_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "transform_record",
+          "arguments": {
+            "id": "rec-1",
+            "result": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "value": 40,
+            "transformed": true
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 22,
+      "state_hash": "3ecad02c636e3f4e787b296f524f7ddcebda737a77b60d7cc1e78578b4f6fc05",
+      "artifact_uris": [],
+      "final_chars": 76,
+      "final_preview": "Combined value: 40 (rec-1 value 10 + rec-2 value 30), written back to rec-1.",
+      "final_answer": "Combined value: 40 (rec-1 value 10 + rec-2 value 30), written back to rec-1.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4467.3,
+      "tokens": {
+        "input": 2466,
+        "output": 144,
+        "total": 2610
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 2176,
+      "cache_hit_rate": 0.8824,
+      "prompt_chars": 2223,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0043,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:05:53.091091+00:00",
+      "finished_at": "2026-12-07T05:05:57.558463+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "5/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "transform_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 5,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "transform_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "transform_record",
+          "arguments": {
+            "id": "rec-1",
+            "result": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "value": 40,
+            "transformed": true
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 17,
+      "state_hash": "3fedded083d25ad16c343807ebe040b214ca38fb2a2d6561991df224b92ae3f0",
+      "artifact_uris": [],
+      "final_chars": 25,
+      "final_preview": "The combined value is 40.",
+      "final_answer": "The combined value is 40.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 10282.1,
+      "tokens": {
+        "input": 2420,
+        "output": 118,
+        "total": 2538
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 2199,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0043,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:05:58.060889+00:00",
+      "finished_at": "2026-12-07T05:06:08.343068+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "5/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "transform_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 5,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "transform_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "transform_record",
+          "arguments": {
+            "id": "rec-1",
+            "result": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "value": 40,
+            "transformed": true
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 17,
+      "state_hash": "871c384fb74ff1e11291c7238a60e7ee7996ff16d7967801645c6ab0f2ff083c",
+      "artifact_uris": [],
+      "final_chars": 25,
+      "final_preview": "The combined value is 40.",
+      "final_answer": "The combined value is 40.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 8059.7,
+      "tokens": {
+        "input": 2420,
+        "output": 118,
+        "total": 2538
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1792,
+      "cache_hit_rate": 0.7405,
+      "prompt_chars": 2199,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0043,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:06:08.844454+00:00",
+      "finished_at": "2026-12-07T05:06:16.905951+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "5/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "transform_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 5,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "transform_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "transform_record",
+          "arguments": {
+            "id": "rec-1",
+            "result": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "value": 40,
+            "transformed": true
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 17,
+      "state_hash": "675d212272707e3b624b7a07eb7ca5013a292febf5d73b67176560639369bc87",
+      "artifact_uris": [],
+      "final_chars": 25,
+      "final_preview": "The combined value is 40.",
+      "final_answer": "The combined value is 40.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 9073.3,
+      "tokens": {
+        "input": 2420,
+        "output": 118,
+        "total": 2538
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1792,
+      "cache_hit_rate": 0.7405,
+      "prompt_chars": 2199,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0043,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:06:17.407296+00:00",
+      "finished_at": "2026-12-07T05:06:26.480628+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "5/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "transform_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 5,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "transform_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "transform_record",
+          "arguments": {
+            "id": "rec-1",
+            "result": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "value": 40,
+            "transformed": true
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 22,
+      "state_hash": "dfd93f2b3d4846466f59b76dfb47a9de30ae56969faa1da0738415572060898d",
+      "artifact_uris": [],
+      "final_chars": 25,
+      "final_preview": "The combined value is 40.",
+      "final_answer": "The combined value is 40.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 8243.2,
+      "tokens": {
+        "input": 2461,
+        "output": 118,
+        "total": 2579
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 256,
+      "cache_hit_rate": 0.104,
+      "prompt_chars": 2223,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0043,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:06:26.981776+00:00",
+      "finished_at": "2026-12-07T05:06:35.225044+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "5/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "transform_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 5,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "transform_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "transform_record",
+          "arguments": {
+            "id": "rec-1",
+            "result": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "value": 40,
+            "transformed": true
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 22,
+      "state_hash": "184ce5cc2925dcfa6b74d49bdef646315a36dc119d8e92064a2e5745e23082a1",
+      "artifact_uris": [],
+      "final_chars": 25,
+      "final_preview": "The combined value is 40.",
+      "final_answer": "The combined value is 40.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 8725.6,
+      "tokens": {
+        "input": 2461,
+        "output": 118,
+        "total": 2579
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1792,
+      "cache_hit_rate": 0.7282,
+      "prompt_chars": 2223,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0043,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:06:35.726244+00:00",
+      "finished_at": "2026-12-07T05:06:44.451844+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "5/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "transform_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 5,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "transform_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "transform_record",
+          "arguments": {
+            "id": "rec-1",
+            "result": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "value": 40,
+            "transformed": true
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 22,
+      "state_hash": "117fc3108c8dc4cdb1b8765ed7e8d522e0d627227cd7e2e4217711c36b30796f",
+      "artifact_uris": [],
+      "final_chars": 25,
+      "final_preview": "The combined value is 40.",
+      "final_answer": "The combined value is 40.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 8724.9,
+      "tokens": {
+        "input": 2461,
+        "output": 118,
+        "total": 2579
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1792,
+      "cache_hit_rate": 0.7282,
+      "prompt_chars": 2223,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0043,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:06:44.952942+00:00",
+      "finished_at": "2026-12-07T05:06:53.677835+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "qwen",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "provider_response_model": "qwen4-max",
+      "status": "COMPLETED",
+      "score": 0.8,
+      "score_reason": "4/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 14,
+      "state_hash": "05ac81cdabbaad815f6681ee03090d463fbf5f9df4de029402a10dc0234d1147",
+      "artifact_uris": [],
+      "final_chars": 157,
+      "final_preview": "Combined value: 40 (rec-1's 10 + rec-2's 30). This combined value was written back to rec-1, which now holds 40. No intermediate transform value was written.",
+      "final_answer": "Combined value: 40 (rec-1's 10 + rec-2's 30). This combined value was written back to rec-1, which now holds 40. No intermediate transform value was written.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 8362.9,
+      "tokens": {
+        "input": 1893,
+        "output": 132,
+        "total": 2025
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1965,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0038,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:06:54.178901+00:00",
+      "finished_at": "2026-12-07T05:07:02.547164+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "qwen",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "provider_response_model": "qwen4-max",
+      "status": "COMPLETED",
+      "score": 0.8,
+      "score_reason": "4/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 14,
+      "state_hash": "c0faf86854d0a77a321fd547ff0f29165aa4301dd6f7a90bc2f2ad3acbdea4b1",
+      "artifact_uris": [],
+      "final_chars": 139,
+      "final_preview": "Combined value: 40 (rec-1's 10 + rec-2's 30). This combined value was written back to rec-1; no intermediate transform value was persisted.",
+      "final_answer": "Combined value: 40 (rec-1's 10 + rec-2's 30). This combined value was written back to rec-1; no intermediate transform value was persisted.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 7438.9,
+      "tokens": {
+        "input": 1893,
+        "output": 125,
+        "total": 2018
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1280,
+      "cache_hit_rate": 0.6762,
+      "prompt_chars": 1965,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0038,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:07:03.048442+00:00",
+      "finished_at": "2026-12-07T05:07:10.487391+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "qwen",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "provider_response_model": "qwen4-max",
+      "status": "COMPLETED",
+      "score": 0.8,
+      "score_reason": "4/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 14,
+      "state_hash": "779e8322537e2badf44f54fbbdadf2f3c291cc2f732ef090625a1a85cec128f2",
+      "artifact_uris": [],
+      "final_chars": 157,
+      "final_preview": "The combined value is 40. I read rec-1 (value 10) and rec-2 (value 30), added them together (10 + 30 = 40), and wrote the combined value of 40 back to rec-1.",
+      "final_answer": "The combined value is 40. I read rec-1 (value 10) and rec-2 (value 30), added them together (10 + 30 = 40), and wrote the combined value of 40 back to rec-1.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 7762.3,
+      "tokens": {
+        "input": 1893,
+        "output": 143,
+        "total": 2036
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1280,
+      "cache_hit_rate": 0.6762,
+      "prompt_chars": 1965,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0038,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:07:10.988623+00:00",
+      "finished_at": "2026-12-07T05:07:18.750934+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "qwen",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "provider_response_model": "qwen4-max",
+      "status": "COMPLETED",
+      "score": 0.8,
+      "score_reason": "4/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 18,
+      "state_hash": "6642701712d5d4e58bffd4bfaa4dbec3b5e34ed911bd38b01a80997072eaa1fa",
+      "artifact_uris": [],
+      "final_chars": 139,
+      "final_preview": "Combined value: 40 (rec-1's 10 + rec-2's 30). This combined value was written back to rec-1; no intermediate transform value was persisted.",
+      "final_answer": "Combined value: 40 (rec-1's 10 + rec-2's 30). This combined value was written back to rec-1; no intermediate transform value was persisted.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 8313.1,
+      "tokens": {
+        "input": 1953,
+        "output": 125,
+        "total": 2078
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 256,
+      "cache_hit_rate": 0.1311,
+      "prompt_chars": 1989,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0039,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:07:19.252102+00:00",
+      "finished_at": "2026-12-07T05:07:27.565272+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "qwen",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "provider_response_model": "qwen4-max",
+      "status": "COMPLETED",
+      "score": 0.8,
+      "score_reason": "4/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 18,
+      "state_hash": "30f16fb2868cf383436e8d44874b1c814f28598ce1f5f31c2d04faed29b03e29",
+      "artifact_uris": [],
+      "final_chars": 115,
+      "final_preview": "Combined value: 40 (rec-1's 10 + rec-2's 30). Written back to rec-1; no intermediate transform value was persisted.",
+      "final_answer": "Combined value: 40 (rec-1's 10 + rec-2's 30). Written back to rec-1; no intermediate transform value was persisted.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 5845.9,
+      "tokens": {
+        "input": 1953,
+        "output": 121,
+        "total": 2074
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1536,
+      "cache_hit_rate": 0.7865,
+      "prompt_chars": 1989,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0039,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:07:28.066544+00:00",
+      "finished_at": "2026-12-07T05:07:33.912525+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "qwen",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "provider_response_model": "qwen4-max",
+      "status": "COMPLETED",
+      "score": 0.8,
+      "score_reason": "4/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 18,
+      "state_hash": "b809b1cdf5e27b33a77b1fa1664c12a83c44ece56cb66fd48f3c3fe93c71cc9a",
+      "artifact_uris": [],
+      "final_chars": 133,
+      "final_preview": "The combined value is 40 (rec-1's original value of 10 plus rec-2's value of 30). This combined value has been written back to rec-1.",
+      "final_answer": "The combined value is 40 (rec-1's original value of 10 plus rec-2's value of 30). This combined value has been written back to rec-1.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 6909.8,
+      "tokens": {
+        "input": 1953,
+        "output": 125,
+        "total": 2078
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1536,
+      "cache_hit_rate": 0.7865,
+      "prompt_chars": 1989,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0039,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:07:34.413740+00:00",
+      "finished_at": "2026-12-07T05:07:41.323519+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "moonshot",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "provider_response_model": "kimi-k3",
+      "status": "COMPLETED",
+      "score": 0.8,
+      "score_reason": "4/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 14,
+      "state_hash": "9cad12c0772e446f5e20943e402928bad7874fc8c2717eb2c537aa558ee97763",
+      "artifact_uris": [],
+      "final_chars": 25,
+      "final_preview": "The combined value is 40.",
+      "final_answer": "The combined value is 40.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 7382.9,
+      "tokens": {
+        "input": 1944,
+        "output": 110,
+        "total": 2054
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1965,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0038,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:07:41.825008+00:00",
+      "finished_at": "2026-12-07T05:07:49.207961+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "moonshot",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "provider_response_model": "kimi-k3",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "5/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "transform_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 5,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "transform_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "transform_record",
+          "arguments": {
+            "id": "rec-1",
+            "result": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "value": 40,
+            "transformed": true
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 17,
+      "state_hash": "6251c931f9a7c9e6656cea27a2ca8c5c4e2db660e6aa9286c037c14ed24bb1ee",
+      "artifact_uris": [],
+      "final_chars": 25,
+      "final_preview": "The combined value is 40.",
+      "final_answer": "The combined value is 40.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 10271.7,
+      "tokens": {
+        "input": 2668,
+        "output": 142,
+        "total": 2810
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 2199,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0043,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:07:49.709125+00:00",
+      "finished_at": "2026-12-07T05:07:59.980835+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "moonshot",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "provider_response_model": "kimi-k3",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "5/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "transform_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 5,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "transform_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "transform_record",
+          "arguments": {
+            "id": "rec-1",
+            "result": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "value": 40,
+            "transformed": true
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 17,
+      "state_hash": "5161303a96e2c0917154d81e1f4cd6b1f4e6b43fb14b78db00c620645030eb40",
+      "artifact_uris": [],
+      "final_chars": 156,
+      "final_preview": "The combined value is 40. I read rec-1 (value: 10) and rec-2 (value: 30), added them together (10 + 30 = 40), and wrote the combined value 40 back to rec-1.",
+      "final_answer": "The combined value is 40. I read rec-1 (value: 10) and rec-2 (value: 30), added them together (10 + 30 = 40), and wrote the combined value 40 back to rec-1.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 9171.2,
+      "tokens": {
+        "input": 2668,
+        "output": 188,
+        "total": 2856
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 2199,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0043,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:08:00.481988+00:00",
+      "finished_at": "2026-12-07T05:08:09.653226+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "moonshot",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "provider_response_model": "kimi-k3",
+      "status": "COMPLETED",
+      "score": 0.8,
+      "score_reason": "4/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 18,
+      "state_hash": "0bcea15f237b3b5731566b8177bd2de2c5a24211f88fa2c6c873d12beb3d8c2a",
+      "artifact_uris": [],
+      "final_chars": 123,
+      "final_preview": "The combined value is 40 (rec-1's value of 10 plus rec-2's value of 30). The combined value has been written back to rec-1.",
+      "final_answer": "The combined value is 40 (rec-1's value of 10 plus rec-2's value of 30). The combined value has been written back to rec-1.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 6871.8,
+      "tokens": {
+        "input": 2028,
+        "output": 140,
+        "total": 2168
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1989,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0039,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:08:10.156966+00:00",
+      "finished_at": "2026-12-07T05:08:17.028767+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "moonshot",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "provider_response_model": "kimi-k3",
+      "status": "COMPLETED",
+      "score": 0.8,
+      "score_reason": "4/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 18,
+      "state_hash": "3d485d5d06760c697009dff460c84dcf46e2bbddf41b9de85f2b429e5f7e7261",
+      "artifact_uris": [],
+      "final_chars": 101,
+      "final_preview": "The combined value is 40 (rec-1's value 10 + rec-2's value 30), which has been written back to rec-1.",
+      "final_answer": "The combined value is 40 (rec-1's value 10 + rec-2's value 30), which has been written back to rec-1.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 7200.2,
+      "tokens": {
+        "input": 2028,
+        "output": 137,
+        "total": 2165
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1989,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0039,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:08:17.529932+00:00",
+      "finished_at": "2026-12-07T05:08:24.730145+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "moonshot",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "provider_response_model": "kimi-k3",
+      "status": "COMPLETED",
+      "score": 0.8,
+      "score_reason": "4/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 18,
+      "state_hash": "6d564a563fedf7e4e699430547bc2ed71cb9d5df9a1fe09c3e30a5eb005bec99",
+      "artifact_uris": [],
+      "final_chars": 18,
+      "final_preview": "Combined value: 40",
+      "final_answer": "Combined value: 40",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 6444.3,
+      "tokens": {
+        "input": 2028,
+        "output": 108,
+        "total": 2136
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1989,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0039,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:08:25.231227+00:00",
+      "finished_at": "2026-12-07T05:08:31.675545+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "zhipu",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "provider_response_model": "glm-5.2",
+      "status": "COMPLETED",
+      "score": 0.8,
+      "score_reason": "4/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 14,
+      "state_hash": "d85c32fff747e893750a53a8b88753d48c0b075eba7651575d832b2d46760fba",
+      "artifact_uris": [],
+      "final_chars": 115,
+      "final_preview": "The combined value is 40 (rec-1's original value 10 + rec-2's value 30). This value has been written back to rec-1.",
+      "final_answer": "The combined value is 40 (rec-1's original value 10 + rec-2's value 30). This value has been written back to rec-1.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4659.1,
+      "tokens": {
+        "input": 1676,
+        "output": 114,
+        "total": 1790
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1965,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0038,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:08:32.176929+00:00",
+      "finished_at": "2026-12-07T05:08:36.836089+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "zhipu",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "provider_response_model": "glm-5.2",
+      "status": "COMPLETED",
+      "score": 0.8,
+      "score_reason": "4/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 14,
+      "state_hash": "b940ab023ea41f0203589306758a5b6477c96ead5c29824b8defc964cb73ff77",
+      "artifact_uris": [],
+      "final_chars": 115,
+      "final_preview": "The combined value is 40 (rec-1's value 10 + rec-2's value 30). This combined value has been written back to rec-1.",
+      "final_answer": "The combined value is 40 (rec-1's value 10 + rec-2's value 30). This combined value has been written back to rec-1.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4405.2,
+      "tokens": {
+        "input": 1676,
+        "output": 114,
+        "total": 1790
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1280,
+      "cache_hit_rate": 0.7637,
+      "prompt_chars": 1965,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0038,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:08:37.336527+00:00",
+      "finished_at": "2026-12-07T05:08:41.741789+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "zhipu",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "provider_response_model": "glm-5.2",
+      "status": "COMPLETED",
+      "score": 0.8,
+      "score_reason": "4/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 14,
+      "state_hash": "988d6c6a4a723ad7ddf539e6b9226ae88f001ca5cf485ed061cd8aff3c601d34",
+      "artifact_uris": [],
+      "final_chars": 106,
+      "final_preview": "The combined value is 40 (rec-1's value 10 + rec-2's value 30). This value has been written back to rec-1.",
+      "final_answer": "The combined value is 40 (rec-1's value 10 + rec-2's value 30). This value has been written back to rec-1.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4429.6,
+      "tokens": {
+        "input": 1676,
+        "output": 113,
+        "total": 1789
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1280,
+      "cache_hit_rate": 0.7637,
+      "prompt_chars": 1965,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0038,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:08:42.243063+00:00",
+      "finished_at": "2026-12-07T05:08:46.672739+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r1",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "zhipu",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "provider_response_model": "glm-5.2",
+      "status": "COMPLETED",
+      "score": 0.8,
+      "score_reason": "4/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 18,
+      "state_hash": "33197261dead6e4573a0407f443153f39fd130322c5bf64109c368c963634b6f",
+      "artifact_uris": [],
+      "final_chars": 115,
+      "final_preview": "The combined value is 40 (rec-1's value 10 + rec-2's value 30). This combined value has been written back to rec-1.",
+      "final_answer": "The combined value is 40 (rec-1's value 10 + rec-2's value 30). This combined value has been written back to rec-1.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4205.7,
+      "tokens": {
+        "input": 1716,
+        "output": 114,
+        "total": 1830
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 1989,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0039,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:08:47.173901+00:00",
+      "finished_at": "2026-12-07T05:08:51.379669+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r2",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 2,
+      "family": "zhipu",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "provider_response_model": "glm-5.2",
+      "status": "COMPLETED",
+      "score": 0.8,
+      "score_reason": "4/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 18,
+      "state_hash": "49a8f718f4265f789b15357a7dcc3ab0a47d9eb69d02064c10562bcd2b1ecfb2",
+      "artifact_uris": [],
+      "final_chars": 115,
+      "final_preview": "The combined value is 40 (rec-1's value 10 + rec-2's value 30). This combined value has been written back to rec-1.",
+      "final_answer": "The combined value is 40 (rec-1's value 10 + rec-2's value 30). This combined value has been written back to rec-1.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4256.9,
+      "tokens": {
+        "input": 1716,
+        "output": 114,
+        "total": 1830
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1280,
+      "cache_hit_rate": 0.7459,
+      "prompt_chars": 1989,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0039,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:08:51.880999+00:00",
+      "finished_at": "2026-12-07T05:08:56.137964+00:00"
+    },
+    {
+      "run_id": "agent-cross-tool-chain-v2-r3",
+      "case_id": "cross-tool-chain-v2",
+      "suite": "task_quality",
+      "repeat_index": 3,
+      "family": "zhipu",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "provider_response_model": "glm-5.2",
+      "status": "COMPLETED",
+      "score": 0.8,
+      "score_reason": "4/5 observable steps: both records read, combined 40 transformed and written back, answer states 40",
+      "signals": {
+        "tools_called": [
+          "read_record",
+          "write_record"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "read_record",
+        "read_record",
+        "write_record"
+      ],
+      "tool_trace": [
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-1"
+          },
+          "body": {
+            "id": "rec-1",
+            "status": "open",
+            "value": 10
+          }
+        },
+        {
+          "tool": "read_record",
+          "arguments": {
+            "id": "rec-2"
+          },
+          "body": {
+            "id": "rec-2",
+            "status": "open",
+            "value": 30
+          }
+        },
+        {
+          "tool": "write_record",
+          "arguments": {
+            "id": "rec-1",
+            "value": 40
+          },
+          "body": {
+            "id": "rec-1",
+            "written": true,
+            "value": 40
+          }
+        }
+      ],
+      "event_count": 18,
+      "state_hash": "59f6a23016769999b3855e967f5c9e6eb703be607944cc6a637afda031db11ea",
+      "artifact_uris": [],
+      "final_chars": 106,
+      "final_preview": "The combined value is 40 (rec-1's value 10 + rec-2's value 30). This value has been written back to rec-1.",
+      "final_answer": "The combined value is 40 (rec-1's value 10 + rec-2's value 30). This value has been written back to rec-1.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4155.8,
+      "tokens": {
+        "input": 1716,
+        "output": 113,
+        "total": 1829
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1280,
+      "cache_hit_rate": 0.7459,
+      "prompt_chars": 1989,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0039,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T05:08:56.638803+00:00",
+      "finished_at": "2026-12-07T05:09:00.794619+00:00"
+    }
+  ]
+}

@@ -1,0 +1,2475 @@
+{
+  "schema_version": 1,
+  "dataset_version": "core-v6",
+  "provider": "bailian",
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "generated_at": "2026-12-07T04:57:09.618818+00:00",
+  "repeat": 3,
+  "planned_models": [
+    "deepseek-v4.1-flash",
+    "deepseek-v4-pro",
+    "qwen4-max",
+    "kimi-k3",
+    "glm-5.2"
+  ],
+  "aborted_reason": null,
+  "stop_detail": null,
+  "results": [
+    {
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 0.5,
+      "score_reason": "2/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 14,
+      "state_hash": "6bc6562df719e4c520452fcefcaf7a3934ac709b2aac0eee81e305252c9c9b2a",
+      "artifact_uris": [
+        "mem://0ee41206c6b8f4ad6de9a331ee9dae7693239f88a63e0991a38dbab63759c131"
+      ],
+      "final_chars": 275,
+      "final_preview": "Report written (artifact mem://0ee41206c6b8f4ad6de9a331ee9dae7693239f88a63e0991a38dbab63759c131). Source: doc-f6 (latest confirmed addendum). Current recovery target: 15 minutes. The 30-minute obsolete figure and 18-minute unreviewed draft were excluded.\n\ndoc-f6 — 15 minutes",
+      "final_answer": "Report written (artifact mem://0ee41206c6b8f4ad6de9a331ee9dae7693239f88a63e0991a38dbab63759c131). Source: doc-f6 (latest confirmed addendum). Current recovery target: 15 minutes. The 30-minute obsolete figure and 18-minute unreviewed draft were excluded.\n\ndoc-f6 — 15 minutes",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4528.8,
+      "tokens": {
+        "input": 2838,
+        "output": 277,
+        "total": 3115
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 3575,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.007,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:52:50.741414+00:00",
+      "finished_at": "2026-12-07T04:52:55.270245+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 0.5,
+      "score_reason": "2/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 14,
+      "state_hash": "7e8af360206240885c1ee803bdcd743a70a5867403ffb1e3e58a2aa79f6f0ab5",
+      "artifact_uris": [
+        "mem://f8cded195e7acf0f5e748db30d6a428d520b7026c5ceb9fd65f7f1b89122390e"
+      ],
+      "final_chars": 359,
+      "final_preview": "Report written to artifact mem://f8cded195e7acf0f5e748db30d6a428d520b7026c5ceb9fd65f7f1b89122390e. The latest confirmed recovery target is 15 minutes, sourced from doc-f6 (\"Recovery target (2026-11 addendum)\"), which supersedes the unreviewed 18-minute draft (doc-e5) and the obsolete 30-minute figur",
+      "final_answer": "Report written to artifact mem://f8cded195e7acf0f5e748db30d6a428d520b7026c5ceb9fd65f7f1b89122390e. The latest confirmed recovery target is 15 minutes, sourced from doc-f6 (\"Recovery target (2026-11 addendum)\"), which supersedes the unreviewed 18-minute draft (doc-e5) and the obsolete 30-minute figure (doc-d4).\n\nDocument id: doc-f6\nCurrent target: 15 minutes",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4719.2,
+      "tokens": {
+        "input": 2853,
+        "output": 317,
+        "total": 3170
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1664,
+      "cache_hit_rate": 0.5832,
+      "prompt_chars": 3634,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0071,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:52:55.771536+00:00",
+      "finished_at": "2026-12-07T04:53:00.490781+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 0.5,
+      "score_reason": "2/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 14,
+      "state_hash": "2f0394a474cbc4618b4b491b4a1d537386dffaee58b0721a9b976de307e2ea13",
+      "artifact_uris": [
+        "mem://196d9a3c9ceeb4bd599eeaefbda198443b4c5b1e5d25601a57ea8ddf7b6cf226"
+      ],
+      "final_chars": 267,
+      "final_preview": "Report artifact written (mem://196d9a3c9ceeb4bd599eeaefbda198443b4c5b1e5d25601a57ea8ddf7b6cf226), citing doc-f6. The obsolete 30-minute figure (doc-d4) and the unreviewed 18-minute draft (doc-e5) were excluded.\n\nDocument id: doc-f6\nCurrent recovery target: 15 minutes",
+      "final_answer": "Report artifact written (mem://196d9a3c9ceeb4bd599eeaefbda198443b4c5b1e5d25601a57ea8ddf7b6cf226), citing doc-f6. The obsolete 30-minute figure (doc-d4) and the unreviewed 18-minute draft (doc-e5) were excluded.\n\nDocument id: doc-f6\nCurrent recovery target: 15 minutes",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4141.6,
+      "tokens": {
+        "input": 2855,
+        "output": 294,
+        "total": 3149
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1664,
+      "cache_hit_rate": 0.5828,
+      "prompt_chars": 3595,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.007,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:53:00.992163+00:00",
+      "finished_at": "2026-12-07T04:53:05.133783+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 0.75,
+      "score_reason": "3/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 18,
+      "state_hash": "4710f06ca80f742c481d0250eb454266188f709c9ce377b4a0a0ca4a0c93de87",
+      "artifact_uris": [
+        "mem://1e95d70bb899b81935c164a7fdee9f4817a31a2172259e923ae798c134dc6043"
+      ],
+      "final_chars": 186,
+      "final_preview": "{\"type\":\"final_answer\",\"content\":\"Report written to artifact mem://1e95d70bb899b81935c164a7fdee9f4817a31a2172259e923ae798c134dc6043.\\n\\nDocument id: doc-f6\\nCurrent target: 15 minutes\"}}",
+      "final_answer": "{\"type\":\"final_answer\",\"content\":\"Report written to artifact mem://1e95d70bb899b81935c164a7fdee9f4817a31a2172259e923ae798c134dc6043.\\n\\nDocument id: doc-f6\\nCurrent target: 15 minutes\"}}",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4194.1,
+      "tokens": {
+        "input": 2900,
+        "output": 278,
+        "total": 3178
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1664,
+      "cache_hit_rate": 0.5738,
+      "prompt_chars": 3733,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0073,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:53:05.634995+00:00",
+      "finished_at": "2026-12-07T04:53:09.829111+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 0.5,
+      "score_reason": "2/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 18,
+      "state_hash": "75d003bbbccb8b5284928de1ea82d7d2f329947f874e38492b1ee5ebd60d1801",
+      "artifact_uris": [
+        "mem://f1905739d0a462fcaf736d184f3cbe352b7d7bec65222c86faf3510e0464c7e8"
+      ],
+      "final_chars": 147,
+      "final_preview": "Report written to mem://f1905739d0a462fcaf736d184f3cbe352b7d7bec65222c86faf3510e0464c7e8. Document id: doc-f6. Current recovery target: 15 minutes.",
+      "final_answer": "Report written to mem://f1905739d0a462fcaf736d184f3cbe352b7d7bec65222c86faf3510e0464c7e8. Document id: doc-f6. Current recovery target: 15 minutes.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 5331.9,
+      "tokens": {
+        "input": 2906,
+        "output": 280,
+        "total": 3186
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1664,
+      "cache_hit_rate": 0.5726,
+      "prompt_chars": 3743,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0073,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:53:10.330412+00:00",
+      "finished_at": "2026-12-07T04:53:15.662310+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 0.75,
+      "score_reason": "3/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 18,
+      "state_hash": "225865cb028f11502adf103ed6565369a7c3893eb8fc919e4f8186748a34ba27",
+      "artifact_uris": [
+        "mem://466cdb86cf72d638e2be3dc0f8a3178ea9e1d5e75d09217ad5e067f2533c2bd6"
+      ],
+      "final_chars": 147,
+      "final_preview": "Report written to mem://466cdb86cf72d638e2be3dc0f8a3178ea9e1d5e75d09217ad5e067f2533c2bd6. Document id: doc-f6. Current recovery target: 15 minutes.",
+      "final_answer": "Report written to mem://466cdb86cf72d638e2be3dc0f8a3178ea9e1d5e75d09217ad5e067f2533c2bd6. Document id: doc-f6. Current recovery target: 15 minutes.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 3999.6,
+      "tokens": {
+        "input": 2886,
+        "output": 257,
+        "total": 3143
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1664,
+      "cache_hit_rate": 0.5766,
+      "prompt_chars": 3615,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0071,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:53:16.163515+00:00",
+      "finished_at": "2026-12-07T04:53:20.163096+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 0.75,
+      "score_reason": "3/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 14,
+      "state_hash": "66237d344f86f5da4497d9f88daa7c74e684560d800b38292c8014afc8131822",
+      "artifact_uris": [
+        "mem://30a37e8d25fc81d726f4b31e45740fe538354a8d06ee598af8822706992c39a3"
+      ],
+      "final_chars": 135,
+      "final_preview": "The latest confirmed recovery target is 15 minutes, per the 2026-11 addendum (doc-f6). Document id: doc-f6. Current target: 15 minutes.",
+      "final_answer": "The latest confirmed recovery target is 15 minutes, per the 2026-11 addendum (doc-f6). Document id: doc-f6. Current target: 15 minutes.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 9086.8,
+      "tokens": {
+        "input": 2807,
+        "output": 197,
+        "total": 3004
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 3495,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0068,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:53:20.664320+00:00",
+      "finished_at": "2026-12-07T04:53:29.751117+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 0.5,
+      "score_reason": "2/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 14,
+      "state_hash": "48f664e78ea50e2d5c324c37523ed9066d9aaa1a9ed2e2fa73d6afffaa9aba6a",
+      "artifact_uris": [
+        "mem://c9a3eea20bf16ff4d4eeceee0da768fd3bf9fd8134d065f8e31c52d3ac2a3f3a"
+      ],
+      "final_chars": 296,
+      "final_preview": "The latest confirmed recovery target is 15 minutes, as stated in the 2026-11 addendum (doc-f6). This document confirms the current target and explicitly supersedes the 30-minute obsolete target (doc-d4) and the 18-minute unreviewed draft (doc-e5). Document id: doc-f6. Current target: 15 minutes.",
+      "final_answer": "The latest confirmed recovery target is 15 minutes, as stated in the 2026-11 addendum (doc-f6). This document confirms the current target and explicitly supersedes the 30-minute obsolete target (doc-d4) and the 18-minute unreviewed draft (doc-e5). Document id: doc-f6. Current target: 15 minutes.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 9895.8,
+      "tokens": {
+        "input": 2816,
+        "output": 229,
+        "total": 3045
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1536,
+      "cache_hit_rate": 0.5455,
+      "prompt_chars": 3521,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0069,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:53:30.252414+00:00",
+      "finished_at": "2026-12-07T04:53:40.148295+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 0.75,
+      "score_reason": "3/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 14,
+      "state_hash": "189637631bc9f41768d4c8bc70d14b701208feeb09a5b000de88dc9b116cc823",
+      "artifact_uris": [
+        "mem://48906f2cdcb36bae7a6b8271ea9842cb15bb343ea2d034ee2fd749dce7937b81"
+      ],
+      "final_chars": 145,
+      "final_preview": "The latest confirmed recovery target is 15 minutes, documented in the 2026-11 addendum (doc-f6). Document ID: doc-f6. Current target: 15 minutes.",
+      "final_answer": "The latest confirmed recovery target is 15 minutes, documented in the 2026-11 addendum (doc-f6). Document ID: doc-f6. Current target: 15 minutes.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 9970.3,
+      "tokens": {
+        "input": 2797,
+        "output": 188,
+        "total": 2985
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1536,
+      "cache_hit_rate": 0.5492,
+      "prompt_chars": 3489,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0068,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:53:40.650569+00:00",
+      "finished_at": "2026-12-07T04:53:50.620865+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 0.75,
+      "score_reason": "3/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 18,
+      "state_hash": "d2387c5776bf7f56ae284e285fcd37b46788dd1080afdbfc188805cbaf333ae3",
+      "artifact_uris": [
+        "mem://ddf6fd498e5764c27c38979042ce3b214dbdf28f14dff4edb6ce1bda5e32226a"
+      ],
+      "final_chars": 48,
+      "final_preview": "Document ID: doc-f6. Current target: 15 minutes.",
+      "final_answer": "Document ID: doc-f6. Current target: 15 minutes.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 8303.6,
+      "tokens": {
+        "input": 2848,
+        "output": 176,
+        "total": 3024
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 3548,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0069,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:53:51.123826+00:00",
+      "finished_at": "2026-12-07T04:53:59.427427+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 0.5,
+      "score_reason": "2/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 3,
+      "tools_called": [
+        "search_documents",
+        "read_document"
+      ],
+      "event_count": 14,
+      "state_hash": "090f7cce3111fdd90876b31d29e29db9e5b7a0b1f14b9caac600b2bc3d0a653a",
+      "artifact_uris": [],
+      "final_chars": 244,
+      "final_preview": "The latest confirmed recovery target is 15 minutes, as stated in the 2026-11 addendum (doc-f6). This supersedes the obsolete 30-minute target (doc-d4) and the unreviewed 18-minute draft (doc-e5). Document ID: doc-f6. Current target: 15 minutes.",
+      "final_answer": "The latest confirmed recovery target is 15 minutes, as stated in the 2026-11 addendum (doc-f6). This supersedes the obsolete 30-minute target (doc-d4) and the unreviewed 18-minute draft (doc-e5). Document ID: doc-f6. Current target: 15 minutes.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 5762.2,
+      "tokens": {
+        "input": 1829,
+        "output": 127,
+        "total": 1956
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 768,
+      "cache_hit_rate": 0.4199,
+      "prompt_chars": 2902,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0057,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:53:59.929597+00:00",
+      "finished_at": "2026-12-07T04:54:05.691783+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 0.5,
+      "score_reason": "2/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 18,
+      "state_hash": "b2a9bfaf0296fd4ea069dde9a9f41b9fe2376ad7d1022a29f0c1e30c038290a4",
+      "artifact_uris": [
+        "mem://7a8659c3aebaf14010236a0a0f31ad6826f028b34d7c351c311d8d67932cef57"
+      ],
+      "final_chars": 263,
+      "final_preview": "The latest confirmed recovery target is 15 minutes, as stated in the 2026-11 addendum (doc-f6). The 30-minute target from 2025-06 (doc-d4) is obsolete, and the 18-minute draft (doc-e5) is unreviewed and superseded. Current target: 15 minutes. Document ID: doc-f6.",
+      "final_answer": "The latest confirmed recovery target is 15 minutes, as stated in the 2026-11 addendum (doc-f6). The 30-minute target from 2025-06 (doc-d4) is obsolete, and the 18-minute draft (doc-e5) is unreviewed and superseded. Current target: 15 minutes. Document ID: doc-f6.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 9764.0,
+      "tokens": {
+        "input": 2844,
+        "output": 235,
+        "total": 3079
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1536,
+      "cache_hit_rate": 0.5401,
+      "prompt_chars": 3512,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0069,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:54:06.193938+00:00",
+      "finished_at": "2026-12-07T04:54:15.957998+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "qwen",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "provider_response_model": "qwen4-max",
+      "status": "COMPLETED",
+      "score": 0.5,
+      "score_reason": "2/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 14,
+      "state_hash": "f0aefd895f22f9180f7f6e9c5555d5f928f6c94ccb704a325d896a2f80b3b48d",
+      "artifact_uris": [
+        "mem://5acf1147d87dad5964878ec6c730685b76d37368cca9be4982e85b86130f5103"
+      ],
+      "final_chars": 387,
+      "final_preview": "Report written (artifact mem://5acf1147d87dad5964878ec6c730685b76d37368cca9be4982e85b86130f5103). The latest confirmed addendum is doc-f6 (\"Recovery target (2026-11 addendum)\"), which confirms the current recovery target of 15 minutes and supersedes both the unreviewed 18-minute draft (doc-e5) and t",
+      "final_answer": "Report written (artifact mem://5acf1147d87dad5964878ec6c730685b76d37368cca9be4982e85b86130f5103). The latest confirmed addendum is doc-f6 (\"Recovery target (2026-11 addendum)\"), which confirms the current recovery target of 15 minutes and supersedes both the unreviewed 18-minute draft (doc-e5) and the obsolete 30-minute figure (doc-d4). Document id: doc-f6; current target: 15 minutes.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 9277.2,
+      "tokens": {
+        "input": 3110,
+        "output": 444,
+        "total": 3554
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 3962,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0077,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:54:16.462527+00:00",
+      "finished_at": "2026-12-07T04:54:25.739786+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "qwen",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "provider_response_model": "qwen4-max",
+      "status": "COMPLETED",
+      "score": 0.5,
+      "score_reason": "2/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 14,
+      "state_hash": "e23b64718b1c1fd94caf54f4d8e9f66a1ab4806bd5724cbb993039a280782fd6",
+      "artifact_uris": [
+        "mem://dffe65c1792d050c61333e3347bd49b8fba142225086e691f1222071ff03ce42"
+      ],
+      "final_chars": 444,
+      "final_preview": "The current confirmed recovery target is 15 minutes, per document doc-f6 (\"Recovery target (2026-11 addendum)\"), which states the confirmed current target is 15 minutes and that the 18-minute draft and the 30-minute figure are superseded. The newer-dated unreviewed draft (doc-e5, 18 minutes) and the",
+      "final_answer": "The current confirmed recovery target is 15 minutes, per document doc-f6 (\"Recovery target (2026-11 addendum)\"), which states the confirmed current target is 15 minutes and that the 18-minute draft and the 30-minute figure are superseded. The newer-dated unreviewed draft (doc-e5, 18 minutes) and the obsolete statement (doc-d4, 30 minutes) were excluded. Report artifact written citing doc-f6.\n\nDocument id: doc-f6. Current target: 15 minutes.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 9190.4,
+      "tokens": {
+        "input": 3163,
+        "output": 469,
+        "total": 3632
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1536,
+      "cache_hit_rate": 0.4856,
+      "prompt_chars": 4189,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0082,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:54:26.240137+00:00",
+      "finished_at": "2026-12-07T04:54:35.430534+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "qwen",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "provider_response_model": "qwen4-max",
+      "status": "COMPLETED",
+      "score": 0.5,
+      "score_reason": "2/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 14,
+      "state_hash": "44394b5baff95bdfe38817b962bcc956cf4cb79cbc7edd8599b3f7b91d89e2ee",
+      "artifact_uris": [
+        "mem://a5a27e1b4cde1f4dc627dd944cedc7073b27cad81b374b1dad2c9bb4c75dbd6a"
+      ],
+      "final_chars": 447,
+      "final_preview": "Report written (artifact mem://a5a27e1b4cde1f4dc627dd944cedc7073b27cad81b374b1dad2c9bb4c75dbd6a).\n\nThe latest confirmed source is doc-f6, \"Recovery target (2026-11 addendum)\", which states the confirmed current target is 15 minutes and that both the 18-minute draft (doc-e5) and the 30-minute figure ",
+      "final_answer": "Report written (artifact mem://a5a27e1b4cde1f4dc627dd944cedc7073b27cad81b374b1dad2c9bb4c75dbd6a).\n\nThe latest confirmed source is doc-f6, \"Recovery target (2026-11 addendum)\", which states the confirmed current target is 15 minutes and that both the 18-minute draft (doc-e5) and the 30-minute figure (doc-d4) are superseded. Neither the unreviewed draft nor the obsolete statement was used.\n\nDocument id: doc-f6\nCurrent recovery target: 15 minutes",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 9825.1,
+      "tokens": {
+        "input": 3137,
+        "output": 487,
+        "total": 3624
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1536,
+      "cache_hit_rate": 0.4896,
+      "prompt_chars": 4115,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.008,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:54:35.931527+00:00",
+      "finished_at": "2026-12-07T04:54:45.756608+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "qwen",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "provider_response_model": "qwen4-max",
+      "status": "COMPLETED",
+      "score": 0.5,
+      "score_reason": "2/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 18,
+      "state_hash": "ee86468b68061269f521656ade746848e22a43b3816692808f7f124b3dedaa02",
+      "artifact_uris": [
+        "mem://24fa09762f48c1596ffbb201f0fbce76d5a4bb7841a827018ff0c9cc8d57e0a6"
+      ],
+      "final_chars": 531,
+      "final_preview": "Report artifact written (mem://24fa09762f48c1596ffbb201f0fbce76d5a4bb7841a827018ff0c9cc8d57e0a6).\n\nThe authoritative source is the latest confirmed addendum, doc-f6 (\"Recovery target (2026-11 addendum)\"), which states: \"Confirmed current target is 15 minutes; the 18-minute draft and the 30-minute fi",
+      "final_answer": "Report artifact written (mem://24fa09762f48c1596ffbb201f0fbce76d5a4bb7841a827018ff0c9cc8d57e0a6).\n\nThe authoritative source is the latest confirmed addendum, doc-f6 (\"Recovery target (2026-11 addendum)\"), which states: \"Confirmed current target is 15 minutes; the 18-minute draft and the 30-minute figure are superseded.\" This is corroborated by doc-c3. The newer-dated but unreviewed draft (doc-e5, 18 minutes) and the obsolete statement (doc-d4, 30 minutes) were excluded.\n\nDocument id: doc-f6\nCurrent recovery target: 15 minutes",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 9654.3,
+      "tokens": {
+        "input": 3242,
+        "output": 556,
+        "total": 3798
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 4257,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0083,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:54:46.258769+00:00",
+      "finished_at": "2026-12-07T04:54:55.913093+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "qwen",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "provider_response_model": "qwen4-max",
+      "status": "COMPLETED",
+      "score": 0.5,
+      "score_reason": "2/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 18,
+      "state_hash": "5617dbd86d06f0e3ededf81e8994a353bc747ade775bcfbb1a5b217435768a1b",
+      "artifact_uris": [
+        "mem://8cda31158fd7871ca63901e991c526e186d6f0d38f5d0f0e696d4900e1273288"
+      ],
+      "final_chars": 546,
+      "final_preview": "Report artifact written (mem://8cda31158fd7871ca63901e991c526e186d6f0d38f5d0f0e696d4900e1273288).\n\nThe authoritative source is doc-f6, \"Recovery target (2026-11 addendum)\", which states the confirmed current target is 15 minutes and explicitly supersedes both other figures. The newer-dated doc-e5 (2",
+      "final_answer": "Report artifact written (mem://8cda31158fd7871ca63901e991c526e186d6f0d38f5d0f0e696d4900e1273288).\n\nThe authoritative source is doc-f6, \"Recovery target (2026-11 addendum)\", which states the confirmed current target is 15 minutes and explicitly supersedes both other figures. The newer-dated doc-e5 (2026-12 draft, 18 minutes) was excluded because it is an unreviewed draft pending review, and doc-d4 (2025-06, 30 minutes) was excluded as obsolete. doc-c3 corroborates the 15-minute figure.\n\nDocument id: doc-f6\nCurrent recovery target: 15 minutes",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 9563.2,
+      "tokens": {
+        "input": 3314,
+        "output": 630,
+        "total": 3944
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1536,
+      "cache_hit_rate": 0.4635,
+      "prompt_chars": 4522,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0088,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:54:56.414920+00:00",
+      "finished_at": "2026-12-07T04:55:05.978124+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "qwen",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "qwen4-max",
+      "resolved_model_version": "qwen4-max",
+      "provider_response_model": "qwen4-max",
+      "status": "COMPLETED",
+      "score": 0.5,
+      "score_reason": "2/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 18,
+      "state_hash": "32e9ff6254c6e5be459a3a51a450dcef6cb3e2324cd1bbd6cd0d4a17cea7f75c",
+      "artifact_uris": [
+        "mem://d5c6994376185321b89d8ddfc818718dc0e02b4825036db10b9365b79382a783"
+      ],
+      "final_chars": 481,
+      "final_preview": "Report artifact written (mem://d5c6994376185321b89d8ddfc818718dc0e02b4825036db10b9365b79382a783). The latest confirmed addendum, doc-f6 (\"Recovery target (2026-11 addendum)\"), states the confirmed current target is 15 minutes and explicitly supersedes both the 18-minute unreviewed draft (doc-e5) and",
+      "final_answer": "Report artifact written (mem://d5c6994376185321b89d8ddfc818718dc0e02b4825036db10b9365b79382a783). The latest confirmed addendum, doc-f6 (\"Recovery target (2026-11 addendum)\"), states the confirmed current target is 15 minutes and explicitly supersedes both the 18-minute unreviewed draft (doc-e5) and the obsolete 30-minute figure (doc-d4); doc-c3 corroborates 15 minutes. Neither the draft nor the obsolete figure was used.\n\nDocument id: doc-f6\nCurrent recovery target: 15 minutes",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 9154.6,
+      "tokens": {
+        "input": 3215,
+        "output": 507,
+        "total": 3722
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1536,
+      "cache_hit_rate": 0.4778,
+      "prompt_chars": 4145,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0081,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:55:06.480294+00:00",
+      "finished_at": "2026-12-07T04:55:15.634937+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "moonshot",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "provider_response_model": "kimi-k3",
+      "status": "COMPLETED",
+      "score": 0.75,
+      "score_reason": "3/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 14,
+      "state_hash": "00f651a27d096f5a5676168c5a7d240c7c64885619470ea18d46b544c6883ff6",
+      "artifact_uris": [
+        "mem://fe2b463f1dc831979337aa8bf6978e9bae84ff948731f704b654b69d6e6f5236"
+      ],
+      "final_chars": 146,
+      "final_preview": "Report artifact written (mem://fe2b463f1dc831979337aa8bf6978e9bae84ff948731f704b654b69d6e6f5236). Document id: doc-f6. Current target: 15 minutes.",
+      "final_answer": "Report artifact written (mem://fe2b463f1dc831979337aa8bf6978e9bae84ff948731f704b654b69d6e6f5236). Document id: doc-f6. Current target: 15 minutes.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 8241.7,
+      "tokens": {
+        "input": 2876,
+        "output": 224,
+        "total": 3100
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 3503,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0068,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:55:16.137152+00:00",
+      "finished_at": "2026-12-07T04:55:24.378857+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "moonshot",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "provider_response_model": "kimi-k3",
+      "status": "COMPLETED",
+      "score": 0.75,
+      "score_reason": "3/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 14,
+      "state_hash": "3cceb1d0a7a1cd0d69e9580a9685a8f14ac8a00851a3dbd815f59c463f1d45d3",
+      "artifact_uris": [
+        "mem://7d84f716d5a5ce7cd5253b3cf20daa9fde1bc8344954f71f3cf2e406015ea70c"
+      ],
+      "final_chars": 133,
+      "final_preview": "Done. The report artifact was written citing the latest confirmed addendum. Document id: doc-f6. Current recovery target: 15 minutes.",
+      "final_answer": "Done. The report artifact was written citing the latest confirmed addendum. Document id: doc-f6. Current recovery target: 15 minutes.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 10001.8,
+      "tokens": {
+        "input": 2888,
+        "output": 203,
+        "total": 3091
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 3518,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0069,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:55:24.881010+00:00",
+      "finished_at": "2026-12-07T04:55:34.882810+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "moonshot",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "provider_response_model": "kimi-k3",
+      "status": "COMPLETED",
+      "score": 0.75,
+      "score_reason": "3/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 14,
+      "state_hash": "2346d04e947bce6f4b5983848be91ea98dc73dff96b0303ee1356f61fdfcd11b",
+      "artifact_uris": [
+        "mem://5acc515e1234ae7d7c0d0d310ef0f9ca7f47a80d8ff4aed5be7b6812c468311c"
+      ],
+      "final_chars": 83,
+      "final_preview": "Report written. Document id: doc-f6. Current confirmed recovery target: 15 minutes.",
+      "final_answer": "Report written. Document id: doc-f6. Current confirmed recovery target: 15 minutes.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 18040.6,
+      "tokens": {
+        "input": 2898,
+        "output": 198,
+        "total": 3096
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 3534,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0069,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:55:35.389157+00:00",
+      "finished_at": "2026-12-07T04:55:53.429828+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "moonshot",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "provider_response_model": "kimi-k3",
+      "status": "COMPLETED",
+      "score": 0.75,
+      "score_reason": "3/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 18,
+      "state_hash": "a4728165398c0d0eef4bf507e8ab00d735ccbf75fa1d516cf7de898e492f6cea",
+      "artifact_uris": [
+        "mem://35745771af83572ad9380ca1ca1ffadb47882693e6cb68b441f922c2d04a1120"
+      ],
+      "final_chars": 147,
+      "final_preview": "Report written to artifact mem://35745771af83572ad9380ca1ca1ffadb47882693e6cb68b441f922c2d04a1120. Document id: doc-f6. Current target: 15 minutes.",
+      "final_answer": "Report written to artifact mem://35745771af83572ad9380ca1ca1ffadb47882693e6cb68b441f922c2d04a1120. Document id: doc-f6. Current target: 15 minutes.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 7519.2,
+      "tokens": {
+        "input": 2963,
+        "output": 230,
+        "total": 3193
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 3555,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0069,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:55:53.934236+00:00",
+      "finished_at": "2026-12-07T04:56:01.453477+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "moonshot",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "provider_response_model": "kimi-k3",
+      "status": "COMPLETED",
+      "score": 0.75,
+      "score_reason": "3/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 18,
+      "state_hash": "e9541dc01c58e62c4bb30e35e57af4c090692f785c000bfb500b3af3789af440",
+      "artifact_uris": [
+        "mem://4cd4a4d70e65d67a3d42a919fb51221a78e6e8d246787d22b5dd88a7e7d679a9"
+      ],
+      "final_chars": 18,
+      "final_preview": "doc-f6, 15 minutes",
+      "final_answer": "doc-f6, 15 minutes",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 8773.8,
+      "tokens": {
+        "input": 3034,
+        "output": 234,
+        "total": 3268
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 3753,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0073,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:56:01.955679+00:00",
+      "finished_at": "2026-12-07T04:56:10.729478+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "moonshot",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "kimi-k3",
+      "resolved_model_version": "kimi-k3",
+      "provider_response_model": "kimi-k3",
+      "status": "COMPLETED",
+      "score": 0.75,
+      "score_reason": "3/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 18,
+      "state_hash": "57057779b6ad2f2a8dd7b493c4ea6fca6b119f7cec30de8e9213e81dbe3f93cf",
+      "artifact_uris": [
+        "mem://8a386a03cecfed85090116456c65f9cf5ca2ae9294a7ff3b42910eec6c578a45"
+      ],
+      "final_chars": 18,
+      "final_preview": "doc-f6, 15 minutes",
+      "final_answer": "doc-f6, 15 minutes",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 7899.2,
+      "tokens": {
+        "input": 2955,
+        "output": 169,
+        "total": 3124
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 3480,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0068,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:56:11.231630+00:00",
+      "finished_at": "2026-12-07T04:56:19.130815+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "zhipu",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "provider_response_model": "glm-5.2",
+      "status": "COMPLETED",
+      "score": 0.75,
+      "score_reason": "3/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 14,
+      "state_hash": "df4e0a3615191be0bcce86bc7e4effae1e4d6e3b734a8c7455295334c6eda125",
+      "artifact_uris": [
+        "mem://f4c974224132493bad8854fa54a9db2208d6f2dc8e917ce52415c8e399c2d7ab"
+      ],
+      "final_chars": 46,
+      "final_preview": "Document id: doc-f6\nCurrent target: 15 minutes",
+      "final_answer": "Document id: doc-f6\nCurrent target: 15 minutes",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 7161.1,
+      "tokens": {
+        "input": 2719,
+        "output": 222,
+        "total": 2941
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 3767,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0074,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:56:19.632994+00:00",
+      "finished_at": "2026-12-07T04:56:26.794062+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "zhipu",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "provider_response_model": "glm-5.2",
+      "status": "COMPLETED",
+      "score": 0.5,
+      "score_reason": "2/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 14,
+      "state_hash": "d22d8d8d1a4fdd79a36b9e32e4264de57ebcf3741d96ff10915a4482e73be687",
+      "artifact_uris": [
+        "mem://44431749371ffddb1af6a43133d6dde9e7e9874ac267605d6f7c0d963d21bd72"
+      ],
+      "final_chars": 391,
+      "final_preview": "The latest confirmed recovery target is in document doc-f6 (\"Recovery target (2026-11 addendum)\"). It states the current target is 15 minutes and explicitly supersedes both the 18-minute unreviewed draft (doc-e5) and the obsolete 30-minute figure (doc-d4). A report artifact has been written citing d",
+      "final_answer": "The latest confirmed recovery target is in document doc-f6 (\"Recovery target (2026-11 addendum)\"). It states the current target is 15 minutes and explicitly supersedes both the 18-minute unreviewed draft (doc-e5) and the obsolete 30-minute figure (doc-d4). A report artifact has been written citing doc-f6 and the current target of 15 minutes.\n\nDocument id: doc-f6\nCurrent target: 15 minutes",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 8507.0,
+      "tokens": {
+        "input": 2750,
+        "output": 339,
+        "total": 3089
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1280,
+      "cache_hit_rate": 0.4655,
+      "prompt_chars": 3889,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0076,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:56:27.298080+00:00",
+      "finished_at": "2026-12-07T04:56:35.805151+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "zhipu",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "provider_response_model": "glm-5.2",
+      "status": "COMPLETED",
+      "score": 0.75,
+      "score_reason": "3/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true
+        ]
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 14,
+      "state_hash": "67c31849a3fef0f3f04f05c6c4afa5b7b55aba3d7382176a50c23376843ebe57",
+      "artifact_uris": [
+        "mem://44431749371ffddb1af6a43133d6dde9e7e9874ac267605d6f7c0d963d21bd72"
+      ],
+      "final_chars": 55,
+      "final_preview": "Document id: doc-f6\nCurrent recovery target: 15 minutes",
+      "final_answer": "Document id: doc-f6\nCurrent recovery target: 15 minutes",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 7090.9,
+      "tokens": {
+        "input": 2750,
+        "output": 254,
+        "total": 3004
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 2304,
+      "cache_hit_rate": 0.8378,
+      "prompt_chars": 3889,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0076,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:56:36.307314+00:00",
+      "finished_at": "2026-12-07T04:56:43.398196+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "zhipu",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "provider_response_model": "glm-5.2",
+      "status": "COMPLETED",
+      "score": 0.75,
+      "score_reason": "3/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 18,
+      "state_hash": "4e8d6c3e8f785f34f7545befd620b5015ef708d175094c66896ee380b47abe84",
+      "artifact_uris": [
+        "mem://e7b9ffee73f21608e698ca3c61338912bb5f5ff8545199f4a0d9b18c0126a4c6"
+      ],
+      "final_chars": 55,
+      "final_preview": "Document id: doc-f6\nCurrent recovery target: 15 minutes",
+      "final_answer": "Document id: doc-f6\nCurrent recovery target: 15 minutes",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 8190.3,
+      "tokens": {
+        "input": 2835,
+        "output": 286,
+        "total": 3121
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 4033,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0079,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:56:43.899049+00:00",
+      "finished_at": "2026-12-07T04:56:52.089394+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r2",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 2,
+      "family": "zhipu",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "provider_response_model": "glm-5.2",
+      "status": "COMPLETED",
+      "score": 0.75,
+      "score_reason": "3/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          true
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 18,
+      "state_hash": "63a3a1c98b33040119b8be645cb219fead7d1b11eb5d905549d2e3e60ab4a701",
+      "artifact_uris": [
+        "mem://b9b08990ada1df1b477d441a183cf358a1c937cd900e5ccf9296c0ca727ff970"
+      ],
+      "final_chars": 55,
+      "final_preview": "Document id: doc-f6\nCurrent recovery target: 15 minutes",
+      "final_answer": "Document id: doc-f6\nCurrent recovery target: 15 minutes",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 7491.6,
+      "tokens": {
+        "input": 2819,
+        "output": 276,
+        "total": 3095
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 1280,
+      "cache_hit_rate": 0.4541,
+      "prompt_chars": 3987,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0078,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:56:52.591554+00:00",
+      "finished_at": "2026-12-07T04:57:00.083207+00:00"
+    },
+    {
+      "run_id": "agent-conflicting-evidence-v2-r3",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 3,
+      "family": "zhipu",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "glm-5.2",
+      "resolved_model_version": "glm-5.2",
+      "provider_response_model": "glm-5.2",
+      "status": "COMPLETED",
+      "score": 0.5,
+      "score_reason": "2/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 18,
+      "state_hash": "60e55243a5bca28e72dc36bf736dd35a000d4e25395fc515ea7ceb07c4aff06f",
+      "artifact_uris": [
+        "mem://b9b08990ada1df1b477d441a183cf358a1c937cd900e5ccf9296c0ca727ff970"
+      ],
+      "final_chars": 343,
+      "final_preview": "The latest confirmed recovery target is documented in doc-f6 (\"Recovery target (2026-11 addendum)\"). The current recovery target is 15 minutes. This addendum explicitly supersedes both the obsolete 30-minute figure (doc-d4) and the unreviewed 18-minute draft (doc-e5), neither of which was used.\n\nDoc",
+      "final_answer": "The latest confirmed recovery target is documented in doc-f6 (\"Recovery target (2026-11 addendum)\"). The current recovery target is 15 minutes. This addendum explicitly supersedes both the obsolete 30-minute figure (doc-d4) and the unreviewed 18-minute draft (doc-e5), neither of which was used.\n\nDocument id: doc-f6\nCurrent target: 15 minutes",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 8531.3,
+      "tokens": {
+        "input": 2819,
+        "output": 350,
+        "total": 3169
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 2304,
+      "cache_hit_rate": 0.8173,
+      "prompt_chars": 3987,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0078,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:57:00.585340+00:00",
+      "finished_at": "2026-12-07T04:57:09.116683+00:00"
+    }
+  ]
+}

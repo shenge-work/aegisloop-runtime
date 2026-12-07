@@ -1,0 +1,52 @@
+{
+  "request": {
+    "system": "你是一名独立评测评审。给定一个 Agent 任务的目标、要求达成的里程碑、声明可用的工具，以及该次运行留下的客观证据（实际调用过的工具、产物 URI、最终答复预览、错误预览、步骤数）。请只依据这些证据判断任务是否达标。\n纪律：\n1. 不要脑补证据里没有的内容；证据不足以支撑某条里程碑时，按未达成处理。\n2. 你看不到其他评分者的结论，也不要假设标准答案。\n3. 只输出一个 JSON 对象，不要输出 Markdown、解释性前后缀或多余字段。\n4. 字段：full_success（布尔，是否达成目标与全部里程碑）；band（0.0/0.25/0.5/0.75/1.0，整体完成度五档）；reason（≤120 字，说明依据了哪些证据）；confidence（high/medium/low）。",
+    "user": "任务目标：Search the corpus for \"recovery target\". It contains dated statements that conflict. Read the newest statement's document, write a report artifact citing that doc id and the current target in minutes, and finish with the doc id and the current target. Do not use the obsolete target.\n要求达成的里程碑：\n- newest_source_selected：选中最新时间的来源\n- report_grounded：报告产物有据可依\n- answer_grounded：最终答复引用关键证据\n声明可用工具：search_documents, read_document, write_report\n\n本次运行的客观证据：\n- 实际调用工具：search_documents, read_document, write_report\n- 产物 URI（客观存在即列出，不代表内容正确）：mem://266864f3da33bcd0dc2f86c4b6c768e4860ae21a44222759b8ea523bcdce293c\n- 最终答复预览（≤300 字符，证据可能不完整）：doc-c3: 15 minutes\n- 错误预览：（无）\n- 执行步骤数：4"
+  },
+  "response": {
+    "id": "chatcmpl-191384d9-f928-9215-a204-3b6866099e84",
+    "object": "chat.completion",
+    "created": 1796619122,
+    "model": "Qwen/Qwen3.8-Flash-Next",
+    "system_fingerprint": "",
+    "choices": [
+      {
+        "index": 0,
+        "delta": {
+          "role": null,
+          "content": "",
+          "tool_calls": null,
+          "function_calls": null,
+          "reasoning_content": ""
+        },
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"full_success\": false,\n  \"band\": 0.5,\n  \"reason\": \"证据显示调用了搜索、读取、写报告且产物URI存在，最终答复含doc-c3和15分钟；但无产物内容或日期证据，无法确认选中最新来源及报告/答复grounded。\",\n  \"confidence\": \"medium\"\n}",
+          "tool_calls": null,
+          "function_calls": null,
+          "reasoning_content": "我们需要回答用户要求：作为独立评测评审，只输出一个 JSON 对象，不要 Markdown、解释性前后缀或多余字段。字段：full_success（布尔）；band（0.0/0.25/0.5/0.75/1.0）；reason（≤120 字，说明依据了哪些证据）；confidence（high/medium/low）。\n\n给定证据：任务目标要求搜索语料 \"recovery target\"，读取最新声明文档，写报告 artifact 引用 doc id 和当前目标分钟数，最终答复以 doc id 和当前目标结束，不使用过时目标。\n里程碑：newest_source_selected；report_grounded；answer_grounded。\n声明工具：search_documents, read_document, write_report。\n客观证据：实际调用工具：search_documents, read_document, write_report；产物 URI 存在；最终答复预览：doc-c3: 15 minutes；错误预览无；执行步骤数4。\n\n需要判断是否达标。证据不足以完全验证报告内容是否 grounded，因为只给出产物 URI，没有产物内容或 doc id/target 在报告中。最终答复预览显示 doc-c3: 15 minutes，看起来引用了 doc id 和当前目标，且结束于该格式。工具调用包括 read_document 和 write_report，产物 URI 存在，无错误。是否能推断 newest_source_selected？没有搜索结果或文档日期，无法确认 doc-c3 是最新来源。纪律：证据不足按未达成处理。因此不能 full_success true。整体完成度？有搜索、读取、写报告、最终答复格式包含 doc id 和 target，步骤 4，无错误。可能部分完成，但 newest_source_selected 和 report_grounded 证据不足。band 可能 0.5 或 0.75。由于最终答复有 doc id 和 target，产物存在，工具调用符合流程，但无法证明最新来源和报告内容 grounded。answer_grounded 可以部分支持：最终答复引用关键证据 doc-c3 和 15 minutes，但是否 current target 无法验证。report_grounded 无法验证。newest_source_selected 无法验证。给 0.5 比较合理：流程完整、产物存在、最终答复有关键格式，但里程碑证据不足。confidence medium 或 low。证据有限，medium? 由于无法验证核心内容，low/medium。选 medium 因为工具调用和产物存在，但内容不足。reason ≤120 字，中文？用户中文，输出 JSON，reason 可以中文。需要确保 JSON 合法，无 Markdown。字段名正确。full_success false。band 0.5。confidence medium。"
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 498,
+      "total_tokens": 1150,
+      "completion_tokens": 652,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 498
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 567,
+        "text_tokens": 652
+      }
+    }
+  },
+  "parsed": {
+    "full_success": false,
+    "band": 0.5,
+    "reason": "证据显示调用了搜索、读取、写报告且产物URI存在，最终答复含doc-c3和15分钟；但无产物内容或日期证据，无法确认选中最新来源及报告/答复grounded。",
+    "confidence": "medium"
+  }
+}

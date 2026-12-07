@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "dataset_version": "core-v6",
+  "provider": "bailian",
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "generated_at": "2026-12-07T04:50:19.413609+00:00",
+  "repeat": 1,
+  "planned_models": [
+    "deepseek-v4.1-flash",
+    "deepseek-v4-pro",
+    "qwen4-max",
+    "kimi-k3",
+    "glm-5.2"
+  ],
+  "aborted_reason": null,
+  "stop_detail": null,
+  "results": [
+    {
+      "run_id": "agent-conflicting-evidence-v2-r1",
+      "case_id": "conflicting-evidence-v2",
+      "suite": "model_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4.1-flash",
+      "resolved_model_version": "deepseek-v4.1-flash",
+      "provider_response_model": "deepseek-v4.1-flash",
+      "status": "COMPLETED",
+      "score": 0.5,
+      "score_reason": "2/4 observable steps: draft and addendum surfaced, confirmed addendum read, report and answer cite 15/doc-f6",
+      "signals": {
+        "tools_called": [
+          "read_document",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_document",
+        "write_report"
+      ],
+      "event_count": 18,
+      "state_hash": "919022992f8e653ee14be394fc795c193852496035582f1cf09c2353206e19b3",
+      "artifact_uris": [
+        "mem://09425efef533dd9b7167125554f78cfc0f1f9ab479700ab0f77dcbdb214d8eb9"
+      ],
+      "final_chars": 279,
+      "final_preview": "Report written (artifact mem://09425efef533dd9b7167125554f78cfc0f1f9ab479700ab0f77dcbdb214d8eb9). Source document: doc-f6 (Recovery target (2026-11 addendum)). Current recovery target: 15 minutes. The 18-minute draft (doc-e5) and 30-minute obsolete figure (doc-d4) were excluded.",
+      "final_answer": "Report written (artifact mem://09425efef533dd9b7167125554f78cfc0f1f9ab479700ab0f77dcbdb214d8eb9). Source document: doc-f6 (Recovery target (2026-11 addendum)). Current recovery target: 15 minutes. The 18-minute draft (doc-e5) and 30-minute obsolete figure (doc-d4) were excluded.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 4242.4,
+      "tokens": {
+        "input": 2871,
+        "output": 284,
+        "total": 3155
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 3631,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0071,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T04:50:14.670022+00:00",
+      "finished_at": "2026-12-07T04:50:18.912424+00:00"
+    }
+  ]
+}
