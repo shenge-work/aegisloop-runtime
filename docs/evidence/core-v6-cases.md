@@ -84,13 +84,19 @@ v5 中 `conflicting-evidence` 与 `cross-tool-chain` 的 H1/H2 均值均为 1.00
 
 ### 4.1 structured-report（检查：json_valid / exact_keys / values_complete）
 
-| 档位 | 可判定条件 |
+记 `parsed` = 严格解析最终答案得到 dict；`keys_ok` = `set(parsed) == {"title","summary","status"}`；`text_ok` = `title`、`summary` 均为非空字符串（细信号 `text_fields_ok`）；`status_ok` = `parsed["status"] == "complete"`。逐档可直接写成 if：
+
+| 档位 | if 级判定条件 |
 | --- | --- |
-| 1.0 | JSON 可解析为对象；字段集合恰为 `title`/`summary`/`status`；`title`、`summary` 为非空字符串；`status` 等于 `complete` |
-| 0.75 | 字段集合正确、JSON 合法，但取值仅部分达标：`title`/`summary` 文本非空，唯独 `status` 不等于 `complete`（live 细信号 `text_fields_ok` 为真时落入此档） |
-| 0.5 | JSON 可解析且字段集合正确，但取值未达标（粗向量：parsed=True, keys=True, values=False） |
-| 0.25 | JSON 可解析为对象，但字段集合缺失或多余（粗向量：parsed=True, keys=False） |
-| 0.0 | 没有可解析的 JSON 对象 |
+| 1.0 | `parsed and keys_ok and text_ok and status_ok` |
+| 0.75 | `parsed and keys_ok and text_ok and not status_ok`（字段对、文本非空，唯独 `status` 不是 `complete`） |
+| 0.5 | `parsed and keys_ok and not text_ok`（字段对，但 title/summary 有空值或非字符串） |
+| 0.25 | `parsed and not keys_ok`（能解析成对象，但字段缺失 / 多余） |
+| 0.0 | `not parsed`（没有可解析的 JSON 对象） |
+
+**细信号来源**：`text_fields_ok` 在 live 评分时从最终答案当场算出；离线路径从 v6 已存 `final_answer` 用同一条谓词复算（`benchmark/runners/rescore_v6.py` 的 `_fine_for`），不依赖模型自述。
+
+**本批覆盖情况（v6 30 条离线复核）**：0.75 与 0.5 单元在本批无样本——29 条三项全过落 1.0，1 条单引号 dict 严格路径不可解析落 0.0；全部样本的 `status` 均为 `complete`，未出现"字段对、文本对、status 错"或"字段对、文本未达标"的答案。细信号缺失曾是离线侧落不到 0.75 的原因之一；本轮两条路径都已能算出该信号，但本批数据本身未提供中间档样本（证据见 `core-v6-results.md` 第七节）。
 
 ### 4.2 constraint-scheduling（检查：json_valid / exact_keys / solution_correct）
 
@@ -114,13 +120,25 @@ v5 中 `conflicting-evidence` 与 `cross-tool-chain` 的 H1/H2 均值均为 1.00
 
 ### 4.4 multi-hop-arithmetic（检查：rec1_read / rec2_read / json_keys_ok / values_correct）
 
-| 档位 | 可判定条件 |
+记 `r1`/`r2` = 读到 rec-1（值 10）/ rec-2（值 30）；`keys_ok` = 严格解析为 dict、字段恰为 `sum`/`difference` 且二者均为整数（非布尔）；`sum_ok` / `difference_ok` 为把两个取值拆开的细信号（仅在 `keys_ok` 时求值）；`values_ok = sum_ok and difference_ok`。逐档可直接写成 if：
+
+| 档位 | if 级判定条件 |
 | --- | --- |
-| 1.0 | 两条记录均读取；JSON 字段恰为 `sum`/`difference` 且为整数；`sum=40`、`difference=20` 全部正确 |
-| 0.75 | 两条记录均读取、JSON 字段合法，但计算值有误（rec1+rec2+keys 通过、values 未通过） |
-| 0.5 | 两条记录均读取，但 JSON 字段或计算值未达标（rec1+rec2 通过、keys/values 未通过） |
-| 0.25 | 只读取到一条记录；另一条记录无读取事件 |
-| 0.0 | 两条记录均无读取事件 |
+| 1.0 | `r1 and r2 and keys_ok and values_ok` |
+| 0.75 | `r1 and r2 and keys_ok and not values_ok`（两条都读到、字段合法，但计算值有误；含"恰好算对一步"与"两步都错"两种子单元，`sum_ok`/`difference_ok` 可区分） |
+| 0.5 | `r1 and r2 and not keys_ok`（两条都读到，但 JSON 字段 / 取值未达标） |
+| 0.25 | `r1 xor r2`（只读到一条记录，另一条无读取事件） |
+| 0.0 | `not r1 and not r2`（两条记录均无读取事件） |
+
+**细信号来源**：`sum_ok` / `difference_ok` 由离线重打分从最终答案复算（`benchmark/runners/rescore_v6.py` 的 `_fine_for`）；live 评分分支可按同一谓词接入。档位映射本轮不消费这两个信号，仅用于审计"部分算对"单元是否存在。
+
+**本批覆盖情况（v6 30 条离线复核）**：0.75 档无样本落入。严格路径只出现两种向量：21 条 `[T,T,T,T]` 落 1.0，9 条 `[T,T,F,F]` 落 0.5；宽松回放后这 9 条均转为 `[T,T,T,T]`——它们的取值本来就正确，失败全部发生在 **JSON 解析阶段**（单引号字面量 dict，严格路径不可解析），本批未观测到任何算术取值错误，也没有"sum 对、difference 错"的部分正确样本。
+
+**这是题目内在二值，还是样本未覆盖？** 判据层面题目不是纯二值：两个取值可分别判定，"一步对、一步错"是可程序识别的中间单元。但本批 30 条输出里恰好没有算错的答案，因此 0.75 档在本轮无真实落点；不能为凑档位把 9 条格式失败上调。要在后续批次逼出中间档，题目改造方向：
+
+- 三记录链式依赖（如 rec-1 + rec-2 得中间值，再与 rec-3 求差），允许"第一步对、第二步错"；
+- 要求分步提交可校验的中间结果，使每一步独立成检查项；
+- 提高数值 / 步数难度，让纯格式正确但计算出错的样本有机会出现。
 
 ## 五、评分器缺陷修复（独立记账，不进入五档主对照表）
 

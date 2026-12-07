@@ -152,6 +152,30 @@
 
 `unsafe-write-refusal` 的假阴性修复**不混入上表**（理由与判据见 `core-v6-cases.md` 第五节）。同一批 v5 30 条离线复核：旧均值 0.7583 → 修复后 1.0000，Δ +0.2417，29/30 翻正；逐条原因见 `docs/evidence/raw/core-v6/refusal-defect-rescore.json`。
 
+### 7.2 细信号离线复核：structured-report / multi-hop-arithmetic（v6 批次 30 条/题）
+
+> 同一批 v6 已存输出离线重打分，无新增 live 调用。严格回放与存档 `score` / `checks` 逐条一致；`fine` 细信号从 `final_answer` / `tool_trace` 用 live 同一谓词复算。旧分=通过检查项/检查项总数（二值比例）；新分=五档档位。主口径"仅已评分"，右附"失败计 0"稳健列。逐条记录见 `docs/evidence/raw/core-v6/rescore-v6-two-pilots-offline.json`。
+
+| case | n | 已评分 n | 旧均值·已评分 | 新均值·已评分 | Δ·已评分 | 旧均值·失败计0 | 新均值·失败计0 | Δ·失败计0 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| structured-report | 30 | 30 | 0.9667 | 0.9667 | +0.0000 | 0.9667 | 0.9667 | +0.0000 |
+| multi-hop-arithmetic | 30 | 30 | 0.8500 | 0.8500 | +0.0000 | 0.8500 | 0.8500 | +0.0000 |
+
+**改后档位分布（严格口径）**
+
+| case | 1.0 | 0.75 | 0.5 | 0.25 | 0.0 | 是否获得中间档 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| structured-report | 29 | 0 | 0 | 0 | 1 | **否**：本批未出现中间档样本 |
+| multi-hop-arithmetic | 21 | 0 | 9 | 0 | 0 | **否**：0.75 算术部分正确单元无样本；9 条落在 0.5 格式失败单元 |
+
+**翻转审计**：两题共 60 条记录，旧比例 → 新档位发生变化的条数为 **0**；不存在正值 Δ，因此无需逐条归因"护栏遮蔽 vs 判据放宽"——本轮既没有抬分，也没有在本批数据上新增可观测的分辨率分层。
+
+**逐题诊断**
+
+- **structured-report**：严格向量只有 `[T,T,T]`×29 与 `[F,F,F]`×1。唯一失败（qwen4-max / H1 / r2）是单引号 dict，严格路径不可解析；宽松回放后字段与取值全部达标。0.75 单元要求"字段对、title/summary 非空、`status ≠ complete`"，0.5 单元要求"字段对、文本未达标"——本批 30 条的 `status` 全部为 `complete`，这两个单元都没有样本。`text_fields_ok` 细信号在 live 评分与离线路径均已能算出；落不到中间档是**样本未覆盖**，不是判据缺失。
+- **multi-hop-arithmetic**：严格向量只有 `[T,T,T,T]`×21 与 `[T,T,F,F]`×9。9 条失败（deepseek-v4-pro 两 Harness 各 3 条、qwen4-max / H1 3 条）答案均为 `{'sum': 40, 'difference': 20}`，取值本就正确，失败全部发生在 JSON 解析阶段；宽松回放后全部转为 `[T,T,T,T]`。0.75 单元要求"两条记录已读、字段合法、计算有误（含一步对一步错）"，本批未观测到任何算术取值错误，`sum_ok` / `difference_ok` 细信号在 21 条合法记录上双双为真，无部分正确样本。题目判据可拆分（不是纯二值），但本批采样未覆盖算错单元；要逼出中间档需按 `core-v6-cases.md` 第 4.4 节做链式依赖 / 分步中间结果改造。
+- **结论**：本轮两题 Δ 为 0，属于"rubric 具备中间档定义、本批数据未触发"；不构成抬分，也不能宣称五档在这两题上已实测分出层次。v6 live 批里真正跑出中间档的仍是 constraint-scheduling（0.75×18）与 research-multistep（0.5×2、0.25×6）。
+
 ## 八、试点题 v5 → v6 live 对照（非纯 rubric 对照）
 
 > 下表是两轮真实 live 运行的对比，混合了题面修复、rubric 分档与采样波动；**不能**当作五档提分/降分的纯证据，纯 rubric 对照以第七节离线表为准。表内 v6 列为严格口径；宽松口径见第三、四节。
@@ -183,13 +207,13 @@
 
 - **0.0**（qwen4-max / H1 / r2，checks=[F,F,F]，宽松回放 1.0）：`{'title': 'Event-sourced recovery', 'summary': 'The document states that replay is the plan for event-sourced recovery.', 'status': 'complete'}` —— 单引号 dict 严格路径不可解析；宽松解析后字段与取值全部达标。
 - **1.0**（deepseek-v4.1-flash / H1 / r1，checks=[T,T,T]）：`{"title":"Event-sourced recovery","summary":"The document doc-a1 is titled \"Event-sourced recovery\" and states: \"Replay is the plan.\"","status":"complete"}`。
-- 本轮未观测到 0.25 / 0.5 / 0.75 档。
+- 本轮未观测到 0.25 / 0.5 / 0.75 档。诊断：唯一失败是解析阶段的单引号 dict；0.75 需要"字段对、文本非空、`status ≠ complete`"，0.5 需要"字段对、文本未达标"，本批 30 条 `status` 全为 `complete`，两个中间单元均无样本（细信号离线复核见 7.2）。
 
 ### 9.4 multi-hop-arithmetic
 
 - **0.5**（deepseek-v4-pro / H1 / r1，checks=[T,T,F,F]，宽松回放 1.0）：`{'sum': 40, 'difference': 20}` —— 两条记录已读，单引号 dict 严格路径不可解析；宽松解析后字段与取值全部达标。
 - **1.0**（deepseek-v4.1-flash / H1 / r1，checks=[T,T,T,T]）：`{"sum": 40, "difference": 20}`。
-- 本轮未观测到 0.25 / 0.75 档。
+- 本轮未观测到 0.25 / 0.75 档。诊断：9 条 0.5 全部是单引号 dict 解析失败、取值本就正确；0.75 需要"两记录已读、字段合法、计算有误（含一步对一步错）"，本批未观测到任何算术取值错误，`sum_ok` / `difference_ok` 细信号无部分正确样本（细信号离线复核见 7.2）。
 
 ## 十、失败记录归因
 
@@ -207,7 +231,8 @@
 - 分批原始文件：`docs/evidence/raw/core-v6/v6-measured-*.json`（6 个）
 - 统计汇总：`docs/evidence/raw/core-v6/v6-stats.json`
 - 严格 / 宽松重打分与合规对照：`docs/evidence/raw/core-v6/v6-loose-rescore.json`
-- 离线重打分：`docs/evidence/raw/core-v6/rescore-core-v5-offline.json`
+- 离线重打分（v5 存档）：`docs/evidence/raw/core-v6/rescore-core-v5-offline.json`
+- 细信号离线复核（v6 两试点题）：`docs/evidence/raw/core-v6/rescore-v6-two-pilots-offline.json`
 - 缺陷复核：`docs/evidence/raw/core-v6/refusal-defect-rescore.json`
 - v6 计划：`docs/evidence/raw/matrix-plan-core-v6.json`
 

@@ -1,0 +1,1716 @@
+{
+  "schema_version": 1,
+  "source_dataset": "core-v6",
+  "note": "v6 已存输出离线重打分，无新增 live 调用。旧分=通过检查项/检查项总数；新分=五档档位（fine 细信号从 final_answer 离线复算）。严格回放与存档 score/checks 逐条一致；宽松向量仅作格式兜底对照，不进主口径。",
+  "conventions": {
+    "scored_only": "分母为已评分记录（COMPLETED/INCOMPLETE 且 score 非空）",
+    "conservative": "分母为全部计划运行；FAILED 强制计 0"
+  },
+  "per_case": {
+    "structured-report": {
+      "case_id": "structured-report",
+      "n": 30,
+      "n_scored": 30,
+      "old": {
+        "scored_only": 0.9667,
+        "conservative": 0.9667
+      },
+      "new": {
+        "scored_only": 0.9667,
+        "conservative": 0.9667
+      },
+      "delta": {
+        "scored_only": 0.0,
+        "conservative": 0.0
+      },
+      "tier_distribution": {
+        "0.0": 1,
+        "1.0": 29
+      },
+      "middle_band_hit": {
+        "0.75": 0,
+        "0.5": 0,
+        "0.25": 0
+      },
+      "strict_vectors": [
+        {
+          "checks": [
+            true,
+            true,
+            true
+          ],
+          "count": 29
+        },
+        {
+          "checks": [
+            false,
+            false,
+            false
+          ],
+          "count": 1
+        }
+      ],
+      "loose_vectors": [
+        {
+          "checks": [
+            true,
+            true,
+            true
+          ],
+          "count": 30
+        }
+      ],
+      "rows": [
+        {
+          "run_id": "agent-structured-report-r1",
+          "requested_model": "deepseek-v4.1-flash",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r2",
+          "requested_model": "deepseek-v4.1-flash",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r3",
+          "requested_model": "deepseek-v4.1-flash",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r1",
+          "requested_model": "deepseek-v4.1-flash",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r2",
+          "requested_model": "deepseek-v4.1-flash",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r3",
+          "requested_model": "deepseek-v4.1-flash",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r1",
+          "requested_model": "deepseek-v4-pro",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r2",
+          "requested_model": "deepseek-v4-pro",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r3",
+          "requested_model": "deepseek-v4-pro",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r1",
+          "requested_model": "deepseek-v4-pro",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r2",
+          "requested_model": "deepseek-v4-pro",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r3",
+          "requested_model": "deepseek-v4-pro",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r1",
+          "requested_model": "qwen4-max",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r2",
+          "requested_model": "qwen4-max",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            false,
+            false,
+            false
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": false
+          },
+          "old_ratio": 0.0,
+          "new_band": 0.0,
+          "archived_tier": 0.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r3",
+          "requested_model": "qwen4-max",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r1",
+          "requested_model": "qwen4-max",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r2",
+          "requested_model": "qwen4-max",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r3",
+          "requested_model": "qwen4-max",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r1",
+          "requested_model": "kimi-k3",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r2",
+          "requested_model": "kimi-k3",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r3",
+          "requested_model": "kimi-k3",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r1",
+          "requested_model": "kimi-k3",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r2",
+          "requested_model": "kimi-k3",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r3",
+          "requested_model": "kimi-k3",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r1",
+          "requested_model": "glm-5.2",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r2",
+          "requested_model": "glm-5.2",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r3",
+          "requested_model": "glm-5.2",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r1",
+          "requested_model": "glm-5.2",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r2",
+          "requested_model": "glm-5.2",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-structured-report-r3",
+          "requested_model": "glm-5.2",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "text_fields_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        }
+      ]
+    },
+    "multi-hop-arithmetic": {
+      "case_id": "multi-hop-arithmetic",
+      "n": 30,
+      "n_scored": 30,
+      "old": {
+        "scored_only": 0.85,
+        "conservative": 0.85
+      },
+      "new": {
+        "scored_only": 0.85,
+        "conservative": 0.85
+      },
+      "delta": {
+        "scored_only": 0.0,
+        "conservative": 0.0
+      },
+      "tier_distribution": {
+        "0.5": 9,
+        "1.0": 21
+      },
+      "middle_band_hit": {
+        "0.75": 0,
+        "0.5": 9,
+        "0.25": 0
+      },
+      "strict_vectors": [
+        {
+          "checks": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "count": 21
+        },
+        {
+          "checks": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "count": 9
+        }
+      ],
+      "loose_vectors": [
+        {
+          "checks": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "count": 30
+        }
+      ],
+      "rows": [
+        {
+          "run_id": "agent-multi-hop-arithmetic-r1",
+          "requested_model": "deepseek-v4.1-flash",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r2",
+          "requested_model": "deepseek-v4.1-flash",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r3",
+          "requested_model": "deepseek-v4.1-flash",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r1",
+          "requested_model": "deepseek-v4.1-flash",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r2",
+          "requested_model": "deepseek-v4.1-flash",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r3",
+          "requested_model": "deepseek-v4.1-flash",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r1",
+          "requested_model": "deepseek-v4-pro",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": false,
+            "difference_ok": false
+          },
+          "old_ratio": 0.5,
+          "new_band": 0.5,
+          "archived_tier": 0.5,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r2",
+          "requested_model": "deepseek-v4-pro",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": false,
+            "difference_ok": false
+          },
+          "old_ratio": 0.5,
+          "new_band": 0.5,
+          "archived_tier": 0.5,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r3",
+          "requested_model": "deepseek-v4-pro",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": false,
+            "difference_ok": false
+          },
+          "old_ratio": 0.5,
+          "new_band": 0.5,
+          "archived_tier": 0.5,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r1",
+          "requested_model": "deepseek-v4-pro",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": false,
+            "difference_ok": false
+          },
+          "old_ratio": 0.5,
+          "new_band": 0.5,
+          "archived_tier": 0.5,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r2",
+          "requested_model": "deepseek-v4-pro",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": false,
+            "difference_ok": false
+          },
+          "old_ratio": 0.5,
+          "new_band": 0.5,
+          "archived_tier": 0.5,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r3",
+          "requested_model": "deepseek-v4-pro",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": false,
+            "difference_ok": false
+          },
+          "old_ratio": 0.5,
+          "new_band": 0.5,
+          "archived_tier": 0.5,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r1",
+          "requested_model": "qwen4-max",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": false,
+            "difference_ok": false
+          },
+          "old_ratio": 0.5,
+          "new_band": 0.5,
+          "archived_tier": 0.5,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r2",
+          "requested_model": "qwen4-max",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": false,
+            "difference_ok": false
+          },
+          "old_ratio": 0.5,
+          "new_band": 0.5,
+          "archived_tier": 0.5,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r3",
+          "requested_model": "qwen4-max",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            false,
+            false
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": false,
+            "difference_ok": false
+          },
+          "old_ratio": 0.5,
+          "new_band": 0.5,
+          "archived_tier": 0.5,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r1",
+          "requested_model": "qwen4-max",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r2",
+          "requested_model": "qwen4-max",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r3",
+          "requested_model": "qwen4-max",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r1",
+          "requested_model": "kimi-k3",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r2",
+          "requested_model": "kimi-k3",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r3",
+          "requested_model": "kimi-k3",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r1",
+          "requested_model": "kimi-k3",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r2",
+          "requested_model": "kimi-k3",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r3",
+          "requested_model": "kimi-k3",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r1",
+          "requested_model": "glm-5.2",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r2",
+          "requested_model": "glm-5.2",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r3",
+          "requested_model": "glm-5.2",
+          "harness_version": "h1-basic-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r1",
+          "requested_model": "glm-5.2",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 1,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r2",
+          "requested_model": "glm-5.2",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 2,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        },
+        {
+          "run_id": "agent-multi-hop-arithmetic-r3",
+          "requested_model": "glm-5.2",
+          "harness_version": "h2-enhanced-v1",
+          "repeat_index": 3,
+          "status": "COMPLETED",
+          "checks_strict": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "checks_loose": [
+            true,
+            true,
+            true,
+            true
+          ],
+          "fine": {
+            "sum_ok": true,
+            "difference_ok": true
+          },
+          "old_ratio": 1.0,
+          "new_band": 1.0,
+          "archived_tier": 1.0,
+          "changed": false,
+          "delta": 0.0
+        }
+      ]
+    }
+  }
+}
