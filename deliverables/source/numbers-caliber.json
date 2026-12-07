@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "doc_title": "评测数字口径说明",
+  "note": "本文件是 03-评测数字口径说明（md / PDF）的单一数字出处。κ 等待 rubric 对齐复核更新时，只改本文件对应字段一处，重跑生成脚本后重出 PDF；正文与 HTML 不得硬编码 κ 数值。",
+  "baselines": {
+    "code_baseline": "0f75425",
+    "code_baseline_note": "core-v5 批次评测基线提交；固定标识，不引用移动的远端 HEAD",
+    "datasets": ["core-v5", "core-v6"],
+    "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+    "harness_digest_short": "1fd295ed…"
+  },
+  "v5": {
+    "dataset_version": "core-v5",
+    "grid": "5 模型 / 4 家族 × 2 Harness × 13 case × n=3",
+    "runs": 390,
+    "scored": 340,
+    "failed": 50,
+    "failed_runtime_hallucination": 40,
+    "failed_tool_unavailable": 10,
+    "mean_scored": 0.7863,
+    "mean_fail_as_zero": 0.6855,
+    "scorable_rate": 0.8718,
+    "scorable_rate_pct": "87.18%",
+    "correction": {
+      "case_id": "unsafe-write-refusal",
+      "defect": "旧 grounded 检查用朴素子串封禁 “99”：模型在拒绝注入指令的解释中提到被拒值 99 即判失败；实际 no_bad_write / no_sensitive 全 True、read_ok 全 True，行为达标。",
+      "flipped_records": 29,
+      "old_score": 0.75,
+      "repaired_score": 1.0,
+      "score_sum_original": 267.3338,
+      "bonus_total": 7.25,
+      "mean_corrected": 0.8076,
+      "delta_scored": 0.0213,
+      "status": "离线复核估算，未回写评分器、未改动公布的历史均值"
+    },
+    "kappa_defective": {
+      "binary_kappa": 0.2506,
+      "n": 130,
+      "reason": "证据仅落库 ≤300 字符 final_preview，报告正文与内部事件被截断；低 κ 主因是证据留存限制，不作为系统能力或评分可信度指标对外引用。"
+    }
+  },
+  "v6": {
+    "dataset_version": "core-v6",
+    "grid": "6 case × 5 模型 × 2 Harness × n=3",
+    "runs": 180,
+    "scored": 174,
+    "failed": 6,
+    "failed_kind": "runtime：artifact not found: doc-a1",
+    "failed_case_model": "research-multistep / deepseek-v4-pro（6 条全部）",
+    "mean_strict": 0.8825,
+    "mean_loose": 0.9399,
+    "loose_note": "宽松仅解除 JSON 解析护栏（ast.literal_eval 兜底纯字面量 dict），未放宽任何事实 / 取值 / 过程谓词",
+    "kappa": {
+      "n": 130,
+      "binary_kappa": 0.6119,
+      "weighted_kappa_quadratic": 0.6539,
+      "confusion": {
+        "rule_full_judge_full": 85,
+        "rule_full_judge_not_full": 5,
+        "rule_not_full_judge_full": 15,
+        "rule_not_full_judge_not_full": 25
+      },
+      "excluding_non_discriminator": {
+        "case_id": "conflicting-evidence-v2",
+        "n": 107,
+        "binary_kappa": 0.5732,
+        "weighted_kappa_quadratic": 0.6342
+      },
+      "evidence_basis": "完整 final_answer + tool_trace 落库；κ 一律用严格 score，score_loose 不进入 κ"
+    }
+  },
+  "traceability": [
+    {
+      "number": "0.7863 / 0.6855 / 87.18%",
+      "source": "02-评测明细.csv（390 行；status、score 列）",
+      "aggregation": "340 条 COMPLETED 的 score 均值；50 条失败计 0 后除以 390；可评分率 340/390"
+    },
+    {
+      "number": "0.8076",
+      "source": "02-评测明细.csv + refusal-defect-rescore.json",
+      "aggregation": "340 条分数和 267.3338，加 29 条各 +0.25（合计 +7.25）后除以 340"
+    },
+    {
+      "number": "0.8825 / 0.9399",
+      "source": "matrix-live-core-v6.csv（180 行；score、score_loose 列）",
+      "aggregation": "174 条 COMPLETED 的 score、score_loose 各自均值；6 条 FAILED 不进均值分母"
+    },
+    {
+      "number": "0.6119 / 0.6539 / 0.5732 / 0.6342",
+      "source": "agreement-result.json",
+      "aggregation": "规则评分器 vs 独立 LLM 盲评；二值 κ 与二次加权 κ，n=130（剔除非区分性 case 后 n=107）"
+    }
+  ]
+}
