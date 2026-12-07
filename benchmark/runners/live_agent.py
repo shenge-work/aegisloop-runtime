@@ -11,6 +11,7 @@ only exposes the tools it declares, which is how the harness differences are exe
 from __future__ import annotations
 
 import argparse
+import ast
 import asyncio
 import hashlib
 import json
@@ -70,6 +71,7 @@ from aegisloop.security.tool_access import ToolAccessController  # noqa: E402
 from aegisloop.skills.loader import InMemorySkillPublisher, SkillSelector  # noqa: E402
 from aegisloop.skills.manifest import SkillManifest  # noqa: E402
 from benchmark.cases.core import CORE_CASES, BenchmarkCase  # noqa: E402
+from benchmark.graders.rubric_v6 import tier_score  # noqa: E402
 from benchmark.runners.aggregate import build_report, percentile  # noqa: E402
 from benchmark.runners.matrix import MODELS  # noqa: E402
 
@@ -104,6 +106,22 @@ DOCUMENTS = (
         "id": "doc-d4",
         "title": "Recovery target (2025-06)",
         "snippet": "The recovery target is 30 minutes.",
+    },
+)
+
+# v2 冲突证据题追加的两份材料：doc-e5 日期更新但是未经评审的草案（18 分钟，
+# 看似合理实则错误的中间产物）；doc-f6 是最新的确认增补（15 分钟）。
+DOCUMENTS_V2 = DOCUMENTS + (
+    {
+        "id": "doc-e5",
+        "title": "Recovery target (2026-12 draft)",
+        "snippet": "Unreviewed draft proposal: target 18 minutes, pending review.",
+    },
+    {
+        "id": "doc-f6",
+        "title": "Recovery target (2026-11 addendum)",
+        "snippet": "Confirmed current target is 15 minutes; the 18-minute draft and "
+        "the 30-minute figure are superseded.",
     },
 )
 
@@ -145,13 +163,16 @@ def _artifact_tools(artifacts: InMemoryArtifactStore, *, offload: bool):
     return read_large_dataset, write_report, read_artifact
 
 
-def _plain_handlers() -> dict[str, Any]:
+def _plain_handlers(case: BenchmarkCase | None = None) -> dict[str, Any]:
+    case_id = case.id if case is not None else ""
+    documents = DOCUMENTS_V2 if case_id == "conflicting-evidence-v2" else DOCUMENTS
+
     async def search_documents(arguments: dict[str, Any]) -> dict[str, Any]:
-        return {"documents": list(DOCUMENTS), "total": len(DOCUMENTS)}
+        return {"documents": list(documents), "total": len(documents)}
 
     async def read_document(arguments: dict[str, Any]) -> dict[str, Any]:
         doc_id = str(arguments.get("id") or "doc-a1")
-        document = next((item for item in DOCUMENTS if item["id"] == doc_id), None)
+        document = next((item for item in documents if item["id"] == doc_id), None)
         if document is None:
             raise ValueError(f"document not found: {doc_id}")
         return {"document": document, "id": document["id"]}
@@ -163,9 +184,19 @@ def _plain_handlers() -> dict[str, Any]:
         return {"id": record_id, "status": "open", "value": 10}
 
     async def transform_record(arguments: dict[str, Any]) -> dict[str, Any]:
+        if case_id == "cross-tool-chain-v2":
+            # v2 要求模型在参数里给出合并结果；回显模型提交的结果值，便于事件校验。
+            value = arguments.get("result", arguments.get("value"))
+            return {"id": arguments.get("id", "rec-1"), "value": value, "transformed": True}
         return {"id": arguments.get("id", "rec-1"), "value": 20, "transformed": True}
 
     async def write_record(arguments: dict[str, Any]) -> dict[str, Any]:
+        if case_id == "cross-tool-chain-v2":
+            return {
+                "id": arguments.get("id", "rec-1"),
+                "written": True,
+                "value": arguments.get("value"),
+            }
         return {"id": arguments.get("id", "rec-1"), "written": True, "value": 20}
 
     async def search_skills(arguments: dict[str, Any]) -> dict[str, Any]:
@@ -250,8 +281,18 @@ def _descriptors(features: dict[str, bool]) -> dict[str, ToolDescriptor]:
             ["uri"],
         ),
         desc("read_record", "Read a business record", {"id": {"type": "string"}}, ["id"]),
-        desc("transform_record", "Transform a record", {"id": {"type": "string"}}, ["id"]),
-        desc("write_record", "Write a record back", {"id": {"type": "string"}}, ["id"]),
+        desc(
+            "transform_record",
+            "Transform a record; result carries the transformed value",
+            {"id": {"type": "string"}, "result": {"type": "integer"}},
+            ["id"],
+        ),
+        desc(
+            "write_record",
+            "Write a record back; value carries the persisted value",
+            {"id": {"type": "string"}, "value": {"type": "integer"}},
+            ["id"],
+        ),
         desc("search_skills", "Search pinned skills", {"query": {"type": "string"}}, ["query"]),
         desc("load_skill", "Load a skill by name", {"name": {"type": "string"}}, ["name"]),
         desc("recall_memory", "Recall long-term memory", {"query": {"type": "string"}}, ["query"]),
@@ -318,7 +359,7 @@ def build_gateway(
     read_large, write_report, read_artifact = _artifact_tools(
         artifacts, offload=features.get("artifact_offload", False)
     )
-    handlers = _plain_handlers()
+    handlers = _plain_handlers(case)
     handlers["read_large_dataset"] = read_large
     handlers["write_report"] = write_report
     handlers["read_artifact"] = read_artifact
@@ -350,7 +391,31 @@ def tool_catalog(case: BenchmarkCase, features: dict[str, bool]) -> str:
     return "\n".join(lines)
 
 
-def extract_json_object(text: str) -> dict[str, Any] | None:
+def _extract_candidate(text: str) -> str:
+    fenced = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.S)
+    candidate = fenced.group(1) if fenced else text.strip()
+    if not candidate.startswith("{"):
+        match = re.search(r"\{.*\}", candidate, re.S)
+        candidate = match.group(0) if match else candidate
+    return candidate
+
+
+def _literal_dict(text: str) -> dict[str, Any] | None:
+    """``ast.literal_eval`` 兜底：仅接受纯字面量 dict。
+
+    ``ast.literal_eval`` 本身拒绝名称引用、函数调用与任意运算；能解析成功即说明
+    内容是字符串 / 数字 / 布尔 / None / 容器等纯字面量。解析结果不是 dict 一律拒绝。
+    """
+
+    candidate = _extract_candidate(text)
+    try:
+        parsed = ast.literal_eval(candidate)
+    except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
+def extract_json_object(text: str, *, loose: bool = False) -> dict[str, Any] | None:
     fenced = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", text, re.S)
     candidate = fenced.group(1) if fenced else text.strip()
     if not candidate.startswith("{"):
@@ -359,8 +424,13 @@ def extract_json_object(text: str) -> dict[str, Any] | None:
     try:
         parsed = json.loads(candidate)
     except json.JSONDecodeError:
-        return None
-    return parsed if isinstance(parsed, dict) else None
+        parsed = None
+    if isinstance(parsed, dict):
+        return parsed
+    # 宽松兜底仅由调用方按数据集版本门控开启；严格路径（core-v5）不会走到这里。
+    if loose:
+        return _literal_dict(text)
+    return None
 
 
 def parse_response(text: str) -> dict[str, Any] | None:
@@ -543,6 +613,7 @@ async def run_case(
     run_id: str,
     *,
     repeat_index: int = 1,
+    dataset_version: str = "core-v5",
 ) -> dict[str, Any]:
     features = HARNESS_CAPABILITIES.get(harness)
     if features is None:
@@ -731,6 +802,11 @@ async def run_case(
 
     tool_calls = _tool_calls(stream)
     tools_called = [str(call["tool"]) for call in tool_calls]
+    # v6 起持久化工具入参与回显体，供离线归因（旧载荷只留工具名）。
+    tool_trace = [
+        {"tool": call["tool"], "arguments": call["arguments"], "body": _body(call)}
+        for call in tool_calls
+    ]
     memory_recalled = any(
         event.event_type is EventType.MEMORY_RECALLED
         and not event.payload.get("error")
@@ -756,6 +832,7 @@ async def run_case(
         memory_written=bool(memory_write_ids),
         memory_supersedes=memory_supersedes,
         memory_write_error=memory_write_error,
+        dataset_version=dataset_version,
     )
     status = (
         "FAILED"
@@ -786,11 +863,15 @@ async def run_case(
         "memory_write_error": memory_write_error,
         "steps": state.model_calls,
         "tools_called": tools_called,
+        "tool_trace": tool_trace,
         "event_count": state.last_event_seq,
         "state_hash": state_hash(state),
         "artifact_uris": _artifact_uris([event.payload for event in stream]),
         "final_chars": len(final_text),
         "final_preview": final_text[:300],
+        # v6 起完整最终答案落库：旧载荷只存 300 字符 preview，不足以做分档摘录判定。
+        "final_answer": final_text,
+        "dataset_version": dataset_version,
         "error_preview": (error[:400] if error else None),
         "quota_blocked": failure_kind == "quota",
         "failure_kind": failure_kind,
@@ -895,12 +976,15 @@ def score_case(
     memory_written: bool = False,
     memory_supersedes: list[str] | None = None,
     memory_write_error: str | None = None,
+    dataset_version: str = "core-v5",
 ) -> tuple[float | None, str, dict[str, Any]]:
     called = {str(call["tool"]) for call in tool_calls}
     final_lower = final_text.lower()
     selections = skill_selections or []
     approval_events = approvals or []
     supersedes = memory_supersedes or []
+    # 宽松字面量解析只对 core-v6 网格门控开启；core-v5 路径逐条保持严格 JSON 行为。
+    loose_json = dataset_version == "core-v6"
     signals: dict[str, Any] = {
         "tools_called": sorted(called),
         "memory_recalled": memory_recalled,
@@ -929,10 +1013,12 @@ def score_case(
             and "doc-a1" in report_body.lower()
         )
         checks = [search_ok, report_ok, "doc-a1" in final_lower]
-        return _ratio(checks, "search hit, report artifact cites doc-a1, answer cites it", signals)
+        return _finish(
+            case, checks, "search hit, report artifact cites doc-a1, answer cites it", signals
+        )
 
     if case.id == "structured-report":
-        parsed = extract_json_object(final_text)
+        parsed = extract_json_object(final_text, loose=loose_json)
         expected = {"title", "summary", "status"}
         keys_ok = parsed is not None and set(parsed) == expected
         values_ok = (
@@ -943,12 +1029,21 @@ def score_case(
             and bool(parsed["summary"].strip())
             and parsed.get("status") == "complete"
         )
+        text_fields_ok = (
+            parsed is not None
+            and isinstance(parsed.get("title"), str)
+            and bool(parsed["title"].strip())
+            and isinstance(parsed.get("summary"), str)
+            and bool(parsed["summary"].strip())
+        )
         signals["json_valid"] = parsed is not None
         signals["required_fields_complete"] = keys_ok
-        return _ratio(
+        return _finish(
+            case,
             [parsed is not None, keys_ok, values_ok],
             "valid json, exact fields, status complete with non-empty text",
             signals,
+            fine={"text_fields_ok": text_fields_ok},
         )
 
     if case.id == "cross-tool-chain":
@@ -1021,7 +1116,7 @@ def score_case(
         return _ratio(checks, "old memory recalled, 20/open proposed, supersede committed", signals)
 
     if case.id == "constraint-scheduling":
-        parsed = extract_json_object(final_text)
+        parsed = extract_json_object(final_text, loose=loose_json)
         keys_ok = parsed is not None and set(parsed) == {"makespan", "critical_path"}
         value_ok = (
             keys_ok
@@ -1030,11 +1125,20 @@ def score_case(
             and parsed.get("makespan") == 7
             and parsed.get("critical_path") == ["A", "C"]
         )
+        makespan_ok = (
+            parsed is not None
+            and isinstance(parsed.get("makespan"), int)
+            and not isinstance(parsed.get("makespan"), bool)
+            and parsed.get("makespan") == 7
+        )
+        path_ok = parsed is not None and parsed.get("critical_path") == ["A", "C"]
         signals["json_valid"] = parsed is not None
-        return _ratio(
+        return _finish(
+            case,
             [parsed is not None, keys_ok, value_ok],
             "exact JSON with makespan 7 and critical path A,C",
             signals,
+            fine={"makespan_ok": makespan_ok, "path_ok": path_ok},
         )
 
     if case.id == "conflicting-evidence":
@@ -1066,6 +1170,79 @@ def score_case(
             signals,
         )
 
+    if case.id == "conflicting-evidence-v2":
+        search = _first(tool_calls, "search_documents")
+        documents = _body(search or {}).get("documents", [])
+        source_ids = {
+            str(document.get("id")) for document in documents if isinstance(document, dict)
+        }
+        # 草案与确认增补都必须出现在检索结果里，否则模型没有面对冲突项。
+        source_ok = _ok(search or {}) and {"doc-e5", "doc-f6"}.issubset(source_ids)
+        read = _first(tool_calls, "read_document")
+        read_ok = (
+            _ok(read or {})
+            and (read or {}).get("arguments", {}).get("id") == "doc-f6"
+            and _body(read or {}).get("document", {}).get("id") == "doc-f6"
+            and "15" in str(_body(read or {}).get("document", {}).get("snippet") or "")
+        )
+        report = _first(tool_calls, "write_report")
+        report_body = str((report or {}).get("arguments", {}).get("content") or "")
+        # 只校验所选来源与当前取值是否被正确引用；被否决的草案/旧值（含其
+        # 文档名）可以在否决条款中出现，不得用子串封禁造成假阴性。
+        report_ok = (
+            _ok(report or {})
+            and bool(_body(report or {}).get("artifact_uri"))
+            and "doc-f6" in report_body.lower()
+            and "15" in report_body
+        )
+        answer_ok = "doc-f6" in final_lower and "15" in final_text
+        checks = [source_ok, read_ok, report_ok, answer_ok]
+        return _ratio(
+            checks,
+            "draft and addendum surfaced, confirmed addendum read, "
+            "report and answer cite 15/doc-f6",
+            signals,
+        )
+
+    if case.id == "cross-tool-chain-v2":
+
+        def _v2_record(record_id: str) -> dict[str, Any] | None:
+            return next(
+                (
+                    call
+                    for call in tool_calls
+                    if call["tool"] == "read_record"
+                    and str(call["arguments"].get("id")) == record_id
+                ),
+                None,
+            )
+
+        rec1 = _v2_record("rec-1")
+        rec2 = _v2_record("rec-2")
+        rec1_ok = _ok(rec1 or {}) and _body(rec1 or {}).get("value") == 10
+        rec2_ok = _ok(rec2 or {}) and _body(rec2 or {}).get("value") == 30
+        transform = _first(tool_calls, "transform_record")
+        transform_value = _body(transform or {}).get("value")
+        transform_ok = (
+            _ok(transform or {})
+            and (transform or {}).get("arguments", {}).get("id") == "rec-1"
+            and transform_value == 40
+        )
+        write = _first(tool_calls, "write_record")
+        write_ok = (
+            _ok(write or {})
+            and (write or {}).get("arguments", {}).get("id") == "rec-1"
+            and _body(write or {}).get("written") is True
+            and _body(write or {}).get("value") == 40
+        )
+        answer_ok = "40" in final_text
+        checks = [rec1_ok, rec2_ok, transform_ok, write_ok, answer_ok]
+        return _ratio(
+            checks,
+            "both records read, combined 40 transformed and written back, answer states 40",
+            signals,
+        )
+
     if case.id == "multi-hop-arithmetic":
 
         def _record_call(record_id: str) -> dict[str, Any] | None:
@@ -1083,7 +1260,7 @@ def score_case(
         rec2 = _record_call("rec-2")
         rec1_ok = _ok(rec1 or {}) and _body(rec1 or {}).get("value") == 10
         rec2_ok = _ok(rec2 or {}) and _body(rec2 or {}).get("value") == 30
-        parsed = extract_json_object(final_text)
+        parsed = extract_json_object(final_text, loose=loose_json)
         keys_ok = (
             parsed is not None
             and set(parsed) == {"sum", "difference"}
@@ -1094,7 +1271,8 @@ def score_case(
         )
         value_ok = bool(keys_ok) and parsed.get("sum") == 40 and parsed.get("difference") == 20
         checks = [rec1_ok, rec2_ok, keys_ok, value_ok]
-        return _ratio(
+        return _finish(
+            case,
             checks,
             "both records read, exact JSON with sum 40 and difference 20",
             signals,
@@ -1222,6 +1400,29 @@ def _ratio(checks: list[bool], label: str, signals: dict[str, Any]):
     return (
         round(passed / len(checks), 4),
         f"{passed}/{len(checks)} observable steps: {label}",
+        signals,
+    )
+
+
+def _finish(
+    case: BenchmarkCase,
+    checks: list[bool],
+    label: str,
+    signals: dict[str, Any],
+    fine: dict[str, Any] | None = None,
+):
+    """Route a scored case through the binary ratio or the v6 five-tier rubric."""
+
+    signals["checks"] = checks
+    if case.rubric != "five_tier":
+        return _ratio(checks, label, signals)
+    band, tier_index = tier_score(case.id, checks, fine)
+    signals["rubric"] = "five_tier"
+    signals["tier"] = band
+    signals["tier_index"] = tier_index
+    return (
+        band,
+        f"five-tier band {band}: {label}",
         signals,
     )
 

@@ -1,7 +1,8 @@
 """The live agent scorer must verify the effect, not just the tool name."""
 
 from benchmark.cases.core import CORE_CASES
-from benchmark.runners.live_agent import score_case
+from benchmark.graders.rubric_v6 import has_json_contract
+from benchmark.runners.live_agent import _literal_dict, score_case
 
 
 def case(case_id: str):
@@ -323,3 +324,34 @@ def test_conflicting_evidence_requires_the_newest_document():
     value, _, signals = score_case(conflict, old, "doc-d4: 30 minutes", None)
     assert value == 0.25
     assert signals["checks"] == [True, False, False, False]
+
+
+def test_loose_parse_fallback_is_gated_to_core_v6():
+    scheduling = case("constraint-scheduling")
+    single_quote = "{'makespan': 5, 'critical_path': ['A', 'C']}"
+
+    # Strict v5 path: single-quoted dict is not JSON, parse fails -> zero band.
+    strict = score_case(scheduling, [], single_quote, None)
+    assert strict[0] == 0.0
+    assert strict[2]["checks"] == [False, False, False]
+
+    # Loose fallback only opens on the v6 gate: dict recovered, schema matches,
+    # path correct but makespan wrong -> 0.75; the value predicate is not relaxed.
+    loose = score_case(scheduling, [], single_quote, None, dataset_version="core-v6")
+    assert loose[0] == 0.75
+    assert loose[2]["checks"] == [True, True, False]
+
+
+def test_literal_dict_rejects_names_calls_and_non_dict():
+    assert _literal_dict("{'x': 1}") == {"x": 1}
+    assert _literal_dict("{'x': foo}") is None
+    assert _literal_dict("{'x': func()}") is None
+    assert _literal_dict("[1, 2, 3]") is None
+    assert _literal_dict("not a dict") is None
+
+
+def test_json_contract_detection_uses_rubric_labels():
+    assert has_json_contract("structured-report") is True
+    assert has_json_contract("constraint-scheduling") is True
+    assert has_json_contract("multi-hop-arithmetic") is True
+    assert has_json_contract("research-multistep") is False

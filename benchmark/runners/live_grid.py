@@ -30,7 +30,7 @@ from dotenv import load_dotenv
 
 from aegisloop.core.providers import resolve_endpoint
 from aegisloop.infrastructure.models.openai_compat import OpenAICompatibleProvider
-from benchmark.cases.core import CORE_CASES
+from benchmark.cases.core import cases_for_version
 from benchmark.runners.live_agent import run_case
 from benchmark.runners.matrix import DATASET_VERSION, MODELS
 
@@ -56,7 +56,9 @@ async def run_grid(args: argparse.Namespace) -> dict[str, Any]:
     load_dotenv()
     resolved = resolve_endpoint(args.provider)
     wanted = {c.strip() for c in args.cases.split(",") if c.strip()}
-    selected = [case for case in CORE_CASES if not wanted or case.id in wanted]
+    selected = [
+        case for case in cases_for_version(args.dataset_version) if not wanted or case.id in wanted
+    ]
     wanted_models = {m.strip() for m in args.models.split(",") if m.strip()}
     models = [m for m in MODELS if not wanted_models or m["requested_model"] in wanted_models]
 
@@ -91,7 +93,9 @@ async def run_grid(args: argparse.Namespace) -> dict[str, Any]:
                         harness,
                         f"agent-{case.id}-r{repeat_index}",
                         repeat_index=repeat_index,
+                        dataset_version=args.dataset_version,
                     )
+                    record["dataset_version"] = args.dataset_version
                     records.append(record)
                     print(
                         f"{model['requested_model']:22} {harness:15} r{repeat_index} "
@@ -130,7 +134,7 @@ async def run_grid(args: argparse.Namespace) -> dict[str, Any]:
 
     payload: dict[str, Any] = {
         "schema_version": 1,
-        "dataset_version": DATASET_VERSION,
+        "dataset_version": args.dataset_version,
         "provider": resolved.provider,
         "base_url": resolved.base_url,
         "generated_at": datetime.now(UTC).isoformat(),
@@ -153,6 +157,9 @@ def main() -> None:
     )
     parser.add_argument("--harnesses", default="h1-basic-v1,h2-enhanced-v1")
     parser.add_argument("--cases", default="")
+    parser.add_argument(
+        "--dataset-version", choices=("core-v5", "core-v6"), default=DATASET_VERSION
+    )
     parser.add_argument("--repeat", type=int, default=3)
     parser.add_argument("--delay", type=float, default=0.5)
     parser.add_argument("--abort-after", type=int, default=DEFAULT_ABORT_AFTER_CONSECUTIVE_FAILURES)

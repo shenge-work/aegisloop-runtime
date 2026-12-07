@@ -8,9 +8,10 @@ from aegisloop.harness.digest import (
     capabilities_match,
     harness_digest,
 )
-from benchmark.cases.core import CORE_CASES
+from benchmark.cases.core import cases_for_version
 
 DATASET_VERSION = "core-v5"
+V6_DATASET_VERSION = "core-v6"
 # Five callable models across four families through the Alibaba Cloud Bailian
 # OpenAI-compatible endpoint. The plan pins the requested id and the probe-confirmed
 # resolved version; the live run records the provider's actual response model under
@@ -69,9 +70,10 @@ HARNESSES = (
 )
 
 
-def build_matrix(repetitions: int = 3) -> list[dict]:
+def build_matrix(repetitions: int = 3, dataset_version: str = DATASET_VERSION) -> list[dict]:
     if repetitions < 1:
         raise ValueError("repetitions must be positive")
+    cases = cases_for_version(dataset_version)
     digest = harness_digest()
     for harness in HARNESSES:
         version = harness["harness_version"]
@@ -80,12 +82,12 @@ def build_matrix(repetitions: int = 3) -> list[dict]:
         if not capabilities_match(version, harness["features"]):
             raise ValueError(f"declared features for {version} do not match the harness registry")
     runs = []
-    for case in CORE_CASES:
+    for case in cases:
         for model in MODELS:
             for harness in HARNESSES:
                 for repeat_index in range(1, repetitions + 1):
                     identity = (
-                        f"{DATASET_VERSION}:{case.id}:{model['requested_model']}:"
+                        f"{dataset_version}:{case.id}:{model['requested_model']}:"
                         f"{harness['harness_version']}:{repeat_index}"
                     )
                     run_id = hashlib.sha256(identity.encode()).hexdigest()[:20]
@@ -93,7 +95,7 @@ def build_matrix(repetitions: int = 3) -> list[dict]:
                         {
                             "run_id": run_id,
                             "status": "PLANNED",
-                            "dataset_version": DATASET_VERSION,
+                            "dataset_version": dataset_version,
                             "case_id": case.id,
                             "suite": case.suite,
                             "repeat_index": repeat_index,
@@ -109,11 +111,15 @@ def build_matrix(repetitions: int = 3) -> list[dict]:
     return runs
 
 
-def write_plan(output: Path, repetitions: int = 3) -> dict:
-    runs = build_matrix(repetitions)
+def write_plan(
+    output: Path,
+    repetitions: int = 3,
+    dataset_version: str = DATASET_VERSION,
+) -> dict:
+    runs = build_matrix(repetitions, dataset_version=dataset_version)
     payload = {
         "schema_version": 1,
-        "dataset_version": DATASET_VERSION,
+        "dataset_version": dataset_version,
         "models": [
             {
                 "family": model["family"],
@@ -127,7 +133,7 @@ def write_plan(output: Path, repetitions: int = 3) -> dict:
         "grid": {
             "model_families": len(MODELS),
             "harnesses": len(HARNESSES),
-            "cases": len(CORE_CASES),
+            "cases": len(runs) // (len(MODELS) * len(HARNESSES) * repetitions),
             "repetitions": repetitions,
             "minimum_cases": 10,
             "minimum_grid_runs": len(MODELS) * len(HARNESSES) * 10 * repetitions,
@@ -165,12 +171,17 @@ def write_plan(output: Path, repetitions: int = 3) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Generate the first-round AegisLoop benchmark plan"
+        description="Generate the AegisLoop benchmark plan for a dataset version"
     )
     parser.add_argument("--repetitions", type=int, default=3)
+    parser.add_argument(
+        "--dataset-version",
+        choices=(DATASET_VERSION, V6_DATASET_VERSION),
+        default=DATASET_VERSION,
+    )
     parser.add_argument("--output", type=Path, default=Path("benchmark/results/matrix-plan.json"))
     args = parser.parse_args()
-    plan = write_plan(args.output, args.repetitions)
+    plan = write_plan(args.output, args.repetitions, dataset_version=args.dataset_version)
     print(f"Wrote {plan['run_count']} planned runs to {args.output}")
     print(f"plan_digest={plan['plan_digest']}")
 
