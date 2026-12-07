@@ -59,3 +59,36 @@ class BudgetExhausted(DomainError):
 
 class ReconcileRequired(DomainError):
     """A non-retryable call lost its outcome; a human or a reconciler must decide."""
+
+
+class ToolInputError(DomainError):
+    """The caller supplied an invalid tool argument that the model can correct.
+
+    Unlike a generic runtime failure this is a self-correctable input problem: the
+    error carries a stable code, a human-readable reason, the expected format and
+    (where relevant) the currently valid references. The execution layer commits it
+    as a failed tool result the model can read on its next step, instead of failing
+    the whole task.
+    """
+
+    def __init__(
+        self,
+        code: str,
+        message: str,
+        *,
+        expected_format: str = "",
+        details: dict[str, object] | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.expected_format = expected_format
+        self.details: dict[str, object] = dict(details or {})
+
+    def to_payload(self) -> dict[str, object]:
+        return {
+            "code": self.code,
+            "message": self.message,
+            "expected_format": self.expected_format,
+            "details": self.details,
+        }

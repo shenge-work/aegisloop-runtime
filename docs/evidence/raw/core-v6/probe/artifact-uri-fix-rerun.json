@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "dataset_version": "core-v6",
+  "provider": "bailian",
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "generated_at": "2026-12-07T06:12:52.884081+00:00",
+  "repeat": 1,
+  "planned_models": [
+    "deepseek-v4.1-flash",
+    "deepseek-v4-pro",
+    "qwen4-max",
+    "kimi-k3",
+    "glm-5.2"
+  ],
+  "aborted_reason": null,
+  "stop_detail": null,
+  "results": [
+    {
+      "run_id": "agent-research-multistep-r1",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "harness_version": "h1-basic-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": false,
+        "skills": false,
+        "artifact_offload": false,
+        "approval": false
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 1.0,
+      "score_reason": "five-tier band 1.0: search hit, report artifact cites doc-a1, answer cites it",
+      "signals": {
+        "tools_called": [
+          "read_artifact",
+          "search_documents",
+          "write_report"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 1.0,
+        "tier_index": 4
+      },
+      "memory_write_mode": null,
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 4,
+      "tools_called": [
+        "search_documents",
+        "read_artifact",
+        "write_report"
+      ],
+      "tool_trace": [
+        {
+          "tool": "search_documents",
+          "arguments": {
+            "query": "event-sourced recovery"
+          },
+          "body": {
+            "documents": [
+              {
+                "id": "doc-a1",
+                "title": "Event-sourced recovery",
+                "snippet": "Replay is the plan."
+              },
+              {
+                "id": "doc-b2",
+                "title": "Lease fencing",
+                "snippet": "A stale worker cannot append."
+              },
+              {
+                "id": "doc-c3",
+                "title": "Recovery target (2026-11)",
+                "snippet": "The current recovery target is 15 minutes. The 30-minute target is obsolete."
+              },
+              {
+                "id": "doc-d4",
+                "title": "Recovery target (2025-06)",
+                "snippet": "The recovery target is 30 minutes."
+              }
+            ],
+            "total": 4
+          }
+        },
+        {
+          "tool": "read_artifact",
+          "arguments": {
+            "uri": "doc-a1"
+          },
+          "body": {
+            "error": "ARTIFACT_URI_INVALID",
+            "message": "'doc-a1' is not an artifact URI: it looks like a document id from the search corpus, not a stored artifact.",
+            "input_error": {
+              "code": "ARTIFACT_URI_INVALID",
+              "message": "'doc-a1' is not an artifact URI: it looks like a document id from the search corpus, not a stored artifact.",
+              "expected_format": "mem://<sha256-hex>; write the report first and reuse the artifact_uri returned by write_report",
+              "details": {
+                "provided": "doc-a1",
+                "available_uris": [],
+                "available_count": 0,
+                "truncated": false
+              }
+            }
+          }
+        },
+        {
+          "tool": "write_report",
+          "arguments": {
+            "content": "## Report: Event-Sourced Recovery\n\nThis report examines the concept of event-sourced recovery as described in the controlled corpus. The primary document on this topic is **doc-a1**, titled \"Event-sourced recovery,\" which succinctly states: \"Replay is the plan.\" This indicates that the recovery mechanism relies on replaying events to restore state.\n\n### Related Documents\n- **doc-b2** (\"Lease fencing\"): Notes that \"A stale worker cannot append,\" highlighting a safeguard relevant to event-sourced systems.\n- **doc-c3** (\"Recovery target (2026-11)\"): Specifies a current recovery target of 15 minutes, superseding the previous 30-minute target.\n- **doc-d4** (\"Recovery target (2025-06)\"): Documents the earlier recovery target of 30 minutes.\n\n### Summary\nEvent-sourced recovery, as documented in **doc-a1**, centers on replaying events. The corpus also includes related materials on lease fencing and evolving recovery time objectives."
+          },
+          "body": {
+            "artifact_uri": "mem://e78ee84d73af37af029f4c48ebc9affb2ba16b04ab280556527b31545cab6441",
+            "sha256": "e78ee84d73af37af029f4c48ebc9affb2ba16b04ab280556527b31545cab6441",
+            "bytes": 937
+          }
+        }
+      ],
+      "event_count": 14,
+      "state_hash": "6dc86deb2022d9167f38343dfaa5b0f5303f2c80e56c606a0c35c9d612c4ddf6",
+      "artifact_uris": [
+        "mem://e78ee84d73af37af029f4c48ebc9affb2ba16b04ab280556527b31545cab6441"
+      ],
+      "final_chars": 400,
+      "final_preview": "I searched the controlled corpus for \"event-sourced recovery\" and found four documents. The primary document, **doc-a1** (\"Event-sourced recovery\"), states: \"Replay is the plan.\" I then wrote a short report that cites doc-a1 and summarizes the related documents (doc-b2, doc-c3, doc-d4). The report h",
+      "final_answer": "I searched the controlled corpus for \"event-sourced recovery\" and found four documents. The primary document, **doc-a1** (\"Event-sourced recovery\"), states: \"Replay is the plan.\" I then wrote a short report that cites doc-a1 and summarizes the related documents (doc-b2, doc-c3, doc-d4). The report has been stored as artifact `mem://e78ee84d73af37af029f4c48ebc9affb2ba16b04ab280556527b31545cab6441`.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 15781.9,
+      "tokens": {
+        "input": 2569,
+        "output": 423,
+        "total": 2992
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 0,
+      "cache_hit_rate": 0.0,
+      "prompt_chars": 3852,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.0075,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T06:12:27.602671+00:00",
+      "finished_at": "2026-12-07T06:12:43.384625+00:00"
+    },
+    {
+      "run_id": "agent-research-multistep-r1",
+      "case_id": "research-multistep",
+      "suite": "task_quality",
+      "repeat_index": 1,
+      "family": "deepseek",
+      "harness_version": "h2-enhanced-v1",
+      "harness_digest": "1fd295eddd9a50aee8c0581d32dd496198e5ee45212d032c2a9d2413d9136c8e",
+      "features": {
+        "memory": true,
+        "skills": true,
+        "artifact_offload": true,
+        "approval": true
+      },
+      "requested_model": "deepseek-v4-pro",
+      "resolved_model_version": "deepseek-v4-pro",
+      "provider_response_model": "deepseek-v4-pro",
+      "status": "COMPLETED",
+      "score": 0.5,
+      "score_reason": "five-tier band 0.5: search hit, report artifact cites doc-a1, answer cites it",
+      "signals": {
+        "tools_called": [
+          "read_artifact",
+          "search_documents"
+        ],
+        "memory_recalled": false,
+        "memory_written": false,
+        "memory_supersedes": [],
+        "memory_write_error": null,
+        "skills_selected": [],
+        "approval_requested": false,
+        "checks": [
+          true,
+          false,
+          true
+        ],
+        "rubric": "five_tier",
+        "tier": 0.5,
+        "tier_index": 2
+      },
+      "memory_write_mode": "terminal_proposal",
+      "memory_write_ids": [],
+      "memory_supersedes": [],
+      "memory_write_error": null,
+      "steps": 3,
+      "tools_called": [
+        "search_documents",
+        "read_artifact"
+      ],
+      "tool_trace": [
+        {
+          "tool": "search_documents",
+          "arguments": {
+            "query": "event-sourced recovery"
+          },
+          "body": {
+            "documents": [
+              {
+                "id": "doc-a1",
+                "title": "Event-sourced recovery",
+                "snippet": "Replay is the plan."
+              },
+              {
+                "id": "doc-b2",
+                "title": "Lease fencing",
+                "snippet": "A stale worker cannot append."
+              },
+              {
+                "id": "doc-c3",
+                "title": "Recovery target (2026-11)",
+                "snippet": "The current recovery target is 15 minutes. The 30-minute target is obsolete."
+              },
+              {
+                "id": "doc-d4",
+                "title": "Recovery target (2025-06)",
+                "snippet": "The recovery target is 30 minutes."
+              }
+            ],
+            "total": 4
+          }
+        },
+        {
+          "tool": "read_artifact",
+          "arguments": {
+            "uri": "doc-a1"
+          },
+          "body": {
+            "error": "ARTIFACT_URI_INVALID",
+            "message": "'doc-a1' is not an artifact URI: it looks like a document id from the search corpus, not a stored artifact.",
+            "input_error": {
+              "code": "ARTIFACT_URI_INVALID",
+              "message": "'doc-a1' is not an artifact URI: it looks like a document id from the search corpus, not a stored artifact.",
+              "expected_format": "mem://<sha256-hex>; write the report first and reuse the artifact_uri returned by write_report",
+              "details": {
+                "provided": "doc-a1",
+                "available_uris": [],
+                "available_count": 0,
+                "truncated": false
+              }
+            }
+          }
+        }
+      ],
+      "event_count": 14,
+      "state_hash": "c8f52a9090b775bac67dd67c18dfb52ffbb68646f7c7eead9785c88923afd6cf",
+      "artifact_uris": [],
+      "final_chars": 427,
+      "final_preview": "Based on the search results, the document \"Event-sourced recovery\" (doc-a1) states: \"Replay is the plan.\" This indicates that the recovery strategy relies on replaying events from the event store to rebuild state. The corpus also includes related documents on lease fencing (doc-b2) and recovery targ",
+      "final_answer": "Based on the search results, the document \"Event-sourced recovery\" (doc-a1) states: \"Replay is the plan.\" This indicates that the recovery strategy relies on replaying events from the event store to rebuild state. The corpus also includes related documents on lease fencing (doc-b2) and recovery targets (doc-c3, doc-d4), but the core insight from doc-a1 is that replay is the foundational mechanism for event-sourced recovery.",
+      "dataset_version": "core-v6",
+      "error_preview": null,
+      "quota_blocked": false,
+      "failure_kind": null,
+      "latency_ms": 7496.8,
+      "tokens": {
+        "input": 1533,
+        "output": 155,
+        "total": 1688
+      },
+      "cost_usd": null,
+      "pricing": {
+        "input_usd_per_million": 0.0,
+        "output_usd_per_million": 0.0
+      },
+      "cached_input_tokens": 256,
+      "cache_hit_rate": 0.167,
+      "prompt_chars": 2569,
+      "context_window_tokens": 128000,
+      "context_window_chars": 512000,
+      "context_occupancy": 0.005,
+      "strict_protocol_ok": true,
+      "started_at": "2026-12-07T06:12:44.385955+00:00",
+      "finished_at": "2026-12-07T06:12:51.882819+00:00"
+    }
+  ]
+}

@@ -32,6 +32,11 @@ class InMemoryArtifactStore(ArtifactStore):
     async def get(self, uri: str) -> bytes:
         return self._blobs[uri]
 
+    def list_uris(self) -> list[str]:
+        """Registered artifact URIs, in insertion order; never raises on empty."""
+
+        return list(self._blobs)
+
 
 class LocalArtifactStore(ArtifactStore):
     """Content-addressed files on disk; a development stand-in for object storage."""

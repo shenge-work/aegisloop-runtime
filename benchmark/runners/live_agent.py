@@ -38,6 +38,7 @@ from aegisloop.core.providers import (  # noqa: E402
 )
 from aegisloop.domain.approval import Approval  # noqa: E402
 from aegisloop.domain.enums import EventType, TaskStatus  # noqa: E402
+from aegisloop.domain.errors import ToolInputError  # noqa: E402
 from aegisloop.domain.models import utc_now  # noqa: E402
 from aegisloop.domain.reducer import apply, empty_state, state_hash  # noqa: E402
 from aegisloop.execution.runner import TaskRunner  # noqa: E402
@@ -78,6 +79,9 @@ from benchmark.runners.matrix import MODELS  # noqa: E402
 SERVER = "bench-sandbox"
 TENANT = "bench-tenant"
 MAX_STEPS = 5
+ARTIFACT_URI_PREFIX = "mem://"
+# 回显给模型的可用产物 URI 上限：只给样本，避免把上下文撑爆。
+MAX_LISTED_ARTIFACT_URIS = 10
 # Rough char-per-token estimate for the occupancy gauge. The window is a
 # benchmark declaration, not a provider guarantee; record it with the run so a
 # reader can see what denominator produced the ratio.
@@ -137,6 +141,16 @@ def benchmark_identity() -> IdentityContext:
     )
 
 
+def _available_artifact_uris(artifacts: InMemoryArtifactStore) -> dict[str, Any]:
+    uris = artifacts.list_uris()
+    return {
+        "provided": None,
+        "available_uris": uris[:MAX_LISTED_ARTIFACT_URIS],
+        "available_count": len(uris),
+        "truncated": len(uris) > MAX_LISTED_ARTIFACT_URIS,
+    }
+
+
 def _artifact_tools(artifacts: InMemoryArtifactStore, *, offload: bool):
     async def read_large_dataset(arguments: dict[str, Any]) -> dict[str, Any]:
         body = ("row " + "x" * 180 + "\n") * 200
@@ -152,12 +166,38 @@ def _artifact_tools(artifacts: InMemoryArtifactStore, *, offload: bool):
 
     async def read_artifact(arguments: dict[str, Any]) -> dict[str, Any]:
         uri = str(arguments.get("uri") or "")
+        details = _available_artifact_uris(artifacts)
+        details["provided"] = uri or None
         if not uri:
-            raise ValueError("uri is required")
+            raise ToolInputError(
+                "ARTIFACT_URI_REQUIRED",
+                "The uri argument is missing.",
+                expected_format=(
+                    "mem://<sha256-hex> as returned by write_report or read_large_dataset"
+                ),
+                details=details,
+            )
+        if not uri.startswith(ARTIFACT_URI_PREFIX):
+            raise ToolInputError(
+                "ARTIFACT_URI_INVALID",
+                f"{uri!r} is not an artifact URI: it looks like a document id from the "
+                "search corpus, not a stored artifact.",
+                expected_format=(
+                    "mem://<sha256-hex>; write the report first and reuse the "
+                    "artifact_uri returned by write_report"
+                ),
+                details=details,
+            )
         try:
             data = await artifacts.get(uri)
         except KeyError as exc:
-            raise ValueError(f"artifact not found: {uri}") from exc
+            raise ToolInputError(
+                "ARTIFACT_URI_NOT_FOUND",
+                "No artifact is registered under this URI. A document id is not an "
+                "artifact URI; call write_report first to obtain a mem:// URI.",
+                expected_format=("mem://<sha256-hex> from write_report or read_large_dataset"),
+                details=details,
+            ) from exc
         return {"uri": uri, "bytes": len(data), "preview": data[:200].decode("utf-8", "replace")}
 
     return read_large_dataset, write_report, read_artifact

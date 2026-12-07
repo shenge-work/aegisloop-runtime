@@ -36,6 +36,7 @@ from aegisloop.domain.errors import (
     Forbidden,
     ReconcileRequired,
     ResourceNotFound,
+    ToolInputError,
 )
 from aegisloop.domain.metering import MeterEvent, MeterUnit
 from aegisloop.domain.models import Attempt, TaskEvent, utc_now
@@ -760,6 +761,31 @@ class TaskRunner:
         except ReconcileRequired as exc:
             self._record_tool(binding.name, "reconcile", started)
             await self._fail(attempt, "RECONCILE_REQUIRED", f"tool outcome unknown: {exc}")
+            return
+        except ToolInputError as exc:
+            # A bad argument the model can correct: commit it as a failed tool
+            # result the next step can read, instead of failing the whole task.
+            self._record_tool(binding.name, "invalid", started)
+            result = {
+                "error": exc.code,
+                "message": str(exc),
+                "input_error": exc.to_payload(),
+            }
+            payload = _inline(
+                {
+                    "tool": binding.name,
+                    "arguments": arguments,
+                    "result": result,
+                }
+            )
+            payload["tool"] = binding.name
+            payload["error"] = exc.code
+            event = await self._commit(
+                attempt,
+                EventType.TOOL_RESULT_COMMITTED,
+                payload,
+            )
+            transcript.append(_tool_item(event))
             return
         except DomainError as exc:
             self._record_tool(binding.name, "failed", started)
