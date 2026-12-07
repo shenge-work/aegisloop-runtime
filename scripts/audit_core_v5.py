@@ -7,7 +7,7 @@ core-v5 评测有效性审计 —— 复算脚本
     纯标准库实现，无第三方依赖。
 
 取数源（不重跑模型、不读其它结果文件）：
-    交付包裁剪版（/Users/shenge/Documents/AegisLoop-面试交付包）：
+    交付包裁剪版（默认 ~/Documents/AegisLoop-面试交付包，可用 AUDIT_DATA_DIR 覆盖）：
         02-评测明细.csv        390 行逐 run 明细
         02-评测汇总.csv        10 配置聚合（仅作交叉核对）
         02-评测原始数据.json   390 条裁剪原始载荷（steps / tokens / tools_called /
@@ -42,7 +42,7 @@ import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
 
-DEFAULT_DATA_DIR = "/Users/shenge/Documents/AegisLoop-面试交付包"
+DEFAULT_DATA_DIR = str(Path.home() / "Documents" / "AegisLoop-面试交付包")
 CSV_DETAIL = "02-评测明细.csv"
 CSV_SUMMARY = "02-评测汇总.csv"
 JSON_RAW = "02-评测原始数据.json"
