@@ -20,7 +20,7 @@
   <div class="meta">
     <div><div class="k">覆盖考点</div><div class="v">长任务 · 断点恢复 · MCP/Skills<br>长期记忆 · 权限隔离 · Benchmark</div></div>
     <div><div class="k">代码基线</div><div class="v">commit <span class="mono">0f75425</span><br>其后均为演示/文档提交，零代码差异</div></div>
-    <div><div class="k">证据基线</div><div class="v">591 passed / 1 skipped · 390 组真实模型<br>30 分钟长稳 · 单任务 31 分钟</div></div>
+    <div><div class="k">证据基线</div><div class="v">591 passed / 1 skipped · 180 组真实模型<br>30 分钟长稳 · 单任务 31 分钟</div></div>
   </div>
 
   <div class="bottom">
@@ -44,9 +44,9 @@
       <tr><td><b>中断恢复</b></td><td>事件是唯一事实源，checkpoint 只加速；恢复只重放已记录的决定，不重新调用模型或工具</td><td>SIGKILL 于第 4 条，续写到第 8 条；状态哈希与未中断的参考运行一致</td></tr>
       <tr><td><b>副作用不重复</b></td><td>稳定幂等键 + request_hash + UNKNOWN 对账；只承诺 at-least-once，不宣称 exactly-once</td><td>同一幂等键两次调用：attempt_count=1，两次响应字节相同</td></tr>
       <tr><td><b>MCP / Skills</b></td><td>统一 Tool Gateway 管身份、schema、预算、超时、幂等；manifest 钉 checksum；按准入身份投影工具清单</td><td><span class="mono">SKILL_SELECTED</span> 事件可回放；越权调用落为失败事件而非静默丢弃</td></tr>
-      <tr><td><b>长期记忆</b></td><td>与任务状态分表；召回前先限定租户、用户、可见性、模型与维度；每次召回钉版成事件</td><td>13 个 case 含记忆召回 / 冲突更新 / 拒绝注入；跨租户泄露 0</td></tr>
+      <tr><td><b>长期记忆</b></td><td>与任务状态分表；召回前先限定租户、用户、可见性、模型与维度；每次召回钉版成事件</td><td>13 个 case（v5 网格）含记忆召回 / 冲突更新 / 拒绝注入；跨租户泄露 0</td></tr>
       <tr><td><b>权限隔离</b></td><td>JWT + RBAC-lite + 资源归属；高风险动作四眼审批；审计哈希链 + 脱敏</td><td>换租户读取 2 次全拒；审批通过前产物不存在</td></tr>
-      <tr><td><b>Benchmark</b></td><td>以 case × model × harness 为单元；假模型校准管线、真模型测质量；评分看已提交效果</td><td>390 组 live（5 模型 / 4 家族 × 2 Harness × 13 case × n=3）；已评分均值 0.7863、失败计 0 保守均值 0.6855、可评分率 87.18%（340/390）；H2 0.8542–0.9606；免费额度无成本字段</td></tr>
+      <tr><td><b>Benchmark</b></td><td>以 case × model × harness 为单元；假模型校准管线、真模型测质量；评分看已提交效果</td><td>180 组 live（6 case × 5 模型 × 2 Harness × n=3）；严格均值 0.8825、宽松均值 0.9399（174/180，6 条 FAILED 不入分母）；κ 0.6119（加权 0.6539）；core-v5 网格读数仅留档，详见 03-评测数字口径说明.pdf</td></tr>
     </tbody>
   </table>
 
@@ -521,7 +521,7 @@ checksum: sha256:...</pre>
   <p class="lead">「量化不同模型与 Harness 的效果」不是跑一遍取平均。它至少要分开两个问题：<b>同一 Harness 下哪个模型更好</b>，以及<b>同一模型下增强 Harness 是否真的有用</b>。两者混在一张榜里，结论一定错。</p>
 
   <h3>7.1 矩阵：以 cell 为最小单位</h3>
-  <p>单元是 <span class="mono">case × model × harness × repeat</span>。core-v5 网格为 <b>5 个真实模型 / 4 家族 × 2 套 Harness × 13 个 case × n=3 = 390 组</b>：首轮 312 组（deepseek 两档、qwen、kimi），二轮补跑 78 组（<span class="mono">glm-5.2</span>，zhipu 第 4 家族）；两轮分表、不混算。另有 96 组 <span class="mono">FakeModel</span> 校准，只证明管线，不与 live 同表。</p>
+  <p>单元是 <span class="mono">case × model × harness × repeat</span>。<b>core-v5 历史网格（留档）</b>为 5 个真实模型 / 4 家族 × 2 套 Harness × 13 个 case × n=3 = 390 组：首轮 312 组（deepseek 两档、qwen、kimi），二轮补跑 78 组（<span class="mono">glm-5.2</span>，zhipu 第 4 家族）；两轮分表、不混算。另有 96 组 <span class="mono">FakeModel</span> 校准，只证明管线，不与 live 同表。</p>
 
   <table class="tight" style="font-size:7.6pt">
     <thead><tr><th style="width:30%">Case</th><th style="width:46%">考的是什么</th><th style="width:24%">通过条件（节选）</th></th></tr></thead>
@@ -559,9 +559,9 @@ checksum: sha256:...</pre>
 
 <!-- ======================= 12 Benchmark 结果 ======================= -->
 <section class="sheet">
-  <div class="chap"><span class="no">07</span><h2>Benchmark（下）：390 组真实结果说明了什么</h2><span class="en">Results</span></div>
+  <div class="chap"><span class="no">07</span><h2>Benchmark（下）：core-v5 历史网格读数留档</h2><span class="en">Results</span></div>
 
-  <p>下表是 <span class="mono">core-v5</span> 在代码基线 <span class="mono">0f75425</span> 上的真实运行：5 模型 / 4 家族 × 2 套 Harness × 13 个 case × n=3。首轮 312 组，二轮补跑 <span class="mono">glm-5.2</span> 78 组；两轮分表呈现、不混算。H1 是基础循环，H2 增加记忆、Skill 检索、Artifact 外置、上下文压缩与审批。均值与 95% CI 只对已评分运行计算；bootstrap B=10000、seed 20261204、百分位法。</p>
+  <p>下表为 <span class="mono">core-v5</span> 历史网格原始读数（旧评分器 / 300 字符 preview，仅存档；分母 340/390，不与当前 core-v6 口径同表比较）：5 模型 / 4 家族 × 2 套 Harness × 13 个 case × n=3。首轮 312 组，二轮补跑 <span class="mono">glm-5.2</span> 78 组；两轮分表呈现、不混算。H1 是基础循环，H2 增加记忆、Skill 检索、Artifact 外置、上下文压缩与审批。均值与 95% CI 只对已评分运行计算；bootstrap B=10000、seed 20261204、百分位法。当前主口径 core-v6（严格 0.8825 / 宽松 0.9399，174/180）见摘要，口径对照详见 <span class="mono">03-评测数字口径说明.pdf</span>。</p>
 
   <table class="tight" style="font-size:7.9pt">
     <thead><tr><th style="width:23%">模型（家族）</th><th style="width:17%">Harness</th><th class="num" style="width:7%">n</th><th class="num" style="width:8%">已评分</th><th class="num" style="width:7%">失败</th><th class="num" style="width:10%">均值</th><th style="width:21%">95% CI</th><th class="num" style="width:12%">token</th></tr></thead>
@@ -581,7 +581,7 @@ checksum: sha256:...</pre>
 
   <div class="two-col">
     <div>
-      <h3>失败与 token 概览（合计 390 组）</h3>
+      <h3>v5 失败与 token 概览（390 组，留档）</h3>
       <table class="tight" style="font-size:7.9pt">
         <tbody>
           <tr><td style="white-space:nowrap">已评分 / 失败数</td><td class="num">340 / 50</td></tr>
@@ -628,7 +628,7 @@ checksum: sha256:...</pre>
           <text x="0" y="168" font-size="7.2" fill="#141b24">GLM-5.2 · H2</text>
           <rect x="96" y="160" width="210" height="9" fill="#16324f"/><text x="312" y="168" font-size="7" fill="#16324f">0.9551</text>
         </svg>
-        <div class="cap">图 3 · 五个模型换 Harness 后的均值；H2 区间 0.8542–0.9606，未触顶。</div>
+        <div class="cap">图 3 · core-v5 留档：五个模型各 Harness 均值；H2 区间 0.8542–0.9606。</div>
       </div>
     </div>
   </div>
@@ -651,18 +651,18 @@ checksum: sha256:...</pre>
 <section class="sheet">
   <div class="chap"><span class="no">07</span><h2>结论、偏差与下一步</h2><span class="en">Findings</span></div>
 
-  <h3>7.4 四个可以站得住的结论</h3>
+  <h3>7.4 core-v5 留档观察（不作当前能力结论）</h3>
   <ol>
-    <li><b>Harness 仍是主效应。</b> 五个模型 H1 均值落在 0.4821–0.7083，换到 H2 后升到 0.8542–0.9606；同一模型换 Harness 的提升幅度，大于同 Harness 下的模型间差异。</li>
-    <li><b>模型分层有限，不宜强排名。</b> H2 下 qwen4-max 0.9606、kimi-k3 与 glm-5.2 均 0.9551、v4.1-flash 0.9329、v4-pro 0.8542；各配置 CI 相互重叠、样本只到 n=3，结论只到「分层参考」，不出名次榜。</li>
-    <li><b>失败结构集中在两类。</b> 50 次失败里 40 次是 runtime 幻觉引用（产物 / 文档引用未命中已提交证据），10 次工具不可用；已评分均值只计 340 条已评分运行，保守口径把 50 条失败按 0 分纳入 390 分母（0.6855）。</li>
+    <li><b>Harness 分层（v5 留档）。</b> 五个模型 H1 均值 0.4821–0.7083、H2 均值 0.8542–0.9606；同模型跨 Harness 的读数差，大于同 Harness 下的模型间差异。</li>
+    <li><b>模型分层有限（v5 留档）。</b> H2 读数 qwen4-max 0.9606、kimi-k3 与 glm-5.2 均 0.9551、v4.1-flash 0.9329、v4-pro 0.8542；各配置 CI 相互重叠、样本只到 n=3，只到「分层参考」，不出名次榜。</li>
+    <li><b>失败结构（v5 留档）。</b> 50 次失败里 40 次是 runtime 幻觉引用（产物 / 文档引用未命中已提交证据），10 次工具不可用；已评分均值只计 340 条已评分运行，保守口径把 50 条失败按 0 分纳入 390 分母（0.6855，旧口径存档）。</li>
     <li><b>评分口径决定评测可信度。</b> 分数 = 通过的可观测检查数 / 总检查数，检查对象是事件里的已提交证据；均值配 bootstrap B=10000、百分位法 95% CI，不用单次分数下结论。</li>
   </ol>
 
   <h3>7.5 必须主动说出的偏差</h3>
   <table class="tight">
     <tbody>
-      <tr><td style="width:22%"><b>样本</b></td><td>每格 n=3、13 个 case；配置间 CI 有重叠，不足以做严格显著性检验，也不足以给模型排名。</td></tr>
+      <tr><td style="width:22%"><b>样本</b></td><td>core-v5 留档：每格 n=3、13 个 case；配置间 CI 有重叠，不足以做严格显著性检验，也不足以给模型排名。</td></tr>
       <tr><td><b>覆盖</b></td><td>真实开通 4 个家族（deepseek、qwen、moonshot、zhipu）；智谱仅 glm-5 / glm-5.1 / glm-5.2 开通，glm-5.3 及以上与 cmaas 版本未开通；MiniMax、阶跃、星辰、小米、unisound 等商品未开通；Baichuan、零一、混元在百炼无此 model id（404）。探针 37 行：7 个 200、21 个 400、7 个 404、2 个 403。</td></tr>
       <tr><td><b>时效</b></td><td>live 结果跑在代码基线 <span class="mono">0f75425</span>；代码变更后必须重跑，旧分数不能继承。</td></tr>
       <tr><td><b>成本</b></td><td>免费额度响应无 cost 字段，<span class="mono">cost_usd=null</span>；本轮不提供单价对比，token 仅作配额消耗记录。</td></tr>
@@ -699,7 +699,7 @@ checksum: sha256:...</pre>
       <tr><td><b>身份</b></td><td>JWT HS256、RBAC-lite、资源归属、四眼审批、审计哈希链</td><td>OIDC/RS256、策略表达式、多级审批 → 接企业 IdP 时</td></tr>
       <tr><td><b>记忆</b></td><td>pgvector 预过滤、召回钉版、终态写入、遗忘墓碑、隔离测试</td><td>语义嵌入、向量索引、嵌入成本核算 → 需真实召回质量时</td></tr>
       <tr><td><b>执行</b></td><td>单步串行、步数/预算/deadline、审批挂起与续跑</td><td>并行工具、子任务 DAG、跨任务编排 → 吞吐成瓶颈时</td></tr>
-      <tr><td><b>评测</b></td><td>96 组校准、390 组 live（5 模型/4 家族 × 13 case × n=3）、逐效果评分、bootstrap CI、token 记录</td><td>扩样本 n≥5、真实 judge、更多家族 → 区分度与复核补齐后</td></tr>
+      <tr><td><b>评测</b></td><td>96 组校准、180 组 live（6 case × 5 模型 × 2 Harness × n=3）；core-v5 390 组留档，逐效果评分、bootstrap CI、token 记录</td><td>扩样本 n≥5、真实 judge、更多家族 → 区分度与复核补齐后</td></tr>
       <tr><td><b>前端</b></td><td>任务台、事件时间线、评测报告切换</td><td>审批收件箱（M0）→ 演示前先接通，不拍假点击</td></tr>
     </tbody>
   </table>
@@ -724,9 +724,9 @@ make soak                        # 30 分钟长稳，注入崩溃、抢注、重
     <tbody>
       <tr><td class="mono">docs/evidence/P0-4-single-30min.json</td><td>单任务 1880.9s、28 事件、0 空洞</td></tr>
       <tr><td class="mono">docs/evidence/D10-001.md</td><td>30 分钟长稳：3050 任务、0 失败；D10-002 为外部 SIGKILL 恢复与哈希一致</td></tr>
-      <tr><td class="mono">docs/evidence/raw/matrix-live-core-v5.json</td><td>390 组 live 的逐 run 分数、token、状态与失败分类</td></tr>
-      <tr><td class="mono">docs/evidence/raw/stats-live-core-v5-all.json</td><td>10 个配置的均值、95% CI 与 token 合计（B=10000，seed 20261204）</td></tr>
-      <tr><td class="mono">docs/evidence/family-probe-core-v5.md</td><td>第 4 家族探针：37 行，7×200 / 21×400 / 7×404 / 2×403</td></tr>
+      <tr><td class="mono">docs/evidence/raw/matrix-live-core-v5.json</td><td>core-v5 留档：390 组 live 的逐 run 分数、token、状态与失败分类</td></tr>
+      <tr><td class="mono">docs/evidence/raw/stats-live-core-v5-all.json</td><td>core-v5 留档：10 个配置的均值、95% CI 与 token 合计（B=10000，seed 20261204）</td></tr>
+      <tr><td class="mono">docs/evidence/family-probe-core-v5.md</td><td>core-v5 留档：第 4 家族探针，37 行，7×200 / 21×400 / 7×404 / 2×403</td></tr>
       <tr><td class="mono">03-演示包/verification-2026-12-04.md</td><td>591 passed / 1 skipped / 0 failed，ruff 全绿</td></tr>
     </tbody>
   </table>

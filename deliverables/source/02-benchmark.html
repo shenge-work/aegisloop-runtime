@@ -28,11 +28,13 @@ h3 { margin: 2.2mm 0 1.2mm; }
 <section class="sheet op">
   <div class="op-head">
     <div class="k">B E N C H M A R K &nbsp; S H E E T</div>
-    <h1>390 组真实模型运行：结果与读法</h1>
-    <div class="s">core-v5 · 5 模型 / 4 家族 × 2 Harness × 13 case · 每格 n=3</div>
+    <h1>180 组真实模型运行：当前口径与历史留档</h1>
+    <div class="s">core-v6 · 6 case × 5 模型 × 2 Harness · 每格 n=3；core-v5 网格仅作历史留档</div>
   </div>
 
-  <p class="meta-line">代码基线 <b>0f75425</b>（其后均为演示/文档提交，评测代码零差异） · bootstrap B=10000、seed 20261204、百分位法 · 原始文件 <b>raw/matrix-live-core-v5.json</b>、<b>raw/stats-live-core-v5-all.json</b></p>
+  <p class="meta-line">当前口径 core-v6：174 COMPLETED / 6 FAILED，失败不入分母 · 历史 core-v5 读数见下表，不与 v6 横比</p>
+
+  <p class="note" style="margin:1mm 0 2mm"><b>当前主口径 core-v6：</b>严格 <b class="hl">0.8825</b> · 宽松 <b class="hl">0.9399</b>（174/180，6 条 FAILED 不入分母）；κ <b class="hl">0.6119</b>（二次加权 0.6539，n=130）。下表 core-v5 为历史网格留档（旧评分器 / 300 字符 preview，不作当前能力指标，不与 v6 横比）；口径对照详见 <span class="mono">03-评测数字口径说明.pdf</span>。</p>
 
   <table class="tight">
     <thead><tr><th style="width:24%">模型（家族）</th><th style="width:18%">Harness</th><th class="num">已评分</th><th class="num">失败</th><th class="num">均值</th><th style="width:21%">95% CI</th><th class="num">token</th></tr></thead>
@@ -52,7 +54,7 @@ h3 { margin: 2.2mm 0 1.2mm; }
 
   <div class="two">
     <div>
-      <h3>合计与 token（390 组）</h3>
+      <h3>v5 合计与 token（390 组，留档）</h3>
       <table class="tight">
         <tbody>
           <tr><td>已评分 / 失败</td><td class="num">340 / 50（40 幻觉引用 · 10 工具不可用）</td></tr>
@@ -61,10 +63,10 @@ h3 { margin: 2.2mm 0 1.2mm; }
           <tr><td>成本</td><td><span class="mono">cost_usd=null</span>：百炼免费额度，无成本字段，不编单价</td></tr>
         </tbody>
       </table>
-      <p class="small">分轮口径：首轮 312 组（0.7752，token 529,231）；补跑 glm-5.2 78 组（0.8297），分表不混算。保守均值把 50 条失败按 0 分纳入 390 分母；可评分率不是任务成功率，已评分里也包含部分得分；0 次 429 / 403 / 配额阻塞。</p>
+      <p class="small">分轮口径：首轮 312 组（0.7752，token 529,231）；补跑 glm-5.2 78 组（0.8297），分表不混算；0 次 429 / 403 / 配额阻塞。</p>
     </div>
     <div>
-      <h3>四个发现</h3>
+      <h3>v5 留档观察</h3>
       <ol style="font-size:8pt; padding-left:4mm; margin:0">
         <li><b>Harness 是主效应。</b>H1 0.4821–0.7083 → H2 0.8542–0.9606，五模型同向。</li>
         <li><b>H2 未触顶。</b>10 个配置 H2 区间 0.8542–0.9606，无一到 1.0；CI 重叠，不出名次榜。</li>
@@ -84,11 +86,7 @@ h3 { margin: 2.2mm 0 1.2mm; }
   </table>
 
   <div class="note">
-    <b>历史对照（core-v2，<span class="mono">4db15c9</span>，仅留档）：</b>2 模型 × 2 Harness × 8 case × n=1，H1 0.4062 / 0.4479，H2 均 1.0，$0.165；口径与 v5 不同，<b>不与 v5 同表、不混算</b>；原始记录另存 <span class="mono">02-评测原始数据.core-v2-历史.json</span>。
-  </div>
-
-  <div class="note">
-    <b>复跑：</b><span class="mono">benchmark / benchmark-agent / recompute-stats</span>；明细 <span class="mono">02-评测明细.csv</span>、汇总 <span class="mono">02-评测汇总.csv</span>
+    <b>历史对照（core-v2，<span class="mono">4db15c9</span>，仅留档）：</b>2 模型 × 2 Harness × 8 case × n=1，H1 0.4062 / 0.4479，H2 均 1.0，$0.165；口径与 v5 不同，<b>不与 v5 同表、不混算</b>。<b>复跑：</b><span class="mono">benchmark / benchmark-agent / recompute-stats</span>；明细 <span class="mono">02-评测明细.csv</span>、汇总 <span class="mono">02-评测汇总.csv</span>。
   </div>
 
   <div class="foot"><span>AegisLoop Runtime · 评测数据</span><span class="pn">02</span></div>

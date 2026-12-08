@@ -47,19 +47,19 @@ h3 { margin-top: 5mm; }
       <tr><td><b>MCP / Skills</b></td><td>统一 Gateway 管鉴权、schema、预算、幂等；manifest 钉 checksum</td><td>SKILL_SELECTED 可回放；越权落失败事件</td></tr>
       <tr><td><b>长期记忆</b></td><td>与任务状态分表；先隔离再相似；召回钉版成事件</td><td>13 个 case 含记忆召回 / 冲突更新 / 拒绝注入；跨租户 0 泄露</td></tr>
       <tr><td><b>权限隔离</b></td><td>JWT + RBAC-lite + 归属；四眼审批；审计哈希链</td><td>越权 2 次全拒；审批前产物不存在</td></tr>
-      <tr><td><b>Benchmark</b></td><td>case × model × harness 单元；fake 校准 / live 质量双轨</td><td>390 组 live：5 模型 / 4 家族 × 2 Harness × 13 case × n=3；三口径见下方注；H2 0.8542–0.9606；免费额度无成本字段</td></tr>
+      <tr><td><b>Benchmark</b></td><td>case × model × harness 单元；fake 校准 / live 质量双轨</td><td>180 组 live（core-v6）：6 case × 5 模型 × 2 Harness × n=3；严格 0.8825 · 宽松 0.9399（174/180）；历史 v5 网格读数见下方注</td></tr>
     </tbody>
   </table>
 
   <p style="margin:1.8mm 0 0; font-size:8pt; line-height:1.65; color:#3c4856">
-    <b>评测三口径（core-v5，390 组）：</b>已评分均值 <span class="mono">0.7863</span>（340/390）；失败计 0 保守均值 <span class="mono">0.6855</span>（50 条失败按 0 分纳入 390 分母：40 条幻觉引用、10 条工具不可用）；可评分率 <span class="mono">87.18%</span>（340/390）。<span style="color:#5b6673">可评分率不是任务成功率，已评分里也包含部分得分。</span>
+    <b>历史网格留档（core-v5，390 组，旧评分器 / 300 字符 preview，不作当前能力指标）：</b>已评分均值 <span class="mono">0.7863</span>（340/390）；失败计 0 保守均值 <span class="mono">0.6855</span>；可评分率 <span class="mono">87.18%</span>。当前主口径 core-v6 见上表；口径对照详见 <span class="mono">03-评测数字口径说明.pdf</span>。<span style="color:#5b6673">可评分率不是任务成功率，已评分里也包含部分得分。</span>
   </p>
 
   <div class="kpis op-kpis">
     <div class="kpi"><div class="n">31<span class="u">min</span></div><div class="l">单任务连续执行<br>1880.9s · 0 空洞</div></div>
     <div class="kpi"><div class="n">3050<span class="u">/3050</span></div><div class="l">30 分钟长稳<br>101 次恢复 · 0 失败</div></div>
     <div class="kpi"><div class="n">591</div><div class="l">自动化测试通过<br>592 用例 · 1 跳过 · 0 失败</div></div>
-    <div class="kpi"><div class="n">390</div><div class="l">真实模型运行<br>5 模型 × 4 家族 × 13 case × n=3</div></div>
+    <div class="kpi"><div class="n">180</div><div class="l">真实模型运行（core-v6）<br>6 case × 5 模型 × 2 Harness × n=3</div></div>
   </div>
 
   <h3>三个判断</h3>
