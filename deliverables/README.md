@@ -52,9 +52,11 @@
 
 | 文件 | 是什么 | 口径 / 边界 |
 | --- | --- | --- |
-| `02-评测汇总.csv` | 10 配置（5 模型 / 4 家族 × 2 Harness）聚合宽表，含 scored_n / failed_n / scorable_rate / mean_failed_as_zero，附三行口径汇总 | 成本列为空：免费额度无成本字段 |
-| `02-评测明细.csv` | 390 条逐 run 明细：case、模型、resolved 版本、家族、Harness、repeat、状态、分数、token、失败原因 | 失败记录原样保留 |
-| `02-评测原始数据.json` | core-v5 合计 390 条裁剪原始载荷，数字可回溯 | 裁剪副本；逐 run 原始载荷另见 `docs/evidence/raw/matrix-live-core-v5.json` |
+| `core-v5-评测汇总.csv` | 10 配置（5 模型 / 4 家族 × 2 Harness）聚合宽表，含 scored_n / failed_n / scorable_rate / mean_failed_as_zero，附三行口径汇总 | 成本列为空：免费额度无成本字段 |
+| `core-v5-评测明细.csv` | 390 条逐 run 明细：case、模型、resolved 版本、家族、Harness、repeat、状态、分数、token、失败原因 | 失败记录原样保留 |
+| `core-v5-评测原始数据.json` | core-v5 合计 390 条裁剪原始载荷，数字可回溯 | 裁剪副本；逐 run 原始载荷另见 `docs/evidence/raw/matrix-live-core-v5.json` |
+| `core-v6-评测汇总.csv` | 6 case × 5 模型 × 2 Harness 聚合宽表，按 case / 模型 / Harness / 总计四组给出严格与宽松双口径均值及 token 合计 | 14 行 + 表头；174 条已评分、6 条失败 |
+| `core-v6-评测明细.csv` | 180 条逐 run 明细：case、模型、家族、Harness、repeat、状态、严格/宽松分数、format_compliance、token、失败原因 | 失败记录原样保留 |
 | `02-评测原始数据.core-v2-历史.json` | core-v2 32 组历史对照 | 仅留档对照，不与 v5 同表混算 |
 
 ### 2.3 说明
